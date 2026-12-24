@@ -21,7 +21,7 @@ const sheet=cv(CELL*4,CELL*4,g=>{const cell=(i,f)=>{g.save();g.translate(i%4*CEL
  cell(6,()=>{st('LOT 7',130,96);st('CONTENTS: JUNK',218,50);g.save();g.translate(270,350);g.rotate(-.16);g.strokeStyle=red;g.lineWidth=9;g.strokeRect(-190,-52,380,104);text(g,'REJECTED',0,5,84,red,{font:STEN,wt:400,mw:350});g.restore()});
  cell(7,()=>{st('HEAVY',165,132);st('LIFT WITH SOMEBODY',276,42);st("ELSE'S BACK",330,42);st('KG  -  ENOUGH',410,40)});
  cell(8,()=>{st('JUNK CO.',160,112);g.fillStyle=ink;g.fillRect(40,232,432,7);st('CONTENTS:',290,46);st('DO NOT ASK',356,68)});
- cell(9,()=>{st('9',190,250);st('OF  1,000,000,000',370,44);st('ONLY',424,40)});
+ cell(9,()=>{st('9',190,250);st('OF  1,000,000',370,44);st('ONLY',424,40)});
  cell(10,()=>{up(212,130,150);st('KEEP UPRIGHT-ISH',340,42)});
  cell(11,()=>{st('0044-B',150,84);paper(256,300,280,170,.04,(w,h)=>{text(g,'TO: YOU',-w/2+14,-h/2+32,34,'#23201c',{al:'left'});text(g,'FROM: YOU, EARLIER',-w/2+14,-h/2+64,24,'#23201c',{al:'left',wt:500});bars(-w/2+14,-h/2+84,w-28,58)})});
  cell(12,()=>{st('KEEP DRY',190,92);st('(TOO LATE)',280,56)});
@@ -153,8 +153,10 @@ for(const k of conts){const e=k.e;Object.assign(e,{ti:4,T:TYPES[4],cont:k,still:
 const off=o=>{o.o&&(o.o[2]=99);o.c.setEnabled(false)},on=(o,y)=>{o.o&&(o.o[2]=y);o.c.setEnabled(true)};
 for(const k of conts){k.shut.y=k.shut.o[2];k.fill.y=k.fill.o[2];k.leaf=[-1,1].map(q=>{const[a,b]=k.W3(-k.L/2-.5,q*(k.d/2-.02)),o=[a-(.06),a+.06,99,2.5,b-.5,b+.5];obst.push(o);return o})}
 export const openCont=e=>{off(e.cont.shut);e.opened=true;for(const o of e.cont.leaf)o[2]=0};
+/** the junk is a solid block for walking and aiming: it ends where the foremost piece is (lx, along the container) and is as high as the heap */
+export const contFront=(e,lx=-2.9,top=2.4)=>{const k=e.cont,b=2.88,m=(lx+b)/2,h=Math.max(.05,(b-lx)/2),z=k.z+k.q0*m,o=k.fill.o;k.fill.c.setHalfExtents({x:k.d/2-.12,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});if(o){o[3]=top;o[4]=z-h;o[5]=z+h}};
 export const contFill=e=>{const k=e.cont;if(!e.list.length)off(k.fill)};
-const shutCont=e=>{const k=e.cont;on(k.shut,k.shut.y);on(k.fill,k.fill.y);for(const o of k.leaf)o[2]=99;e.opened=false;e.list=null;e.prog=0;e.a=e.v=0;e.t=0;e.popT=0;for(const d of k.doors)d.o.rotation.y=0};
+const shutCont=e=>{const k=e.cont;on(k.shut,k.shut.y);on(k.fill,k.fill.y);contFront(e);for(const o of k.leaf)o[2]=99;e.opened=false;e.list=e.P=e.ord=e.see=null;e.prog=0;e.a=e.v=0;e.t=0;e.popT=0;for(const d of k.doors)d.o.rotation.y=0};
 
 /* ============ RESTOCKING: only where nobody is looking ============ */
 const fr=new THREE.Frustum(),sp=new THREE.Sphere();let ri=0;

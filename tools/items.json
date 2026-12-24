@@ -161,7 +161,7 @@
 ["spoon", "wooden_spoon", 0, "Wooden spoon (last place)", "clatter", 0.32, 60],
 ["board", "wooden_cutting_board", 0, "Cutting board (bored)", "clatter", 0.4, 70],
 ["book", "book_encyclopedia_set_01", "_book07", "Encyclopedia, volume 7 (A to A)", "thud", 0.3, 100],
-["champagne", "wine_bottles_01", "_champagne", "Champagne (for the billionth item)", "clink", 0.4, 100, {"all": 1, "glass": [0.05, 0.13, 0.06]}],
+["champagne", "wine_bottles_01", "_champagne", "Champagne (for the millionth item)", "clink", 0.4, 100, {"all": 1, "glass": [0.05, 0.13, 0.06]}],
 ["sprinkler", "garden_sprinkler_01", 0, "Sprinkler (dry humour)", "clink", 0.32, 90],
 ["binoculars", "binoculars", 0, "Binoculars (nothing on the horizon)", "clatter", 0.32, 90],
 ["console", "gaming_console", 0, "Game console (updating, 4%)", "clatter", 0.34, 90],

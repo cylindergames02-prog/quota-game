@@ -21,7 +21,7 @@ const burst=(x,y,z,n,c,v=2,t=.5,g)=>{for(let i=0;i<n;i++)puff(x,y,z,rnd(-v,v),rn
 
 /* ============ JUNK ============
  200 scanned objects share one material and one draw call; far away ones switch to a lighter mesh. */
-const NI=900,itemM=o=>lit(new THREE.MeshStandardMaterial({map:T.items_col,normalMap:T.items_nor,roughnessMap:T.items_arm,metalnessMap:T.items_arm,roughness:1,metalness:1,side:THREE.DoubleSide,...o}),{alb:[.3,.25,.2],frag:{map:'#include <map_fragment>\n float pao=texture2D(roughnessMap,vRoughnessMapUv).r;diffuseColor.rgb*=.5+.5*pao;'}}),itemMat=itemM();
+const NI=1500,itemM=o=>lit(new THREE.MeshStandardMaterial({map:T.items_col,normalMap:T.items_nor,roughnessMap:T.items_arm,metalnessMap:T.items_arm,roughness:1,metalness:1,side:THREE.DoubleSide,...o}),{alb:[.3,.25,.2],frag:{map:'#include <map_fragment>\n float pao=texture2D(roughnessMap,vRoughnessMapUv).r;diffuseColor.rgb*=.5+.5*pao;'}}),itemMat=itemM();
 const im=new THREE.BatchedMesh(NI,geo.items.reduce((s,i)=>s+i.hi.n+i.lo.n,0),geo.items.reduce((s,i)=>s+i.hi.i+i.lo.i,0),itemMat);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.sortObjects=false;scene.add(im);
 const DIRS=Array.from({length:46},(_,i)=>{const y=1-(i+.5)/23,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
 const types=geo.items.map((it,id)=>{const hi=meshGeo(it.hi),lo=meshGeo(it.lo),P=lo.attributes.position.array,set=new Set();for(const d of DIRS){let b=-1e9,k=0;for(let i=0;i<P.length;i+=3){const q=P[i]*d[0]+P[i+1]*d[1]+P[i+2]*d[2];if(q>b){b=q;k=i}}set.add(k)}const pts=new Float32Array([...set].flatMap(k=>[P[k],P[k+1],P[k+2]]));
@@ -41,17 +41,39 @@ const killItem=it=>{ents.delete(it.c.handle);world.removeRigidBody(it.b);items.d
 
 /* ============ CRATES (built and stacked in stock.js) ============ */
 const paperGeo=(()=>{const g=new THREE.PlaneGeometry(1,1,13,13).rotateX(-HP),p=g.attributes.position;for(let i=0;i<p.count;i++){const e=Math.max(Math.abs(p.getX(i)),Math.abs(p.getZ(i)))>.49;p.setY(i,e?-.05:Math.random()*.07);if(!e){p.setX(i,p.getX(i)+rnd(-.03,.03));p.setZ(i,p.getZ(i)+rnd(-.03,.03))}}const n=g.toNonIndexed();n.computeVertexNormals();return n})(),paperMat=plain(0x9a7c48,.95);
-/** decide what is inside and where every piece lies: a heap that slopes down towards the opening */
-function fillBox(b){const T0=b.T,n=Math.round(rnd(...T0.n)),L=Array.from({length:n},()=>{let r=Math.random();for(const[u,p]of T0.mix)if((r-=p)<=0)return u===1?randType(T0.size):baleOf(u);return randType(T0.size)}),[w,h0,d]=b.cont?[5.55,2.15,2.05]:b.md.in,lift=b.ti===0?h0*(b.op==='top'?.42:.08):0,h=h0-lift,big=Math.max(...L.map(t=>t.near?t.R*2.12:0)),c=Math.min(Math.cbrt(w*h*d/(n*1.25)),big||9),N=[w,h,d].map(v=>Math.max(1,Math.floor(v/c))),o=b.cont?[-1,0,0]:{front:[0,0,1],back:[0,0,-1],right:[1,0,0],left:[-1,0,0],top:[0,0,0]}[b.op],y0=b.cont?-1.27+.14:b.md.y0+.012+lift,S=[];
- for(let j=0;j<N[1];j++)for(let i=0;i<N[0];i++)for(let k=0;k<N[2];k++){const x=(i+.5)/N[0]-.5,z=(k+.5)/N[2]-.5;S.push([x*w,y0+(j+.5)*Math.min(c,h/N[1]),z*d,j/N[1]+(x*o[0]+z*o[2]+.5)*(o[1]||o[0]||o[2]?1.15:0)+rnd(-.08,.08)])}
- S.sort((a,b)=>a[3]-b[3]);S.length=Math.min(S.length,n);b.cell=c;b.list=L;b.slot=L.map((t,i)=>{const s=S[Math.min(i,S.length-1)],q=new THREE.Quaternion();if(t.near)q.setFromEuler(new THREE.Euler(rnd(-.03,.03),rnd(-.07,.07)+(Math.random()*4|0)*HP,rnd(-.03,.03)));else q.random();const k=boxScale(b,t);return{p:new THREE.Vector3(s[0]+rnd(-.05,.05)*c,s[1]-c/2+(t.near?t.half[1]*k:Math.min(c/2,t.R*k*.7)),s[2]+rnd(-.05,.05)*c),q}});b.full=n}
-const boxScale=(b,t)=>Math.min(1,b.cell*(t.near?.5:.56)/t.R);
-const boxItem=(b,i)=>V.copy(b.slot[i].p).applyQuaternion(b.g.quaternion).add(b.g.position);
+/** decide what is inside and where every piece lies: a heap that slopes down towards the opening.
+    b.list: the pieces, b.P: x,y,z, rotation, scale of each; they are taken from the end */
+const OUT={front:[0,0,1],back:[0,0,-1],right:[1,0,0],left:[-1,0,0],top:[0,1,0]};
+function fillBox(b){if(b.cont)return cram(b);const T0=b.T,n=Math.round(rnd(...T0.n)),L=Array.from({length:n},()=>{let r=Math.random();for(const[u,p]of T0.mix)if((r-=p)<=0)return u===1?randType(T0.size):baleOf(u);return randType(T0.size)}),[w,h0,d]=b.md.in,lift=b.ti===0?h0*(b.op==='top'?.42:.08):0,h=h0-lift,big=Math.max(...L.map(t=>t.near?t.R*2.12:0)),c=Math.min(Math.cbrt(w*h*d/(n*1.25)),big||9),N=[w,h,d].map(v=>Math.max(1,Math.floor(v/c))),o=OUT[b.op],y0=b.md.y0+.012+lift,S=[];
+ for(let j=0;j<N[1];j++)for(let i=0;i<N[0];i++)for(let k=0;k<N[2];k++){const x=(i+.5)/N[0]-.5,z=(k+.5)/N[2]-.5;S.push([x*w,y0+(j+.5)*Math.min(c,h/N[1]),z*d,j/N[1]+(o[1]?0:(x*o[0]+z*o[2]+.5)*1.15)+rnd(-.08,.08)])}
+ S.sort((a,b)=>a[3]-b[3]);S.length=Math.min(S.length,n);b.list=L;b.full=n;b.P=new Float32Array(n*8);L.forEach((t,i)=>{const s=S[Math.min(i,S.length-1)],k=Math.min(1,c*(t.near?.5:.56)/t.R);if(t.near)Q.setFromEuler(EU.set(rnd(-.03,.03),rnd(-.07,.07)+(Math.random()*4|0)*HP,rnd(-.03,.03)));else Q.random();b.P.set([s[0]+rnd(-.05,.05)*c,s[1]-c/2+(t.near?t.half[1]*k:Math.min(c/2,t.R*k*.7)),s[2]+rnd(-.05,.05)*c,Q.x,Q.y,Q.z,Q.w,k],i*8)});b.ord=null;b.stale=true}
+/** a container is five blocks of junk that was really dropped and pressed in (tools/cram.mjs), shuffled and turned around */
+function cram(b){const all=[...types,...bales],A=[];for(let s=0;s<5;s++){const turn=Math.random()<.5,x0=(s-2)*1.156-.01;for(const[id,x,y,z,a,c,d,w]of pick(geo.cram))A.push(turn?[all[id],x0-x,y-.012,-z,d,w,-a,-c]:[all[id],x0+x,y-.012,z,a,c,d,w])}
+ for(const a of A)a.k=-a[1]+a[2]*.6;A.sort((a,b)=>a.k-b.k);b.list=A.map(a=>a[0]);b.full=A.length;b.P=new Float32Array(A.length*8);A.forEach((a,i)=>{b.P.set(a.slice(1),i*8);b.P[i*8+7]=1});b.ord=null;b.stale=true}
+/** Which pieces can be seen at all? Looking in from the opening, whatever lies behind two layers of others, or deep inside a gap, is left out of drawing.
+    The opening is split into 10 cm squares; the pieces are gone through from front to back and each fills up the squares it covers. */
+const SG=26,SC=.1,seen=new Float32Array(SG*SG),first=new Float32Array(SG*SG),cl=q=>q<0?0:q>SG-1?SG-1:Math.floor(q);
+function cull(b){const P=b.P,n=b.list.length,o=b.cont?OUT.left:OUT[b.op],ax=o[0]?0:o[1]?1:2,sg=o[ax],a1=(ax+1)%3,a2=(ax+2)%3,E=[0,0,0];b.stale=false;
+ if(!b.ord)b.ord=Uint16Array.from(b.list.keys()).sort((i,j)=>(P[j*8+ax]-P[i*8+ax])*sg);else if(b.ord.length>n*1.1)b.ord=b.ord.filter(i=>i<n);
+ seen.fill(0);first.fill(99);const see=[];let front=9,top=-9;for(const i of b.ord){if(i>=n)continue;const e=i*8,h=b.list[i].half,k=P[e+7],x=P[e+3],y=P[e+4],z=P[e+5],w=P[e+6];
+  E[0]=(Math.abs(1-2*(y*y+z*z))*h[0]+Math.abs(2*(x*y-w*z))*h[1]+Math.abs(2*(x*z+w*y))*h[2])*k;E[1]=(Math.abs(2*(x*y+w*z))*h[0]+Math.abs(1-2*(x*x+z*z))*h[1]+Math.abs(2*(y*z-w*x))*h[2])*k;E[2]=(Math.abs(2*(x*z-w*y))*h[0]+Math.abs(2*(y*z+w*x))*h[1]+Math.abs(1-2*(x*x+y*y))*h[2])*k;
+  const u=P[e+a1],v=P[e+a2],eu=E[a1],ev=E[a2],dp=-(P[e+ax]*sg+E[ax]),p1=cl((u+eu)/SC+SG/2),q0=cl((v-ev)/SC+SG/2),q1=cl((v+ev)/SC+SG/2);let vis=false;
+  for(let p=cl((u-eu)/SC+SG/2);p<=p1&&!vis;p++)for(let q=q0;q<=q1;q++){const c=p*SG+q;if(seen[c]<1.7&&dp<first[c]+.55){vis=true;break}}if(vis)see.push(i);
+  const fu=eu*.75,fv=ev*.75,r1=cl((u+fu)/SC+SG/2),s0=cl((v-fv)/SC+SG/2),s1=cl((v+fv)/SC+SG/2);for(let p=cl((u-fu)/SC+SG/2);p<=r1;p++)for(let q=s0;q<=s1;q++){const c0=(p-SG/2)*SC,c1=(q-SG/2)*SC,c=p*SG+q,m=Math.max(0,Math.min(c0+SC,u+fu)-Math.max(c0,u-fu))*Math.max(0,Math.min(c1+SC,v+fv)-Math.max(c1,v-fv))/(SC*SC);seen[c]+=m;if(m>.1&&dp<first[c])first[c]=dp}
+  if(b.cont){front=Math.min(front,P[e]-E[0]);top=Math.max(top,P[e+1]+E[1])}}
+ b.see=Uint16Array.from(see);if(b.cont&&n){b.front=clamp(front,-2.9,2.6);K.contFront(b,b.front,clamp(top+1.27,.3,2.4))}}
+/** can the opening be seen from where the camera is? Crates and containers are closed on every other side */
+const faces=b=>{const o=b.cont?OUT.left:OUT[b.op]||OUT.top,h=b.cont?-3.2:-.1;V.set(...o).applyQuaternion(b.g.quaternion);return V.dot(V2.copy(cam.position).sub(b.g.position))>(b.cont?h:b.T.s[o[0]?0:o[1]?1:2]/2+h)};
+/** world position (V), rotation (Q) and scale of one piece in a box */
+const boxItem=(b,i)=>{const P=b.P,e=i*8;Q.set(P[e+3],P[e+4],P[e+5],P[e+6]).premultiply(b.g.quaternion);V.set(P[e],P[e+1],P[e+2]).applyQuaternion(b.g.quaternion).add(b.g.position);return P[e+7]};
 function openBox(t){t.opened=true;t.popT=0;const cont=t.cont;fillBox(t);if(!cont)K.restamp(t);if(cont){K.openCont(t);tone(70,42,1.1,.5,'sawtooth');hiss(260,80,1.2,.7);for(let i=0;i<3;i++)hiss(rnd(500,900),160,.3,.35,'bandpass',.1+i*.22)}
  else{K.pop(t);hiss(1400,300,.16,.6,'bandpass');hiss(300,70,.22,.9,'lowpass',.02);tone(120,60,.16,.4,'triangle');SND.woodfall(t.ti);if(t.ti<3){t.paper=new THREE.Mesh(paperGeo,paperMat);const[w,h,d]=t.md.in;t.paper.scale.set(w*.985,h*.5,d*.985);t.paper.position.y=t.md.y0+.02+h*(t.op==='top'?.30:.05);t.paper.receiveShadow=true;t.g.add(t.paper)}
   const o=t.g.position;burst(o.x,o.y+(t.op==='top'?t.T.s[1]/2:0),o.z,16+t.ti*8,'#b08d5a',1.2+t.ti*.25,.9,4)}
  // a few pieces come tumbling out
- if(t.op!=='top'){const k=cont?3:Math.min(4,t.list.length/5|0);V2.set(...(cont?[-1,0,0]:{front:[0,0,1],back:[0,0,-1],right:[1,0,0],left:[-1,0,0]}[t.op])).applyQuaternion(t.g.quaternion);const hd=cont?3:(t.op==='front'||t.op==='back'?t.T.s[2]:t.T.s[0])/2;for(let i=0;i<k;i++){const it=t.list.pop();t.slot.length=t.list.length;const u=rnd(-.3,.3)*(cont?2.2:t.T.s[0]);spawnItem(it,{x:t.g.position.x+V2.x*(hd+it.R+.1)+V2.z*u,y:Math.max(it.R+.05,t.g.position.y+rnd(-.1,.3)*t.T.s[1]),z:t.g.position.z+V2.z*(hd+it.R+.1)+V2.x*u},{x:V2.x*rnd(.6,1.5),y:.4,z:V2.z*rnd(.6,1.5)},undefined,{x:rnd(-2,2),y:rnd(-2,2),z:rnd(-2,2)})}}}
+ if(cont){t.spill=18;t.spT=-.55}
+ else if(t.op!=='top'){const k=Math.min(4,t.list.length/5|0);V2.set(...OUT[t.op]).applyQuaternion(t.g.quaternion);const hd=(t.op==='front'||t.op==='back'?t.T.s[2]:t.T.s[0])/2;for(let i=0;i<k;i++){const it=t.list.pop();t.stale=true;const u=rnd(-.3,.3)*t.T.s[0];spawnItem(it,{x:t.g.position.x+V2.x*(hd+it.R+.1)+V2.z*u,y:Math.max(it.R+.05,t.g.position.y+rnd(-.1,.3)*t.T.s[1]),z:t.g.position.z+V2.z*(hd+it.R+.1)+V2.x*u},{x:V2.x*rnd(.6,1.5),y:.4,z:V2.z*rnd(.6,1.5)},undefined,{x:rnd(-2,2),y:rnd(-2,2),z:rnd(-2,2)})}}}
+/** the doors were all that held it back */
+function avalanche(b){if(items.size>560||!b.list.length)return;boxItem(b,b.list.length-1);const t=b.list.pop(),k=b.cont.q0;b.stale=true;spawnItem(t,{x:V.x,y:V.y,z:b.g.position.z-k*(3.02+t.R*.6)},{x:rnd(-.5,.5),y:rnd(0,.6),z:-k*rnd(.9,2.4)},Q.clone(),{x:rnd(-3,3),y:rnd(-2,2),z:rnd(-3,3)});hit(t,.5)}
 const crush=[];
 
 /* ============ SOUND (all synthesised) ============ */
@@ -98,7 +120,7 @@ function aim(){
  const hh=world.castRay(ray,2.9,true,undefined,0x00010001,mCol,heldBox?.b);target=hh&&ents.get(hh.collider.handle)||null;
  if(!target||(target.kind==='item'&&target.counted)){target=null;const d=hh?hh.timeOfImpact:2;V.copy(fwd).multiplyScalar(d).add(cam.position);let bd=.55;for(const it of items){if(it.counted)continue;const p=it.b.translation(),e=Math.hypot(p.x-V.x,p.y-V.y,p.z-V.z);if(e<bd){bd=e;target=it}}}}
 function hint(){const t=target,K0=touch?'':'<b>E</b>';if(heldBox)return(touch?'':'<b>F</b>')+'Put down';if(!t)return'';
-if(t.kind==='box'){const T0=t.T,w=`${T0.name}, ${fmt(T0.kg)} kg`,need=T0.tool>G.S.lv.tool;if(!t.opened)return(need?`${w}<br>Needs a bigger crowbar`:K0+'Open '+w.toLowerCase())+(T0.lift&&!touch?' &nbsp; <b>F</b>Lift':'');return t.list.length?(held.length>=val('carry')?'Your hands are full':K0+`Take junk (${t.list.length} left)`):t.cont?'Empty. For now.':T0.lift?K0+'Pick up empty crate':K0+'Knock it apart'}
+if(t.kind==='box'){const T0=t.T,w=`${T0.name}, ${fmt(T0.kg)} kg`,need=T0.tool>G.S.lv.tool;if(!t.opened)return(need?`${w}<br>Needs a bigger crowbar`:K0+'Open '+w.toLowerCase())+(T0.lift&&!touch?' &nbsp; <b>F</b>Lift':'');return t.list.length?(held.length>=val('carry')?'Your hands are full':K0+`Take junk (${fmt(t.list.length)} left)`):t.cont?'Empty. For now.':T0.lift?K0+'Pick up empty crate':K0+'Knock it apart'}
  if(t.kind==='item')return held.length>=val('carry')?'Your hands are full':K0+t.t.name;
  if(t.kind==='flush')return flush.t>0?'Flushing…':K0+(pitN?`Open sluice (+${usd(pitU*val('value'))})`:'Open sluice');
  if(t.kind==='shop'){const u=UP[t.i],c=u.cost[G.S.lv[u.key]];return c==null?'Fully upgraded':G.S.cash<c?`${usd(c-G.S.cash)} short`:K0+`Buy for ${usd(c)}`}
@@ -116,7 +138,7 @@ function use(dt){
   if(t.kind==='box'){
    if(!t.opened){if(t.T.tool>G.S.lv.tool){if(!useDone){useDone=true;creak(3);tone(170,130,.2,.2,'square');log(`Your crowbar is too small for this one`)}}
     else{if(!t.cont){K.promote(t);if(!t.op)K.prise(t)}t.prog=Math.min(1,t.prog+dt/(t.T.hold*(1-.08*(G.S.lv.tool-t.T.tool))));p=t.prog;t.shake=1;prying=t;const s=Math.floor(p*4);if(s!==t.stage){t.stage=s;creak(t.ti);me.dip-=.012}if(t.prog>=1){openBox(t);useT=.45;useDone=false;prying=null}}}
-   else if((useT-=dt)<=0){if(t.list.length){if(held.length<val('carry')){const i=t.list.length-1,from=boxItem(t,i).clone(),it=t.list[i];Q2.copy(t.g.quaternion).multiply(t.slot[i].q);grab(it,from,Q2,boxScale(t,it));t.list.pop();t.slot.pop();t.hop=1;SND[it.snd](.45);useT=held.length<3?.2:.1;if(!t.list.length){useDone=true;if(t.cont)K.contFill(t)}}}else if(!useDone&&!t.cont){if(t.T.lift){grabBox(t);useDone=true}else{t.prog2=(t.prog2||0)+dt/.7;p=t.prog2;t.shake=1;prying=t;if(p>=1){useDone=true;prying=null;K.smash(t);target=null;SND.woodfall(3);SND.woodfall(2);cardSnd(1.5);me.shake=.06;const o=t.g.position;burst(o.x,o.y,o.z,40,'#b08d5a',2.2,1.1,4)}}}}}
+   else if((useT-=dt)<=0){if(t.list.length){if(held.length<val('carry')){const i=t.list.length-1,k=boxItem(t,i),it=t.list[i];Q2.copy(Q);grab(it,V.clone(),Q2,k);t.list.pop();t.stale=true;t.hop=1;SND[it.snd](.45);useT=held.length<3?.2:.1;if(!t.list.length){useDone=true;if(t.cont)K.contFill(t)}}}else if(!useDone&&!t.cont){if(t.T.lift){grabBox(t);useDone=true}else{t.prog2=(t.prog2||0)+dt/.7;p=t.prog2;t.shake=1;prying=t;if(p>=1){useDone=true;prying=null;K.smash(t);target=null;SND.woodfall(3);SND.woodfall(2);cardSnd(1.5);me.shake=.06;const o=t.g.position;burst(o.x,o.y,o.z,40,'#b08d5a',2.2,1.1,4)}}}}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&held.length<val('carry')){const q=t.b.translation(),r=t.b.rotation();grab(t.t,V.set(q.x,q.y,q.z),Q.set(r.x,r.y,r.z,r.w));SND[t.t.snd](.4);killItem(t);target=null;useT=.14}}
   else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0)doFlush()}else if(t.kind==='shop')buy(t.i)}
  }else{if(t?.kind==='box'&&!t.opened&&t.prog>0)t.prog=Math.max(0,t.prog-dt*.6);if(t?.prog2)t.prog2=0;if(!inp.use){useDone=false;useT=0}}
@@ -140,7 +162,7 @@ function step(dt){ // 60 Hz
  movePlayer(dt);
  if(heldBox){const b=heldBox,p=b.b.translation(),sz=b.T.s,hw=Math.max(sz[0],sz[2])*.5;let d=.62+hw*1.2;cam.getWorldDirection(fwd);{const l=Math.hypot(fwd.x,fwd.z)||1;Object.assign(ray.origin,{x:me.x,y:me.y+1,z:me.z});Object.assign(ray.dir,{x:fwd.x/l,y:0,z:fwd.z/l});const h=world.castRay(ray,d+hw,true,undefined,0x00010001,mCol,b.b);if(h&&ents.get(h.collider.handle)?.kind!=='item')d=Math.max(.3,Math.min(d,h.timeOfImpact-hw))}const tx=me.x+fwd.x*d,ty=Math.max(sz[1]/2+.05,me.y+.98+fwd.y*.9),tz=me.z+fwd.z*d;b.b.setLinvel({x:clamp((tx-p.x)*12,-11,11),y:clamp((ty-p.y)*12,-11,11),z:clamp((tz-p.z)*12,-11,11)},true)}
  world.step();
- for(const b of[...boxes]){if(b.cont||b.fix)continue;const p=b.b.translation(),v=b.b.linvel(),hw=b.T.s[0]/2,emp=b.opened&&!b.list.length;
+ for(const b of[...boxes]){if(b.cont&&b.spill>0&&(b.spT+=dt)>.05){b.spT=0;b.spill--;avalanche(b)}if(b.cont||b.fix)continue;const p=b.b.translation(),v=b.b.linvel(),hw=b.T.s[0]/2,emp=b.opened&&!b.list.length;
   if(b!==heldBox){const dv=v.y-(b.vyp||0);if(dv>1.6){cardSnd(clamp(dv/5,.2,1.6)*(1+b.ti*.3));if(b.ti>1){tone(60,34,.35,clamp(dv/9,.1,.7));me.shake=Math.max(me.shake,clamp(dv*.02*b.ti,0,.14)*clamp(6/Math.hypot(p.x-me.x,p.z-me.z),0,1))}if(dv>3)burst(p.x,p.y-b.T.s[1]/2+.05,p.z,10+b.ti*8,'#6a5d48',1.4,.7,1)}b.vyp=v.y;
    if(b.falling&&v.y<-1.5&&Math.abs(p.x-me.x)<hw+.25&&Math.abs(p.z-me.z)<b.T.s[2]/2+.25&&p.y-b.T.s[1]/2<me.y+1.8&&p.y>me.y+.6){b.falling=false;const a=Math.atan2(me.x-p.x,me.z-p.z);me.vx=Math.sin(a)*7;me.vz=Math.cos(a)*7;me.shake=.3;me.dv-=3;SND.thud(1);if(gateSay<=0){say(pick(LINES.crush));gateSay=12}}
    if(v.x*v.x+v.y*v.y+v.z*v.z<.012){if(++b.idle>40&&(!b.opened||b.ti>1)){K.settle(b);continue}}else b.idle=0}
@@ -178,7 +200,7 @@ function drawBoxes(dt){for(const b of boxes){
   else if(!b.fix){const p=b.b.translation(),q=b.b.rotation();b.g.position.set(p.x,p.y,p.z);b.g.quaternion.set(q.x,q.y,q.z,q.w)}
   if(!b.cont&&b.op&&!b.opened)K.lever(b,b.prog);
   if(b.body){if(b.shake>0){b.shake=Math.max(0,b.shake-dt*8);const s=b.shake/(1+b.ti);b.body.position.x=Math.sin(time*61)*.004*s;b.body.rotation.z=Math.sin(time*47)*.006*s}}
-  if(b.opened&&b.list){b.popT+=b.cont?0:dt;b.hop=Math.max(0,b.hop-dt*5);const n=b.list.length,d2=b.cont?0:b.g.position.distanceToSquared(cam.position),far=d2>36;if(d2>1600)continue;for(let i=0;i<n;i++){const t=b.list[i],s=b.slot[i],k=boxScale(b,t);boxItem(b,i);if(i>n-6)V.y+=Math.sin(b.hop*Math.PI)*.015*(i%2?1:-.6);Q.copy(b.g.quaternion).multiply(s.q);MX.compose(V,Q,SV.set(k,k,k));putItem(t,MX,far)}}
+  if(b.opened&&b.list){b.popT+=b.cont?0:dt;b.hop=Math.max(0,b.hop-dt*5);const n=b.list.length,d2=b.g.position.distanceToSquared(cam.position);if(!n||d2>1600)continue;if(b.stale)cull(b);if(!faces(b))continue;for(const i of b.see){const k=boxItem(b,i);if(!b.cont&&i>n-6)V.y+=Math.sin(b.hop*Math.PI)*.015*(i%2?1:-.6);MX.compose(V,Q,SV.set(k,k,k));putItem(b.list[i],MX,V.distanceToSquared(cam.position)>(b.cont?5:16))}}
   // an opened crate nobody finished does not stay for ever
   }
  for(const c of[...crush]){c.t+=dt;const k=ss(0,.22,c.t),[w,h,d]=c.b.T.s,fit=Math.min(1,1.95/w,1.5/d);c.b.g.quaternion.slerpQuaternions(c.q0,Q.identity(),k);const ramY=W.ram.position.y-.05,top=clamp(ramY-.9,.05,h*fit),sy=top/h;c.b.g.scale.set(fit*(1+(1-sy/fit)*.10),Math.min(c.b.g.scale.y,sy),fit*(1+(1-sy/fit)*.10));V.set(BX,.9+h*c.b.g.scale.y/2,BZ);c.b.g.position.lerpVectors(c.p0,V,k);if(c.t>1.5){K.free(c.b);crush.splice(crush.indexOf(c),1)}}}
@@ -218,7 +240,7 @@ function draw(dt){
  // the cameras follow whoever is working
  for(const c of W.camsM){V.copy(cam.position).sub(c.position);const ty=Math.atan2(V.x,V.z),tp=clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),-.2,1.1);let d=((ty-c.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;c.rotation.y+=clamp(d,-1,1)*Math.min(1,dt*1.1);c.rotation.x+=(tp-c.rotation.x)*Math.min(1,dt*1.1)}
  lamps(dt);K.redraw();
- {let n=null,bd=100;for(const c of W.conts)if(c.e.opened){const d=(c.x-cam.position.x)**2+(c.z-cam.position.z)**2;if(d<bd){bd=d;n=c}}if(n&&W.contL.at!==n){W.contL.at=n;const[a,b]=n.W3(-1.6,0);W.contL.position.set(a,2.2,b);W.contL.intensity=0}W.contL.intensity+=((n?6:0)-W.contL.intensity)*(1-Math.exp(-dt*4))}
+ {let n=null,bd=100;for(const c of W.conts)if(c.e.opened){const d=(c.x-cam.position.x)**2+(c.z-cam.position.z)**2;if(d<bd){bd=d;n=c}}if(n&&W.contL.at!==n){W.contL.at=n;W.contL.intensity=0}if(n){const[a,b]=n.W3(n.e.list?.length?clamp((n.e.front??-2.9)-1.1,-3.9,1.2):-1.6,0);W.contL.position.set(a,2.25,b)}W.contL.intensity+=((n?7:0)-W.contL.intensity)*(1-Math.exp(-dt*4))}
  gateT=Math.max(0,gateT-dt);gateSay-=dt;fullSay-=dt;const al=gateT>0;W.siren.intensity=al?70*(.5+.5*Math.sin(time*22)):0;W.beacon.material.emissiveIntensity=al?6*(.5+.5*Math.sin(time*22)):.1;W.curtain.material.uniforms.c.value.set(al?0xff3010:0x57b8ff);W.curtain.material.uniforms.o.value=al?.45:.055;W.curtDots.color.setRGB(...(al?[4,.3,.1]:[.5,1.6,3.2]));
  redT=Math.max(0,redT-dt);const full=pitN>=val('depth')||redT>0;
  {const pr=flush.t>3.5?.034:0;W.btn.material.emissiveIntensity=full?1.4+Math.sin(time*9)*1.2:.30;W.btn.position.set(W.btnPos.x+Math.sin(W.btnTilt)*pr,W.btnPos.y-Math.cos(W.btnTilt)*pr,W.btnPos.z)}
@@ -261,5 +283,5 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
-window.kvota={THREE,W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,LAMPS,U,openBox,fillBox,grabBox,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,crush,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={THREE,W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,LAMPS,U,openBox,fillBox,cull,grabBox,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,crush,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);
