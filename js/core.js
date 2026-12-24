@@ -70,7 +70,7 @@ export let geo,bake=null;const geoT=[];
  const jobs=LEVEL.map(async f=>{T[f.split('.')[0]]=await image(f,f.includes('_c'))});
  j.tex.forEach((_,i)=>{geoT[i]={};for(const k of['col','nor','arm'])jobs.push(image(`p${i}_${k}.webp`,k==='col',false).then(t=>{geoT[i][k]=t}))});
  for(const k of['col','nor','arm'])jobs.push(image(`items_${k}.webp`,k==='col',false).then(t=>{T['items_'+k]=t}));
- jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));
+ jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));jobs.push(fetch('assets/bales.json').then(r=>r.json()).then(b=>{geo.bales=b}));
  jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
  await Promise.all(jobs)}
 // quantised mesh -> BufferGeometry
