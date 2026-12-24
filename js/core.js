@@ -5,19 +5,19 @@ export {THREE};
 /* ============ SETTINGS: tune the game here ============ */
 export const QUOTA=1e9;
 /* Crates. s: outer size, hold: seconds to pry open, tool: crowbar level needed, n: pieces inside,
-   mix: what a piece is worth in items and how likely (10, 100 and 1000 are pressed bales), lift: walking speed while carrying (0: too heavy), pay: what the press gives for the empty crate */
+   mix: what a piece is worth in items and how likely (10, 100 and 1000 are pressed bales), size: share of tiny, medium and large junk among the loose pieces, lift: walking speed while carrying (0: too heavy), pay: what the press gives for the empty crate */
 export const TYPES=[
- {name:'Small crate',   s:[.62,.46,.46],kg:19,  hold:.7, tool:0,n:[4,7],  mix:[[1,1]],              lift:.85,pay:3},
- {name:'Crate',         s:[.98,.80,.76],kg:85,  hold:1.4,tool:0,n:[12,18],mix:[[1,.8],[10,.2]],     lift:.55,pay:8},
- {name:'Heavy crate',   s:[1.5,1.3,1.2],kg:640, hold:2.4,tool:1,n:[24,34],mix:[[1,.1],[10,.6],[100,.3]],lift:0},
- {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:3.6,tool:2,n:[44,58],mix:[[10,.1],[100,.86],[1000,.04]],lift:0},
- {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:5.5,tool:3,n:[40,56],mix:[[1000,1]],          lift:0}];
+ {name:'Small crate',   s:[.62,.46,.46],kg:19,  hold:.7, tool:0,n:[4,7],  mix:[[1,1]],size:[1,0,0],  lift:.85,pay:3},
+ {name:'Crate',         s:[.98,.80,.76],kg:85,  hold:1.4,tool:1,n:[12,18],mix:[[1,.8],[10,.2]],size:[.3,.7,0],     lift:.55,pay:8},
+ {name:'Heavy crate',   s:[1.5,1.3,1.2],kg:640, hold:2.4,tool:2,n:[24,34],mix:[[1,.25],[10,.45],[100,.3]],size:[0,.35,.65],lift:0},
+ {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:3.6,tool:3,n:[44,58],mix:[[1,.12],[10,.06],[100,.78],[1000,.04]],size:[0,0,1],lift:0},
+ {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:5.5,tool:4,n:[40,56],mix:[[1000,1]],          lift:0}];
 export const RESTOCK=50; // seconds before missing stock is back (only where nobody is looking)
 export const UP=[
  {key:'carry',name:'BIGGER APRON', unit:'pieces per trip',  v:[4,8,14,24,40],    cost:[20,200,4000,60000]},
  {key:'depth',name:'DEEPER SLUICE',unit:'pieces fit inside',v:[40,90,170,300,480],cost:[60,900,15000,200000]},
  {key:'value',name:'BETTER WAGE',  unit:'$ per item',       v:[1,2,4,8,15],      cost:[50,1200,20000,300000],usd:1},
- {key:'tool', name:'BIGGER CROWBAR',unit:'can be opened',   v:['CRATES','HEAVY','COLOSSAL','CONTAINERS'],cost:[150,5000,80000]}];
+ {key:'tool', name:'BIGGER CROWBAR',unit:'can be opened',   v:['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],cost:[40,500,8000,100000]}];
 export const DEPTHS=[1.1,1.6,2.3,3.2,4.4];
 export const LINES={ // recorded voice lines go here later
  start:'Welcome to your first day. The quota is one billion items. Please keep your questions to yourself.',
@@ -33,9 +33,9 @@ export const LINES={ // recorded voice lines go here later
 
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:{carry:0,depth:0,value:0,tool:0},said:{}});
+export const fresh=()=>({count:0,cash:0,lv:{carry:0,depth:0,value:0,tool:0},said:{},v:2});
 export const G={S:fresh()};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};G.S=o}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v){o.v=2;o.lv.tool=Math.min(4,o.lv.tool+1)}G.S=o}}catch{}
 export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];
 
