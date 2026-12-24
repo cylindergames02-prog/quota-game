@@ -33,12 +33,13 @@ const sheet=cv(CELL*4,CELL*4,g=>{const cell=(i,f)=>{g.save();g.translate(i%4*CEL
 const stenT=tex(sheet);stenT.minFilter=THREE.LinearMipmapLinearFilter;
 
 /* ============ MATERIAL ============
- vColor of an instance: r age (0 fresh pine, 1 old and grey), g brightness, b stencil number / 16. attribute uf: position on the face and which face it is */
+ vColor of an instance: r age (0 fresh pine, 1 old and grey; + 2 for every 1/200 that has burned away), g brightness, b stencil number / 16. attribute uf: position on the face and which face it is */
 const crateMat=lo=>lit(new THREE.MeshStandardMaterial({roughness:1,metalness:0}),{alb:[.27,.18,.10],uniforms:{tA:lo?impA:{value:T.plank_c},nA:lo?impN:{value:T.plank_n},stT:{value:stenT}},
- frag:{pars:'\nuniform sampler2D tA,nA,stT;varying vec3 vF,vO;float sR,sM;vec3 sN;',vpars:'\nattribute vec3 uf;varying vec3 vF,vO;',vert:'vF=uf;vO=position;',color:'',
- map:`{vec2 gx=dFdx(vF.xy)/4.,gy=dFdy(vF.xy)/4.;vec4 a=texture2D(tA,vUv),b=texture2D(nA,vUv);float ag=vColor.r,ce=floor(vColor.g<0.?0.:vColor.b*16.+.5);vec3 q3=vO+vColor.rgb*vec3(37.,91.,53.);
+ frag:{pars:'\nuniform sampler2D tA,nA,stT;varying vec3 vF,vO;float sR,sM,c0=0.;vec3 sN;',vpars:'\nattribute vec3 uf;varying vec3 vF,vO;',vert:'vF=uf;vO=position;',color:'',
+ map:`{vec2 gx=dFdx(vF.xy)/4.,gy=dFdy(vF.xy)/4.;vec4 a=texture2D(tA,vUv),b=texture2D(nA,vUv);float ag=vColor.r,gone=floor(ag*.5+.001)/200.,ce=floor(vColor.g<0.?0.:vColor.b*16.+.5);vec3 q3=vO+vColor.rgb*vec3(37.,91.,53.);
+  ag=clamp(ag-gone*400.-(gone>0.?.4:0.),0.,1.);if(gone>0.){float e=fb3(q3*5.)*.62+vn3(q3*46.)*.16+.22*clamp(vO.y*.35+.5,0.,1.)-gone*1.06;if(e<0.)discard;totalEmissiveRadiance+=vec3(9.,2.6,.45)*smoothstep(.055,.0,e)+vec3(1.2,.22,.02)*smoothstep(.16,.03,e);c0=smoothstep(.2,.02,e);}
   float lu=dot(a.rgb,vec3(.3,.59,.11));vec3 c=mix(mix(vec3(lu),a.rgb,.80)*vec3(1.05,.96,.82),mix(vec3(lu),a.rgb,.45)*vec3(.72,.63,.54),ag)*vColor.g;
-  float n=fb3(q3*2.1),m=fb3(q3*7.3);c*=.70+.6*n;c*=1.-.35*smoothstep(.56,.74,fb3(q3*vec3(3.1,1.2,3.1)+9.));
+  c=mix(c,vec3(.02,.016,.013),c0);float n=fb3(q3*2.1),m=fb3(q3*7.3);c*=.70+.6*n;c*=1.-.35*smoothstep(.56,.74,fb3(q3*vec3(3.1,1.2,3.1)+9.));
   ${lo?'sN=normalize(b.rgb*2.-1.);sR=.82;':'sN=normalize(nrm(b)*vec3(1.25,1.25,1.));sR=b.b;'}sM=0.;
   if(vF.z>.5&&vF.z<2.5){float cl=vF.z<1.5?ce:10.+mod(ce*5.+3.,6.);vec2 q=vF.xy;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec2 k=vec2(mod(cl,4.),3.-floor(cl/4.));vec4 s=textureGrad(stT,(k+q)/4.,gx,gy);float w=mix(smoothstep(.70,.46,m+(.5-lu)*.35),1.,step(.55,dot(s.rgb,vec3(.33))));c=mix(c,s.rgb,s.a*w*(1.-.25*ag));}}
   if(vF.z>3.5){c=vec3(.10,.085,.07);sR=.5;sM=.6;}
@@ -86,14 +87,14 @@ export const matHi=crateMat(false),matLo=crateMat(true);
 
 /* ============ BOOKKEEPING: where things stand ============ */
 const CS=1.5,cells=new Map(),key=(i,j)=>i*512+j,span=(c,f)=>{for(let i=Math.floor((c.x0-HM.x)/CS);i<=Math.floor((c.x1-HM.x)/CS);i++)for(let j=Math.floor((c.z0-HM.z)/CS);j<=Math.floor((c.z1-HM.z)/CS);j++)f(key(i,j))};
-const enter=c=>{const[w,h,d]=c.T.s,a=Math.abs(Math.cos(c.ry)),b=Math.abs(Math.sin(c.ry)),e=Math.min(a,b)<.09?0:1,W=e?w*a+d*b:a>b?w:d,D=e?w*b+d*a:a>b?d:w;c.x0=c.x-W/2;c.x1=c.x+W/2;c.z0=c.z-D/2;c.z1=c.z+D/2;c.y0=c.y-h/2;c.y1=c.y+h/2;span(c,k=>{if(!cells.has(k))cells.set(k,new Set());cells.get(k).add(c)});c.fix=true;stamp(c)};
+const enter=c=>{let[w,h,d]=c.T.s;if(c.tip){const m=m4.makeRotationFromQuaternion(c.tip).elements,s=[w,h,d],q=i=>Math.abs(m[i])*s[0]+Math.abs(m[i+4])*s[1]+Math.abs(m[i+8])*s[2];w=q(0);h=q(1);d=q(2)}const a=c.tip?1:Math.abs(Math.cos(c.ry)),b=c.tip?0:Math.abs(Math.sin(c.ry)),e=Math.min(a,b)<.09?0:1,W=e?w*a+d*b:a>b?w:d,D=e?w*b+d*a:a>b?d:w;c.x0=c.x-W/2;c.x1=c.x+W/2;c.z0=c.z-D/2;c.z1=c.z+D/2;c.y0=c.y-h/2;c.y1=c.y+h/2;span(c,k=>{if(!cells.has(k))cells.set(k,new Set());cells.get(k).add(c)});c.fix=true;stamp(c)};
 const leave=c=>{if(!c.fix)return;span(c,k=>cells.get(k)?.delete(c));c.fix=false;stamp(c)};
 export const around=(x0,x1,z0,z1,f)=>{const seen=new Set();for(let i=Math.floor((x0-HM.x)/CS);i<=Math.floor((x1-HM.x)/CS);i++)for(let j=Math.floor((z0-HM.z)/CS);j<=Math.floor((z1-HM.z)/CS);j++){const s=cells.get(key(i,j));if(s)for(const c of s)if(!seen.has(c)&&c.x1>x0&&c.x0<x1&&c.z1>z0&&c.z0<z1){seen.add(c);f(c)}}};
 // height map for the lamp shadows
 let hDirty=false;const base=new Float32Array(HM.w*HM.h);
 const cellsOf=(x0,x1,z0,z1)=>[Math.max(0,Math.round((x0-HM.x)/HM.s)),Math.min(HM.w,Math.round((x1-HM.x)/HM.s)),Math.max(0,Math.round((z0-HM.z)/HM.s)),Math.min(HM.h,Math.round((z1-HM.z)/HM.s))];
 const fill=(i0,i1,j0,j1,y)=>{for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const k=j*HM.w+i;if(y>hv[k]){hv[k]=y;hgtData[k]=HF(y)}}},hv=new Float32Array(HM.w*HM.h);
-const stamp=c=>{const r=cellsOf(c.x0,c.x1,c.z0,c.z1);if(c.fix)fill(...r,c.opened&&c.op==='top'?c.y0+.2:c.y1);else{for(let j=r[2];j<r[3];j++)for(let i=r[0];i<r[1];i++){const k=j*HM.w+i;hv[k]=base[k];hgtData[k]=HF(base[k])}around(c.x0,c.x1,c.z0,c.z1,o=>{if(!o.fix)return;const q=cellsOf(o.x0,o.x1,o.z0,o.z1);fill(Math.max(r[0],q[0]),Math.min(r[1],q[1]),Math.max(r[2],q[2]),Math.min(r[3],q[3]),o.opened&&o.op==='top'?o.y0+.2:o.y1)})}hDirty=true};
+const stamp=c=>{const r=cellsOf(c.x0,c.x1,c.z0,c.z1);if(c.fix)fill(...r,c.opened&&(c.op==='top'||c.tip)?c.y0+.2:c.y1);else{for(let j=r[2];j<r[3];j++)for(let i=r[0];i<r[1];i++){const k=j*HM.w+i;hv[k]=base[k];hgtData[k]=HF(base[k])}around(c.x0,c.x1,c.z0,c.z1,o=>{if(!o.fix)return;const q=cellsOf(o.x0,o.x1,o.z0,o.z1);fill(Math.max(r[0],q[0]),Math.min(r[1],q[1]),Math.max(r[2],q[2]),Math.min(r[3],q[3]),o.opened&&(o.op==='top'||o.tip)?o.y0+.2:o.y1)})}hDirty=true};
 /** after the lid is gone light falls into the crate */
 export const restamp=c=>{if(c.fix){c.fix=false;stamp(c);c.fix=true;stamp(c)}};
 for(const o of obst)if(o[1]<=.1&&o[2]<1&&o[3]<HM.top&&o[1]-o[0]<8){const r=cellsOf(o[0],o[1],o[4],o[5]);for(let j=r[2];j<r[3];j++)for(let i=r[0];i<r[1];i++){const k=j*HM.w+i;base[k]=Math.max(base[k],o[3])}}
@@ -104,20 +105,36 @@ hv.set(base);for(let i=0;i<hv.length;i++)hgtData[i]=HF(hv[i]);
 export const crates=new Set(),boxes=new Set(),cols=[];let lodDirty=true;
 const eu=new THREE.Euler(),qa=new THREE.Quaternion(),va=new THREE.Vector3(),one1=new THREE.Vector3(1,1,1),m4=new THREE.Matrix4();
 const place=c=>{c.m??=new Float32Array(16);m4.compose(va.set(c.x,c.y,c.z),qa.setFromEuler(eu.set(0,c.ry,0)),one1).toArray(c.m)};
-const newCrate=(s,col)=>({kind:'box',ti:s.ti,T:TYPES[s.ti],v:s.v,x:s.x,y:s.y,z:s.z,ry:s.ry,tone:s.tone,col,still:true,opened:false,prog:0,g:null,b:null});
+const newCrate=(s,col)=>({kind:'box',tip:null,inside:null,ti:s.ti,T:TYPES[s.ti],v:s.v,x:s.x,y:s.y,z:s.z,ry:s.ry,tone:s.tone,col,still:true,opened:false,prog:0,g:null,b:null});
 /** at rest and untouched: only an entry in the bulk drawing and a fixed collider */
 const rest=c=>{c.still=true;c.g=c.b=null;place(c);enter(c);const[w,h,d]=c.T.s;c.c=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setTranslation(c.x,c.y,c.z).setRotation(qa.setFromEuler(eu.set(0,c.ry,0))).setFriction(.8));ents.set(c.c.handle,c);crates.add(c);lodDirty=true;return c};
 export const single=(g,m,tone)=>{const o=new THREE.InstancedMesh(g,m,1);o.setMatrixAt(0,m4.identity());o.setColorAt(0,new THREE.Color(...tone));o.castShadow=o.receiveShadow=true;return o};
-/** touched: gets its own model and a body (still fixed until it is lifted or loses its support) */
-export const promote=c=>{if(!c.still||c.cont)return c;c.still=false;crates.delete(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);lodDirty=true;const[w,h,d]=c.T.s,md=models[c.ti][c.v],g=new THREE.Group();c.body=single(md.hi,matHi,c.tone);g.add(c.body);g.position.set(c.x,c.y,c.z);g.rotation.y=c.ry;scene.add(g);c.g=g;
- c.b=world.createRigidBody(R.RigidBodyDesc.fixed().setTranslation(c.x,c.y,c.z).setRotation(qa.setFromEuler(eu.set(0,c.ry,0))).enabledRotations(false,c.ti<2,false).setAngularDamping(2.5).setLinearDamping(.25));c.c=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(40).setFriction(.6),c.b);ents.set(c.c.handle,c);c.md=md;c.shake=c.hop=c.popT=0;c.idle=0;boxes.add(c);return c};
+/** its own model and a body made of one block, or of boards once it has been opened (hollow) */
+const embody=(c,q,dyn)=>{const[w,h,d]=c.T.s,md=c.md=models[c.ti][c.v],g=c.g=new THREE.Group();c.still=false;c.body=single(md.hi,matHi,c.tone);g.add(c.body);g.position.set(c.x,c.y,c.z);g.quaternion.copy(q);scene.add(g);
+ c.b=world.createRigidBody((dyn?R.RigidBodyDesc.dynamic().setSleeping(true):R.RigidBodyDesc.fixed()).setTranslation(c.x,c.y,c.z).setRotation(q).enabledRotations(false,c.ti<2,false).setAngularDamping(2.5).setLinearDamping(.25));c.c=world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,d/2).setDensity(45).setFriction(.6),c.b);ents.set(c.c.handle,c);c.cs=[c.c];c.shake=c.hop=c.popT=0;c.idle=0;c.n=0;boxes.add(c);return c};
+/** touched: no longer part of the bulk (still fixed until it is lifted or loses its support) */
+export const promote=c=>{if(!c.still||c.cont)return c;crates.delete(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);lodDirty=true;return embody(c,qa.setFromEuler(eu.set(0,c.ry,0)).clone(),false)};
+/** a crate that was packed inside another one */
+export const born=(ti,x,y,z,q,inside)=>{const old=Math.random();const c=newCrate({ti,v:Math.random()<.55?0:1,x,y,z,ry:0,tone:[old,rnd(.8,1.12)*(1-old*.1),(rnd(0,10)|0)/16]},null);c.inside=inside;return embody(c,q,true)};
+const uncol=c=>{if(c.hand){ents.delete(c.hand.handle);c.hand=null}for(const o of c.cs||[c.c]){ents.delete(o.handle);if(!c.b)world.removeCollider(o,false)}};
+/** the solid block becomes six walls, so that the junk inside is real and can fall out */
+export const hollow=c=>{if(c.ws)return;const[w,h,d]=c.T.s,[iw,,id]=c.md.in,b0=c.md.y0,t1=h/2-.04,W={},add=(k,x,y,z,a,b,e)=>{const o=W[k]=world.createCollider(R.ColliderDesc.cuboid(a/2,b/2,e/2).setTranslation(x,y,z).setDensity(150).setFriction(.55),c.b);ents.set(o.handle,c)};uncol(c);world.removeCollider(c.c,false);
+ const tx=(w-iw)/2,tz=(d-id)/2;add('bottom',0,(b0-h/2)/2,0,w,b0+h/2,d);add('top',0,(t1+h/2)/2,0,w,h/2-t1,d);const H=t1-b0,yc=(t1+b0)/2;for(const q of[-1,1]){add(q>0?'right':'left',q*(w-tx)/2,yc,0,tx,H,d);add(q>0?'front':'back',0,yc,q*(d-tz)/2,iw,H,tz)}c.ws=W;c.wd=Object.fromEntries(Object.entries(W).map(([k,o])=>[k,[o.translationWrtParent(),o.halfExtents()]]));c.cs=Object.values(W);c.c=W.bottom};
+/** while a crate is being swung about its walls are thicker (outwards), so that nothing slips through them */
+const TH=.14,wide=(k,[t,h],on)=>{const o=OUT[k],e=on?TH:0,cover=on?TH:0,a=['x','y','z'].map((q,i)=>h[q]+(o[i]?e/2:cover)),b=['x','y','z'].map((q,i)=>t[q]+o[i]*e/2);return[b,a]};
+export const thick=(c,on)=>{for(const k in c.ws){const[t,h]=wide(k,c.wd[k],on);c.ws[k].setHalfExtents({x:h[0],y:h[1],z:h[2]});c.ws[k].setTranslationWrtParent({x:t[0],y:t[1],z:t[2]})}};
+/** a crate that was opened at the side is carried leaning back, with an arm in front of the opening */
+export const cover=(c,on)=>{if(on&&!c.hand){const[t,h]=wide(c.op,c.wd[c.op],true);OUT[c.op].forEach((v,i)=>t[i]+=v*.05);c.hand=world.createCollider(R.ColliderDesc.cuboid(...h).setTranslation(...t).setDensity(0),c.b);ents.set(c.hand.handle,c)}else if(!on&&c.hand){ents.delete(c.hand.handle);world.removeCollider(c.hand,true);c.hand=null}};
+const unwall=(c,k)=>{const o=c.ws?.[k];if(!o)return;ents.delete(o.handle);world.removeCollider(o,true);delete c.ws[k];c.cs=Object.values(c.ws)};
 /** let go of the ground: crates standing on it lose their support */
 export const loosen=(c,push)=>{if(c.cont)return;promote(c);const was=c.fix,r=[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);if(c.col){c.col.t=0;c.col.gap=true;c.col=null}c.b.setBodyType(R.RigidBodyType.Dynamic,true);c.idle=0;if(push)c.b.setLinvel(push,true);if(was)unsettle(...r)};
+/** does it stand on the floor or on crates that are at rest? On loose junk it must stay a free body */
+export const stands=c=>{const p=c.b.translation(),[w,h,d]=c.T.s,y=p.y-(c.tip?0:h/2);if(c.tip){const m=m4.makeRotationFromQuaternion(qa.copy(c.b.rotation())).elements;return p.y-(Math.abs(m[1])*w+Math.abs(m[5])*h+Math.abs(m[9])*d)/2<.05}if(y<.05)return true;const r=eu.setFromQuaternion(qa.copy(c.b.rotation()),'YXZ').y,t=Math.abs(Math.sin(r))>.7,W=(t?d:w)/2,D=(t?w:d)/2;eu.order='XYZ';let a=0;around(p.x-W,p.x+W,p.z-D,p.z+D,o=>{if(o!==c&&!o.cont&&!o.opened&&Math.abs(o.y1-y)<.05)a+=Math.max(0,Math.min(o.x1,p.x+W)-Math.max(o.x0,p.x-W))*Math.max(0,Math.min(o.z1,p.z+D)-Math.max(o.z0,p.z-D))});return a>W*D*4*.42};
 export const unsettle=(x0,x1,z0,z1,y)=>{const up=[];around(x0,x1,z0,z1,o=>{if(!o.cont&&Math.abs(o.y0-y)<.06)up.push(o)});for(const o of up){let a=0;const A=(o.x1-o.x0)*(o.z1-o.z0);around(o.x0,o.x1,o.z0,o.z1,q=>{if(q!==o&&Math.abs(q.y1-o.y0)<.06)a+=Math.max(0,Math.min(q.x1,o.x1)-Math.max(q.x0,o.x0))*Math.max(0,Math.min(q.z1,o.z1)-Math.max(q.z0,o.z0))});if(a<A*.42){o.falling=true;loosen(o)}}};
-const readBack=c=>{const p=c.b.translation(),q=c.b.rotation();c.x=p.x;c.y=p.y;c.z=p.z;c.ry=eu.setFromQuaternion(qa.set(q.x,q.y,q.z,q.w),'YXZ').y;eu.order='XYZ'};
-export const settle=c=>{readBack(c);c.falling=false;if(!c.opened){dispose(c);world.removeRigidBody(c.b);ents.delete(c.c.handle);boxes.delete(c);rest(c)}else{c.b.setBodyType(R.RigidBodyType.Fixed,true);enter(c)}};
+const readBack=c=>{const p=c.b.translation(),q=c.b.rotation();c.x=p.x;c.y=p.y;c.z=p.z;c.ry=eu.setFromQuaternion(qa.set(q.x,q.y,q.z,q.w),'YXZ').y;c.tip=Math.abs(eu.x)+Math.abs(eu.z)>.03?qa.clone():null;eu.order='XYZ'};
+export const settle=c=>{readBack(c);c.falling=false;if(!c.opened&&!c.ws&&!c.tip){dispose(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);c.inside=null;rest(c)}else{c.b.setBodyType(R.RigidBodyType.Fixed,true);enter(c)}};
 const dispose=c=>{if(c.g&&!c.cont){scene.remove(c.g);c.g.traverse(o=>o.isInstancedMesh&&o.dispose())}};
-export const destroy=(c,keep)=>{if(c.cont)return;if(c.still){leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c);lodDirty=true}else{const r=c.fix&&[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);ents.delete(c.c.handle);world.removeRigidBody(c.b);boxes.delete(c);if(!keep)dispose(c);if(r)unsettle(...r)}if(c.col){c.col.t=0;c.col.gap=true;c.col=null}};
+export const destroy=(c,keep)=>{if(c.cont)return;if(c.still){leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c);lodDirty=true}else{const r=c.fix&&[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);if(!keep)dispose(c);if(r)unsettle(...r)}if(c.col){c.col.t=0;c.col.gap=true;c.col=null}};
 export const free=dispose;
 
 /* ============ OPENING: the lid or the side that faces you comes off ============ */
@@ -126,13 +143,20 @@ export const side=c=>{const[w,h]=c.T.s;va.copy(cam.position).sub(c.g.position);c
 export const prise=c=>{if(c.op)return;c.op=side(c);c.g.remove(c.body);c.body.dispose();c.body=single(c.md.shell(c.op),matHi,c.tone);c.pan=single(c.md.panel(c.op),matHi,c.tone);c.g.add(c.body,c.pan)};
 /** p 0..1 while levering: the board creeps outwards, corner by corner */
 export const lever=(c,p)=>{const o=OUT[c.op],k=p*4,s=Math.floor(k),f=k-s,e=(s+ss(.25,.8,f))/4,t=(s%2?1:-1)*.05*Math.sin(Math.min(1,f*1.4)*Math.PI)*(.4+p),L=e*(.02+.035*c.T.s[1]);c.pan.position.set(o[0]*L,o[1]*L,o[2]*L);if(o[1])c.pan.rotation.set(t*.3,0,t);else if(o[2])c.pan.rotation.set(o[2]*e*.05,0,t*.4);else c.pan.rotation.set(t*.4,0,-o[0]*e*.05)};
-export const pop=c=>{const o=OUT[c.op],P=c.pan;P.updateWorldMatrix(true,false);const g=c.md.panel(c.op);g.computeBoundingBox();const ct=g.boundingBox.getCenter(new THREE.Vector3()),hs=g.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.5),q=new THREE.Quaternion(),p=ct.clone().applyMatrix4(P.matrixWorld);P.getWorldQuaternion(q);c.g.remove(P);c.pan=null;
- const n=new THREE.Vector3(...o).applyQuaternion(c.g.quaternion),big=c.ti>1,b=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x+n.x*.06,p.y+n.y*.06,p.z+n.z*.06).setRotation(q).setLinvel(n.x*(big?.7:1.7)+(o[1]?rnd(-1.4,1.4):0),o[1]?2.6:.5,n.z*(big?.7:1.7)+(o[1]?rnd(-1.4,1.4):0)).setAngularDamping(.5));
- b.setAngvel(o[1]?{x:rnd(-3,3),y:rnd(-1,1),z:rnd(-3,3)}:{x:n.z*(big?1.0:2.2),y:rnd(-.4,.4),z:-n.x*(big?1.0:2.2)},true);world.createCollider(R.ColliderDesc.cuboid(hs.x,hs.y,hs.z).setDensity(16).setFriction(.7).setCollisionGroups(0x0002fffd),b);
- const w=new THREE.Group();P.position.copy(ct).negate();P.rotation.set(0,0,0);w.add(P);scene.add(w);panels.push({w,b,t:0,h:hs})};
-/** an emptied crate that is too big to carry is knocked apart */
-export const smash=c=>{const n=[...boxes].length;for(const pt in c.md.parts){if(pt===c.op||pt==='bottom')continue;const P=single(c.md.panel(pt),matHi,c.tone);c.pan=P;c.g.add(P);const k=c.op;c.op=pt;pop(c);c.op=k}destroy(c);return n};
-export const stepPanels=(dt,hidden)=>{for(let i=panels.length-1;i>=0;i--){const p=panels[i];p.t+=dt;const q=p.b.translation(),r=p.b.rotation();p.w.position.set(q.x,q.y,q.z);p.w.quaternion.set(r.x,r.y,r.z,r.w);const old=p.t>14||panels.length-i>14;let k=1;if(old||p.end){p.end=(p.end||0)+dt;k=1-ss(0,.7,p.end)}p.w.scale.setScalar(Math.max(k,.001));if(p.end>.7||q.y<-9){world.removeRigidBody(p.b);scene.remove(p.w);p.w.traverse(o=>o.isInstancedMesh&&o.dispose());panels.splice(i,1)}}};
+export const pop=c=>{unwall(c,c.op);const o=OUT[c.op],P=c.pan;P.updateWorldMatrix(true,false);const g=c.md.panel(c.op);g.computeBoundingBox();const ct=g.boundingBox.getCenter(new THREE.Vector3()),hs=g.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.5),q=new THREE.Quaternion(),p=ct.clone().applyMatrix4(P.matrixWorld);P.getWorldQuaternion(q);c.g.remove(P);c.pan=null;
+ // a lid flies off to one side, seen from where you stand
+ const n=new THREE.Vector3(...o).applyQuaternion(c.g.quaternion),big=c.ti>1,ca=Math.atan2(cam.position.x-c.g.position.x,cam.position.z-c.g.position.z)+(Math.random()<.5?1:-1)*rnd(.9,1.4),lx=Math.sin(ca),lz=Math.cos(ca),b=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x+n.x*.06,p.y+n.y*.06,p.z+n.z*.06).setRotation(q).setLinvel(...(o[1]?[lx*2.5,3.1,lz*2.5]:[n.x*(big?.7:1.7),.5,n.z*(big?.7:1.7)])).setAngularDamping(.5));
+ b.setAngvel(o[1]?{x:lz*4,y:rnd(-1,1),z:-lx*4}:{x:n.z*(big?1.0:2.2),y:rnd(-.4,.4),z:-n.x*(big?1.0:2.2)},true);world.createCollider(R.ColliderDesc.cuboid(hs.x,hs.y,hs.z).setDensity(16).setFriction(.7).setCollisionGroups(0x0002fff9),b);
+ const w=new THREE.Group();P.position.copy(ct).negate();P.rotation.set(0,0,0);w.add(P);scene.add(w);panels.push({w,b,t:0,h:hs,m:P,tone:c.tone,own:c})};
+/* ============ GONE: an emptied crate burns away in sparks, and its lid with it ============ */
+export const going=[];
+const burn=(m,tone,k)=>{const q=Math.floor(clamp(k,0,1)*200);m.setColorAt(0,col.setRGB(tone[0]+2*q+(q?.4:0),tone[1],tone[2]));m.instanceColor.needsUpdate=true;m.castShadow=k<.3};const col=new THREE.Color();
+export const vanish=c=>{const s=c.T.s;going.push({g:c.g,l:[c.body,...(c.pan?[c.pan]:[])],tone:c.tone,t:0,s,T:.75+c.ti*.18});for(const p of panels)if(p.own===c&&!p.end)p.end=.001;destroy(c,true)};
+const spot=new THREE.Vector3(),half=new THREE.Vector3();
+/** f(x,y,z,n): throw n sparks from here */
+const ember=(g,s,k,n,f)=>{for(let i=0;i<n;i++){half.set(rnd(-.5,.5)*s[0],rnd(-.5,.5)*s[1],rnd(-.5,.5)*s[2]);const a=Math.random()*3|0;half.setComponent(a,(Math.random()<.5?-.5:.5)*s[a]);spot.copy(half).applyQuaternion(g.quaternion).add(g.position);f(spot.x,spot.y,spot.z)}};
+export const stepGone=(dt,f)=>{for(let i=going.length-1;i>=0;i--){const o=going[i];o.t+=dt;const k=o.t/o.T;for(const m of o.l)burn(m,o.tone,k);if(k<.92)ember(o.g,o.s,k,Math.ceil(dt*60*(1.5+o.s[0]*o.s[1]*2.2)),f);if(k>=1){scene.remove(o.g);o.g.traverse(q=>q.isInstancedMesh&&q.dispose());going.splice(i,1)}}};
+export const stepPanels=(dt,f)=>{let loose=0;for(const p of panels)if(!p.end)loose++;for(let i=panels.length-1;i>=0;i--){const p=panels[i];p.t+=dt;const q=p.b.translation(),r=p.b.rotation();p.w.position.set(q.x,q.y,q.z);p.w.quaternion.set(r.x,r.y,r.z,r.w);if(!p.end&&(p.t>90||(loose>16&&i===0&&p.t>5)))p.end=.001;if(p.end){p.end+=dt;const k=p.end/.8;burn(p.m,p.tone,k);if(k<.9&&f)ember(p.w,[p.h.x*2,p.h.y*2,p.h.z*2],k,1,f)}if(p.end>.8||q.y<-9){world.removeRigidBody(p.b);scene.remove(p.w);p.w.traverse(o=>o.isInstancedMesh&&o.dispose());panels.splice(i,1)}}};
 
 /* ============ THE STOCK ITSELF ============ */
 const put=(col,ti,x,y,z,ry,bias)=>{const old=clamp(bias+sr(-.45,.45),0,1),s={ti,v:sr()<.55?0:1,x,y:y+TYPES[ti].s[1]/2,z,ry:ry+(sr()<.5?Math.PI:0),tone:[old,sr(.80,1.12)*(1-old*.10),(sr(0,10)|0)/16]};col.spec.push(s);return y+TYPES[ti].s[1]};
@@ -150,21 +174,22 @@ for(const s of[-1,1])block(-7.4,-.75,s*12.78,s*21.7,0,0,false);
 const stockCol=c=>{c.gap=false;c.t=0;for(const s of c.spec)rest(newCrate(s,c))};for(const c of cols)stockCol(c);
 // containers
 for(const k of conts){const e=k.e;Object.assign(e,{ti:4,T:TYPES[4],cont:k,still:false,opened:false,prog:0,shake:0,hop:0,popT:0,fix:true,x:k.x,y:1.27,z:k.z,x0:k.x-1.2,x1:k.x+1.2,z0:k.z-3,z1:k.z+3,y0:0,y1:2.55,a:0,v:0,t:0});e.g=new THREE.Group();e.g.applyMatrix4(k.M4);e.g.position.y=1.27;e.g.updateMatrixWorld();span(e,q=>{if(!cells.has(q))cells.set(q,new Set());cells.get(q).add(e)});k.open=[];boxes.add(e)}
-const off=o=>{o.o&&(o.o[2]=99);o.c.setEnabled(false)},on=(o,y)=>{o.o&&(o.o[2]=y);o.c.setEnabled(true)};
-for(const k of conts){k.shut.y=k.shut.o[2];k.fill.y=k.fill.o[2];k.leaf=[-1,1].map(q=>{const[a,b]=k.W3(-k.L/2-.5,q*(k.d/2-.02)),o=[a-(.06),a+.06,99,2.5,b-.5,b+.5];obst.push(o);return o})}
+const off=o=>{o.on=false;o.o&&(o.o[2]=99);o.c.setEnabled(false)},on=(o,y)=>{o.on=true;o.o&&(o.o[2]=y);o.c.setEnabled(true)};
+for(const k of conts){k.shut.y=k.shut.o[2];k.fill.y=k.fill.o[2];k.fill.on=true;k.leaf=[-1,1].map(q=>{const[a,b]=k.W3(-k.L/2-.5,q*(k.d/2-.02)),o=[a-(.06),a+.06,99,2.5,b-.5,b+.5];obst.push(o);return o})}
 export const openCont=e=>{off(e.cont.shut);e.opened=true;for(const o of e.cont.leaf)o[2]=0};
-/** the junk is a solid block for walking and aiming: it ends where the foremost piece is (lx, along the container) and is as high as the heap */
-export const contFront=(e,lx=-2.9,top=2.4)=>{const k=e.cont,b=2.88,m=(lx+b)/2,h=Math.max(.05,(b-lx)/2),z=k.z+k.q0*m,o=k.fill.o;k.fill.c.setHalfExtents({x:k.d/2-.12,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});if(o){o[3]=top;o[4]=z-h;o[5]=z+h}};
-export const contFill=e=>{const k=e.cont;if(!e.list.length)off(k.fill)};
-const shutCont=e=>{const k=e.cont;on(k.shut,k.shut.y);on(k.fill,k.fill.y);contFront(e);for(const o of k.leaf)o[2]=99;e.opened=false;e.list=e.P=e.ord=e.see=null;e.prog=0;e.a=e.v=0;e.t=0;e.popT=0;for(const d of k.doors)d.o.rotation.y=0};
+/** behind the junk that is loose comes a solid block; lx: where it starts, along the container. Nothing left: no block */
+export const contFront=(e,lx=-2.9)=>{const k=e.cont,b=2.88,o=k.fill.o,top=2.36;if(lx>b-.1){off(k.fill);return}const m=(lx+b)/2,h=(b-lx)/2,z=k.z+k.q0*m;if(!k.fill.on)on(k.fill,k.fill.y);k.fill.c.setHalfExtents({x:k.d/2-.05,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});o[3]=top;o[4]=z-h;o[5]=z+h};
+/** crates that can be seen in there but not touched yet */
+export const ghosts=new Set();export const ghost=(ti,x,y,z,q)=>{const s={ti,v:Math.random()<.55?0:1,x,y,z,tone:[Math.random(),rnd(.8,1.12),(rnd(0,10)|0)/16],m:new Float32Array(16)};m4.compose(va.set(x,y,z),q,one1).toArray(s.m);ghosts.add(s);lodDirty=true;return s};export const unghost=s=>{ghosts.delete(s);lodDirty=true};
+export const shut=e=>shutCont(e);const shutCont=e=>{e.empty=e.awake=e.moving=e.auto=false;e.todo=null;const k=e.cont;on(k.shut,k.shut.y);on(k.fill,k.fill.y);contFront(e);for(const s of e.ghosts||[])unghost(s);e.ghosts=null;e.sec=null;e.n=0;for(const o of k.leaf)o[2]=99;e.opened=false;e.list=e.P=e.ord=e.see=null;e.prog=0;e.a=e.v=0;e.t=0;e.popT=0;for(const d of k.doors)d.o.rotation.y=0};
 
 /* ============ RESTOCKING: only where nobody is looking ============ */
 const fr=new THREE.Frustum(),sp=new THREE.Sphere();let ri=0;
 export const unseen=(x,z,r=1.8)=>{if(Math.hypot(cam.position.x-x,cam.position.z-z)<9+r)return false;fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));return !fr.intersectsSphere(sp.set(va.set(x,1.8,z),r+1.2))};
-export const restock=(dt,items)=>{let done=0;for(const c of cols)if(c.gap)c.t+=dt;for(const k of conts)if(k.e.opened&&k.e.list&&!k.e.list.length)k.e.t+=dt;
+export const restock=(dt,items)=>{let done=0;for(const c of cols)if(c.gap)c.t+=dt;for(const k of conts)if(k.e.opened&&k.e.empty)k.e.t+=dt;
  for(let n=0;n<60;n++){const c=cols[ri++%cols.length];if(!c.gap||c.t<RESTOCK||!unseen(c.x,c.z))continue;const x0=c.x-c.w/2-.05,x1=c.x+c.w/2+.05,z0=c.z-c.d/2-.05,z1=c.z+c.d/2+.05;let clash=false;const mine=[];around(x0,x1,z0,z1,o=>{if(o.cont)clash=true;else if(o.col===c||(!o.col&&o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1&&!o.opened))mine.push(o);else if(Math.min(o.x1,x1)-Math.max(o.x0,x0)>.12&&Math.min(o.z1,z1)-Math.max(o.z0,z0)>.12)clash=true});
   if(!clash)for(const b of boxes)if(!b.fix&&!b.cont){const p=b.b.translation();if(p.x>x0-.8&&p.x<x1+.8&&p.z>z0-.8&&p.z<z1+.8)clash=true}if(!clash)for(const it of items){const p=it.b.translation();if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){clash=true;break}}if(clash){c.t=RESTOCK-6;continue}
-  for(const o of mine){o.col=null;leave(o);if(o.still){ents.delete(o.c.handle);world.removeCollider(o.c,false);crates.delete(o)}else{ents.delete(o.c.handle);world.removeRigidBody(o.b);boxes.delete(o);dispose(o)}}stockCol(c);done++}
+  for(const o of mine){o.col=null;leave(o);if(o.still){ents.delete(o.c.handle);world.removeCollider(o.c,false);crates.delete(o)}else{uncol(o);world.removeRigidBody(o.b);boxes.delete(o);dispose(o)}}stockCol(c);done++}
  for(const k of conts)if(k.e.t>RESTOCK*1.4&&unseen(k.x,k.z,3.2)&&unseen(k.x,k.z-k.q0*4,1)){shutCont(k.e);done++}
  return done};
 
@@ -172,9 +197,9 @@ export const restock=(dt,items)=>{let done=0;for(const c of cols)if(c.gap)c.t+=d
 const total=models.map((m,ti)=>m.map((_,v)=>Math.max(1,cols.reduce((n,c)=>n+c.spec.filter(s=>s.ti===ti&&s.v===v).length,0))+60));
 const bulk=models.map((m,ti)=>m.map((q,v)=>[['hi',matHi],['lo',matLo]].map(([k,mt],l)=>{const o=new THREE.InstancedMesh(q[k],mt,total[ti][v]);o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(total[ti][v]*3),3);o.castShadow=l===0;o.receiveShadow=true;o.count=0;o.frustumCulled=false;scene.add(o);return o})));
 const lp=new THREE.Vector3(1e9,0,0);export let lodR=touch?7:11;export const setLod=r=>{lodR=r;lodDirty=true};
-export const redraw=(all)=>{if(hDirty){hDirty=false;hgt.needsUpdate=true}if(!lodDirty&&!all&&lp.distanceToSquared(cam.position)<2)return false;lodDirty=false;lp.copy(cam.position);const n=bulk.map(m=>m.map(()=>[0,0])),r2=lodR*lodR;for(const c of crates){const dx=c.x-lp.x,dy=c.y-lp.y,dz=c.z-lp.z,l=!all&&dx*dx+dy*dy+dz*dz<r2?0:1,o=bulk[c.ti][c.v][l],i=n[c.ti][c.v][l]++;if(i>=o.instanceMatrix.count)continue;o.instanceMatrix.array.set(c.m,i*16);o.instanceColor.array.set(c.tone,i*3)}
+export const redraw=(all)=>{if(hDirty){hDirty=false;hgt.needsUpdate=true}if(!lodDirty&&!all&&lp.distanceToSquared(cam.position)<2)return false;lodDirty=false;lp.copy(cam.position);const n=bulk.map(m=>m.map(()=>[0,0])),r2=lodR*lodR;for(const L of[crates,ghosts])for(const c of L){const dx=c.x-lp.x,dy=c.y-lp.y,dz=c.z-lp.z,l=!all&&dx*dx+dy*dy+dz*dz<r2?0:1,o=bulk[c.ti][c.v][l],i=n[c.ti][c.v][l]++;if(i>=o.instanceMatrix.count)continue;o.instanceMatrix.array.set(c.m,i*16);o.instanceColor.array.set(c.tone,i*3)}
  bulk.forEach((m,a)=>m.forEach((q,b)=>q.forEach((o,l)=>{o.count=Math.min(n[a][b][l],o.instanceMatrix.count);o.visible=o.count>0;o.instanceMatrix.needsUpdate=o.instanceColor.needsUpdate=true})));return true};
 redraw(true);
 export const stat=()=>({crates:crates.size,cols:cols.length,byType:TYPES.slice(0,NT).map((_,t)=>[...crates].filter(c=>c.ti===t).length),tris:models.map(m=>m.map(q=>q.hi.attributes.position.count/3))});
 /** everything back to how it was on the first day */
-export const reset=()=>{for(const b of[...boxes])if(!b.cont)destroy(b);for(const c of[...crates]){c.col=null;leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c)}for(const c of cols)stockCol(c);for(const k of conts)if(k.e.opened)shutCont(k.e);lodDirty=true};
+export const reset=()=>{for(const p of panels)p.end||=.001;for(const b of[...boxes])if(!b.cont)destroy(b);for(const c of[...crates]){c.col=null;leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c)}for(const c of cols)stockCol(c);for(const k of conts)if(k.e.opened)shutCont(k.e);lodDirty=true};

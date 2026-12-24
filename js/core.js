@@ -4,22 +4,31 @@ export {THREE};
 
 /* ============ SETTINGS: tune the game here ============ */
 export const QUOTA=1e6;
-/* Crates. s: outer size, hold: seconds to pry open, tool: crowbar level needed, n: pieces inside,
-   mix: what a piece is worth in items and how likely (10: a tied pack of ten), size: share of tiny, medium and large junk among the loose pieces, lift: walking speed while carrying (0: too heavy), pay: what the press gives for the empty crate */
+/* Crates. s: outer size, kg: weight when full, hold: seconds until the lid is off, tool: crowbar needed. What is inside is packed ahead of time by tools/cram.mjs */
 export const TYPES=[
- {name:'Small crate',   s:[.62,.46,.46],kg:19,  hold:.7, tool:0,n:[4,7],  mix:[[1,1]],size:[1,0,0],  lift:.85,pay:3},
- {name:'Crate',         s:[.98,.80,.76],kg:85,  hold:1.4,tool:1,n:[12,18],mix:[[1,.8],[10,.2]],size:[.3,.7,0],     lift:.55,pay:8},
- {name:'Heavy crate',   s:[1.5,1.3,1.2],kg:640, hold:2.4,tool:2,n:[24,34],mix:[[1,.75],[10,.25]],size:[0,.35,.65],lift:0},
- {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:3.6,tool:3,n:[44,58],mix:[[1,.6],[10,.4]],size:[0,.25,.75],lift:0},
- // crammed to the roof with thousands of pieces, see tools/cram.mjs
- {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:5.5,tool:4,lift:0}];
+ {name:'Small crate',   s:[.62,.46,.46],kg:19,  hold:.42, tool:0},
+ {name:'Crate',         s:[.98,.80,.76],kg:85,  hold:.5,tool:1},
+ {name:'Heavy crate',   s:[1.5,1.3,1.2],kg:640, hold:.65,tool:2},
+ {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:.8,tool:3},
+ {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:.9,tool:4}];
 export const RESTOCK=50; // seconds before missing stock is back (only where nobody is looking)
+// prices: many small steps, each about twice as expensive as the one before
+const steps=(n,first,grow)=>Array.from({length:n-1},(_,i)=>{const p=first*grow**i,k=10**Math.max(0,Math.floor(Math.log10(p))-1);return Math.round(p/k)*k});
+const up=(key,name,unit,v,first,grow,o)=>({key,name,unit,v,cost:steps(v.length,first,grow),...o});
 export const UP=[
- {key:'carry',name:'BIGGER APRON', unit:'pieces per trip',  v:[4,8,14,24,40],    cost:[20,200,4000,60000]},
- {key:'depth',name:'DEEPER SLUICE',unit:'pieces fit inside',v:[40,90,170,300,480],cost:[60,900,15000,200000]},
- {key:'value',name:'BETTER WAGE',  unit:'$ per item',       v:[1,2,4,8,15],      cost:[50,1200,20000,300000],usd:1},
- {key:'tool', name:'BIGGER CROWBAR',unit:'can be opened',   v:['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],cost:[40,500,8000,100000]}];
-export const DEPTHS=[1.1,1.6,2.3,3.2,4.4];
+ up('carry','BIGGER BASKET','pieces fit in the basket',[6,8,10,12,15,18,22,26,31,36,42,50],25,2.15),
+ up('hands','FASTER HANDS','pieces a second',[4,5,6,7,8,10,12,14,17,20],20,2.3),
+ up('depth','DEEPER SLUICE','pieces fit in the sluice',[40,55,75,100,130,165,205,250,300,360,420,480],30,2.2),
+ up('value','BETTER WAGE','$ per item',[1,2,3,4,5,6,8,10,12,15,18,22],45,2.35,{usd:1}),
+ up('tool','BIGGER CROWBAR','it can open',['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],60,6.5),
+ up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.3),
+ up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.1),
+ up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],400,3.4,{need:500})];
+/** some things only go on sale after so many items have been delivered */
+export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
+export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
+/** the cart for every level: width, length and height of the load in metres */
+export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];
 export const LINES={ // recorded voice lines go here later
  start:'Welcome to your first day. The quota is one million items. Please keep your questions to yourself.',
  gate:['Crates are not allowed in the sluice room. You know why.','A crate is not junk. Junk is junk.','This has been noted.'],
@@ -30,13 +39,17 @@ export const LINES={ // recorded voice lines go here later
  pipe:'Welcome back to your shift. The flushing fee has been waived.',
  stock:'The stock has been replenished. Nobody saw by whom. Neither did you.',
  crush:['A workplace accident has been recorded. Yours.','The crate is fine, thank you for asking.'],
+ vanish:'Empty crates remove themselves. Please do not be inside one.',
  at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
 
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:{carry:0,depth:0,value:0,tool:0},said:{},v:2});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},v:3});
 export const G={S:fresh()};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v){o.v=2;o.lv.tool=Math.min(4,o.lv.tool+1)}G.S=o}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
+ // version 3: many small steps instead of five big ones; keep what was bought
+ if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
+ for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];
 

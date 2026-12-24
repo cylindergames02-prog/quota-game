@@ -1,6 +1,6 @@
 // junk and bales in hand, a stack coming down, a lifted crate: node tests/held.mjs 0|1|2|3
 import {open} from './lib.mjs';
-const part=+process.argv[2]||0,g=await open({w:640,h:360}),{J}=g;await J(()=>{document.getElementById('say').style.display='none';kvota.S.said={start:1,stock:1};kvota.blind=1;kvota.S.lv.carry=4});
+const part=+process.argv[2]||0,g=await open({w:640,h:360}),{J}=g;await J(()=>{document.getElementById('say').style.display='none';kvota.S.said={start:1,stock:1};kvota.blind=1;kvota.S.lv.carry=4;kvota.basket.size(4);kvota.S.lv.strength=5});
 if(part===0){await J(()=>{const b=kvota.bales;for(const i of[2,1,b[0],6,b[2],9,13,b[3],20])kvota.grab(typeof i==='number'?kvota.types[i]:i,kvota.cam.position,kvota.cam.quaternion,1)});await g.place(-7.5,.5,Math.PI/2,-.12);await g.p.waitForTimeout(1500);await g.shot('h0',2)}
 else if(part===1){await J(()=>{for(let i=0;i<34;i++)kvota.spawnItem(i%4?kvota.types[i]:kvota.bales[(i>>2)%4],{x:7.6+Math.sin(i)*1.2,y:.5+i*.12,z:Math.cos(i)*1.2},{x:0,y:0,z:0})});await g.adv(260);await g.place(4.1,.3,-Math.PI/2,-.5);await g.shot('h1',2)}
 else{await J(()=>{const{K,me}=kvota;let best,n=0;for(const c of K.crates){if(c.y0>.1||c.x>-9||c.x<-21||Math.abs(c.z)>4.4||c.ti>1)continue;let k=0;K.around(c.x0,c.x1,c.z0,c.z1,o=>{if(o!==c&&o.y0>c.y1-.05)k++});if(k>n){n=k;best=c}}const s=Math.sign(best.z);Object.assign(me,{x:best.x+1.4,z:0,yaw:s>0?Math.PI-.4:.4,pitch:-.05});K.promote(best);kvota.grabBox(best);window.c0=best});await g.adv(part===2?34:184);await g.shot('h'+part,2)}

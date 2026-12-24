@@ -1,15 +1,18 @@
 // The level: warehouse A (x -66..0, z -22..22), sluice room B (x 0..15, z -9..9). All sizes in metres.
-import {THREE,U,T,G,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
+import {THREE,U,T,G,shutOff,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from 'rapier';
 await R.init();
 export {R};
 export const world=new R.World({x:0,y:-14,z:0});world.timestep=1/60;
+/** collision bit 8 means "inside the crate somebody is holding": nothing has it unless it is given */
+export const FREE=0xfff7ffff,HELDIN=0x00080008;{const mk=world.createCollider.bind(world);world.createCollider=(d,b)=>{if((d.collisionGroups>>>0)===0xffffffff)d.setCollisionGroups(FREE);return mk(d,b)}}
+
 export const ents=new Map(),obst=[];
 
 export const XW=-66,XE=15,ZA=22,ZW=9,HA=11,HB=5.6,WT=.2;  // hall end, room B end, half depth of the hall and of room B, heights, half thickness of the dividing wall
 export const PX=7.6,PR=2.3,RIM=.2,RA=1.25,RR=PR+1.15;     // sluice centre and radius, rim height, railing arc
-export const GW=2.1,GH=3.3,BTN=[4.2,2.7],SP=[-.9,4.3,-4.6],BX=-2.9,BZ=-7.7;
+export const GW=2.1,GH=3.3,BTN=[4.2,2.7],SP=[-.9,4.3,-4.6],BX=-2.45,BZ=-7.0;
 const SK=1.7;                                             // half width of the skylight
 
 /* ---------- text and canvas helpers ---------- */
@@ -63,7 +66,7 @@ const v3=a=>new THREE.Vector3(...a),UPV=new THREE.Vector3(0,1,0);
 const between=(a,b,g,mat,cast,roll=0)=>{a=v3(a);b=v3(b);const q=new THREE.Quaternion().setFromUnitVectors(UPV,b.clone().sub(a).normalize());if(roll)q.multiply(new THREE.Quaternion().setFromAxisAngle(UPV,roll));put(g.applyMatrix4(new THREE.Matrix4().compose(a.add(b).multiplyScalar(.5),q,new THREE.Vector3(1,1,1))),mat,cast)};
 const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const beam=(a,b,w,mat,d=w,cast=true)=>between(a,b,muv(cbox(w,len(a,b),d,.006),nuo()),mat,cast);
-const cylG=(r0,r1,L,seg=14,open=false)=>{const g=new THREE.CylinderGeometry(r0,r1,L,seg,1,open),u=g.attributes.uv,n=g.attributes.normal,p=g.attributes.position,o=nuo();for(let i=0;i<u.count;i++)if(Math.abs(n.getY(i))>.9)u.setXY(i,p.getX(i)+o,p.getZ(i));else u.setXY(i,u.getX(i)*TAU*Math.max(r0,r1)+o,u.getY(i)*L);return g};
+export const cylG=(r0,r1,L,seg=14,open=false)=>{const g=new THREE.CylinderGeometry(r0,r1,L,seg,1,open),u=g.attributes.uv,n=g.attributes.normal,p=g.attributes.position,o=nuo();for(let i=0;i<u.count;i++)if(Math.abs(n.getY(i))>.9)u.setXY(i,p.getX(i)+o,p.getZ(i));else u.setXY(i,u.getX(i)*TAU*Math.max(r0,r1)+o,u.getY(i)*L);return g};
 const rod=(a,b,r,mat,seg=14,cast=true)=>between(a,b,cylG(r,r,len(a,b),seg),mat,cast);
 const at=(g,x,y,z,rx=0,ry=0,rz=0)=>g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(1,1,1)));
 /** hex bolt with washer; n = outward direction */
@@ -285,20 +288,21 @@ export const leds=[];for(const[x,y,w,h,ry]of[[XE-.02,4.02,5.2,1.02,-HP],[-WT-.02
 export const fx={ledFlash:0};export const drawLed=()=>{for(const l of leds)l.redraw((g,w,h)=>{g.fillStyle='#0a0503';g.fillRect(0,0,w,h);const on=fx.ledFlash>0?'#fff0c4':'#ff7a1e',s=fmt(G.S.count);const full='8,888,888',pad=full.slice(0,full.length-s.length).replace(/8/g,' ')+s;const H=h*.56,u=pad.replace(/ ,/g,' ,');seg7(g,pad.split('').map((c,i)=>c===','&&pad[i-1]===' '?' ,'.trim():c).join('').replace(/^[ ,]+/,m=>m.replace(/,/g,'')),w*.955,h*.12,H,on,'rgba(120,40,8,.20)',true);text(g,'DELIVERED',w*.045,h*.25,h*.17,'#c65c14',{al:'left',wt:600});text(g,'QUOTA '+fmt(QUOTA),w*.955,h*.86,h*.15,'#a94c10',{al:'right',wt:600,ls:2});text(g,'KEEP GOING',w*.045,h*.86,h*.15,'#a94c10',{al:'left',wt:600,ls:2});g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.4)})};
 
 /* ---------- upgrade terminals ---------- */
-{for(const y of[1.05,1.95]){box(-WT-.03,y,6.68,.05,.05,7.6,M.dirtySteel,{b:.004})}
+{for(const y of[.8,1.36,1.74,2.3]){box(-WT-.03,y,6.68,.05,.05,7.7,M.dirtySteel,{b:.004})}
  sign(-WT-.004,3.58,6.68,3.4,.4,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:360})}
-export const shops=UP.map((u,i)=>{const z=3.8+i*1.92,x=-WT-.05,y=1.5,W=1.5,H=1.3,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H,W+.1,{ent:{kind:'shop',i}});
- // screen bezel, hood, service panel, screws
- const sy=y+.12,sw=1.26,sh=.8;for(const q of[-1,1]){box(f-.012,sy,z+q*(sw/2+.035),.04,sh+.14,.07,M.black,{b:.012});box(f-.012,sy+q*(sh/2+.035),z,.04,.07,sw,M.black,{b:.012})}box(f-.05,sy+sh/2+.09,z,.13,.018,sw+.16,M.green,{b:.005,rz:.18});
- for(const a of[-1,1])for(const b of[-1,1])bolt([f,y+b*(H/2-.045),z+a*(W/2-.045)],[-1,0,0],.01);
- const by=y-H/2+.2;rod([f+.01,by,z+.34],[f-.02,by,z+.34],.075,M.chrome,28);box(f-.004,by,z-.3,.012,.2,.62,M.gun,{b:.003});for(let k=0;k<9;k++)box(f-.011,by-.07+k*.0175,z-.3,.004,.006,.5,M.black,{b:.001,cast:false});
- conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);
- const lamp=new THREE.Mesh(lathe([[0,.03],[.03,.028],[.052,.016],[.056,0]].reverse(),24).rotateZ(HP),new THREE.MeshStandardMaterial({color:0x123a1c,emissive:0x39ff70,emissiveIntensity:.1,roughness:.3}));lamp.position.set(f-.02,by,z+.34);scene.add(lamp);
- const m=sign(f-.004,sy,z,sw,sh,-HP,()=>{},{glow:1,r:400,back:null,t:0});m.lamp=lamp;
- m.draw=()=>m.redraw((g,w,h)=>{const l=G.S.lv[u.key],c=u.cost[l],nL=u.v.length,wd=typeof u.v[0]==='string',ok=c!=null&&G.S.cash>=c,A='#b9f5b4',B='#5f9c66',bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.62);bg.addColorStop(0,'#0e2016');bg.addColorStop(1,'#050c08');g.fillStyle=bg;g.fillRect(0,0,w,h);text(g,u.name,24,42,52,A,{al:'left',ls:1});text(g,`LEVEL ${l+1} OF ${nL}`,w-24,44,24,B,{al:'right',wt:600});g.fillStyle=B;g.fillRect(24,76,w-48,2);
-  const d=u.usd?'$':'';if(c==null)text(g,d+u.v[l],w/2,146,wd?84:108,A,{mw:w-60});else{const X0=wd?.25:.30,X1=wd?.76:.70,z=wd?60:100;text(g,d+u.v[l],w*X0,146,z,B,{mw:w*.4});text(g,d+u.v[l+1],w*X1,146,z,A,{mw:w*.44});g.fillStyle=B;g.beginPath();g.moveTo(w*.47,122);g.lineTo(w*.52,146);g.lineTo(w*.47,170);g.fill()}text(g,u.unit,w/2,208,27,B,{wt:500});
-  for(let k=0;k<nL;k++){g.fillStyle=k<=l?A:'#173222';g.fillRect(24+k*(w-48)/nL+3,232,(w-48)/nL-6,9)}
-  g.fillStyle=c==null?'#12281a':ok?'#d9a21b':'#1b2a1f';g.fillRect(24,h-66,w-48,48);text(g,c==null?'FULLY DEVELOPED':ok?`BUY  ${usd(c)}`:`${usd(c)}  (${usd(c-G.S.cash)} short)`,w/2,h-41,34,c==null?B:ok?'#14110a':'#7fae83',{mw:w-80});g.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<h;q+=3)g.fillRect(0,q,w,1);lamp.material.emissiveIntensity=ok?2.2:.05});return m});
+export const shops=UP.map((u,i)=>{const z=3.8+(i%4)*1.92,y=i<4?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
+ // screen bezel, hood, buy button and louvres beside it, screws
+ const sw=1.24,sh=.68,sz=z-.19,bz=z+.655;for(const q of[-1,1]){box(f-.012,y,sz+q*(sw/2+.03),.04,sh+.12,.06,M.black,{b:.012});box(f-.012,y+q*(sh/2+.03),sz,.04,.06,sw,M.black,{b:.012})}box(f-.05,y+sh/2+.07,sz,.13,.016,sw+.14,M.green,{b:.005,rz:.18});
+ for(const a of[-1,1])for(const b of[-1,1])bolt([f,y+b*(H/2-.03),z+a*(W/2-.03)],[-1,0,0],.01);
+ box(f-.004,y+.2,bz,.012,.26,.24,M.gun,{b:.003});for(let k=0;k<11;k++)box(f-.011,y+.1+k*.02,bz,.004,.007,.19,M.black,{b:.001,cast:false});
+ rod([f+.01,y-.13,bz],[f-.02,y-.13,bz],.085,M.chrome,28);
+ if(i<4)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
+ const lamp=new THREE.Mesh(lathe([[0,.03],[.03,.028],[.056,.016],[.06,0]].reverse(),24).rotateZ(HP),new THREE.MeshStandardMaterial({color:0x123a1c,emissive:0x39ff70,emissiveIntensity:.1,roughness:.3}));lamp.position.set(f-.02,y-.13,bz);scene.add(lamp);
+ const m=sign(f-.004,y,sz,sw,sh,-HP,()=>{},{glow:1,r:440,back:null,t:0});m.lamp=lamp;
+ m.draw=()=>m.redraw((g,w,h)=>{const l=G.S.lv[u.key],c=u.cost[l],nL=u.v.length,wd=typeof u.v[0]==='string',lk=shutOff(u),ok=!lk&&c!=null&&G.S.cash>=c,A=lk?'#6f7f70':'#b9f5b4',B='#5f9c66',bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.62);bg.addColorStop(0,'#0e2016');bg.addColorStop(1,'#050c08');g.fillStyle=bg;g.fillRect(0,0,w,h);text(g,u.name,22,34,42,A,{al:'left',ls:1,mw:w*.72});text(g,`${l+1} / ${nL}`,w-22,35,25,B,{al:'right',wt:600});g.fillStyle=B;g.fillRect(22,60,w-44,2);
+  const d=u.usd?'$':'';if(lk){text(g,'LOCKED',w/2,112,72,A,{mw:w-60,ls:4})}else if(c==null)text(g,d+u.v[l],w/2,112,wd?60:80,A,{mw:w-60});else{const X0=wd?.25:.30,X1=wd?.76:.70,z=wd?46:78;text(g,d+u.v[l],w*X0,112,z,B,{mw:w*.4});text(g,d+u.v[l+1],w*X1,112,z,A,{mw:w*.44});g.fillStyle=B;g.beginPath();g.moveTo(w*.475,94);g.lineTo(w*.52,112);g.lineTo(w*.475,130);g.fill()}text(g,lk?`${fmt(G.S.count)} of ${fmt(u.need)} items delivered`:u.unit,w/2,164,26,B,{wt:500});
+  for(let k=0;k<nL;k++){g.fillStyle=k<=l?A:'#173222';g.fillRect(22+k*(w-44)/nL+2,186,(w-44)/nL-4,8)}
+  g.fillStyle=c==null?'#12281a':ok?'#d9a21b':'#1b2a1f';g.fillRect(22,h-84,w-44,62);text(g,lk?`DELIVER ${fmt(u.need)} ITEMS FIRST`:c==null?'FULLY DEVELOPED':ok?`BUY  ${usd(c)}`:`${usd(c)}  (${usd(c-G.S.cash)} short)`,w/2,h-52,38,c==null?B:ok?'#14110a':'#7fae83',{mw:w-80});g.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<h;q+=3)g.fillRect(0,q,w,1);lamp.material.emissiveIntensity=ok?2.2:.05});return m});
 export const drawShops=()=>shops.forEach(m=>m.draw());
 conduit([[-WT-.05,3.2,3.5],[-WT-.05,3.2,10.6],[-WT-.05,HA,10.6]]);
 
@@ -311,20 +315,9 @@ conduit([[-WT-.05,3.2,3.5],[-WT-.05,3.2,10.6],[-WT-.05,HA,10.6]]);
  const soot=new THREE.Mesh(new THREE.PlaneGeometry(2.6,3.4).rotateY(-HP).translate(x0-.004,y-.7,z),lit(new THREE.MeshStandardMaterial({color:0x0b0907,roughness:.95,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,map:tex(cv(256,320,(g,w,h)=>{blots(g,w,h*.6,10,'rgba(255,255,255,.35)',30,90);for(let i=0;i<26;i++){const x=sr(w*.22,w*.78),l=sr(.3,.95)*h*.6,q=g.createLinearGradient(0,h*.35,0,h*.35+l);q.addColorStop(0,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x,h*.35,sr(2,9),l)}}))})));scene.add(soot);
  sign(x0-.001,y+1.02,z,1.1,.26,-HP,(g,w,h)=>{g.fillStyle='#d39b12';g.fillRect(0,0,w,h);text(g,'STAFF RETURNS',w/2,h*.54,h*.72,'#16140f',{mw:w*.92});wearSign(g,w,h)},{r:460})}
 
-/* ---------- crate press ---------- */
-export let ram;{const x=BX,z=BZ,Y=.9;for(const q of[-1,1]){box(x+q*1.12,.62,z,.1,1.24,1.76,M.green,{b:.015});box(x+q*1.12,1.27,z,.14,.06,1.8,M.gun,{b:.008});for(let i=0;i<4;i++)box(x+q*1.18,.6,z-.66+i*.44,.04,1.1,.08,M.green,{b:.01})}
- box(x,.44,z+.86,2.16,.88,.08,M.green,{b:.012});box(x,.62,z-.84,2.16,1.24,.08,M.green,{b:.012});box(x,Y-.03,z,2.14,.06,1.64,M.plateDk,{b:.004});box(x,Y-.01,z+.905,2.3,.1,.05,M.hazS,{b:.01});for(let i=0;i<5;i++)box(x-.86+i*.43,.4,z+.91,.07,.72,.03,M.green,{b:.008});
- solid(x,.45,z,2.4,.9,1.8,{ent:{kind:'baler'}});for(const q of[-1,1])solid(x+q*1.15,1.25,z,.12,.75,1.8);solid(x,1.25,z-.85,2.2,.75,.1);
- for(const q of[-1,1]){ibeam([x+q*1.02,.02,z-.98],[x+q*1.02,4.05,z-.98],.16,.18,M.yellow);box(x+q*1.02,.012,z-.98,.3,.024,.32,M.yellow);for(const e of[-.1,.1])bolt([x+q*1.02+e,.024,z-.86],[0,1,0],.014);beam([x+q*1.02,3.3,z-.94],[x+q*1.02,3.86,z-.3],.07,M.yellow);box(x+q*1.02,3.95,z-.45,.14,.18,1.16,M.yellow,{b:.012})}
- box(x,3.96,z-.94,2.3,.2,.18,M.yellow,{b:.012});box(x,3.96,z-.02,2.3,.24,.3,M.yellow,{b:.012});box(x,3.96,z+.136,1.5,.14,.01,M.hazS,{b:.003});
- rod([x,3.0,z],[x,4.5,z],.14,M.gun,28);for(const y of[3.02,3.8,4.12,4.46])rod([x,y-.03,z],[x,y+.03,z],.172,M.gun,28);rod([x,4.5,z],[x,4.56,z],.09,M.gun,20);for(const a of[0,1,2,3])bolt([x+Math.cos(a*HP+.78)*.12,4.49,z+Math.sin(a*HP+.78)*.12],[0,1,0],.012);
- // hoses from the cylinder to the pump
- for(const[o,y]of[[0,4.38],[.07,3.1]]){cable([[x-.14,y,z],[x-.42,y+.06,z-.12],[x-.95,y-.15-o,z-.55],[x-1.16,3.0-o,z-.93+o],[x-1.18,1.6,z-.9+o],[x-1.3,.95,z-.66+o],[-4.38,.82,z-.4+o]],.019)}
- const G1=new THREE.Group();const add=(g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;G1.add(o)};add(muv(cbox(2.0,.09,1.52,.012)),M.dirtySteel);for(const e of[-.5,0,.5])add(muv(cbox(1.86,.12,.09,.012)).translate(0,.1,e),M.dirtySteel);for(const e of[-.7,.7])add(muv(cbox(.09,.1,1.4,.012)).translate(e,.1,0),M.dirtySteel);add(cylG(.2,.24,.12,24).translate(0,.2,0),M.gun);add(cylG(.075,.075,1.75,28).translate(0,1.1,0),M.chrome);for(const e of[-1,1])add(muv(cbox(1.98,.05,.012,.003)).translate(0,0,e*.767),M.hazS);G1.position.set(x,2.55,z);scene.add(G1);ram=G1;
- // control box on the right-hand post
- const cx=x+1.31,cz=z+.62;box(cx,1.55,cz,.16,.42,.3,M.cream,{b:.014});rod([cx,0,cz],[cx,1.36,cz],.022,M.gun,12);box(cx,.01,cz,.16,.02,.16,M.gun);for(const[y,c]of[[1.66,M.green],[1.55,M.red]]){put(cylG(.026,.026,.02,18).rotateX(HP).translate(cx-.04,y,cz+.158),M.chrome,false);put(cylG(.02,.022,.03,18).rotateX(HP).translate(cx-.04,y,cz+.17),c,false)}put(cylG(.03,.03,.01,18).rotateX(HP).translate(cx+.04,1.66,cz+.153),M.black,false);
- sign(x,.44,z+.925,1.5,.42,0,(g,w,h)=>{g.fillStyle='#cfc8b2';g.fillRect(0,0,w,h);text(g,'EMPTY CRATES HERE',w/2,h*.34,h*.42,'#1d1b17',{mw:w*.9});text(g,`${usd(TYPES[0].pay)} small, ${usd(TYPES[1].pay)} large. Fingers not included.`,w/2,h*.74,h*.2,'#7c2415',{wt:600});wearSign(g,w,h)},{r:460});
- prop('comp',-4.5,0,-8.1,0,.92);solid(-4.5,.5,-8.1,.55,1,1.5)}
+/* ---------- where the crate cart stands (js/cart.js) ---------- */
+stencil(BX,BZ,2.3,2.7,0,(g,w,h)=>{g.strokeStyle='#d39b12';g.lineWidth=20;const e=10,c=w*.2;for(const[a,b,p,q]of[[e,e,1,1],[w-e,e,-1,1],[e,h-e,1,-1],[w-e,h-e,-1,-1]]){g.beginPath();g.moveTo(a+p*c,b);g.lineTo(a,b);g.lineTo(a,b+q*c);g.stroke()}text(g,'CART',w/2,h*.44,h*.2,'#d39b12',{font:STEN,wt:400});text(g,'BAY',w/2,h*.62,h*.2,'#d39b12',{font:STEN,wt:400})});
+sign(-WT-.004,2.3,-8.15,1.5,.5,-HP,(g,w,h)=>{g.fillStyle='#cfc8b2';g.fillRect(0,0,w,h);text(g,'RETURN CART HERE',w/2,h*.34,h*.36,'#1d1b17',{mw:w*.9});text(g,'So far nobody has.',w/2,h*.74,h*.24,'#7c2415',{wt:600});wearSign(g,w,h)},{r:460});
 
 /* ---------- everything that makes it look used (scanned props) ---------- */
 const put1=(n,x,z,ry,s,sx,sy,sz)=>{prop(n,x,0,z,ry,s);if(sx)solid(x,sy/2,z,sx,sy,sz,{ry})};
