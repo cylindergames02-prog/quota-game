@@ -1,0 +1,4 @@
+node_modules/
+*.tar.gz
+assets/*.bin
+assets/card_*.jpg

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quota prototype</title>
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk and pressed bales inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with four upgrades, dollars and a one billion item quota, built with Three.js and Rapier physics.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.35 var(--f)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .8s}.ready canvas#c{opacity:1}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5))}
+#soot{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 20% 30%,#000 0 9%,transparent 22%),radial-gradient(circle at 78% 22%,#0b0906 0 12%,transparent 27%),radial-gradient(circle at 60% 82%,#000 0 14%,transparent 32%),radial-gradient(circle at 12% 85%,#0b0906 0 10%,transparent 26%)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 2px #000c,0 0 14px #0009}
+#hud[hidden],#menu[hidden]{display:none}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
+#tip{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);text-align:center;font-size:21px;font-weight:600;width:min(90vw,460px)}
+#tip b{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:3px;background:var(--ink);color:#14130f;text-shadow:none;font-weight:700}
+#bar{position:absolute;left:50%;top:calc(50% + 66px);width:140px;height:5px;margin-left:-70px;background:#000a;opacity:0}
+#bar i{display:block;height:100%;width:0;background:var(--y)}
+#stat{position:absolute;left:24px;top:18px}
+#cnt{font-weight:700;font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+#cnt small{font-size:20px;font-weight:500;opacity:.75}
+#cash{position:absolute;right:24px;top:18px;font-weight:700;font-size:42px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums}
+#hands{position:absolute;right:24px;bottom:18px;display:flex;gap:22px}
+#hands p{margin:0;white-space:nowrap}#hands b{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}#hands i{font-style:normal;margin-left:6px;opacity:.85}
+#say{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(92vw,680px);text-align:center;font-size:24px;opacity:0;transition:opacity .3s}
+#say span{background:#000a;padding:3px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#log{position:absolute;left:24px;bottom:20px;font-size:20px}
+#log div{animation:f 3s forwards}@keyframes f{70%{opacity:1}to{opacity:0}}
+#menu{position:fixed;inset:0;display:grid;align-content:center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
+h1{margin:0;font:400 clamp(64px,12vw,138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
+#menu p{max-width:32em;margin:16px 0;font-size:21px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:4px 0 22px;max-width:30em}
+#keys dt{font-weight:700;color:var(--y)}#keys dd{margin:0}
+button{font:700 23px/1 var(--f);min-height:50px;padding:10px 28px;border:0;border-radius:3px;cursor:pointer;background:var(--y);color:#14130f;font-variant-numeric:tabular-nums}
+button:disabled{background:#3a3528;color:var(--ink);cursor:default}
+button.q{background:transparent;color:var(--ink);font-weight:500;font-size:19px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#lb{width:min(100%,300px);height:4px;margin-top:14px;background:#0008}#lb i{display:block;height:100%;width:0;background:var(--y)}.ready #lb{visibility:hidden}
+#touch{display:none}
+.touch #touch{display:block}.touch #hands{bottom:auto;top:62px;display:block;text-align:right}.touch #hands b{font-size:26px}.touch #log{bottom:auto;top:76px}.touch #keys{display:none}.touch #say{bottom:auto;top:22%;font-size:19px;width:min(60vw,520px)}
+#touch button{position:absolute;pointer-events:auto;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f1ece0cc;touch-action:none;user-select:none;-webkit-user-select:none}
+#tT{right:20px;bottom:28px}#tE{right:108px;bottom:28px}#tF{right:20px;bottom:116px}#tJ{right:108px;bottom:116px}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+"three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+"postprocessing":"./js/stub.js",
+"n8ao":"https://cdn.jsdelivr.net/npm/n8ao@2.1.2/dist/N8AO.js",
+"rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div><div id="soot"></div>
+<div id="hud" hidden>
+  <div id="stat"><div id="cnt">0</div></div><div id="cash">$0</div>
+  <div id="dot"></div><div id="tip"></div><div id="bar"><i></i></div>
+  <div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
+  <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button></div>
+</div>
+<div id="menu">
+  <h1>Quota</h1>
+  <p id="intro">Prise any crate open. Carry the junk through the gate. Throw it into the sluice, then press the red button to let it go and get paid. Only one billion to go.</p>
+  <dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, take, press, buy (hold)</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate</dd><dt>Shift, Space</dt><dd>run, jump</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button></div><div id="lb"><i id="load"></i></div>
+</div>
+<script>
+const fail=m=>{document.getElementById('go').textContent='Error: '+m};
+addEventListener('error',e=>{if(e.message)fail(e.message)});
+addEventListener('unhandledrejection',e=>fail(e.reason?.message||e.reason));
+</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
