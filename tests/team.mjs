@@ -1,0 +1,26 @@
+// thrown crates, catching, climbing: node tests/team.mjs burst|cart|climb
+import {open} from './lib.mjs';
+const part=process.argv[2]||'burst',g=await open({w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
+await J(()=>{kvota.speed=0;kvota.jack=0;window.run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)};
+ window.free=(ti,f=()=>true)=>[...kvota.K.crates].filter(c=>c.ti===ti&&c.nid&&!kvota.K.above(c).length&&f(c)).sort((a,b)=>Math.abs(a.x+10)-Math.abs(b.x+10))[0];
+ window.at=(x,z,y=0,yaw=0,pitch=0)=>Object.assign(kvota.me,{x,z,y,yaw,pitch,vx:0,vy:0,vz:0,ground:true,climb:null});
+ window.sum=()=>[...kvota.items].reduce((n,i)=>n+(i.u??i.t.units),0);
+ /** somebody lets this crate go at height y over a free spot */
+ window.let_=(c,x,y,z,v=[0,0,0])=>{const{K}=kvota;K.loosen(c);c.b.setTranslation({x,y,z},true);c.b.setLinvel({x:v[0],y:v[1],z:v[2]},true);c.tossed=1;c.vyp=0}});
+if(part==='burst'){
+ const r=await J(()=>{const{K,S}=kvota,o={};S.lv.tool=1;at(-9,3.5);kvota.S.stat.open=0;const c=free(1),n=K.unitsOf(c),t=kvota.books.there();let_(c,-7,4.4,.3);run(150);o.gone=!K.ids.get(c.nid);o.units=sum();o.n=n;o.boards=K.panels.length;const P=[...kvota.items].map(i=>i.b.translation());o.wide=Math.max(...P.map(p=>Math.hypot(p.x+7,p.z-.3)));o.under=P.filter(p=>p.y<-.05).length;o.box=[...kvota.items].filter(i=>i.box).length;run(400);o.left=K.panels.filter(p=>!p.end).length;o.stat=S.stat.burst||kvota.S.stat.burst;return o});
+ ok('it breaks when it falls from high up',r.gone,JSON.stringify(r));ok('everything that was in it lies about',r.units===r.n);ok('nothing falls through the floor',!r.under);ok('it does not lie far away',r.wide<4.5,r.wide.toFixed(1));ok('five boards fly off and burn away',r.boards>=5&&r.left===0);
+ const q=await J(()=>{const{K,S}=kvota,o={};for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear();const a=free(1);let_(a,-7,1.3,.3,[4,2,0]);run(150);o.low=!!K.ids.get(a.nid)&&!a.opened;S.lv.tool=0;const b=free(1,c=>c!==a);let_(b,-9,4.4,-.6);run(200);o.tool=b.T.tool;o.hard=!!K.ids.get(b.nid)&&!b.opened;const d=free(0);let_(d,-6,4.4,-.4);d.tossed=0;run(200);o.slip=!!K.ids.get(d.nid);return o});
+ ok('thrown across the floor it stays whole',q.low);ok('one that is too much for the crowbar does not break',q.hard||q.tool===0,JSON.stringify(q));ok('one that nobody threw does not break',q.slip);
+ const h=await J(()=>{const{K,S}=kvota,o={};S.lv.tool=3;S.lv.strength=9;const c=free(2);if(!c)return{none:1};const n=kvota.books.there();let_(c,-7,4.8,.2);run(200);o.gone=!K.ids.get(c.nid);o.units=kvota.books.there();o.n=n;o.crates=[...kvota.boxes,...K.crates].filter(b=>/\//.test(b.nid||'')).length;return o});ok('a heavy one lets its small crates go',h.gone&&h.units===h.n&&h.crates>2,JSON.stringify(h))}
+if(part==='cart'){
+ const r=await J(()=>{const{K,S,cart}=kvota,o={};S.lv.tool=1;S.lv.cart=3;kvota.levels();cart.x=-7;cart.z=0;cart.yaw=0;cart.put(true);at(-10,3);run(5);const c=free(0);let_(c,-7,4.5,0);run(120);o.whole=!!K.ids.get(c.nid)&&!c.opened;o.on=cart.riders.length;return o});ok('the cart catches it',r.whole&&r.on===1,JSON.stringify(r));
+ // arms up: small ones land in your hands, heavy ones only lose their speed
+ const q=await J(()=>{const{K,S,me,team}=kvota,o={};S.lv.strength=3;at(-12,0,0,0,0);run(3);const c=free(0);let_(c,-12.3,5,-.5);kvota.doF();o.up=team.up>0;kvota.keys.KeyF=true;run(70);kvota.keys.KeyF=false;o.held=kvota.heldBox===c;kvota.dropBox();run(60);S.lv.strength=0;const b=free(1,q=>q!==c);S.lv.tool=1;let_(b,-12.2,5,-.4);kvota.team.arms(2);run(110);o.kg=b.T.kg;o.whole=!!K.ids.get(b.nid)&&!b.opened;o.hands=kvota.heldBox===b;return o});ok('arms go up',q.up);ok('a crate can be caught',q.held,JSON.stringify(q));ok('one that is too heavy only stays whole',q.whole&&!q.hands)}
+if(part==='climb'){
+ const r=await J(()=>{const{K,me,keys}=kvota,o=[];const H=[...K.crates].filter(c=>!c.cont&&c.y0<.05&&c.x>-30);
+  // walk at a crate of every height and jump
+  for(const want of[.9,1.7,2.2]){let hit=null;for(const c of[...K.crates]){if(Math.abs(c.y1-want)>.25||c.x<-40||K.above(c).length)continue;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c.x+dx*(c.T.s[0]/2+.75),z=c.z+dz*(c.T.s[2]/2+.75);let free=x<-1&&Math.abs(z)<21;K.around(x-.4,x+.4,z-.4,z+.4,()=>{free=false});if(!free)continue;at(x,z,0,Math.atan2(dx,dz));run(2);keys.KeyW=true;let top=0;for(let i=0;i<170;i++){keys.Space=i%40<8;run(1);top=Math.max(top,me.ground?me.y:0);if(Math.abs(me.y-c.y1)<.05&&me.ground)break}keys.KeyW=keys.Space=false;const r={want,y1:+c.y1.toFixed(2),y:+me.y.toFixed(2),in:Math.abs(me.x-c.x)<c.T.s[0]/2+.4&&Math.abs(me.z-c.z)<c.T.s[2]/2+.4};if(!hit||r.y>hit.y)hit=r;if(r.in&&Math.abs(r.y-r.y1)<.06)break}if(hit&&Math.abs(hit.y-hit.y1)<.06)break}o.push(hit)}return o});
+ for(const e of r)ok('up on something '+e?.want+' m high',e&&Math.abs(e.y-e.y1)<.06,JSON.stringify(e));
+ const q=await J(()=>{const{me,keys}=kvota;at(-6,0,0,Math.PI/2);keys.KeyW=true;let m=0;for(let i=0;i<90;i++){keys.Space=true;run(1);m=Math.max(m,me.y)}keys.KeyW=keys.Space=false;return{m,x:me.x}});ok('without an edge it is an ordinary jump',q.m<1.1&&q.m>.8,JSON.stringify(q))}
+await g.b.close();console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0)

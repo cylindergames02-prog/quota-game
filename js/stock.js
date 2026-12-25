@@ -176,6 +176,11 @@ export const settle=c=>{readBack(c);c.falling=false;if(!c.opened&&!c.ws&&!c.tip)
 const dispose=c=>{if(c.g&&!c.cont){scene.remove(c.g);c.g.traverse(o=>o.isInstancedMesh&&o.dispose())}};
 export const destroy=(c,keep)=>{if(c.cont)return;name(c,null);if(c.still){leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c);lodDirty=true}else{const r=c.fix&&[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);if(!keep)dispose(c);if(r)unsettle(...r)}if(c.col){c.col=null}};
 export const free=dispose;
+/** it hits the floor too hard: the six sides fly apart and what was inside lies about */
+export const smash=(c,v)=>{const g=c.g,o0=g.position;for(const k of['top','right','left','front','back']){const o=OUT[k],P=single(c.md.panel(k),matHi,c.tone),q=c.md.panel(k);if(!q.boundingBox)q.computeBoundingBox();const ct=q.boundingBox.getCenter(new THREE.Vector3()),hs=q.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.5),n=new THREE.Vector3(...o).applyQuaternion(g.quaternion),p=ct.clone().applyQuaternion(g.quaternion).add(o0);
+  const b=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x+n.x*.05,Math.max(p.y,hs.y+.02)+n.y*.05,p.z+n.z*.05).setRotation(g.quaternion).setLinvel(n.x*rnd(1.6,3)+v.x*.4,rnd(1,2.4)+n.y*1.6,n.z*rnd(1.6,3)+v.z*.4).setAngvel({x:rnd(-5,5),y:rnd(-3,3),z:rnd(-5,5)}).setAngularDamping(.6).setCcdEnabled(true));
+  world.createCollider(R.ColliderDesc.cuboid(hs.x,hs.y,hs.z).setDensity(16).setFriction(.7).setCollisionGroups(0x0002fffb),b);const w=new THREE.Group();P.position.copy(ct).negate();w.add(P);scene.add(w);panels.push({w,b,t:0,h:hs,m:P,tone:c.tone,own:c,gone:null,ghost:0,ax:hs.x<hs.y&&hs.x<hs.z?0:hs.y<hs.z?1:2,tries:0,chk:1.6})}
+ destroy(c)};
 
 /* ============ OPENING: the lid or the side that faces you comes off ============ */
 export const panels=[],lids={stay:3}; // seconds until a lid that came off burns away
