@@ -1,7 +1,7 @@
 // opens many crates and measures how the lids come to rest: node tests/lids.mjs 0|1
 import {open} from './lib.mjs';
 const g=await open({w:800,h:450}),{J}=g,mode=process.argv[2]||'0';
-console.log(await J(mode=>{kvota.blind=1;for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.S.said={start:1,vanish:1,stock:1};const{K,me,W}=kvota,T=kvota.THREE;
+console.log(await J(mode=>{kvota.blind=1;kvota.K.lids.stay=90;for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.S.said={start:1,vanish:1,stock:1};const{K,me,W}=kvota,T=kvota.THREE;
  const Z=mode==='1'?-1:1,L=[...K.crates].filter(c=>c.ti===(mode==='1'?1:0)&&c.x<-10&&c.x>-34&&Math.abs(c.z)<6&&c.z*Z>0&&c.y0<2.2).sort((a,b)=>b.x-a.x);let n=0;const ops={};
  for(const c of L){if(n>=14)break;if(!K.crates.has(c))continue;const s=Math.sign(c.z);let f=true;K.around(c.x-.1,c.x+.1,Math.min(c.z,c.z-s*.9),Math.max(c.z,c.z-s*.9),o=>{if(o!==c&&o.y1>c.y0+.05&&o.y0<c.y1-.05)f=false});if(!f)continue;const D=[.75,.95][c.ti];Object.assign(me,{x:c.x,z:Math.sign(c.z)*Math.min(1.7,Math.abs(c.z)-c.T.s[2]/2-D),y:0,yaw:s>0?Math.PI:0,pitch:-.4});kvota.cam.position.set(me.x,1.62,me.z);window.xs=(window.xs||[]);xs.push([c.x,c.z]);K.promote(c);K.prise(c);if(!c.op)continue;ops[c.op]=(ops[c.op]||0)+1;kvota.openBox(c);n++;for(let i=0;i<45;i++)kvota.step(1/60)}
  me.x=-9;me.z=0;for(let i=0;i<260;i++)kvota.step(1/60);

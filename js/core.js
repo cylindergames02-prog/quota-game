@@ -23,7 +23,8 @@ export const UP=[
  up('tool','BIGGER CROWBAR','it can open',['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],60,6.5),
  up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.3),
  up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.1),
- up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],400,3.4,{need:500})];
+ up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],400,3.4,{need:500}),
+ up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,2.4)];
 /** some things only go on sale after so many items have been delivered */
 export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
@@ -39,6 +40,7 @@ export const LINES={ // recorded voice lines go here later
  pipe:'Welcome back to your shift. The flushing fee has been waived.',
  stock:'The stock has been replenished. Nobody saw by whom. Neither did you.',
  crush:['A workplace accident has been recorded. Yours.','The crate is fine, thank you for asking.'],
+ broom:'You have found the broom. It was here before you. It will be here after you.',
  vanish:'Empty crates remove themselves. Please do not be inside one.',
  at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
 

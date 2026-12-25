@@ -5,6 +5,7 @@ import * as K from './stock.js';
 import {makeBales,putBale,flushBale} from './bales.js';
 import {makeBasket} from './basket.js';
 import {makeCart} from './cart.js';
+import {makeBroom} from './broom.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -119,7 +120,7 @@ const START={x:-5.6,y:0,z:.9,vx:0,vy:0,vz:0,yaw:HP-.12,pitch:-.03,inPit:0,sta:1,
 const me={...START,ground:true,bob:0,shake:0,soot:0,eye:1.62,dip:0,dv:0};
 const mBody=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(me.x,.9,me.z)),mCol=world.createCollider(R.ColliderDesc.capsule(.5,.32).setFriction(0).setCollisionGroups(0x0004ffff),mBody);
 const keys={},inp={use:false,thr:false,mx:0,my:0};let playing=false,locked=false,useT=0,thrT=0,useDone=false,target=null;
-const basket=makeBasket(scene,shape),held=basket.list,cart=makeCart(scene);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);
+const broom=makeBroom(scene),basket=makeBasket(scene,shape),held=basket.list,cart=makeCart(scene);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
 const inShaft=(x,z,m=0)=>Math.hypot(x-PX,z)<PR-m;
 const flush={t:0};let depth=DEPTHS[G.S.lv.depth],leafA=0,hatchCol=null;
 const setHatch=()=>{W.hatchBody.setTranslation({x:PX,y:-depth-.3,z:0},true);W.iris.position.y=-depth-.09;if(!hatchCol)hatchCol=world.createCollider(R.ColliderDesc.cylinder(.3,PR).setFriction(.9),W.hatchBody)};setHatch();
@@ -152,20 +153,20 @@ const weigh=b=>b.opened?b.T.kg*(.25+.75*Math.min(1,b.n/(b.full||1))):b.T.kg,stro
 const onCart=t=>t&&(t.kind==='cart'||t.ride);
 function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');
  if(heldBox)return heldBox.opened?k('E')+'Pour out'+sp+k('F')+'Put down':onCart(t)?cart.spot(heldBox)?k('E')+'Put on the cart':'No room on the cart':k('F')+'Put down';
- if(cart.on)return k('E')+'Let go of the cart';if(!t)return'';
+ if(cart.on)return k('E')+'Let go of the cart';if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept?'':(touch?'':'<b>Left button</b>')+'Sweep'+sp+k('Q')+'Put away';if(!t)return'';
  if(t.kind==='box'){const T0=t.T,lift=t.cont?'':strong(t)?sp+k('F')+'Lift':'';if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:k('E')+'Open '+w.toLowerCase())+lift}
- if(t.kind==='item')return full?'Your basket is full':k('E')+'Take';
+ if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box?'':sp+k('Q')+'Broom');
  if(t.kind==='cart')return k('E')+'Push the cart';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(pitU*val('value'))})`:'Open sluice');
  if(t.kind==='shop'){const u=UP[t.i],c=u.cost[G.S.lv[u.key]];return shutOff(u)?`Deliver ${fmt(u.need)} items first`:c==null?'Fully upgraded':G.S.cash<c?`${usd(c-G.S.cash)} short`:k('E')+`Buy for ${usd(c)}`}return''}
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1)=>{basket.add(t,from,q,k)};
-const take=it=>{const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w));SND[it.t.snd](.42);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
+const take=it=>{broom.on=false;const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w));SND[it.t.snd](.42);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
 const no=s=>{log(s);tone(170,130,.2,.2,'square')};
 /* A lifted crate is moved by hand, not by forces: that way what is in an open one can really slosh and be poured out.
    A crate with its lid off is held upright, one that is open at the side leans back against you. */
 const YQ=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),TQ=new THREE.Quaternion(),RX=new THREE.Vector3(1,0,0);
-const grabBox=b=>{if(b.auto)return;if(!strong(b)){no(`${fmt(weigh(b))} kg. You can lift ${fmt(val('strength'))}.`);return}if(held.length){no('Empty your basket first');return}
+const grabBox=b=>{if(b.auto)return;broom.on=false;if(!strong(b)){no(`${fmt(weigh(b))} kg. You can lift ${fmt(val('strength'))}.`);return}if(held.length){no('Empty your basket first');return}
  if(b.ride)cart.leave(b);K.loosen(b);heldBox=b;b.falling=false;b.inside=null;const p=b.b.translation(),e=new THREE.Euler().setFromQuaternion(Q.copy(b.b.rotation()),'YXZ');b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);b.b.setEnabledRotations(true,true,true,true);
  b.hy=Math.round((e.y-me.yaw)/HP)*HP;b.hr=new THREE.Quaternion();b.side=b.opened&&b.op!=='top';if(b.side)b.hy=-Math.atan2(OUT[b.op][0],OUT[b.op][2]);b.hp=new THREE.Vector3(p.x,p.y,p.z);b.hq=Q.clone();b.hv=new THREE.Vector3();b.pour=0;if(b.ws)K.thick(b,true);if(b.opened&&b.op!=='top')K.cover(b,true);wake(b);cardSnd(.7)};
 /** what lies in the crate in your hands must not catch on the crates next to it */
@@ -204,11 +205,16 @@ function use(dt){
     else if(!useDone&&!t.auto){useDone=true;if(!t.cont){K.promote(t);if(!t.op)K.prise(t)}fillBox(t);t.auto=true;t.prog=0;creak(t.ti);me.dip-=.02}}
    else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){take(it);useT=1/val('hands')}}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&!full){take(t);useT=1/val('hands')}}
-  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0)doFlush()}else if(t.kind==='shop')buy(t.i);else if(t.kind==='cart'){if(held.length)no('Empty your basket first');else{cart.on=true;tone(140,190,.08,.14,'triangle');creak(1)}}}
+  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0)doFlush()}else if(t.kind==='shop')buy(t.i);else if(t.kind==='cart'){if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;tone(140,190,.08,.14,'triangle');creak(1)}}}
  }else if(!inp.use){useDone=false;useT=0}
- thrT-=dt;if(inp.thr&&thrT<=0){if(heldBox){dropBox(6.5);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3);spawnItem(h.t,V,{x:fwd.x*7.6+me.vx*.6+rnd(-.25,.25),y:fwd.y*7.6+1.5,z:fwd.z*7.6+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});hiss(500,1500,.09,.13,'bandpass');thrT=clamp(.75/val('hands'),.045,.13)}}}
-function buy(i){const u=UP[i],c=u.cost[G.S.lv[u.key]];if(shutOff(u)||c==null||G.S.cash<c){tone(170,130,.2,.2,'square');return}G.S.cash-=c;G.S.lv[u.key]++;tone(660,660,.09,.18,'triangle');tone(990,990,.2,.18,'triangle',.09);hiss(3000,6000,.12,.15,'highpass',.1);log('Purchased: '+u.name.toLowerCase());if(u.key==='depth'){growing=true;thaw()}if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
+ thrT-=dt;if(inp.thr&&thrT<=0&&!broom.on){if(heldBox){dropBox(6.5);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3);spawnItem(h.t,V,{x:fwd.x*7.6+me.vx*.6+rnd(-.25,.25),y:fwd.y*7.6+1.5,z:fwd.z*7.6+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});hiss(500,1500,.09,.13,'bandpass');thrT=clamp(.75/val('hands'),.045,.13)}}}
+function buy(i){const u=UP[i],c=u.cost[G.S.lv[u.key]];if(shutOff(u)||c==null||G.S.cash<c){tone(170,130,.2,.2,'square');return}G.S.cash-=c;G.S.lv[u.key]++;tone(660,660,.09,.18,'triangle');tone(990,990,.2,.18,'triangle',.09);hiss(3000,6000,.12,.15,'highpass',.1);log('Purchased: '+u.name.toLowerCase());if(u.key==='depth'){growing=true;thaw()}if(u.key==='broom')broom.build(G.S.lv.broom);if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
 let growing=false;
+/** Q: take the broom or put it away */
+const doQ=()=>{if(heldBox){no('Put the crate down first');return}if(cart.on)letGo();broom.toggle();hiss(900,300,.09,.16,'bandpass');tone(210,150,.06,.1,'triangle');if(broom.on&&!G.S.said.broom){G.S.said.broom=1;say(LINES.broom)}};
+let sweepT=0,sweptT=0;
+function sweep(dt){const n=broom.step(dt,me,inp.thr,items);sweepT-=dt;if(!broom.busy)return;if(!G.S.said.swept&&(sweptT+=dt)>3)G.S.said.swept=1;if(sweepT<=0){sweepT=.22;hiss(rnd(1500,2100),rnd(700,1000),.26,.10+Math.min(.08,n*.006),'bandpass');stirA=stirB=9}
+ if(Math.random()<dt*14*broom.w){const h=broom.head.position,s=rnd(-.5,.5)*broom.w,x=h.x-Math.cos(me.yaw)*s,z=h.z+Math.sin(me.yaw)*s;puff(x,h.y+.03,z,-Math.sin(me.yaw)*.6+rnd(-.2,.2),rnd(.1,.4),-Math.cos(me.yaw)*.6+rnd(-.2,.2),rnd(.4,.8),'#5a5245',.4)}}
 
 /* ============ SLUICE, GATE, BALER ============ */
 let pitN=0,pitU=0,gateT=0,gateSay=0,fullSay=0,redT=0,tallyN=0;
@@ -223,7 +229,7 @@ function pay(it){if(it.paid)return;it.paid=true;const S=G.S,v=val('value')*it.t.
 function gateKick(){gateT=1.3;for(let i=0;i<3;i++){tone(520,900,.2,.17,'square',i*.4);tone(900,520,.2,.17,'square',.2+i*.4)}if(gateSay<=0){say(pick(LINES.gate));gateSay=9}}
 function step(dt){ // 60 Hz
  movePlayer(dt);
- if(heldBox)carry(dt);if(cart.w&&(cart.on||cart.riders.length||tallyN%30===0))cart.put();
+ if(heldBox)carry(dt);if(broom.on)sweep(dt);if(cart.w&&(cart.on||cart.riders.length||tallyN%30===0))cart.put();
  world.step();
  if(++tallyN%8===0){tally();for(const b of[...boxes]){if(!b.opened||b.todo.length||b.moving)continue;if(b.cont){if(b.cur<3){if(b.n<=b.full*.10&&b.popT>1.5)advance(b)}else if(!b.n)b.empty=true}else if(!b.n&&b.popT>.5)vanish(b)}}
  for(const b of[...boxes]){if(b.opened)b.popT+=dt;if(b.cont){if(b.moving)advance(b);if(b.opened&&!b.awake&&b.popT>.42){b.awake=true;wake(b)}continue}if(b.fix||b.ride||b.held)continue;const p=b.b.translation(),v=b.b.linvel(),hw=b.T.s[0]/2;
@@ -277,7 +283,7 @@ function draw(dt){
  me.eye+=(1.62-me.eye)*(1-Math.exp(-dt*13));{const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const h=dt/n;me.dv+=(-me.dip*190-me.dv*17)*h;me.dip+=me.dv*h}me.dip=clamp(me.dip,-.22,.1)}
  const by=Math.sin(me.bob)*.032;cam.position.set(me.x+Math.cos(me.yaw)*Math.cos(me.bob)*.012+rnd(-1,1)*me.shake*.4,me.y+me.eye+me.dip-Math.abs(by)+rnd(-1,1)*me.shake*.4,me.z);if(!begun){cam.position.set(-7.4,2.5,.5);cam.rotation.set(-.05,HP-.02+Math.sin(time*.12)*.09,0)}else cam.rotation.set(me.pitch+rnd(-1,1)*me.shake*.1,me.yaw,Math.sin(me.bob)*.0035);if(window.kvota?.free)window.kvota.free(cam);cam.updateMatrixWorld();
  im_n=0;for(const t of bales)t.nn=t.nf=0;for(const it of items){const p=it.b.translation(),q=it.b.rotation();MX.compose(V.set(p.x,p.y,p.z),Q.set(q.x,q.y,q.z,q.w),ONE);putItem(it.t,MX,V.distanceToSquared(cam.position)>(it.box?5:12))}
- drawBoxes(dt);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on);basket.draw(putItem);drawCrow(dt)}else basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;
+ drawBoxes(dt);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on||broom.on);basket.draw(putItem);broom.draw(dt,cam,me,!!prying);drawCrow(dt)}else broom.head.visible=basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;
  {const e=leafA*leafA*(3-2*leafA);for(const b of W.blades)b.position.x=e*(PR+.25);W.iris.rotation.y=e*.6}
  for(const a of W.amber)a.material.emissiveIntensity=flush.t>0?7*(.5+.5*Math.sin(time*16)):.12;
  {const f=pitN/val('depth')*W.GN,fu=pitN>=val('depth');if(f!==W.gauge.f||fu){W.gauge.f=f;for(let i=0;i<W.GN;i++)W.gauge.setColorAt(i,i<f?(fu?(Math.sin(time*9)>0?col.setRGB(3,.25,.08):col.setRGB(.2,.02,.01)):f>W.GN*.75?col.setRGB(1.5,.62,.05):col.setRGB(.15,1.3,.35)):col.setRGB(.035,.045,.04));W.gauge.instanceColor.needsUpdate=true}}
@@ -311,10 +317,10 @@ function frame(n){if(playing)adapt(n-prev);const dt=clamp((n-prev)/1000,0,.05)*(
 const start=()=>{if(playing)return;audio();playing=begun=true;$('menu').hidden=true;$('hud').hidden=false;prev=performance.now();if(!touch){try{const p=$('c').requestPointerLock();p?.catch?.(()=>{})}catch{}}if(!G.S.said.start){G.S.said.start=1;setTimeout(()=>say(LINES.start),700)}};
 const pause=()=>{if(!playing)return;playing=false;inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;$('go').textContent='Back to work';save();if(document.pointerLockElement)document.exitPointerLock()};
 $('go').onclick=start;
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();pitN=pitU=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();pitN=pitU=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
 document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l)pause();locked=l;lockAt=performance.now()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.use=inp.thr=false});
-addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(e.code==='Escape'){pause();return}if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE')inp.use=true;if(e.code==='KeyF')doF()});
+addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(e.code==='Escape'){pause();return}if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE')inp.use=true;if(e.code==='KeyF')doF();if(e.code==='KeyQ')doQ()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')inp.use=false});
 const doF=()=>{if(heldBox)dropBox();else if(cart.on)letGo();else if(target?.kind==='box'&&!target.cont)grabBox(target)};
 const look=(dx,dy,k)=>{me.yaw-=dx*k;me.pitch=clamp(me.pitch-dy*k,-1.5,1.5)};
@@ -327,11 +333,11 @@ cEl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!playing)retu
 addEventListener('pointermove',e=>{const f=fing.get(e.pointerId);if(!f)return;if(f.mv){inp.mx=clamp((e.clientX-f.x)/50,-1,1);inp.my=clamp((e.clientY-f.y)/50,-1,1)}else look(e.clientX-f.lx,e.clientY-f.ly,.006);f.lx=e.clientX;f.ly=e.clientY});
 const up=e=>{const f=fing.get(e.pointerId);if(f?.mv)inp.mx=inp.my=0;fing.delete(e.pointerId)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 const bind=(id,on,off)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();on()});for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,()=>off?.())};
-bind('tE',()=>inp.use=true,()=>inp.use=false);bind('tT',()=>inp.thr=true,()=>inp.thr=false);bind('tF',doF);bind('tJ',()=>keys.Space=true,()=>keys.Space=false);
+bind('tE',()=>inp.use=true,()=>inp.use=false);bind('tT',()=>inp.thr=true,()=>inp.thr=false);bind('tF',doF);bind('tQ',doQ);bind('tJ',()=>keys.Space=true,()=>keys.Space=false);
 if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right to look.';
 
 for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
-window.kvota={THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,LAMPS,U,openBox,cull,grabBox,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,LAMPS,U,openBox,cull,grabBox,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);

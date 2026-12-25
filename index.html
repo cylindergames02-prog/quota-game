@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quota prototype</title>
-<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with eight upgrades, a crate cart, dollars and a one million item quota, built with Three.js and Rapier physics.">
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with nine upgrades, a crate cart, a broom, dollars and a one million item quota, built with Three.js and Rapier physics.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
 <style>
 :root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #touch{display:none}
 .touch #touch{display:block}.touch #hands{bottom:auto;top:62px;display:block;text-align:right}.touch #hands b{font-size:26px}.touch #log{bottom:auto;top:76px}.touch #keys{display:none}.touch #say{bottom:auto;top:22%;font-size:19px;width:min(60vw,520px)}
 #touch button{position:absolute;pointer-events:auto;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f1ece0cc;touch-action:none;user-select:none;-webkit-user-select:none}
-#tT{right:20px;bottom:28px}#tE{right:108px;bottom:28px}#tF{right:20px;bottom:116px}#tJ{right:108px;bottom:116px}
+#tT{right:20px;bottom:28px}#tE{right:108px;bottom:28px}#tF{right:20px;bottom:116px}#tJ{right:108px;bottom:116px}#tQ{right:196px;bottom:28px}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
@@ -58,12 +58,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="stat"><div id="cnt">0</div></div><div id="cash">$0</div>
   <div id="dot"></div><div id="tip"></div><div id="sta"><i></i></div>
   <div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
-  <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button></div>
+  <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button></div>
 </div>
 <div id="menu">
   <h1>Quota</h1>
   <p id="intro">Prise the small crates open; the big ones hold more crates and need a bigger crowbar. Carry the junk through the gate and throw it into the sluice. Press the red button to let it go and get paid. Only one million to go.</p>
-  <dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Q</dt><dd>take the broom or put it away; hold the left button to sweep junk together or into the sluice</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
   <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button></div><div id="lb"><i id="load"></i></div>
 </div>
 <script>

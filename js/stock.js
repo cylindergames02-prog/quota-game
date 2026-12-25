@@ -138,7 +138,7 @@ export const destroy=(c,keep)=>{if(c.cont)return;if(c.still){leave(c);ents.delet
 export const free=dispose;
 
 /* ============ OPENING: the lid or the side that faces you comes off ============ */
-export const panels=[];
+export const panels=[],lids={stay:3}; // seconds until a lid that came off burns away
 export const side=c=>{const[w,h]=c.T.s;va.copy(cam.position).sub(c.g.position);const y=va.y;va.applyQuaternion(qa.copy(c.g.quaternion).invert());let lid=y>h/2+.28;const g=c.g.position,m=Math.min(w,c.T.s[2])*.4;if(lid)around(g.x-m,g.x+m,g.z-m,g.z+m,o=>{if(o!==c&&Math.abs(o.y0-g.y-h/2)<.06)lid=false});if(lid)return'top';const[,,d]=c.T.s;return Math.abs(va.x)/w>Math.abs(va.z)/d?(va.x>0?'right':'left'):va.z>0?'front':'back'};
 export const prise=c=>{if(c.op)return;c.op=side(c);c.g.remove(c.body);c.body.dispose();c.body=single(c.md.shell(c.op),matHi,c.tone);c.pan=single(c.md.panel(c.op),matHi,c.tone);c.g.add(c.body,c.pan)};
 /** p 0..1 while levering: the board creeps outwards, corner by corner */
@@ -174,7 +174,7 @@ export const stepPanels=(dt,f)=>{let loose=0;for(const p of panels)if(!p.end)loo
   if(p.ghost>0){const k=p.b.collider(0);if(!p.soft){p.soft=1;k.setCollisionGroups(0x00020008)}p.ghost-=dt;p.soft++;if(p.ghost<=0||p.soft>5&&!world.intersectionWithShape(q,r,new R.Cuboid(p.h.x+.01,p.h.y+.01,p.h.z+.01),undefined,undefined,undefined,undefined,lidHit(0,null))){p.ghost=p.soft=0;k.setCollisionGroups(0x0002fffb)}}
   if(p.t>p.chk&&!p.end){p.gone=null;p.chk=p.t+.8;
   // one that got stuck upright or on a ledge is helped down; one whose support has gone falls
-  va.set(p.ax===0?1:0,p.ax===1?1:0,p.ax===2?1:0).applyQuaternion(qa.set(r.x,r.y,r.z,r.w));const v=p.b.linvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z<.05,flat=Math.abs(va.y)>.9;if(slow&&(!flat||q.y>.42)){p.b.wakeUp();if(p.tries<4&&p.t<12){p.tries++;const g=land(p.own,{x:q.x,y:q.y+.15,z:q.z},p.h);if(g){p.gone=g;p.ghost=g.T*.8;p.b.setLinvel({x:g.vx,y:g.vy,z:g.vz},true);if(!flat){const s=va.y<0?-1:1;p.b.setAngvel({x:va.z*s*-1.6/g.T,y:0,z:va.x*s*1.6/g.T},true)}}}}}p.w.position.set(q.x,q.y,q.z);p.w.quaternion.set(r.x,r.y,r.z,r.w);if(!p.end&&(p.t>90||(loose>16&&i===0&&p.t>5)))p.end=.001;if(p.end){p.end+=dt;const k=p.end/.8;burn(p.m,p.tone,k);if(k<.9&&f)ember(p.w,[p.h.x*2,p.h.y*2,p.h.z*2],k,1,f)}if(p.end>.8||q.y<-9){world.removeRigidBody(p.b);scene.remove(p.w);p.w.traverse(o=>o.isInstancedMesh&&o.dispose());panels.splice(i,1)}}};
+  va.set(p.ax===0?1:0,p.ax===1?1:0,p.ax===2?1:0).applyQuaternion(qa.set(r.x,r.y,r.z,r.w));const v=p.b.linvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z<.05,flat=Math.abs(va.y)>.9;if(slow&&(!flat||q.y>.42)){p.b.wakeUp();if(p.tries<4&&p.t<12){p.tries++;const g=land(p.own,{x:q.x,y:q.y+.15,z:q.z},p.h);if(g){p.gone=g;p.ghost=g.T*.8;p.b.setLinvel({x:g.vx,y:g.vy,z:g.vz},true);if(!flat){const s=va.y<0?-1:1;p.b.setAngvel({x:va.z*s*-1.6/g.T,y:0,z:va.x*s*1.6/g.T},true)}}}}}p.w.position.set(q.x,q.y,q.z);p.w.quaternion.set(r.x,r.y,r.z,r.w);if(!p.end&&(p.t>lids.stay||(loose>16&&i===0&&p.t>5)))p.end=.001;if(p.end){p.end+=dt;const k=p.end/.8;burn(p.m,p.tone,k);if(k<.9&&f)ember(p.w,[p.h.x*2,p.h.y*2,p.h.z*2],k,1,f)}if(p.end>.8||q.y<-9){world.removeRigidBody(p.b);scene.remove(p.w);p.w.traverse(o=>o.isInstancedMesh&&o.dispose());panels.splice(i,1)}}};
 
 /* ============ THE STOCK ITSELF ============ */
 const put=(col,ti,x,y,z,ry,bias)=>{const old=clamp(bias+sr(-.45,.45),0,1),s={ti,v:sr()<.55?0:1,x,y:y+TYPES[ti].s[1]/2,z,ry:ry+(sr()<.5?Math.PI:0),tone:[old,sr(.80,1.12)*(1-old*.10),(sr(0,10)|0)/16]};col.spec.push(s);return y+TYPES[ti].s[1]};

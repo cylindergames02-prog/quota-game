@@ -16,7 +16,7 @@ if(part==='a'){
  await J(()=>{for(let i=0;i<55;i++)kvota.spawnItem(kvota.types[i%200],{x:7.6+Math.sin(i)*1.4,y:1.2+i*.12,z:Math.cos(i)*1.4},{x:0,y:0,z:0})});await adv(500);
  ok('full at 40, spits out the rest',await J(()=>kvota.pitN===40&&kvota.S.count===0),await J(()=>[kvota.pitN,kvota.items.size]+''));
  await place(3.15,2.7,-Math.PI/2,-.45);await p.waitForTimeout(500);ok('button hint',(await p.textContent('#tip')).includes('Open sluice'));
- await p.keyboard.press('e',{delay:700});ok('button starts',await J(()=>kvota.flush.t>0));await adv(300);ok('pays when released',await J(()=>kvota.pitN===0&&kvota.S.count>=40&&kvota.S.cash===kvota.S.count),await J(()=>[kvota.pitN,kvota.S.count,kvota.S.cash]+''));
+ await p.keyboard.press('e',{delay:700});await p.waitForFunction(()=>kvota.flush.t>0,null,{timeout:8000}).catch(()=>{});ok('button starts',await J(()=>kvota.flush.t>0));await adv(300);ok('pays when released',await J(()=>kvota.pitN===0&&kvota.S.count>=40&&kvota.S.cash===kvota.S.count),await J(()=>[kvota.pitN,kvota.S.count,kvota.S.cash]+''));
  await J(()=>Object.assign(kvota.me,{x:7.6,y:.6,z:0,vx:0,vz:0,vy:0}));await adv(500);ok('falling in ends in the pipe',await J(()=>kvota.me.x<-1&&kvota.me.y===0),await J(()=>[kvota.me.x,kvota.me.z].map(v=>v.toFixed(1))+''))}
 if(part==='b'){
  // lifting one from under others: they fall, nothing hangs in the air
@@ -48,8 +48,8 @@ if(part==='c'){
  // too heavy
  ok('heavy crate',await J(()=>!!reach(2)));await p.waitForFunction(()=>kvota.target===c0&&document.getElementById('tip').textContent.includes('Heavy'),null,{timeout:12000}).catch(()=>{});ok('  aimed at',await J(()=>kvota.target===c0));ok('needs a bigger crowbar',(await p.textContent('#tip')).includes('bigger crowbar'),await p.textContent('#tip'));await J(()=>hold(12));ok('stays shut',await J(()=>!c0.opened));
  await J(()=>{kvota.S.cash=9e6;kvota.S.count=400;kvota.hud()});await place(-1.9,3.8+3*1.92,-Math.PI/2,-.28);await p.waitForTimeout(400);ok('the cart is locked at first',(await p.textContent('#tip')).includes('Deliver 500'),await p.textContent('#tip'));await J(()=>hold(8));ok('  and cannot be bought',await J(()=>kvota.S.lv.cart===0&&!kvota.cart.w));await J(()=>{kvota.S.count=500;kvota.hud()});
- for(let i=0;i<8;i++)for(let k=0;k<(i===4?4:1);k++){await place(-1.9,3.8+(i%4)*1.92,-Math.PI/2,i<4?.2:-.28);await p.waitForTimeout(250);const n=await J(()=>Object.values(kvota.S.lv).reduce((a,b)=>a+b));await J(()=>kvota.inp.use=true);await p.waitForFunction(n=>Object.values(kvota.S.lv).reduce((a,b)=>a+b)>n,n,{timeout:6000}).catch(()=>{});await J(()=>kvota.inp.use=false);await p.waitForTimeout(250)}
- ok('all eight upgrades can be bought',await J(()=>Object.entries(kvota.S.lv).every(([k,v])=>v===(k==='tool'?4:1))),await J(()=>JSON.stringify(kvota.S.lv)));
+ for(let i=0;i<9;i++)for(let k=0;k<(i===4?4:1);k++){await place(-1.9,i>7?11.48:3.8+(i%4)*1.92,-Math.PI/2,i<4||i>7?.2:-.28);await p.waitForTimeout(250);const n=await J(()=>Object.values(kvota.S.lv).reduce((a,b)=>a+b));await J(()=>kvota.inp.use=true);await p.waitForFunction(n=>Object.values(kvota.S.lv).reduce((a,b)=>a+b)>n,n,{timeout:6000}).catch(()=>{});await J(()=>kvota.inp.use=false);await p.waitForTimeout(250)}
+ ok('all nine upgrades can be bought',await J(()=>Object.entries(kvota.S.lv).every(([k,v])=>v===(k==='tool'?4:1))),await J(()=>JSON.stringify(kvota.S.lv)));
  for(const t of[1,2,3]){await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear()});ok('type '+t+' can be reached',await J(t=>!!reach(t),t));await p.waitForTimeout(300);await J(()=>kvota.inp.use=true);await p.waitForFunction(()=>c0.opened,null,{timeout:15000}).catch(()=>{});await J(()=>kvota.inp.use=false);ok('type '+t+' opens',await J(()=>c0.opened),await J(()=>c0.n+' pieces'))}}
 if(part==='d'){
  // container: block after block, every one with crates and junk

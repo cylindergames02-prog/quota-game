@@ -288,15 +288,15 @@ export const leds=[];for(const[x,y,w,h,ry]of[[XE-.02,4.02,5.2,1.02,-HP],[-WT-.02
 export const fx={ledFlash:0};export const drawLed=()=>{for(const l of leds)l.redraw((g,w,h)=>{g.fillStyle='#0a0503';g.fillRect(0,0,w,h);const on=fx.ledFlash>0?'#fff0c4':'#ff7a1e',s=fmt(G.S.count);const full='8,888,888',pad=full.slice(0,full.length-s.length).replace(/8/g,' ')+s;const H=h*.56,u=pad.replace(/ ,/g,' ,');seg7(g,pad.split('').map((c,i)=>c===','&&pad[i-1]===' '?' ,'.trim():c).join('').replace(/^[ ,]+/,m=>m.replace(/,/g,'')),w*.955,h*.12,H,on,'rgba(120,40,8,.20)',true);text(g,'DELIVERED',w*.045,h*.25,h*.17,'#c65c14',{al:'left',wt:600});text(g,'QUOTA '+fmt(QUOTA),w*.955,h*.86,h*.15,'#a94c10',{al:'right',wt:600,ls:2});text(g,'KEEP GOING',w*.045,h*.86,h*.15,'#a94c10',{al:'left',wt:600,ls:2});g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.4)})};
 
 /* ---------- upgrade terminals ---------- */
-{for(const y of[.8,1.36,1.74,2.3]){box(-WT-.03,y,6.68,.05,.05,7.7,M.dirtySteel,{b:.004})}
+{for(const y of[.8,1.36,1.74,2.3]){const e=y>1.5?12.42:10.53;box(-WT-.03,y,(2.83+e)/2,.05,.05,e-2.83,M.dirtySteel,{b:.004})}
  sign(-WT-.004,3.58,6.68,3.4,.4,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:360})}
-export const shops=UP.map((u,i)=>{const z=3.8+(i%4)*1.92,y=i<4?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
+export const shops=UP.map((u,i)=>{const z=i<8?3.8+(i%4)*1.92:11.48,y=i<4||i>7?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
  // screen bezel, hood, buy button and louvres beside it, screws
  const sw=1.24,sh=.68,sz=z-.19,bz=z+.655;for(const q of[-1,1]){box(f-.012,y,sz+q*(sw/2+.03),.04,sh+.12,.06,M.black,{b:.012});box(f-.012,y+q*(sh/2+.03),sz,.04,.06,sw,M.black,{b:.012})}box(f-.05,y+sh/2+.07,sz,.13,.016,sw+.14,M.green,{b:.005,rz:.18});
  for(const a of[-1,1])for(const b of[-1,1])bolt([f,y+b*(H/2-.03),z+a*(W/2-.03)],[-1,0,0],.01);
  box(f-.004,y+.2,bz,.012,.26,.24,M.gun,{b:.003});for(let k=0;k<11;k++)box(f-.011,y+.1+k*.02,bz,.004,.007,.19,M.black,{b:.001,cast:false});
  rod([f+.01,y-.13,bz],[f-.02,y-.13,bz],.085,M.chrome,28);
- if(i<4)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
+ if(i<4||i>7)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
  const lamp=new THREE.Mesh(lathe([[0,.03],[.03,.028],[.056,.016],[.06,0]].reverse(),24).rotateZ(HP),new THREE.MeshStandardMaterial({color:0x123a1c,emissive:0x39ff70,emissiveIntensity:.1,roughness:.3}));lamp.position.set(f-.02,y-.13,bz);scene.add(lamp);
  const m=sign(f-.004,y,sz,sw,sh,-HP,()=>{},{glow:1,r:440,back:null,t:0});m.lamp=lamp;
  m.draw=()=>m.redraw((g,w,h)=>{const l=G.S.lv[u.key],c=u.cost[l],nL=u.v.length,wd=typeof u.v[0]==='string',lk=shutOff(u),ok=!lk&&c!=null&&G.S.cash>=c,A=lk?'#6f7f70':'#b9f5b4',B='#5f9c66',bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.62);bg.addColorStop(0,'#0e2016');bg.addColorStop(1,'#050c08');g.fillStyle=bg;g.fillRect(0,0,w,h);text(g,u.name,22,34,42,A,{al:'left',ls:1,mw:w*.72});text(g,`${l+1} / ${nL}`,w-22,35,25,B,{al:'right',wt:600});g.fillStyle=B;g.fillRect(22,60,w-44,2);
