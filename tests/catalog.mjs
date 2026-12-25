@@ -1,6 +1,6 @@
 // pictures of every junk item with its name: node tests/catalog.mjs <assets dir> <out prefix> [from] [count]
-import {createRequire} from 'module';import fs from 'fs';
-const {chromium}=createRequire('/')('playwright'),[dir,out,from=0,count=60]=process.argv.slice(2);
+import {chromium} from './lib.mjs';import fs from 'fs';
+const [dir,out,from=0,count=60]=process.argv.slice(2);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1500,height:Math.ceil(count/12)*108},deviceScaleFactor:2});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,300)));
 await p.route('**/*',r=>{const u=r.request().url();if(u==='http://cat/')return r.fulfill({contentType:'text/html',body:'<body style="margin:0;background:#777"><div id=o></div>'});if(u.startsWith('http://cat/n/'))return r.fulfill({path:'node_modules/'+u.slice(13),contentType:'text/javascript'});if(u.startsWith('http://cat/a/'))return r.fulfill({path:dir+'/'+u.slice(13)});return r.abort()});

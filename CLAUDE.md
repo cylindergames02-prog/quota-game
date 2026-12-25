@@ -1,0 +1,26 @@
+# Quota
+
+First-person co-op incremental game for 1 to 5 players in the browser (Three.js, Rapier). Workers in a run-down warehouse open crates, carry the junk through a safety gate, throw it into a round sluice and press the red button. The quota is 1,000,000 items. README.md describes the files, the tools and how to run and test.
+
+## Working with the owner
+- Talk to the owner in Hungarian, briefly. Everything inside the game is in English, money in dollars.
+- Do not push to GitHub, open pull requests or change prices unless the owner asks.
+- Commit each new mechanic separately.
+
+## Decisions that stand
+- It is a computer game. Relatively realistic look, dark and dry humour, a slightly suspicious mood. No conveyor belt, no laser.
+- An evening of 2 to 3 hours for all parts; the quota itself in under 2 hours. This is part 1 of 3.
+- Players are paid only when the sluice is opened. Crates may not pass the gate, only their contents.
+- One press opens a crate; its lid vanishes after a few seconds; an empty crate burns away. At the start only small crates can be opened.
+- The cart has to be bought; the broom is there from the start. Names of junk are not shown. Stamina shows only while running.
+- Real recordings for all sounds, free 3D models for the most valuable finds. Note every new source in CREDITS.md and use only free licences.
+- The announcer sounds like an old loudspeaker system: he picks up a receiver, speaks, hangs up. The owner records the lines of `js/lines.js`; never renumber them.
+- Not yet: a press that bundles junk, an automatic machine.
+
+## Things that cost time before
+- Run: `node server.mjs`, then http://localhost:8080. Check syntax with `node --input-type=module --check < js/game.js`.
+- Tests need `npm i`, `npm i -D playwright` and `npx playwright install chromium`. Run at most two browser tests at once.
+- Never call Rapier's `sleep()` on a body inside a heap: it loses its contacts and falls through. Use `soothe()` and `rouse()` in `js/game.js`.
+- The baked light (`assets/bake.*`) fits exactly this level. After moving anything fixed, bake again (README).
+- `put()`, `box()` and `sign()` in `js/world.js` work only before `buildStatics()`. Never `.clone()` a material made by `lit()` or `plain()`.
+- `assets/*.bin` is not in git; the game reads the `.b64.json` files, made with `node tools/text.mjs`.

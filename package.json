@@ -1,10 +1,11 @@
 {
-  "name": "kvota",
+  "name": "quota-game",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Co-op incremental game for one to five players",
+  "main": "server.mjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.mjs",
+    "test": "node --no-warnings tests/sound.mjs names"
   },
   "keywords": [],
   "author": "",
@@ -26,5 +27,6 @@
     "peer": "^1.0.2",
     "peerjs": "^1.5.5",
     "sharp": "^0.35.6"
-  }
+  },
+  "private": true
 }

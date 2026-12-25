@@ -45,22 +45,22 @@ export const hush=()=>{for(const k in loops)hum(k,0)};
 /* ---- the announcer: somebody picks up a receiver, talks, and hangs up ---- */
 const voices=fetch('assets/voice.json').then(r=>r.json()).then(async i=>({i,d:Object.keys(i).length?await fetch('assets/voice.b64.json').then(r=>r.json()).then(([s])=>{const t=atob(s),b=new Uint8Array(t.length);for(let k=0;k<b.length;k++)b[k]=t.charCodeAt(k);return b}):null})).catch(()=>({i:{}}));
 let recs={},pa=null,ear2=null;voices.then(v=>{recs=v.i});
-/** pa: a telephone line into old horn loudspeakers all over the hall. ear2: the same line, but in the receiver at your ear */
+/** pa: old horn loudspeakers all over the hall, tuned to the sample the user gave (full below, a hump at 500 Hz and at 3 kHz, nothing above 5). ear2: the same line, but in the receiver at your ear */
 function tannoy(){const bq=(type,f,q=.7,g=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},gn=v=>{const g=ctx.createGain();g.gain.value=v;return g},
   bend=k=>{const w=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(x*k+.12)-Math.tanh(.12)}w.curve=c;w.oversample='2x';return w},chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n},
   line=()=>[bq('highpass',430,.8),bq('highpass',330),bq('peaking',1250,.9,5),bq('lowpass',3300,.8)];
  const c=ctx.createDynamicsCompressor();c.threshold.value=-26;c.ratio.value=8;c.attack.value=.003;c.release.value=.16;
- pa=gn(1);const L=chain(pa,...line(),c,bend(3.4),bq('peaking',2300,1.6,5),bq('highpass',420),bq('lowpass',4200),gn(.27)),end=L.at(-1);end.connect(out);
- for(const[t,v,f]of[[.083,.34,2600],[.171,.24,1900],[.29,.15,1300]]){const d=ctx.createDelay(1);d.delayTime.value=t;chain(end,d,bq('lowpass',f),gn(v),out)}chain(end,gn(.75),wet);
+ pa=gn(1);const L=chain(pa,bq('highpass',85),bq('peaking',165,.8,5),bq('peaking',500,2.4,7),bq('peaking',760,1.6,-4),c,gn(1.6),bend(4),bq('peaking',3000,.9,9),bq('lowpass',4300,.9),bq('lowpass',5200),gn(.19)),end=L.at(-1);end.connect(out);
+ for(const[t,v,f]of[[.083,.34,2600],[.171,.24,1900],[.29,.15,1300]]){const d=ctx.createDelay(1);d.delayTime.value=t;chain(end,d,bq('lowpass',f),gn(v),out)}chain(end,gn(1.15),wet);
  ear2=gn(1);chain(ear2,...line(),bend(1.7),bq('lowpass',3400),gn(.29),out)}
 let talk=null;
 /** put the receiver down now, whatever is being said */
 export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)down(t.bus,0)};
-const down=(bus,at)=>{play('hangup',.8,{bus,at,i:0});play('hook',.45,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
+const down=(bus,at)=>{play('hangup',.5,{bus,at,i:0});play('hook',.26,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
 /** say a line; returns how long it takes. Without a recording only the line is heard, for as long as it takes to read */
 export function speak(id,text,atEar){const r=recs[id],len=r?r[2]:1.1+text.length*.055,T0=.62,all=T0+len+.35;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+.4}
  const bus=atEar?ear2:pa,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
- play('pickup',.75,{bus,keep:on});play('hook',.4,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on});
+ play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on});
  const h=bank['~static']?.[0];if(h){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;g.gain.setValueAtTime(0,t+.2);g.gain.linearRampToValueAtTime(r?.05:.09,t+.3);s.connect(g).connect(bus);s.start(t+.2,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
  if(r)voices.then(v=>ctx.decodeAudioData(v.d.slice(r[0],r[0]+r[1]).buffer)).then(a=>{if(talk!==me)return;const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(Math.max(ctx.currentTime,t+T0));on.push(s)}).catch(()=>{});
  me.id=setTimeout(()=>{if(talk===me){talk=null;down(bus,0)}},all*1000);return all+.4}

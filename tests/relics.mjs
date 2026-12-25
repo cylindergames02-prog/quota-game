@@ -1,5 +1,5 @@
 // pictures of the hundred finds: node tests/relics.mjs [from] [count]; also checks sizes and triangle counts
-import {createRequire} from 'module';const {chromium}=createRequire('/')('playwright'),[from=0,count=100]=process.argv.slice(2).map(Number),W=count>30?170:280,H=count>30?150:236;
+import {chromium} from './lib.mjs';const [from=0,count=100]=process.argv.slice(2).map(Number),W=count>30?170:280,H=count>30?150:236;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),N=count>30?10:6,p=await b.newPage({viewport:{width:N*W,height:Math.ceil(count/N)*H}});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,1500)));
 await p.route('**/*',r=>{const u=r.request().url();if(u==='http://cat/')return r.fulfill({contentType:'text/html',body:'<script type="importmap">{"imports":{"three":"/n/three/build/three.module.js"}}</script><body style="margin:0">'});if(u.startsWith('http://cat/n/'))return r.fulfill({path:'node_modules/'+u.slice(13),contentType:'text/javascript'});if(u.startsWith('http://cat/js/'))return r.fulfill({path:u.slice(11),contentType:'text/javascript'});return r.abort()});

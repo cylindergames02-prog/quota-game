@@ -2,7 +2,7 @@
 // Nothing to install: static files over HTTP, and a relay over WebSocket that passes messages between the people in a room.
 import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import crypto from 'crypto';import {fileURLToPath} from 'url';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),PORT=+(process.argv[2]||process.env.PORT||8080),MAX=5,BIG=4<<20;
-const MIME={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',md:'text/plain; charset=utf-8',woff2:'font/woff2'},OPEN=/^(index\.html|CREDITS\.md|js\/[\w.-]+\.js|assets\/[\w.-]+)$/;
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',md:'text/plain; charset=utf-8',woff2:'font/woff2'},OPEN=/^(index\.html|sounds\.html|CREDITS\.md|js\/[\w.-]+\.js|assets\/[\w.-]+)$/;
 const srv=http.createServer((q,r)=>{let f;try{f=decodeURIComponent(q.url.split('?')[0]).slice(1)||'index.html'}catch{f=''}
  // only the game itself is served, nothing else that lies in this folder
  if(!OPEN.test(f)||f.includes('..')){r.writeHead(404).end('Not found');return}
