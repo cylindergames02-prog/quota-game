@@ -19,11 +19,11 @@ export function makeBroom(scene){
    const L=1.26;add(stick,[cylG(.0145,.0145,L,14).translate(0,L/2,0)],pole);add(stick,[cylG(.0185,.0185,.24,14).translate(0,L-.16,0)],look?M.rubber:M.black);if(!look)add(stick,[cylG(.0165,.0165,.10,12).translate(0,.62,0),cylG(.0168,.0168,.05,12).translate(0,.70,0)],M.grey);add(stick,[new THREE.SphereGeometry(.0165,12,8).translate(0,L,0)],look?M.red:M.wood)},
   toggle(){o.on=!o.on;o.d=NEAR;o.lift=.05;o.back=false;o.v=0},
   /** one physics step. go: the button is held. Returns how much junk was pushed */
-  step(dt,me,go,items,claim){o.busy=false;if(!o.on)return 0;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,push=1.75+.13*G.S.lv.broom,d0=o.d;
+  step(dt,me,go,items,claim){o.busy=false;if(!o.on)return 0;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,q=val('sweep')/100,push=(1.75+.13*G.S.lv.broom)*q,d0=o.d;
    if(!go){o.d+=(NEAR-o.d)*Math.min(1,dt*9);o.lift+=(.05-o.lift)*Math.min(1,dt*10);o.back=false;o.v=0;return 0}
    if(walk>1.2){o.back=false;o.d+=clamp(PLOUGH-o.d,-dt*2.2,dt*2.2);o.lift=Math.max(0,o.lift-dt*.9)}
-   else if(o.back){o.d-=dt*4.6;o.lift=Math.min(.13,o.lift+dt*1.3);if(o.d<=NEAR){o.d=NEAR;o.back=false;o.stroke=true}}
-   else{o.lift-=dt*1.1;if(o.lift<=0){o.lift=0;o.d+=dt*push}if(o.d>=FAR)o.back=true}
+   else if(o.back){o.d-=dt*4.6*q;o.lift=Math.min(.13,o.lift+dt*1.3*q);if(o.d<=NEAR){o.d=NEAR;o.back=false;o.stroke=true}}
+   else{o.lift-=dt*1.1*q;if(o.lift<=0){o.lift=0;o.d+=dt*push}if(o.d>=FAR)o.back=true}
    // walls and crates stop the head
    Object.assign(ray.origin,{x:me.x,y:me.y+.1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});let free=9;for(const s of[-.42,0,.42]){ray.origin.x=me.x-fz*W*s;ray.origin.z=me.z+fx*W*s;const h=world.castRay(ray,FAR+.2,true,undefined,0x00010001,undefined,undefined,c=>{const e=ents.get(c.handle);return e?.kind!=='item'&&(c.collisionGroups()>>>16)!==4&&!c.isSensor()});if(h)free=Math.min(free,h.timeOfImpact-.05)}
    const near=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),ring=near<PR+.62;if(!ring&&o.d>free){o.d=Math.max(.35,free);if(walk<=1.2&&!o.back)o.back=true}

@@ -12,43 +12,31 @@ export const TYPES=[
  {name:'Heavy crate',   s:[1.5,1.3,1.2],kg:640, hold:.65,tool:2},
  {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:.8,tool:3},
  {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:.9,tool:4}];
-export const RESTOCK=50; // seconds before missing stock is back (only where nobody is looking)
-// prices: many small steps, each about twice as expensive as the one before
-const steps=(n,first,grow)=>Array.from({length:n-1},(_,i)=>{const p=first*grow**i,k=10**Math.max(0,Math.floor(Math.log10(p))-1);return Math.round(p/k)*k});
-const up=(key,name,unit,v,first,grow,o)=>({key,name,unit,v,cost:steps(v.length,first,grow),...o});
-export const UP=[
- up('carry','BIGGER BASKET','pieces fit in the basket',[6,8,10,12,15,18,22,26,31,36,42,50],25,2.15),
- up('hands','FASTER HANDS','pieces a second',[4,5,6,7,8,10,12,14,17,20],20,2.3),
- up('depth','DEEPER SLUICE','pieces fit in the sluice',[40,55,75,100,130,165,205,250,300,360,420,480],30,2.2),
- up('value','BETTER WAGE','$ per item',[1,2,3,4,5,6,8,10,12,15,18,22],45,2.35,{usd:1}),
- up('tool','BIGGER CROWBAR','it can open',['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],60,6.5),
- up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.3),
- up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.1),
- up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],400,3.4,{need:500}),
- up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,2.4),
- // the books, not the hands, are what gets a team to a million: every piece is written down as several
- up('count','CREATIVE COUNTING','items per piece, on paper',[1,2,3,5,8,12,18,28,42,65,100,150],200,3.6,{need:150})];
-/** full: extra pay for a sluice filled to the brim. shots: [metres from the rim, pay is multiplied by] */
-export const BONUS={full:.25,hero:.2,shots:[[3,1.5],[5,2],[7,3]]};
-/** some things only go on sale after so many items have been delivered */
-export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
+// upgrades, their prices and what has to come before what: js/tree.js
+import {UP,node,shown,missing,price} from './tree.js';export {UP,node,shown,missing};
+/** how many share the work, and what the next level costs them */
+export const team=()=>N.on?Math.max(1,N.names.size):1,cost=u=>price(u,G.S.lv,team());
+/** hero: extra pay when somebody went in to unclog it. shots: [metres from the rim, pay is multiplied by] */
+export const BONUS={hero:.2,shots:[[3,1.5],[5,2],[7,3]]};
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 /** the cart for every level: width, length and height of the load in metres */
 export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:3});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:4});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
+ // version 4: creative counting in smaller steps
+ if(o.v<4){o.lv.count=[0,1,2,4,5,7,8,10,12,14,16,18][o.lv.count]??0;o.v=4}
  for(const k of['said','stat','got','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */
 export const SET={mouse:1,vol:.8,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
 export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
 export const save=()=>{if(N.guest)return;try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
-export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];
+export const val=k=>node(k).v[G.S.lv[k]];
 
 /* ============ SMALL HELPERS ============ */
 export const $=i=>document.getElementById(i);

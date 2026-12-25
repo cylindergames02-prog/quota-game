@@ -85,8 +85,8 @@ export function makeCoop(C){
   end(){for(const w of crew.values())w.gone();crew.clear();K.hook.eyes=[]}};
  const desc=e=>[e.nid,e.ti,e.v,e.tone,e.b?pose(e):(()=>{Q.setFromAxisAngle(V.set(0,1,0),e.ry);return[r3(e.x),r3(e.y),r3(e.z),r3(Q.x),r3(Q.y),r3(Q.z),r3(Q.w)]})(),(e.still?1:0)|(e.fix?2:0)|(e.opened?4:0)|(e.col?8:0),e.op||'',e.inside?.nid||0,e.full||0,e.fix||e.ride?0:e.own||0,e.ver||0];
  const H=N.handlers,on=(k,f)=>H[k]=(from,...a)=>{if(ready)f(from,...a)},lead=f=>(from,...a)=>{if(from===N.host)f(from,...a)};
- H.in=id=>{crew.set(id,makeWorker(id,N.names.get(id)));lastS=lastBag='';if(N.lead){wait.push(id);setTimeout(()=>C.aloud('join'),4000)}C.log(`${N.names.get(id)} has clocked in`)};
- H.out=(id,name,moved)=>{const w=crew.get(id);w?.gone();crew.delete(id);if(w&&N.lead)setTimeout(()=>C.aloud('leave'),2500);if(w&&N.lead)w.bag.forEach((t,i)=>C.spawnItem(t,{x:w.tx+Math.sin(i*2.4)*.2,y:w.ty+.8+i*.12,z:w.tz+Math.cos(i*2.4)*.2},{x:0,y:0,z:0}));if(!crew.size)K.hook.eyes=[];for(const L of[C.items,C.boxes])for(const e of L)if(e.own===id){if(N.lead){if(isBox(e)&&e.b&&!e.fix&&!e.cont)e.b.setEnabledRotations(e.opened,true,e.opened,true);e.own=id;o.claim(e)}else{e.own=N.host}}if(C.cart.by===id)C.cart.by=0;C.log(`${name} has gone home`);if(moved&&N.lead)C.log('You are in charge of the shift now')};
+ H.in=id=>{crew.set(id,makeWorker(id,N.names.get(id)));lastS=lastBag='';if(N.lead){wait.push(id);setTimeout(()=>C.aloud('join'),4000)}C.log(`${N.names.get(id)} has clocked in`);C.dirty()};
+ H.out=(id,name,moved)=>{setTimeout(()=>C.dirty(),50);const w=crew.get(id);w?.gone();crew.delete(id);if(w&&N.lead)setTimeout(()=>C.aloud('leave'),2500);if(w&&N.lead)w.bag.forEach((t,i)=>C.spawnItem(t,{x:w.tx+Math.sin(i*2.4)*.2,y:w.ty+.8+i*.12,z:w.tz+Math.cos(i*2.4)*.2},{x:0,y:0,z:0}));if(!crew.size)K.hook.eyes=[];for(const L of[C.items,C.boxes])for(const e of L)if(e.own===id){if(N.lead){if(isBox(e)&&e.b&&!e.fix&&!e.cont)e.b.setEnabledRotations(e.opened,true,e.opened,true);e.own=id;o.claim(e)}else{e.own=N.host}}if(C.cart.by===id)C.cart.by=0;C.log(`${name} has gone home`);if(moved&&N.lead)C.log('You are in charge of the shift now')};
  H.lost=why=>C.lost(why);
  H.p=(from,...s)=>{if(ok(...s.slice(0,7)))crew.get(from)?.set(s)};
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
@@ -106,7 +106,7 @@ export function makeCoop(C){
  on('cx',(f,id)=>{const b=K.ids.get(id);if(b)C.cart.leave(b)});
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
  on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
- on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u,0,60),clamp(w,0,60*150*3),t)});
+ on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u,0,60),clamp(w,0,60*150*6*7),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500))});

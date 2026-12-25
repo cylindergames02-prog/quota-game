@@ -34,7 +34,7 @@ export function makePhone(scene,{ring,say,ding}){
   /** seconds between calls; counters are read from the running statistics */
   step(dt,moving){const S=G.S;o.double=Math.max(0,o.double-dt);
    if(o.job){const j=o.job;if(j.key==='still'){if(moving)S.stat.still=j.from;else if(j.t0-j.t>2)S.stat.still=(S.stat.still||0)+dt}
-    j.t-=dt;j.now=Math.min(j.n,(S.stat[j.key]||0)-j.from);if(j.now>=j.n){o.job=null;o.double=j.pay;o.wait=rnd(100,170);S.stat.jobs=(S.stat.jobs||0)+1;ding(true);say(line('callGood'))}else if(j.t<=0){o.job=null;o.wait=rnd(70,130);ding(false);say(line('callLate'))}}
+    j.t-=dt;j.now=Math.min(j.n,(S.stat[j.key]||0)-j.from);if(j.now>=j.n){o.job=null;o.double=j.pay*val('phone')/100;o.wait=rnd(100,170);S.stat.jobs=(S.stat.jobs||0)+1;ding(true);say(line('callGood'))}else if(j.t<=0){o.job=null;o.wait=rnd(70,130);ding(false);say(line('callLate'))}}
    else if(o.ringing>0){const was=o.ringing;o.ringing-=dt;if(Math.floor(was/2.6)!==Math.floor(o.ringing/2.6))ring();if(o.ringing<=0){o.wait=rnd(60,110);say(line('callMissed'))}}
    else if(S.count>=60&&o.double<=0&&(o.wait-=dt)<=0){o.ringing=31;ring()}},
   answer(){if(o.job||o.ringing<=0)return false;o.ringing=0;o.lift=1.6;const L=JOBS.filter(j=>(!j.if||j.if())&&j!==o.last),J=o.next||pick(L);o.next=null;o.last=J;const[n,t]=J.mk();o.job={key:J.key,n,t,t0:t,pay:J.pay,title:J.title(n),from:G.S.stat[J.key]||0,now:0};say(line('call'+J.key[0].toUpperCase()+J.key.slice(1)));return true},

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quota prototype</title>
-<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Prototype for one to five players with ten upgrades, a crate cart, a broom, over a hundred rare finds, achievements, dollars and a one million item quota, jobs from an office telephone, built with Three.js and Rapier physics.">
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Prototype for one to five players with a tech tree of upgrades, a crate cart, a broom, over a hundred rare finds, achievements, dollars and a one million item quota, jobs from an office telephone, built with Three.js and Rapier physics.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
 <style>
 :root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -17,6 +17,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #hud[hidden],#menu[hidden]{display:none}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
 #tip{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);text-align:center;font-size:21px;font-weight:600;width:min(90vw,460px)}
+#tip.low{top:auto;bottom:70px}
 #tip b{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:3px;background:var(--ink);color:#14130f;text-shadow:none;font-weight:700}
 #sta{position:absolute;left:50%;bottom:34px;width:240px;height:7px;margin-left:-120px;background:#000a;border-radius:4px;overflow:hidden;opacity:0;transition:opacity .35s}#sta i{display:block;height:100%;width:100%;background:var(--ink)}#sta.out i{background:#c8412c}
 #stat{position:absolute;left:24px;top:18px}

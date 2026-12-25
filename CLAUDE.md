@@ -12,6 +12,7 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 - An evening of 2 to 3 hours for all parts; the quota itself in under 2 hours. This is part 1 of 3.
 - Players are paid only when the sluice is opened. Crates may not pass the gate, only their contents.
 - One press opens a crate; its lid vanishes after a few seconds; an empty crate burns away. At the start only small crates can be opened.
+- Upgrades are a tech tree on one compact chalkboard: some open only after another has reached a level (quick sweeping needs a level 3 broom). Every player in the team raises the prices. Up to a quarter of an hour between two purchases is fine, the whole quota should stay under two hours: check with `node tools/balance.mjs`.
 - The cart has to be bought; the broom is there from the start. Names of junk are not shown. Stamina shows only while running.
 - Real recordings for all sounds, free 3D models for the most valuable finds. Note every new source in CREDITS.md and use only free licences.
 - The announcer sounds like an old loudspeaker system: he picks up a receiver, speaks, hangs up. The owner records the lines of `js/lines.js`; never renumber them.

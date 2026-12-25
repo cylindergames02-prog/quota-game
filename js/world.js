@@ -1,5 +1,6 @@
 // The level: warehouse A (x -66..0, z -22..22), sluice room B (x 0..15, z -9..9). All sizes in metres.
-import {THREE,U,T,G,shutOff,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,big,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
+import {BW,BH,PPM,nodeAt,nodeSpot,drawBoard,sign_} from './board.js';
+import {THREE,U,T,G,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from 'rapier';
 import {cbox} from './shape.js';
@@ -277,28 +278,25 @@ const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(
  box(lx-.1,1.66,0,.05,.14,.62,M.dirtySteel,{b:.01});rod([lx-.13,1.6,.22],[lx-.13,1.48,.22],.04,M.yellow,14);put(new THREE.TorusGeometry(.032,.008,8,18).rotateY(HP).translate(lx-.13,1.62,.22),M.chrome);
  sign(lx-.076,2.38,.64,.56,.4,-HP,(g,w,h)=>{g.fillStyle='#b9b29c';g.fillRect(0,0,w,h);text(g,'09',w/2,h*.54,h*.92,'#8e1a10',{font:STEN,wt:400});wearSign(g,w,h)},{r:500,t:.006});sign(lx-.076,2.38,-.64,.56,.4,-HP,(g,w,h)=>{g.fillStyle='#b9b29c';g.fillRect(0,0,w,h);text(g,'NOT AN EXIT',w/2,h*.36,h*.3,'#23201a',{mw:w*.88});text(g,'Stop asking.',w/2,h*.7,h*.19,'#23201a',{wt:500});wearSign(g,w,h)},{r:500,t:.006})}
 
+const SZ=5.12,SY=1.62,shopEnt={kind:'shop',i:-1};
 /* ---------- counters ---------- */
 export const leds=[];for(const[x,y,w,h,ry]of[[XE-.02,4.02,5.2,1.02,-HP],[-WT-.02,7.0,7.2,1.36,-HP]]){const s=1;box(x-.07,y,0,.14,h+.2,w+.2,M.gun,{b:.02});box(x-.145,y+h/2+.05,0,.05,.05,w+.2,M.black,{b:.01});box(x-.145,y-h/2-.05,0,.05,.05,w+.2,M.black,{b:.01});for(const q of[-1,1]){box(x-.145,y,q*(w/2+.05),.05,h+.14,.05,M.black,{b:.01});box(x-.03,y+h/2+.18,q*w*.36,.05,.2,.08,M.gun);for(const e of[-.05,.05])bolt([x-.055,y+h/2+.2+e,q*w*.36],[-1,0,0],.011)}leds.push(sign(x-.142,y,0,w,h,ry,()=>{},{glow:1,r:w>6?160:200,back:null,t:0}))}
 export const fx={ledFlash:0};export const drawLed=()=>{for(const l of leds)l.redraw((g,w,h)=>{g.fillStyle='#0a0503';g.fillRect(0,0,w,h);const on=fx.ledFlash>0?'#fff0c4':'#ff7a1e',s=fmt(G.S.count);const full='8,888,888',pad=full.slice(0,full.length-s.length).replace(/8/g,' ')+s;const H=h*.56,u=pad.replace(/ ,/g,' ,');seg7(g,pad.split('').map((c,i)=>c===','&&pad[i-1]===' '?' ,'.trim():c).join('').replace(/^[ ,]+/,m=>m.replace(/,/g,'')),w*.955,h*.12,H,on,'rgba(120,40,8,.20)',true);text(g,'DELIVERED',w*.045,h*.25,h*.17,'#c65c14',{al:'left',wt:600});text(g,'QUOTA '+fmt(QUOTA),w*.955,h*.86,h*.15,'#a94c10',{al:'right',wt:600,ls:2});text(g,'KEEP GOING',w*.045,h*.86,h*.15,'#a94c10',{al:'left',wt:600,ls:2});g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.4)})};
 
-/* ---------- upgrade terminals ---------- */
-{for(const y of[.8,1.36,1.74,2.3]){const e=12.42;box(-WT-.03,y,(2.83+e)/2,.05,.05,e-2.83,M.dirtySteel,{b:.004})}
- sign(-WT-.004,3.58,6.68,3.4,.4,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:360})}
-export const shops=UP.map((u,i)=>{const z=i<8?3.8+(i%4)*1.92:11.48,y=i<4||i===8?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
- // screen bezel, hood, buy button and louvres beside it, screws
- const sw=1.24,sh=.68,sz=z-.19,bz=z+.655;for(const q of[-1,1]){box(f-.012,y,sz+q*(sw/2+.03),.04,sh+.12,.06,M.black,{b:.012});box(f-.012,y+q*(sh/2+.03),sz,.04,.06,sw,M.black,{b:.012})}box(f-.05,y+sh/2+.07,sz,.13,.016,sw+.14,M.green,{b:.005,rz:.18});
- for(const a of[-1,1])for(const b of[-1,1])bolt([f,y+b*(H/2-.03),z+a*(W/2-.03)],[-1,0,0],.01);
- box(f-.004,y+.2,bz,.012,.26,.24,M.gun,{b:.003});for(let k=0;k<11;k++)box(f-.011,y+.1+k*.02,bz,.004,.007,.19,M.black,{b:.001,cast:false});
- rod([f+.01,y-.13,bz],[f-.02,y-.13,bz],.085,M.chrome,28);
- if(i<4||i===8)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
- const lamp=new THREE.Mesh(lathe([[0,.03],[.03,.028],[.056,.016],[.06,0]].reverse(),24).rotateZ(HP),new THREE.MeshStandardMaterial({color:0x123a1c,emissive:0x39ff70,emissiveIntensity:.1,roughness:.3}));lamp.position.set(f-.02,y-.13,bz);scene.add(lamp);
- const m=sign(f-.004,y,sz,sw,sh,-HP,()=>{},{glow:1,r:440,back:null,t:0});m.lamp=lamp;
- m.draw=()=>m.redraw((g,w,h)=>{const l=G.S.lv[u.key],c=u.cost[l],nL=u.v.length,wd=typeof u.v[0]==='string',lk=shutOff(u),ok=!lk&&c!=null&&G.S.cash>=c,A=lk?'#6f7f70':'#b9f5b4',B='#5f9c66',bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.62);bg.addColorStop(0,'#0e2016');bg.addColorStop(1,'#050c08');g.fillStyle=bg;g.fillRect(0,0,w,h);text(g,u.name,22,34,42,A,{al:'left',ls:1,mw:w*.72});text(g,`${l+1} / ${nL}`,w-22,35,25,B,{al:'right',wt:600});g.fillStyle=B;g.fillRect(22,60,w-44,2);
-  const d=u.usd?'$':'';if(lk){text(g,'LOCKED',w/2,112,72,A,{mw:w-60,ls:4})}else if(c==null)text(g,d+u.v[l],w/2,112,wd?60:80,A,{mw:w-60});else{const X0=wd?.25:.30,X1=wd?.76:.70,z=wd?46:78;text(g,d+u.v[l],w*X0,112,z,B,{mw:w*.4});text(g,d+u.v[l+1],w*X1,112,z,A,{mw:w*.44});g.fillStyle=B;g.beginPath();g.moveTo(w*.475,94);g.lineTo(w*.52,112);g.lineTo(w*.475,130);g.fill()}text(g,lk?`${fmt(G.S.count)} of ${fmt(u.need)} items delivered`:u.unit,w/2,164,26,B,{wt:500});
-  for(let k=0;k<nL;k++){g.fillStyle=k<=l?A:'#173222';g.fillRect(22+k*(w-44)/nL+2,186,(w-44)/nL-4,8)}
-  g.fillStyle=c==null?'#12281a':ok?'#d9a21b':'#1b2a1f';g.fillRect(22,h-84,w-44,62);text(g,lk?`DELIVER ${fmt(u.need)} ITEMS FIRST`:c==null?'FULLY DEVELOPED':ok?`BUY  ${big(c)}`:`${big(c)}  (${big(c-G.S.cash)} short)`,w/2,h-52,38,c==null?B:ok?'#14110a':'#7fae83',{mw:w-80});g.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<h;q+=3)g.fillRect(0,q,w,1);lamp.material.emissiveIntensity=ok?2.2:.05});return m});
-export const drawShops=()=>shops.forEach(m=>m.draw());
-conduit([[-WT-.05,3.2,3.5],[-WT-.05,3.2,10.6],[-WT-.05,HA,10.6]]);
+/* ---------- the development plan: one chalkboard with every upgrade (js/board.js, js/tree.js) ---------- */
+{const x=-WT-.004,f=x-.034;box(x-.012,SY,SZ,.024,BH+.03,BW+.03,M.wood);for(const q of[-1,1]){box(x-.02,SY+q*(BH/2+.028),SZ,.052,.062,BW+.118,M.wood,{b:.008});box(x-.02,SY,SZ+q*(BW/2+.028),.052,BH,.062,M.wood,{b:.008});for(const e of[-1,1])bolt([x-.046,SY+e*(BH/2+.028),SZ+q*(BW/2+.028)],[-1,0,0],.009)}
+ // tray with chalk and a sponge
+ box(x-.075,SY-BH/2-.058,SZ,.11,.014,BW*.62,M.wood,{b:.004});box(x-.128,SY-BH/2-.046,SZ,.010,.026,BW*.62,M.wood,{b:.003});for(const[z,l,m]of[[-.55,.07,M.white],[-.42,.05,M.yellow],[-.30,.08,M.white],[.38,.04,M.white]])rod([x-.085,SY-BH/2-.045,SZ+z],[x-.08,SY-BH/2-.045,SZ+z+l],.0058,m,10);box(x-.075,SY-BH/2-.033,SZ+.62,.06,.034,.13,M.yellow,{b:.01});
+ solid(x-.03,SY,SZ,.09,BH+.12,BW+.12,{ent:shopEnt})}
+export const shopSign=sign(-WT-.029,SY,SZ,BW,BH,-HP,()=>{},{r:PPM,back:null,t:0,self:.42,rough:.95,screws:false});
+let shopWas='',shopT=0;const redrawShop=()=>{const s=sign_(shopEnt.i);if(s===shopWas)return;shopWas=s;shopT=performance.now();shopSign.redraw((g,w,h)=>drawBoard(g,w,h,shopEnt.i))};
+/** once a frame: a big picture, so only for somebody who can see it, and not for every coin */
+export const drawShops=p=>{if(p.x<.5&&Math.hypot(p.x,p.z-SZ)<16&&performance.now()-shopT>250||!shopWas)redrawShop()};
+/** the player looks from here in this direction (null: elsewhere): which upgrade is there? */
+export const lookShop=(p,d)=>{const t=p&&(-WT-.0305-p.x)/d.x,i=p?nodeAt(p.z+d.z*t-SZ+BW/2,SY+BH/2-p.y-d.y*t):-1;if(i!==shopEnt.i){shopEnt.i=i;redrawShop()}};
+/** where upgrade i is drawn: height and place along the wall */
+export const shopSpot=i=>{const[x,y]=nodeSpot(i);return[SY+BH/2-y,SZ-BW/2+x]};
+sign(-WT-.004,SY+BH/2+.25,SZ,2.5,.24,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:420});
 
 /* ---------- spit pipe ---------- */
 {const[,y,z]=SP,r=.62,x0=-WT,x1=-1.28;const tube=lathe([[r,0],[r,x0-x1-.1],[r+.02,x0-x1-.06],[r+.075,x0-x1-.05],[r+.085,x0-x1-.02],[r+.075,x0-x1+.01],[r+.02,x0-x1+.02],[r-.045,x0-x1+.005],[r-.055,x0-x1-.03],[r-.055,0]],56).rotateZ(HP).translate(x0,y,z);const m=new THREE.Mesh(tube,M.dirtySteel.clone());Object.assign(m.material,{onBeforeCompile:M.dirtySteel.onBeforeCompile,customProgramCacheKey:M.dirtySteel.customProgramCacheKey,defines:M.dirtySteel.defines,side:THREE.DoubleSide});m.castShadow=m.receiveShadow=true;scene.add(m);

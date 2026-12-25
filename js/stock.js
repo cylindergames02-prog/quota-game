@@ -1,5 +1,5 @@
 // The stock: every wooden crate and container in the warehouse can be opened. Crates nobody has touched are drawn in bulk.
-import {THREE,T,TYPES,RESTOCK,geo,lit,sr,rnd,pick,clamp,mix,ss,HP,TAU,ren,scene,cam,HM,hgtData,hgt} from './core.js';
+import {THREE,T,TYPES,val,geo,lit,sr,rnd,pick,clamp,mix,ss,HP,TAU,ren,scene,cam,HM,hgtData,hgt} from './core.js';
 import {R,world,ents,obst,cbox,cv,tex,text,SANS,STEN,MARK,conts,XW} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const HF=THREE.DataUtils.toHalfFloat,NT=4;
@@ -206,10 +206,10 @@ export const shut=(e,gen)=>shutCont(e,gen);const shutCont=(e,gen=e.gen+1)=>{e.ge
 const fr=new THREE.Frustum(),sp=new THREE.Sphere();let ri=0;
 export const unseen=(x,z,r=1.8)=>{for(const e of hook.eyes)if(Math.hypot(e.x-x,e.z-z)<16+r)return false;if(Math.hypot(cam.position.x-x,cam.position.z-z)<9+r)return false;fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));return !fr.intersectsSphere(sp.set(va.set(x,1.8,z),r+1.2))};
 export const restock=(dt,items)=>{let done=0;for(const c of cols)if(c.gap)c.t+=dt;for(const k of conts)if(k.e.opened&&k.e.empty)k.e.t+=dt;
- for(let n=0;n<60;n++){const c=cols[ri++%cols.length];if(!c.gap||c.t<RESTOCK||!unseen(c.x,c.z))continue;const x0=c.x-c.w/2-.05,x1=c.x+c.w/2+.05,z0=c.z-c.d/2-.05,z1=c.z+c.d/2+.05;let clash=false;const mine=[];around(x0,x1,z0,z1,o=>{if(o.cont)clash=true;else if(o.col===c||(!o.col&&o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1&&!o.opened))mine.push(o);else if(Math.min(o.x1,x1)-Math.max(o.x0,x0)>.12&&Math.min(o.z1,z1)-Math.max(o.z0,z0)>.12)clash=true});
-  if(!clash)for(const b of boxes)if(!b.fix&&!b.cont){const p=b.b.translation();if(p.x>x0-.8&&p.x<x1+.8&&p.z>z0-.8&&p.z<z1+.8)clash=true}if(!clash)for(const it of items){const p=it.b.translation();if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){clash=true;break}}if(clash){c.t=RESTOCK-6;continue}
+ for(let n=0;n<60;n++){const c=cols[ri++%cols.length];if(!c.gap||c.t<val('stock')||!unseen(c.x,c.z))continue;const x0=c.x-c.w/2-.05,x1=c.x+c.w/2+.05,z0=c.z-c.d/2-.05,z1=c.z+c.d/2+.05;let clash=false;const mine=[];around(x0,x1,z0,z1,o=>{if(o.cont)clash=true;else if(o.col===c||(!o.col&&o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1&&!o.opened))mine.push(o);else if(Math.min(o.x1,x1)-Math.max(o.x0,x0)>.12&&Math.min(o.z1,z1)-Math.max(o.z0,z0)>.12)clash=true});
+  if(!clash)for(const b of boxes)if(!b.fix&&!b.cont){const p=b.b.translation();if(p.x>x0-.8&&p.x<x1+.8&&p.z>z0-.8&&p.z<z1+.8)clash=true}if(!clash)for(const it of items){const p=it.b.translation();if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){clash=true;break}}if(clash){c.t=val('stock')-6;continue}
   refill(c,mine);hook.filled?.(cols.indexOf(c),c.gen);done++}
- for(const k of conts)if(k.e.t>RESTOCK*1.4&&unseen(k.x,k.z,3.2)&&unseen(k.x,k.z-k.q0*4,1)){shutCont(k.e);hook.shut?.(conts.indexOf(k),k.e.gen);done++}
+ for(const k of conts)if(k.e.t>val('stock')*1.4&&unseen(k.x,k.z,3.2)&&unseen(k.x,k.z-k.q0*4,1)){shutCont(k.e);hook.shut?.(conts.indexOf(k),k.e.gen);done++}
  return done};
 const refill=(c,mine,gen)=>{for(const o of mine){name(o,null);o.col=null;leave(o);if(o.still){ents.delete(o.c.handle);world.removeCollider(o.c,false);crates.delete(o)}else{uncol(o);world.removeRigidBody(o.b);boxes.delete(o);dispose(o)}}stockCol(c,gen)};
 /** somebody else's computer says that this column has been filled up again */
