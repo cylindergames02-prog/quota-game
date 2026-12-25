@@ -130,7 +130,7 @@ if(part==='carts'){
  await S('cartTower',()=>{const c=kvota.cart;kvota.cart.on=true;c.riders.length=0;for(let i=0;i<4;i++){const b=free(1,b=>!b.ride);kvota.K.loosen(b);c.ride(b,0,.5+i*.6,0,0)}run(.6);c.riders.length=0;kvota.cart.on=false});
  await S('cartLost',()=>{const c=kvota.cart;c.x=-55;c.z=0;c.put(true);at(-10,3);run(1);later(156)});await S('cartTip',()=>kvota.eyes.tick('tipped',1));await S('caughtCart',()=>kvota.eyes.on('cartcatch'));await S('caughtHeavy',()=>kvota.eyes.on('toomuch'));
  await S('firstToss tossNobody',()=>{at(-10,3,3);const b=free(0);kvota.eyes.on('drop1',b,6);kvota.eyes.on('drop1',b,6)});
- await S('sweepNothing',()=>{fresh();at(-30,0,0,Math.PI/2);if(!kvota.broom.on)kvota.doQ();kvota.inp.thr=true;keyed('KeyW');run(7);kvota.inp.thr=false});
+ await S('sweepNothing',()=>{fresh();at(-15,0,0,Math.PI/2);if(!kvota.broom.on)kvota.doQ();kvota.inp.thr=true;keyed('KeyW');run(7);kvota.inp.thr=false});
  await S('sweepHeap',()=>{fresh();junk(70,-32,.4,0,.35);run(1.5);at(-30,0,0,Math.PI/2);kvota.S.lv.broom=7;kvota.levels();kvota.inp.thr=true;keyed('KeyW');run(6);kvota.inp.thr=false});
  await S('blowMess',()=>{fresh();junk(60,-33,.4,3,.5);run(1.5);kvota.S.lv.blower=3;kvota.broom.kind=1;kvota.broom.on=true;at(-31,3,0,Math.PI/2);kvota.inp.thr=true;run(2);kvota.inp.thr=false;kvota.broom.on=false});
  await S('sweepIn blowIn',()=>{kvota.broom.on=true;kvota.broom.kind=0;at(3,0,0,-Math.PI/2);kvota.inp.thr=true;run(.2);for(let i=0;i<8;i++)kvota.eyes.on('in',kvota.N.id,1);run(.5);kvota.broom.kind=1;run(.2);for(let i=0;i<8;i++)kvota.eyes.on('in',kvota.N.id,1);kvota.inp.thr=false})}

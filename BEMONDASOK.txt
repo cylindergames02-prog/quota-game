@@ -41,484 +41,484 @@ Tartalom:
 ==================
 
 Az első belépéskor  (start)
-   [ ] start-01  Welcome to your first day. The quota is one million items. Please keep your questions to yourself.
+   [ ] start-01  Welcome to your first day. The quota is one million items. Nobody has asked what happens after that. Please keep it that way.
 
 Amikor később visszatértek  (back; bármelyik)
-   [ ] back-01  Welcome back. You were gone for a while. It has been deducted.
-   [ ] back-02  You have returned. Most people do.
-   [ ] back-03  Good. You are here. We had already filled in the other form.
-   [ ] back-04  Your shift continues exactly where you stopped caring.
-   [ ] back-05  Welcome back. Nothing has changed. That is a promise.
-   [ ] back-06  You again. Splendid. Expectations have been adjusted.
+   [ ] back-01  Welcome back. We had already given your locker to somebody. They do not need it any more either.
+   [ ] back-02  You have returned. We had you down as deceased. It was less paperwork.
+   [ ] back-03  Good. You are here. Please disregard the letter we have sent to your family.
+   [ ] back-04  Your shift continues where you left it. So does everything else you left.
+   [ ] back-05  Welcome back. While you were away, nothing got better.
+   [ ] back-06  You again. There was a collection for you. We will be keeping it.
 
 10 darabnál  (at10)
-   [ ] at10-01  Ten items. You are employee of the month. You are the only candidate.
+   [ ] at10-01  Ten items. Only nine hundred and ninety-nine thousand, nine hundred and ninety to go. I will be here. I have no choice.
 
 50 darabnál  (at50)
-   [ ] at50-01  Fifty. At this speed you will be finished in the year of our grandchildren.
+   [ ] at50-01  Fifty. At this rate you will be done in a hundred and ten years. The pension starts at a hundred and nine.
 
 100 darabnál  (at100)
-   [ ] at100-01  One hundred. The large ones need a larger crowbar. Everything here does.
+   [ ] at100-01  One hundred. The bigger crates need a bigger crowbar. It is on the board. The bigger dreams you will have to leave in the locker.
 
 250 darabnál  (at250)
-   [ ] at250-01  Two hundred and fifty. We have opened a bottle. It was junk. Please collect it.
+   [ ] at250-01  Two hundred and fifty. We were going to give you a balloon. Somebody inhaled it.
 
 500 darabnál  (at500)
-   [ ] at500-01  Five hundred. A cart is now for sale. It is not a toy. It is not much of a cart either.
+   [ ] at500-01  Five hundred. You may now buy a cart. It carries things, so that you can be tired in a different way.
 
 1 000 darabnál  (at1000)
-   [ ] at1000-01  One thousand items. A break is the part of the shift that does not exist.
+   [ ] at1000-01  One thousand. That is one tenth of one per cent. Please do not work out what that means for your evening.
 
 2 500 darabnál  (at2500)
-   [ ] at2500-01  Two thousand five hundred. Somebody in the office has looked up.
+   [ ] at2500-01  Two thousand five hundred. Your grandmother would have been proud. She worked here as well. She is in aisle two.
 
 5 000 darabnál  (at5000)
-   [ ] at5000-01  Five thousand. That is a number we have seen before, on a letter of resignation.
+   [ ] at5000-01  Five thousand. This is where most people ask themselves what they are doing with their lives. It is this. You are doing this.
 
 10 000 darabnál  (at10000)
-   [ ] at10000-01  Ten thousand. Your family says hello. Or would.
+   [ ] at10000-01  Ten thousand. Your family has stopped waiting with dinner. They seem lighter somehow.
 
 25 000 darabnál  (at25000)
-   [ ] at25000-01  Twenty-five thousand. You are now officially more expensive to replace than to keep.
+   [ ] at25000-01  Twenty-five thousand. It is now cheaper to keep you than to train somebody new. That is as close as we get to love.
 
 50 000 darabnál  (at50000)
-   [ ] at50000-01  Fifty thousand. The last team stopped here. We do not talk about the last team.
+   [ ] at50000-01  Fifty thousand. The last team got this far. We have hosed the place down since then.
 
 100 000 darabnál  (at100000)
-   [ ] at100000-01  One hundred thousand. The containers have been waiting for you.
+   [ ] at100000-01  One hundred thousand. You can go for the containers now. They have been locked for as long as anybody can remember. Nobody can remember why.
 
 250 000 darabnál  (at250000)
-   [ ] at250000-01  A quarter of a million. The easy quarter.
+   [ ] at250000-01  A quarter of a million. If it were money, you would not be here. If it were days, you would be dead. It is junk. So you are both.
 
 500 000 darabnál  (at500000)
-   [ ] at500000-01  Half a million. You are halfway. The good half is behind you.
+   [ ] at500000-01  Half a million. You have done half of it. From here on, every step takes you closer to not being needed.
 
 750 000 darabnál  (at750000)
-   [ ] at750000-01  Three quarters of a million. The building has begun to hum. Hum along if you like.
+   [ ] at750000-01  Three quarters of a million. The hall is getting emptier. If you look closely, you can see the outlines on the floor. Please do not lie down in one to compare.
 
 900 000 darabnál  (at900000)
-   [ ] at900000-01  Nine hundred thousand. Please start to look forward to something. Keep it vague.
+   [ ] at900000-01  Nine hundred thousand. We are preparing a party for you. There will be a hat. There will be one hat.
 
 990 000 darabnál  (at990000)
-   [ ] at990000-01  Ten thousand to go. Nobody has ever made this announcement before. How do I sound.
+   [ ] at990000-01  Ten thousand to go. In the office somebody has opened the envelope that says what we do when it is finished. They are crying. Or laughing. It is the same noise.
 
 1 000 000 darabnál  (at1000000)
-   [ ] at1000000-01  One million items! That was the quota. The prototype ends here. The work does not.
+   [ ] at1000000-01  One million items. That was the quota. The prototype ends here. We would have liked to give you a watch, but you threw it in the hole.
 
 Ha percekig nem kerül semmi a zsilipbe  (idle; bármelyik)
-   [ ] idle-01  Nothing has been delivered for a while. We are not angry. We are writing it down.
-   [ ] idle-02  It has gone quiet. Quiet is not a unit of work.
-   [ ] idle-03  The sluice is empty. So is this silence.
-   [ ] idle-04  Is anybody there. The door says that you are.
-   [ ] idle-05  Reminder. The junk does not walk. We have checked.
-   [ ] idle-06  You seem to be thinking. That was never in the job advert.
-   [ ] idle-07  Somebody is standing still. The camera likes it. We do not.
-   [ ] idle-08  The quota has not changed since you stopped looking at it.
+   [ ] idle-01  Nothing has come down for a while. We are not angry. We have replaced people for less, and we did not even need the space.
+   [ ] idle-02  It is very quiet out there. If you are dead, please lie somewhere visible.
+   [ ] idle-03  You are standing around. The furniture does that as well, but the furniture was here first.
+   [ ] idle-04  Reminder. The junk will not walk over there by itself. We checked, one night. All night. We are not doing well.
+   [ ] idle-05  You have stopped working. I have stopped hoping. We should have lunch.
+   [ ] idle-06  Every minute that you stand still, a manager gets a small pain in the chest. Keep going. No. I mean, keep working.
+   [ ] idle-07  The quota is one million. It is not getting any closer. Unlike certain other things in this hall.
+   [ ] idle-08  Are you thinking. Please stop. We had a thinker. We had to repaint.
 
 Magától, néhány percenként  (chat; bármelyik)
-   [ ] chat-01  This is a test of the loudspeakers. If you can hear this, you are at work.
-   [ ] chat-02  Lunch is at twelve. It is always some other time than twelve.
-   [ ] chat-03  Lost property has been found. It has been put in the sluice.
-   [ ] chat-04  The owner of a small grey car is reminded that there is no car park.
-   [ ] chat-05  Smoking is only permitted in the area that burned down.
-   [ ] chat-06  The lift is out of order. The stairs are out of the question.
-   [ ] chat-07  A reminder that there is a window on the second floor. It has been painted on.
-   [ ] chat-08  Whoever keeps knocking on the pipes, please stop. Whoever is answering, please stop as well.
-   [ ] chat-09  The company picnic will take place indoors, in the dark, during work.
-   [ ] chat-10  Please wash your hands. You do not know where all this has been. We do.
-   [ ] chat-11  Today's safety word is ouch.
-   [ ] chat-12  It has been zero days since the last accident. We admire the consistency.
-   [ ] chat-13  The coffee machine has been repaired. It now makes a different noise.
-   [ ] chat-14  Would the night shift please report in. Any night shift.
-   [ ] chat-15  If you see a door that was not there yesterday, do not mention it to the door.
-   [ ] chat-16  There is no truth in the rumours. There are also no rumours. Keep it that way.
-   [ ] chat-17  Employees are reminded that the building closes at six. It did not say from which side.
-   [ ] chat-18  We are a family here. Families do not ask for overtime pay.
-   [ ] chat-19  The weather outside is fine. You will have to take our word for it.
-   [ ] chat-20  Your suggestions have been read. Aloud. At a party.
-   [ ] chat-21  The flickering lamp is under observation. It has started to observe back.
-   [ ] chat-22  Please do not feed the rats. They are on a performance plan.
+   [ ] chat-01  This is a test of the loudspeakers. If you can hear this, they work. If you can not, nothing changes.
+   [ ] chat-02  Lunch is at twelve. Today it is grey. If you want seconds, it is also grey.
+   [ ] chat-03  A wedding ring has been found in the sluice filter. It was still on. Please check whether it is yours.
+   [ ] chat-04  The owner of the small grey car is asked to come to the car park. Bring a bucket.
+   [ ] chat-05  Smoking is only permitted in the wing that burned down.
+   [ ] chat-06  The lift is out of order. The people in it have stopped knocking, so there is no longer any hurry.
+   [ ] chat-07  A reminder that the window on the second floor is painted on. Somebody ran into it again, with a suitcase.
+   [ ] chat-08  Somebody keeps knocking on the pipes. Somebody else keeps answering. We have only one pipe department, and it is on holiday.
+   [ ] chat-09  The company picnic takes place on Sunday, indoors, in the dark. Please bring your own food and one item of food for the dark.
+   [ ] chat-10  Please wash your hands before you eat. Please wash them again after you have heard what is in the lunch.
+   [ ] chat-11  Today's safety word is ouch. Yesterday's safety word was a name.
+   [ ] chat-12  It has been zero days since the last accident. That is also our record.
+   [ ] chat-13  The coffee machine has been repaired. The coffee now tastes of coffee and only a little of the technician.
+   [ ] chat-14  Would the night shift please report to the office. Any night shift. From any year.
+   [ ] chat-15  A new door has appeared next to the toilets. If you hear your mother in there, that is not your mother.
+   [ ] chat-16  There is a rumour that jobs will be cut. That is not true. It was only one job, and it was only cut in half.
+   [ ] chat-17  The building closes at six. If you are still inside at six, we have had this conversation before, and you did not remember it then either.
+   [ ] chat-18  We are like a family here. We do not talk, there is one uncle that nobody mentions, and you can not choose who dies first.
+   [ ] chat-19  The weather outside is beautiful. I am only telling you because it is part of the punishment.
+   [ ] chat-20  Your suggestions from the suggestion box have been read. We laughed until somebody had to leave. We have enclosed them with your file.
+   [ ] chat-21  The flickering lamp in aisle two is not broken. It is morse. It says, more lamps.
+   [ ] chat-22  Please do not feed the rats. They have a union now, and it is better than yours.
    [ ] chat-23  The fire drill has been cancelled because of the fire.
-   [ ] chat-24  If you feel watched, that is the quality department.
-   [ ] chat-25  There will be cake for the birthday of somebody who used to work here.
-   [ ] chat-26  The inspector came yesterday. He found nothing wrong. He has not found the way out either.
-   [ ] chat-27  A reminder that gloves come in pairs. So do hands. Usually.
-   [ ] chat-28  Management is looking for a volunteer. Management has found one. Please act surprised.
-   [ ] chat-29  The time is now. It will remain so until further notice.
-   [ ] chat-30  Please keep to the yellow lines. They were painted there after something.
-   [ ] chat-31  We have received your complaint. It was well written. It burned beautifully.
-   [ ] chat-32  Somebody has written help on the wall. The spelling is correct. Well done.
-   [ ] chat-33  Radio is not allowed on the floor. Humming needs a permit.
-   [ ] chat-34  Your pension is safe. It is so safe that nobody can reach it.
-   [ ] chat-35  For your comfort, the temperature has been left alone.
-   [ ] chat-36  The canteen would like its spoon back. It knows who you are.
-   [ ] chat-37  Remember to take breaks. Take them somewhere else and bring them back broken down into parts.
-   [ ] chat-38  Our values are respect, honesty, and one more that we are not able to tell you about.
-   [ ] chat-39  The sounds from below are the heating. The heating has been asked to stop screaming.
-   [ ] chat-40  If you have worked here for ten years, please come to the office. We would like to see what that looks like.
-   [ ] chat-41  This announcement has been made for no reason.
-   [ ] chat-42  Employee of the month is still the crowbar.
-   [ ] chat-43  We are now closing the main entrance to keep the heat in. That is the only reason.
-   [ ] chat-44  The map by the door is decorative.
-   [ ] chat-45  Please return the ladder. We need it to reach the ladder.
-   [ ] chat-46  All personal calls are recorded for our entertainment.
-   [ ] chat-47  The clock on the wall is wrong. It is the only one that has complained.
-   [ ] chat-48  The junk is not dangerous. The junk is not dangerous. The junk is mostly not dangerous.
-   [ ] chat-49  Thank you for your hard work. That sentence was in the script.
-   [ ] chat-50  Nobody has ever asked what the items are for. We would like to thank nobody.
+   [ ] chat-24  If you feel that you are being watched, please stand up straighter.
+   [ ] chat-25  There is cake in the office. It is for somebody who has died. You may look at it through the glass.
+   [ ] chat-26  The health inspector has finished his visit. He gave us one star, and his shoes, and his notebook.
+   [ ] chat-27  Please remember that gloves come in pairs. If you have found one with something still in it, that belongs to Dennis.
+   [ ] chat-28  We are looking for a volunteer. It does not hurt. We are looking for a second volunteer.
+   [ ] chat-29  Our insurance has been cancelled. Please be a little more careful until further notice. Or until the end.
+   [ ] chat-30  Please stay behind the yellow line. It used to be a white line. We do not want to go into what happened to the white line.
+   [ ] chat-31  We have received your complaint about the heating. It gave off a surprising amount of warmth.
+   [ ] chat-32  Somebody has scratched the word help into the wall. There is one spelling mistake. We expected better from you, Dennis.
+   [ ] chat-33  Humming at work is only allowed with a permit. Sobbing is free of charge between two and three.
+   [ ] chat-34  Your pension is safe. We have buried it, so that nobody can get to it. We have also buried the man who knew where.
+   [ ] chat-35  For your comfort, the temperature in the hall has been set to a number.
+   [ ] chat-36  A spoon is missing from the canteen. It was the spoon. Soup has been postponed.
+   [ ] chat-37  You are entitled to one break a day. Collarbones count.
+   [ ] chat-38  Our company values are honesty, respect, and a third one that is still being fought in court.
+   [ ] chat-39  The sounds from the basement are the boiler. The boiler has asked whether anybody has any water.
+   [ ] chat-40  If you have worked here for ten years, please come to the office. We have a pin for you. It is best if you do not look when it goes in.
+   [ ] chat-41  This announcement has no purpose. I just wanted to hear whether I still have a voice. I do. It is this one.
+   [ ] chat-42  Employee of the month is the crowbar. For the forty-first time. It could not accept in person. It is evidence.
+   [ ] chat-43  The main entrance will now be locked, because of the draught. The emergency exit will now be locked, because of the main entrance.
+   [ ] chat-44  There is a map on the wall that shows where you are. It is correct. We are sorry.
+   [ ] chat-45  Whoever has taken the first aid kit, please bring it back. There was a sandwich in it.
+   [ ] chat-46  Personal calls are recorded. Your mother says that you sound thin. We agreed with her.
+   [ ] chat-47  The clock in the hall is running eleven minutes slow. You have therefore each worked eleven minutes for the love of it.
+   [ ] chat-48  The junk is not dangerous. I have to read that out every day. Next to it, somebody has written the word ha.
+   [ ] chat-49  Thank you for your hard work. We mean it from the bottom of the place where other companies have a heart.
+   [ ] chat-50  Nobody knows what the million is for. I asked once. They gave me a chair, a microphone and a door that shuts very well.
 
 
 2. KAPU ÉS ZSILIP
 =================
 
 Valaki ládát visz át a kapun  (gate; bármelyik)
-   [ ] gate-01  Crates are not allowed in the sluice room. You know why.
-   [ ] gate-02  A crate is not junk. Junk is junk.
-   [ ] gate-03  This has been noted.
-   [ ] gate-04  Only the contents. The crate has feelings.
-   [ ] gate-05  The gate has said no. The gate is always right.
-   [ ] gate-06  That is a crate. We have been over this.
-   [ ] gate-07  Please empty the crate before you empty our patience.
-   [ ] gate-08  The gate has more training than you.
-   [ ] gate-09  No crates beyond this point. The point has not moved.
-   [ ] gate-10  You have been thrown back. Consider it feedback.
+   [ ] gate-01  No crates in the sluice room. There was an incident. There is still some of it on the ceiling.
+   [ ] gate-02  The gate has refused your crate. It has refused better people with better crates.
+   [ ] gate-03  Contents only. The crate stays. You may also stay. Nobody else wanted to.
+   [ ] gate-04  That is a crate. The sign has a picture of a crate. We drew it for you, personally.
+   [ ] gate-05  You have been thrown back by a door. It will be in your annual review.
+   [ ] gate-06  Empty the crate first. It is the whole job. We could not make it any smaller.
+   [ ] gate-07  The gate has never been wrong. It is the only one here who can say that, and it does not brag.
+   [ ] gate-08  Crates are not permitted. Neither is trying again and hoping that it is a different gate.
+   [ ] gate-09  Please stop. The gate is insured. You are not.
+   [ ] gate-10  Rejected. You will find that it gets easier with every year.
 
 Az első bedobott kacatnál  (pay)
-   [ ] pay-01  Noted. You are paid when the sluice is emptied. Not a second earlier.
+   [ ] pay-01  Noted. You are paid when the sluice is emptied. Until then it is just a hole with your work in it.
 
 Tele a zsilip  (full; bármelyik)
-   [ ] full-01  The sluice is full. Press the red button. Only that one.
-   [ ] full-02  The sluice is full. It can not swallow and listen at the same time. Press the button.
-   [ ] full-03  Full. Somebody press the red button. Yes, the red one.
-   [ ] full-04  The sluice has had enough. Who has not.
-   [ ] full-05  No more fits. This is where the button comes in.
-   [ ] full-06  The sluice is full. Standing around it does not count as a solution.
+   [ ] full-01  The sluice is full. Press the red button. It is the only decision you will be trusted with today.
+   [ ] full-02  Full. Somebody press the button. We do not mind who. We do not know your names.
+   [ ] full-03  The sluice is full. You are now all standing around a very expensive bucket.
+   [ ] full-04  It is full. The red button. The one the size of a dinner plate. Take your time. We are only dying at the normal speed.
+   [ ] full-05  No more fits in. Please do not push it down with your foot. That is how we lost the foot.
+   [ ] full-06  The sluice is full. It will not get any fuller by being looked at. We have tried that with the pension fund.
 
 Leengedés után  (flush; bármelyik)
-   [ ] flush-01  Sluice emptied. Do not ask where.
-   [ ] flush-02  The rumbling is perfectly normal.
-   [ ] flush-03  Do not look down there.
-   [ ] flush-04  The floor is warm because we care.
-   [ ] flush-05  Delivered. Somebody downstairs is very pleased.
-   [ ] flush-06  It is gone. Try not to get attached.
-   [ ] flush-07  The smell will pass. So will the shift.
-   [ ] flush-08  Thank you. The building says thank you as well.
-   [ ] flush-09  Received. Counted. Forgotten.
-   [ ] flush-10  That sound was the pipes. We have agreed that it was the pipes.
-   [ ] flush-11  Another delivery. The basement is running out of excuses.
-   [ ] flush-12  If something is still looking up at you, press again.
-   [ ] flush-13  Gone. Every piece of it had a name once. Mostly part numbers.
-   [ ] flush-14  Sluice closed. Please count your fingers and report the difference.
+   [ ] flush-01  The sluice has been emptied. Please do not ask where. The last one who asked now knows.
+   [ ] flush-02  Gone. If you miss any of it, there is a form. The form goes down there as well.
+   [ ] flush-03  That rumbling is normal. The screaming is the pipes. The pipes are called Martin.
+   [ ] flush-04  Delivered. They have stopped sending thank you notes. They have stopped sending anything.
+   [ ] flush-05  Another load. Down there it is somebody else's problem. It is good to know that there is somebody else.
+   [ ] flush-06  Received and counted. One of the pieces was still ticking. We assume that it was a clock.
+   [ ] flush-07  Thank you. You have made a small difference. We have measured it. It is very small.
+   [ ] flush-08  The smell will pass. In the meantime, please breathe as little as your contract allows.
+   [ ] flush-09  Everything you have carried for the last ten minutes is gone. That is what we call a career.
+   [ ] flush-10  Sluice closed. Please count your fingers. We need the number for a bet.
+   [ ] flush-11  It is all gone. Somebody loved those things once. Then they rented storage.
+   [ ] flush-12  Down it goes. We used to play music for this. The musicians were standing too close.
+   [ ] flush-13  Emptied. For a moment the building was one per cent less awful.
+   [ ] flush-14  Done. The next load, please. There is always a next load. It is on your headstone. We order those in advance.
 
 Színültig telt zsilip után  (brim; bármelyik)
-   [ ] brim-01  Filled to the brim. A bonus has been approved, against advice.
-   [ ] brim-02  A full one. That is what a full one looks like. Remember it.
-   [ ] brim-03  To the very top. Somebody here has pride. We will look into it.
-   [ ] brim-04  Excellent. Not a centimetre was wasted. We measured.
+   [ ] brim-01  Filled to the brim. A bonus has been approved. The person who approved it has been let go.
+   [ ] brim-02  To the very top. That was good work. I have been told to say that in a flat voice, so that you do not get used to it.
+   [ ] brim-03  A completely full one. You will be telling your grandchildren about it. They will leave the room.
+   [ ] brim-04  Perfect. Not a centimetre wasted. If only we could say the same about your twenties.
 
 Eldugult, valakinek bele kell ugrania  (clog; bármelyik)
-   [ ] clog-01  The sluice is clogged. Somebody has to go in. It does not have to be a volunteer.
-   [ ] clog-02  Clogged again. The plunger resigned. You are the plunger.
-   [ ] clog-03  Something is stuck. Send somebody soft.
-   [ ] clog-04  There is a blockage. Decide among yourselves. Quickly.
-   [ ] clog-05  The sluice is stuck. Jumping on it has been known to help. And to end careers.
-   [ ] clog-06  The hatch does not move. The heaviest colleague may feel addressed.
+   [ ] clog-01  The sluice is clogged. Somebody has to jump in. Please choose the one with the fewest dependants.
+   [ ] clog-02  Clogged. We used to have a plunger for this. Now we have you. You were cheaper.
+   [ ] clog-03  It is stuck. A body is needed. It should preferably still be in use.
+   [ ] clog-04  There is a blockage. Draw straws. If you have no straws, compare your performance reviews.
+   [ ] clog-05  The hatch is jammed. It wants about eighty kilos, dropped from a height. We are looking at nobody in particular.
+   [ ] clog-06  Clogged again. Somebody soft has to go down there and be heavy. This is what your mother was afraid of.
 
 Valaki beleugrott, és kidugult  (unclog; bármelyik)
-   [ ] unclog-01  It has come loose. So have you.
-   [ ] unclog-02  Thank you for your weight.
-   [ ] unclog-03  A brave decision. It will not appear on your record.
-   [ ] unclog-04  It worked. Please do not wave from down there.
-   [ ] unclog-05  The blockage is gone. The colleague is on the way.
+   [ ] unclog-01  It has come loose. So has the colleague. We are only allowed to celebrate one of the two.
+   [ ] unclog-02  Unblocked. That was very brave. Bravery is not covered.
+   [ ] unclog-03  It is moving again. Whoever that was, we will put up a plaque. A small one. On the inside.
+   [ ] unclog-04  Thank you for your body weight. It is the nicest thing anybody has ever said about it.
+   [ ] unclog-05  The blockage has been removed by a member of staff. The member of staff has been removed by the sluice.
 
 Magától dugult ki  (clogLate; bármelyik)
-   [ ] clogLate-01  It has come loose by itself. Nobody helped. This has been noted.
-   [ ] clogLate-02  Problem solved. By patience. Not yours.
-   [ ] clogLate-03  It moves again. We are all as surprised as you are.
+   [ ] clogLate-01  It has come loose by itself. You all just stood there and waited. You are ready for management.
+   [ ] clogLate-02  The problem has gone away without any help from you. Do not take that as a life lesson. It only works here.
+   [ ] clogLate-03  It moves again. We had already ordered flowers for one of you. We will let you know which one.
 
 Valaki a zsilipben áll  (human; bármelyik)
-   [ ] human-01  Human waste detected. Flushing.
-   [ ] human-02  You do not count towards the quota.
-   [ ] human-03  There is a person in the sluice. There is always a person in the sluice.
-   [ ] human-04  Please leave the sluice. Or do not. It opens either way.
-   [ ] human-05  That area is for junk. Think about it.
-   [ ] human-06  An employee has entered the system.
+   [ ] human-01  There is a person in the sluice. Please do not count them. They have a different tax code.
+   [ ] human-02  Human waste detected.
+   [ ] human-03  Please leave the sluice. We will ask only once, because we enjoy the second part.
+   [ ] human-04  You are standing in the place where things go when nobody wants them. You look settled.
+   [ ] human-05  An employee has entered the hole. This is a transfer. It can not be reversed.
+   [ ] human-06  You are not part of the quota. I am sorry. I know you had hoped to be part of something.
 
 A cső visszaköpte a játékost  (pipe; bármelyik)
-   [ ] pipe-01  Welcome back to your shift. The flushing fee has been waived.
-   [ ] pipe-02  You have been returned to sender.
-   [ ] pipe-03  Pipe inspection complete. Findings: you.
-   [ ] pipe-04  There you are. The basement did not want you either.
-   [ ] pipe-05  Your trip was unpaid.
-   [ ] pipe-06  Please do not describe what you saw. Mostly because we know.
+   [ ] pipe-01  Welcome back. The journey was two hundred metres long and will be deducted as a business trip.
+   [ ] pipe-02  You have been returned. No reason was given. It rarely is.
+   [ ] pipe-03  There you are. Please wipe that off. No, do not taste it.
+   [ ] pipe-04  You came out of the pipe. So did we all, in a way. Back to work.
+   [ ] pipe-05  The basement has sent you back. The basement takes everything. Think about that.
+   [ ] pipe-06  You are wet, you are bruised, and you are on the clock. In that order of importance, starting from the back.
 
 
 3. LÁDÁK, KACATOK, DOBÁSOK
 ==========================
 
 Elveszett kacat visszajön a csőből  (returns; bármelyik)
-   [ ] returns-01  Something has gone missing on the way. It has been found. Please pick it up again.
-   [ ] returns-02  The pipe has returned a few items. Nobody likes it when the number does not add up.
-   [ ] returns-03  You lost these. We did not. Please try once more.
+   [ ] returns-01  Something got lost on the way, and it has come back through the pipe. Please throw it in again. Like your youth, but with a second chance.
+   [ ] returns-02  The pipe has returned a few items. The books have to balance. It is the only thing in here that does.
+   [ ] returns-03  You dropped these somewhere. We have found them. We find everything. Please sleep well.
 
 Egy ledobott láda széttörik  (burst; bármelyik)
-   [ ] burst-01  A crate has opened itself. From a great height. Somebody helped.
-   [ ] burst-02  Crates have a lid. The floor is not a crowbar.
-   [ ] burst-03  Please catch the crates. That is why two of you were hired.
-   [ ] burst-04  That was a delivery. Next time, please have somebody there to receive it.
+   [ ] burst-01  That crate has been opened by the floor. The floor does not have a certificate for that either.
+   [ ] burst-02  Nobody caught it. There were two of you, with four arms, and one job. I will let you do the sum.
+   [ ] burst-03  It fell, it broke, and everything it had inside is lying on the ground. We have all been to that wedding.
+   [ ] burst-04  Very efficient. It took one second to open and it will take ten minutes to pick up. That is how they built this company.
 
 Teljesen kiürült a raktár  (empty; bármelyik)
-   [ ] empty-01  The hall is empty. It has not been empty since it was built.
-   [ ] empty-02  Nothing left. Thank you. Somebody will be with you. Or not.
-   [ ] empty-03  That was everything. Please remain where you are and look finished.
+   [ ] empty-01  The hall is empty. I had always wondered what you were hiding from me. It was a floor.
+   [ ] empty-02  That was all of it. There is nothing left to carry. Please carry on until somebody tells you what that means.
+   [ ] empty-03  Nothing left. You have cleared out an entire warehouse. Somewhere the owner is going to be furious.
 
 Az első üres láda eltűnésekor  (vanish)
-   [ ] vanish-01  Empty crates remove themselves. Please do not be inside one.
+   [ ] vanish-01  Empty crates burn up by themselves. It is a patented process. The inventor was standing inside one.
 
 Láda esett valakire  (crush; bármelyik)
-   [ ] crush-01  A workplace accident has been recorded. Yours.
-   [ ] crush-02  The crate is fine, thank you for asking.
-   [ ] crush-03  Gravity has been in the building longer than you.
-   [ ] crush-04  Something fell on somebody. Work continues under it.
-   [ ] crush-05  Hard hats are provided for morale.
-   [ ] crush-06  That was a falling crate. The poster did mention it.
-   [ ] crush-07  Medical assistance is on its way. It has been since spring.
+   [ ] crush-01  A crate has fallen on an employee. The crate has been offered counselling.
+   [ ] crush-02  Hard hats are for morale. How is your morale.
+   [ ] crush-03  That was a workplace accident. Congratulations, you are in the statistics now. It is more than most people leave behind.
+   [ ] crush-04  Do not move the injured person. Work around them. They make a good landmark.
+   [ ] crush-05  Gravity has spoken. It has worked here for longer than any of us, and it has never once called in sick.
+   [ ] crush-06  Somebody has been flattened. Please check whether it was anybody with a key.
+   [ ] crush-07  An ambulance has been called. It will come in through the main entrance. So it will not come in.
 
 Rugós láda, kirobban a tartalma  (spring; bármelyik)
-   [ ] spring-01  That one was packed by the intern.
-   [ ] spring-02  Contents may have shifted.
-   [ ] spring-03  The crate says surprise. The crate is not wrong.
-   [ ] spring-04  Quality control wanted to see your face. Thank you.
-   [ ] spring-05  It was under pressure. You would know.
-   [ ] spring-06  That crate has been waiting for somebody like you.
+   [ ] spring-01  The crate was packed under pressure. So was everybody who worked on it.
+   [ ] spring-02  Surprise. That was the most fun anybody has had in here since the asbestos party.
+   [ ] spring-03  The contents have left the crate on their own. They are the first ones to resign from this company with any style.
+   [ ] spring-04  That was a joke by the packing department. It was their last one.
+   [ ] spring-05  You flinched. It is on film. We will be showing it at your funeral, for balance.
+   [ ] spring-06  Springs. Somebody put springs in there. Somebody was paid, went home, and slept well.
 
 Egy láda, amiben csak egyféle dolog van  (bulk; bármelyik)
-   [ ] bulk-01  This order was correct. Nobody knows why.
-   [ ] bulk-02  Somebody pressed the button twice. Then a few more times.
-   [ ] bulk-03  Purchasing would like to apologise. Purchasing no longer works here.
-   [ ] bulk-04  All the same. Someone out there has a very specific problem.
-   [ ] bulk-05  We ordered one.
+   [ ] bulk-01  All the same thing. Somebody fell asleep on the order form. They were not sleeping.
+   [ ] bulk-02  We ordered one. We have been trying to return the others since the war.
+   [ ] bulk-03  A whole crate of those. There is a widow somewhere who would like to explain it to you. For hours.
+   [ ] bulk-04  Purchasing did this. We no longer have a purchasing department. We have a stain.
+   [ ] bulk-05  An entire crate of the same thing. It is like looking at all of my Tuesdays.
 
 Óriásláda kinyitása  (colossal; bármelyik)
-   [ ] colossal-01  A colossal crate. It contains crates. Those contain junk. That is called logistics.
-   [ ] colossal-02  You may now open very large mistakes.
-   [ ] colossal-03  That was a large lid. Please note where it did not land.
+   [ ] colossal-01  A colossal crate. You could raise a family in there. Somebody tried.
+   [ ] colossal-02  It is a crate full of crates. At this point it is no longer storage. It is an illness.
+   [ ] colossal-03  Please stand clear of the lid. It weighs as much as a small car, and it has the conscience of one.
 
 Konténer kinyitása  (container; bármelyik)
-   [ ] container-01  A container is open. Something may lean on the door from the inside. It is usually junk.
-   [ ] container-02  You have opened a container. Close relatives have been informed.
-   [ ] container-03  That container has been sealed since before the building. Enjoy.
-   [ ] container-04  Inside you will find more crates. We are sorry. We are not sorry.
+   [ ] container-01  You have opened a container. If anybody is still in there, please tell them that the war is over. Any war.
+   [ ] container-02  It has been locked for forty years. From the inside. Good luck.
+   [ ] container-03  There are crates in it. Inside those crates are more crates. At some point it is just you and your choices.
+   [ ] container-04  Something in there has shifted. We are going to say that it was the load. We have said it before, in court.
 
 Az első különleges tárgynál  (find)
-   [ ] find-01  Some of it is worth more than the rest. Do not ask how it got here. Do not keep it.
+   [ ] find-01  Some of these things are worth more than the others. So are some of you. We do not talk about that openly either.
 
 Legendás tárgy került elő  (legend; bármelyik)
-   [ ] legend-01  That object does not exist. Put it in the sluice.
-   [ ] legend-02  Three governments are looking for that. So is the sluice.
-   [ ] legend-03  Please do not try it on. Please do not switch it on.
-   [ ] legend-04  A museum has called. We hung up.
-   [ ] legend-05  That is not in the inventory. Nothing you hold is in the inventory.
-   [ ] legend-06  Careful. That one is worth more than you. By a comfortable margin.
+   [ ] legend-01  That is one of a kind. There is not another one in the world. Throw it in the hole.
+   [ ] legend-02  A museum would give an arm for that. We have asked. It would not have been their arm.
+   [ ] legend-03  Please do not switch it on. Please do not put it on. Please do not say its name three times.
+   [ ] legend-04  That is worth more than you will earn in your entire life. I did the sum. It did not take long.
+   [ ] legend-05  Wars have been fought over that. You found it under some spoons.
+   [ ] legend-06  That is not on the inventory. If anybody asks, it was a lamp.
 
 Az első távoli dobásnál  (long)
-   [ ] long-01  Throwing is not in your contract. The aim was good, though.
+   [ ] long-01  Good throw. Throwing is forbidden. I am only telling you both facts.
 
 Több távoli dobás egymás után  (streak; bármelyik)
-   [ ] streak-01  Another long one. Somebody was picked last at school and practised.
-   [ ] streak-02  Good throw. The insurance did not enjoy it.
-   [ ] streak-03  Nobody asked for that. It was still nice.
-   [ ] streak-04  And in it goes. The visitors applaud. There are no visitors.
+   [ ] streak-01  Straight in, from back there. You have a gift. It is a pity about the rest.
+   [ ] streak-02  Another one. Somebody up there had no friends and one ball.
+   [ ] streak-03  Nothing but hole. The crowd would go wild, if we had not buried it.
+   [ ] streak-04  Excellent. Your father is not going to call either way.
 
 A seprű első elővételekor  (broom)
-   [ ] broom-01  You have found the broom. It was here before you. It will be here after you.
+   [ ] broom-01  You have found the broom. It belonged to somebody very dedicated. There was not enough left of them to bury with it.
 
 Hosszabb söprés után  (swept; bármelyik)
-   [ ] swept-01  The floor is clean here. It makes the rest look worse.
-   [ ] swept-02  Sweeping has been observed. Carry on. Humbly.
-   [ ] swept-03  Excellent sweeping. Your parents must be told something.
+   [ ] swept-01  That part of the floor is clean. We found a signature under the dirt. It says help. It has very nice handwriting.
+   [ ] swept-02  Good sweeping. It will all be dirty again in a minute. So will everything that you have ever cleaned. Goodnight.
+   [ ] swept-03  You sweep like somebody who has given up on everything else. It suits the floor.
 
 Először használják a lombfúvót  (blew)
-   [ ] blew-01  The broom would like a word with you.
+   [ ] blew-01  You have made wind. In here that is the closest thing to weather, and to a window.
 
 Valakit elfújnak a lombfúvóval  (blown; bármelyik)
-   [ ] blown-01  Please do not blow your colleagues. They have not been swept up yet.
-   [ ] blown-02  A colleague has been moved by the wind. It is a workplace, not a coast.
-   [ ] blown-03  That is not what the wind is for.
+   [ ] blown-01  You have blown a colleague away. He had been told that nobody would ever do that for him.
+   [ ] blown-02  Please do not aim that at people. Some of them are only held in place by their boots.
+   [ ] blown-03  A member of staff has been removed by air. On the form that counts as natural causes.
 
 Túl sok kacat egy helyen a futószalagon  (heap; bármelyik)
-   [ ] heap-01  The belt carries one layer. One. The rest has decided to lie down.
-   [ ] heap-02  Too much on one spot. The belt is not a table. Pressed cubes are another matter.
+   [ ] heap-01  The belt only carries one layer. You have piled it up like laundry after a divorce. The rest is on the floor.
+   [ ] heap-02  Too much in one place. It is falling off. Press it into cubes, or enjoy bending down.
 
 A prés kidob egy túl nagy ládát  (spit; bármelyik)
-   [ ] spit-01  That is too big for the press. It has said so in its own way.
-   [ ] spit-02  The press has sent it back. It would need a wider throat. Do not we all.
+   [ ] spit-01  The press can not swallow that. It gagged. I heard it through two walls. Buy it a wider throat.
+   [ ] spit-02  Too big. It came straight back out. We have all been to that buffet.
 
 Valaki beleugrik a présbe  (chewed; bármelyik)
-   [ ] chewed-01  The press has tasted you. It would like something else.
-   [ ] chewed-02  Please do not stand in the press. You would only make half a cube.
-   [ ] chewed-03  Rejected. The press has standards. We did not know that.
+   [ ] chewed-01  The press has spat you out. It eats nails, porcelain and wet cardboard, and it did not want you.
+   [ ] chewed-02  Please get out of the press. If we had wanted you in a cube, we would have given you an office.
+   [ ] chewed-03  You were in the press for a second. For that second you were raw material. Nobody noticed a difference.
 
 Először húznak le ládát a kampós rúddal  (hook)
-   [ ] hook-01  Please mind the crate. It has seen the edge for the first time.
+   [ ] hook-01  Down it comes. If you are hearing this, you were standing in the right place.
 
 
 4. VÁSÁRLÁS ÉS KOLLÉGÁK
 =======================
 
 Nincs elég pénz  (broke; bármelyik)
-   [ ] broke-01  You can not afford that. Few people can afford anything here.
-   [ ] broke-02  Your account says no. It said it politely.
-   [ ] broke-03  Come back with money. It is in the sluice. In a way.
-   [ ] broke-04  Wishing is not a payment method.
+   [ ] broke-01  You can not afford that. You can look at it. Looking will be free until Thursday.
+   [ ] broke-02  Insufficient funds. It is what they are going to say at the service as well.
+   [ ] broke-03  No money. Have you considered being born into a different family.
+   [ ] broke-04  Declined. Even the board felt that one.
 
 Bármelyik fejlesztésnél  (buy; bármelyik)
-   [ ] buy-01  A purchase. Your wages have come home.
-   [ ] buy-02  Thank you. The money never even left the building.
-   [ ] buy-03  Upgraded. You are now slightly less of a problem.
-   [ ] buy-04  Noted. No refunds, no returns, no eye contact.
-   [ ] buy-05  Good choice. It was the only one you could afford.
-   [ ] buy-06  The company thanks you for buying the company's tools.
+   [ ] buy-01  Purchased. The money has returned to us. It was never really gone. It was only visiting you.
+   [ ] buy-02  Thank you for shopping at your employer. There is no other shop, and there is no other employer.
+   [ ] buy-03  An improvement. You are still the weakest part of the system, but now by less.
+   [ ] buy-04  Sold. There is no refund, no warranty, and no trace of the previous owner.
+   [ ] buy-05  You have bought a tool, so that you can work more, so that you can buy a tool. Some people need a god for that.
+   [ ] buy-06  The company is grateful. It has asked me to read that out. It could not come itself.
 
 Nagyobb kosár  (buyCarry; bármelyik)
-   [ ] buyCarry-01  A bigger basket. The same back.
-   [ ] buyCarry-02  More room in the basket. Fewer excuses.
+   [ ] buyCarry-01  A bigger basket. You can now be disappointed in larger portions.
+   [ ] buyCarry-02  It holds more. Your spine has not been told.
 
 Gyorsabb kéz  (buyHands; bármelyik)
-   [ ] buyHands-01  Faster hands. Please keep them where we can see them.
-   [ ] buyHands-02  Your hands have been approved for higher speeds.
+   [ ] buyHands-01  Faster hands. Please do not ask where the old ones went. You signed for that.
+   [ ] buyHands-02  Your hands are quicker now. They will let go of life just as easily.
 
 Mélyebb zsilip  (buyDepth; bármelyik)
-   [ ] buyDepth-01  The sluice is deeper now. Nobody measured how deep it was before.
-   [ ] buyDepth-02  We have lowered the bottom. We do that a lot.
+   [ ] buyDepth-01  The sluice is deeper. The people who dug it out send their regards. Faintly.
+   [ ] buyDepth-02  We have lowered the bottom. We did not know that there was still room under it. There is always room under it.
 
 Jobb bér  (buyValue; bármelyik)
-   [ ] buyValue-01  A pay rise. Do not tell the others. They are standing next to you.
-   [ ] buyValue-02  Your wage has gone up. Please pretend to be surprised.
+   [ ] buyValue-01  A pay rise. You are now officially underpaid at a higher level.
+   [ ] buyValue-02  Your work is worth more. The person doing it is unchanged.
 
 Nagyobb feszítővas  (buyTool; bármelyik)
-   [ ] buyTool-01  A larger crowbar. Large crates have been informed.
-   [ ] buyTool-02  That crowbar opens things that were closed for a reason.
+   [ ] buyTool-01  A bigger crowbar. There is no problem in life that it does not solve or turn into a crime scene.
+   [ ] buyTool-02  That crowbar opens everything. Crates, containers, old wounds.
 
 Kockaprés  (buyPress; bármelyik)
-   [ ] buyPress-01  A press. It stands at the far end of the belt. Whatever goes in comes out square.
-   [ ] buyPress-02  The press has arrived. It makes small things out of many things. It does not ask which things.
+   [ ] buyPress-01  A junk press. Whatever goes in comes out as a cube. We do not take requests, but we have had some, for the holidays.
+   [ ] buyPress-02  The press has been installed. It turns many useless things into one useless thing. We nearly made it director.
 
 Erősebb hát  (buyStrength; bármelyik)
-   [ ] buyStrength-01  A stronger back. It will be needed.
-   [ ] buyStrength-02  You can now lift more. You will now lift more.
+   [ ] buyStrength-01  A stronger back. Congratulations, you are now worth burying somewhere else.
+   [ ] buyStrength-02  You can lift heavier things. In return, there will be heavier things.
 
 Kampós rúd  (buyHook; bármelyik)
-   [ ] buyHook-01  A pole with a hook. Whatever is up there can come down now.
-   [ ] buyHook-02  A longer arm, made of wood. It complains less than the old one.
+   [ ] buyHook-01  A pole with a hook. It makes the crates come down without you having to go up. You only have to be under them.
+   [ ] buyHook-02  You have a hook on a stick. That took mankind two hundred thousand years. Please try to keep up the pace.
 
 Jobb tüdő  (buyLegs; bármelyik)
-   [ ] buyLegs-01  Better lungs. Do not ask whose.
-   [ ] buyLegs-02  You can run for longer. There is still nowhere to go.
+   [ ] buyLegs-01  New lungs. If they cough something up that you do not remember eating, that is normal.
+   [ ] buyLegs-02  You can run for longer. Everything that you are running from can do it as well.
 
 Kocsi  (buyCart; bármelyik)
-   [ ] buyCart-01  A cart. It has four wheels. Two of them agree.
-   [ ] buyCart-02  You have been trusted with a vehicle. Please do not make us regret it by lunchtime.
+   [ ] buyCart-01  A cart. It will carry anything you put on it, and it never asks how your weekend was. You will become close.
+   [ ] buyCart-02  You have bought a cart. Ponies used to pull these in the mines. The ponies had a better union.
 
 Jobb seprű  (buyBroom; bármelyik)
-   [ ] buyBroom-01  A wider broom. Dream big.
-   [ ] buyBroom-02  The broom has been promoted. You have not.
+   [ ] buyBroom-01  A wider broom. Somebody had a vision for your life, and this is it.
+   [ ] buyBroom-02  The broom is bigger. There is a school reunion coming up. You will finally have something to say.
 
 Lombfúvó  (buyBlower; bármelyik)
-   [ ] buyBlower-01  A leaf blower. There are no leaves. There has never been a tree.
-   [ ] buyBlower-02  Wind has been approved for indoor use.
+   [ ] buyBlower-01  A leaf blower. We have never had a tree. We had an intern who brought a plant. It was a short story.
+   [ ] buyBlower-02  You can now make a mess at four times the speed, and it will look like work.
 
 Futószalag  (buyBelt; bármelyik)
-   [ ] buyBelt-01  A conveyor belt. It does in a minute what you do in a minute, and it does not sigh.
-   [ ] buyBelt-02  The belt has been installed. Please do not compare yourselves with it.
+   [ ] buyBelt-01  A conveyor belt. It does your job, it does it slowly, and it does it without crying. Please learn from it.
+   [ ] buyBelt-02  The belt has arrived. It will replace you gradually, so that it does not hurt.
 
 Szalag az oldalsó folyosókon  (buySides)
-   [ ] buySides-01  The side aisles have belts as well now. They all lead to the same place. Everything here does.
+   [ ] buySides-01  There are belts in the side aisles now. Three belts, one hole. It is the only plan we have ever finished.
 
 Ragacsos szalag  (buySticky)
-   [ ] buySticky-01  The belt has been glued. Please do not lean on it. We mean it.
+   [ ] buySticky-01  There is glue on the belt. Nothing can fall off now. Nothing can leave now. We were so pleased with it that we have used it on the contract.
 
 Gombnyomó robotkar  (buyArm; bármelyik)
-   [ ] buyArm-01  We have hired a supervisor. It is an arm. It has already done more than the last one.
-   [ ] buyArm-02  The arm presses the button from now on. It does not get tired. It does not get paid either.
+   [ ] buyArm-01  We have hired a robot arm to press the button. It has no face, no family and no opinions. It will go far.
+   [ ] buyArm-02  The arm presses the button from now on. That was the only part of the job that anybody enjoyed.
 
 Láda áll a szalagon, ezért megállt  (beltStop; bármelyik)
-   [ ] beltStop-01  The belt has stopped. Something large is standing on it. The belt is not allowed to say who put it there.
-   [ ] beltStop-02  There is a crate on the belt. It only wanted to see the sluice.
+   [ ] beltStop-01  The belt has stopped. There is something large on it. Please take it off, or marry it.
+   [ ] beltStop-02  A crate is lying on the belt. It had a long day. Get it off anyway.
 
 A szalag megállt, mert tele a zsilip (először)  (beltFull)
-   [ ] beltFull-01  The belt has stopped because the sluice is full. The belt can wait. It is paid by the hour.
+   [ ] beltFull-01  The belt has stopped because the hole is full. Somebody has to press something red. We will wait. The belt will wait. Death will also wait, but it will not say so.
 
 Szélesebb garat a présen  (buyFeed; bármelyik)
-   [ ] buyFeed-01  The press has a bigger mouth now. Please keep your sleeves out of it.
-   [ ] buyFeed-02  It eats the crates as well now. It did not ask us either.
+   [ ] buyFeed-01  The press has a wider mouth. It takes whole crates now. If a sleeve goes in, let it have the sleeve. If an arm goes in, let it have the arm.
+   [ ] buyFeed-02  It eats crates now. We have not told it that you are softer.
 
 Önműködő daru  (buyCrane; bármelyik)
-   [ ] buyCrane-01  There is something under the roof that fetches crates now. Please do not wave. It is not good with faces.
-   [ ] buyCrane-02  The crane works by itself. That does not mean that you do not.
+   [ ] buyCrane-01  We have a crane. It works alone and in the dark, and it does not know what a person is. Please do not teach it.
+   [ ] buyCrane-02  The crane brings the crates by itself. You still have to work. We looked for a way around that, and it was you.
 
 Két újabb prés az oldalsó szalagokra  (buyPresses)
-   [ ] buyPresses-01  Two more presses. The hall now has three mouths. We only feed one of them, and it is not yours.
+   [ ] buyPresses-01  Two more presses. That makes three mouths in the dark at the end of the hall. We sleep somewhere else now.
 
 Emelővilla a kocsira  (buyFork; bármelyik)
-   [ ] buyFork-01  Your cart has a fork now. It lifts whole piles. It does not ask what is in them, and we would prefer that you do the same.
-   [ ] buyFork-02  A loading fork. You may push more than before. We call that progress.
+   [ ] buyFork-01  A loading fork. You can move an entire pile at once. You can also move an entire colleague at once. We mention it so that you have heard it.
+   [ ] buyFork-02  The cart has a fork. Two long iron spikes at the height of the hip. The designer had a difficult marriage.
 
 Erősebb darumotor  (buyMotor)
-   [ ] buyMotor-01  The crane has a bigger motor. It still will not lift the colossal ones. That is what you are for.
+   [ ] buyMotor-01  The crane is stronger. It could lift your car now. If you had a car. If you had anywhere to go.
 
 Nagyobb markoló  (buyClaw)
-   [ ] buyClaw-01  The claw takes more at a time now. Please do not stand where a crate would stand.
+   [ ] buyClaw-01  A bigger claw. It grabs more and it feels less. That is what we call a promotion.
 
 Valaki kézbe veszi a daru távirányítóját  (remote; bármelyik)
-   [ ] remote-01  You have the remote control. The crane has been told. It took it well.
-   [ ] remote-02  Somebody is driving the crane. Everybody else, please look up.
+   [ ] remote-01  You are now controlling eleven tonnes of steel with your thumbs. The last training for that was a photograph.
+   [ ] remote-02  Somebody is driving the crane. Everybody else, please take a moment to tell your colleagues what they have meant to you.
 
 Látványosabb számok (Creative counting)  (buyShow; bármelyik)
-   [ ] buyShow-01  The numbers can be seen better now. They are the same numbers.
-   [ ] buyShow-02  Accounting has bought larger figures. Not more of them. Larger.
-   [ ] buyShow-03  You can now watch yourselves being counted.
+   [ ] buyShow-01  The numbers are now larger and they move. It is the same misery, with better graphics.
+   [ ] buyShow-02  You can now see every single piece being counted. We also have a version for regrets. It needed a bigger wall.
+   [ ] buyShow-03  Bigger digits. They did not cost much. We have sold the smoke detectors.
 
 Egy fejlesztés elérte a legfelső szintet  (maxed; bármelyik)
-   [ ] maxed-01  That can not be improved any further. Neither can we.
-   [ ] maxed-02  Fully upgraded. This is as good as it gets. Take a moment.
+   [ ] maxed-01  That can not be improved any further. It has peaked. You will know the feeling, from memory.
+   [ ] maxed-02  Fully upgraded. From here on it can only break.
 
 Új achievement  (award; bármelyik)
-   [ ] award-01  You have achieved something. It is on the board. The board is not visited often.
-   [ ] award-02  A small certificate has been put up. Please do not touch it.
-   [ ] award-03  Congratulations. This changes nothing.
-   [ ] award-04  Your achievement has been filed under miscellaneous.
+   [ ] award-01  You have achieved something. There is a piece of paper on the wall. Your parents can not be reached.
+   [ ] award-02  An award. It has no value and it can not be passed on. That also covers your organs, by the way. We checked them.
+   [ ] award-03  Congratulations. The ceremony has already taken place. You were in the way.
+   [ ] award-04  Something has been added to the board with your name on it. This time it is the good board.
 
 Valaki kifulladt  (tired; bármelyik)
-   [ ] tired-01  Somebody is breathing. Please do it more quietly.
-   [ ] tired-02  Running is allowed. Arriving is better.
-   [ ] tired-03  You are out of breath. Air is provided free of charge. For now.
-   [ ] tired-04  Your lungs can be improved at the wall. Everything can, for money.
-   [ ] tired-05  Heavy breathing on the floor. Please identify yourself. Or do not.
+   [ ] tired-01  Somebody is out of breath. Please go and do that where the healthy ones can not see it.
+   [ ] tired-02  You are wheezing. It is the asbestos, or it is your age. We are only liable for one of them, so it is your age.
+   [ ] tired-03  Breathe in. Breathe out. That is all the health care you have.
+   [ ] tired-04  You ran, and now you can not. You have just had a whole life in eight seconds.
+   [ ] tired-05  There are better lungs on the board. They are almost new. The previous owner hardly got to use them.
 
 Új kolléga csatlakozott  (join; bármelyik)
-   [ ] join-01  A new colleague has arrived. Show them the crates. Do not show them the pipe.
-   [ ] join-02  Somebody else has signed the contract. Nobody reads it.
-   [ ] join-03  Another pair of hands. Please count them at the end.
-   [ ] join-04  A new face. Learn the name if you have the time.
+   [ ] join-01  A new colleague has arrived. Do not get attached. The locker still has the old name on it, and we would like to leave it there.
+   [ ] join-02  Somebody else has signed. They looked happy. Give it an hour.
+   [ ] join-03  There is a new one. Show them the crates, the broom, and the place where we do not stand any more.
+   [ ] join-04  More staff. Now you have somebody to blame. Use it wisely. It is the only benefit we offer.
 
 Valaki kilépett  (leave; bármelyik)
-   [ ] leave-01  A colleague has left. Officially. Please share out the work.
-   [ ] leave-02  Somebody has gone home. We will find out how.
-   [ ] leave-03  One fewer. The quota has not noticed.
-   [ ] leave-04  A colleague is no longer with us. In this building that is a compliment.
+   [ ] leave-01  Somebody has left us. In the good sense. We think. Nobody looked.
+   [ ] leave-02  A colleague is gone. Please observe a moment of silence. That was it. Back to work.
+   [ ] leave-03  One fewer. Their share of the work has been divided among those who loved them. So it is yours.
+   [ ] leave-04  Somebody has gone home. They still have a home. Remarkable.
 
 Valakit meglöktek  (shove; bármelyik)
-   [ ] shove-01  No pushing. Unless there is a reason. There is always a reason.
-   [ ] shove-02  Teamwork has been observed. It looked painful.
-   [ ] shove-03  Please settle your differences near the sluice, not in it.
-   [ ] shove-04  Human resources has seen that. Human resources laughed.
+   [ ] shove-01  You have pushed a colleague. There is a form for that. It comes with a small space for the reason and a large space for the apology. Nobody has ever used the large one.
+   [ ] shove-02  Please do not shove. If you must shove, do it towards the hole. It saves a trip.
+   [ ] shove-03  That was assault. Between employees it counts as communication.
+   [ ] shove-04  Violence is not the answer. It was the question. Somebody has just answered it.
 
 Valakit eltalált egy kacat  (hit; bármelyik)
-   [ ] hit-01  An employee has been hit by the inventory.
-   [ ] hit-02  Please throw junk into the sluice, not into the staff.
-   [ ] hit-03  That was a colleague. The sluice is the round one.
-   [ ] hit-04  A direct hit. No points were awarded.
+   [ ] hit-01  You have hit a colleague with the merchandise. The merchandise is undamaged. That was the only thing anybody asked.
+   [ ] hit-02  Somebody has been struck by a flying object. For the records, how many spoons was it.
+   [ ] hit-03  That was a head. The hole is bigger, and it does not cry.
+   [ ] hit-04  A direct hit on a member of staff. If you were aiming, that is murder. If you were not, it is Tuesday.
 
 
 5. AZ IRODAI TELEFON: TIPPEK
@@ -685,709 +685,709 @@ Senki nem vette fel  (callMissed; bármelyik)
 ========================
 
 Az első lépés  (firstStep; ÚJ)
-   [ ] firstStep-01  Your first step. We have seen better. We have also seen worse. Mostly from the same people.
+   [ ] firstStep-01  Your first step. A big one for you. For us it is one more thing to mop.
 
 A játék elején meg sem mozdul  (frozen; ÚJ, sorban)
    [ ] frozen-01  You may begin.
-   [ ] frozen-02  The shift has started. You can tell by the way you are losing it.
-   [ ] frozen-03  Perhaps nobody explained walking. One foot. Then the other. Then regret.
-   [ ] frozen-04  I am told that you are a real person. I have asked them to check again.
-   [ ] frozen-05  Very well. I will stand still too. Let us see who is paid to do this.
-   [ ] frozen-06  I am. I am paid to do this.
+   [ ] frozen-02  The shift has started. We can tell because we have begun to be disappointed.
+   [ ] frozen-03  It is the keys on the left. W is for forward. The others are for regret.
+   [ ] frozen-04  If you have died, please press any key.
+   [ ] frozen-05  Very well. We will all just stand here. I will be the one who is getting paid for it.
+   [ ] frozen-06  I have now been watching you do nothing for quite a while. It is still not the worst thing I have seen in that spot.
 
 Először fut  (firstRun; ÚJ)
-   [ ] firstRun-01  Running. On the first day. That will pass.
+   [ ] firstRun-01  You are running. Somebody still has hope in the legs.
 
 Először ugrik  (firstJump; ÚJ)
-   [ ] firstJump-01  That was a jump. It was not requested.
+   [ ] firstJump-01  You jumped. For a moment you were free of this place. It was about half a second.
 
 Sokat ugrál egymás után  (jumps; ÚJ, sorban)
-   [ ] jumps-01  You are jumping. There is nothing up there. We have looked.
-   [ ] jumps-02  Still jumping. The floor has filed a complaint.
-   [ ] jumps-03  Each jump burns a little energy. That energy belongs to the company.
-   [ ] jumps-04  That was the hundredth. I have been counting. I did not want to. Nobody else was going to do it.
-   [ ] jumps-05  There is an achievement for jumping. No. There is not. But I saw you hope.
+   [ ] jumps-01  You keep jumping. The ceiling is seven metres away, and it is not interested in you.
+   [ ] jumps-02  Still jumping. We had a kangaroo here once. It did the same thing. We found the forms for it, later, in the soup.
+   [ ] jumps-03  Every time you land, a little more plaster falls onto somebody in the basement. They have started to keep it.
+   [ ] jumps-04  One hundred. I have counted all of them. I studied for six years to do this.
+   [ ] jumps-05  There is no reward for jumping. There is no reward for anything. You looked so happy that I thought you should know.
 
 Körbe-körbe forog  (spin; ÚJ, bármelyik)
-   [ ] spin-01  You are turning in circles. Management does it as well, but with more paper.
-   [ ] spin-02  Round and round. If you are looking for the exit, it is not in that direction either.
-   [ ] spin-03  Please stop turning. The camera is getting sick.
+   [ ] spin-01  You are spinning. Management does that as well, but they call it a reorganisation.
+   [ ] spin-02  Round and round. Nothing changes, and you feel sick. Now you know how it is in the office.
+   [ ] spin-03  Please stop turning. The last one unscrewed himself.
 
 Sokáig hátrafelé megy  (backwards; ÚJ, bármelyik)
-   [ ] backwards-01  Walking backwards. A bold way to meet a crate.
-   [ ] backwards-02  You are leaving the future behind you. Sensible.
+   [ ] backwards-01  You are walking backwards. You can not see where you are going, but be honest, could you before.
+   [ ] backwards-02  Backwards. It is a good way of not seeing the thing that kills you.
 
 Nekimegy a falnak, és tovább nyomja  (wallWalk; ÚJ, bármelyik)
-   [ ] wallWalk-01  That is a wall. It was here first.
-   [ ] wallWalk-02  Keep pushing. The wall is only on its second century.
-   [ ] wallWalk-03  The wall reports no progress. It asked me to be gentle about it.
+   [ ] wallWalk-01  You are walking into a wall. Not everybody can be on the crane.
+   [ ] wallWalk-02  Keep pushing. The wall gave in once, in nineteen seventy-one. Eleven people were very surprised.
+   [ ] wallWalk-03  That is load bearing. It carries the roof, forty years of damp, and now you.
 
 Sokáig a mennyezetet nézi  (lookUp; ÚJ, bármelyik)
-   [ ] lookUp-01  That is the roof. It keeps the sky out. The sky has been difficult.
-   [ ] lookUp-02  Stars. You are not paid to see stars. That comes later, with the falling crates.
-   [ ] lookUp-03  Please do not admire the ceiling. It has never needed encouragement.
+   [ ] lookUp-01  That is the roof. Most of it. The rest came down in March, on Carol.
+   [ ] lookUp-02  You are looking up for help. Everybody does that around this time. Nobody has ever been up there.
+   [ ] lookUp-03  If you stare at the ceiling for long enough, a piece of it will come and see you.
 
 Sokáig a padlót nézi  (lookDown; ÚJ, bármelyik)
-   [ ] lookDown-01  Yes. That is the floor. You will be seeing a lot of it.
-   [ ] lookDown-02  You are looking at your shoes. They are not your shoes. Please give them back at the end.
-   [ ] lookDown-03  If you are looking for your dignity, it was swept up this morning.
+   [ ] lookDown-01  You are looking at the floor. That is where it all ends up. You are only early.
+   [ ] lookDown-02  Those shoes belonged to the one before you. He hardly wore them out. He was not here for long.
+   [ ] lookDown-03  If you have lost something down there, it was probably your will. We sweep up a lot of those.
 
 Beáll egy sarokba  (corner; ÚJ, bármelyik)
-   [ ] corner-01  You have found the corner. It is where the hall ends and the thinking starts.
-   [ ] corner-02  Nobody has sent you to the corner. That you went by yourself says a great deal.
-   [ ] corner-03  That corner is reserved for Gerald. Gerald is not here any more. Still. It is reserved.
+   [ ] corner-01  You are standing in the corner. At school you had to be sent. You have grown.
+   [ ] corner-02  Good corner. Somebody used to come here to cry. We have moved the crying to aisle two. It has better drainage.
+   [ ] corner-03  There is nothing in that corner. We removed him.
 
 Szünet után folytatja  (pauseBack; ÚJ, bármelyik, később újra)
-   [ ] pauseBack-01  You stopped the world for a moment. It did not mind. It never says so, but it did not mind.
-   [ ] pauseBack-02  You are back. Everything stayed in the air until you returned. That was very tiring for everyone.
-   [ ] pauseBack-03  Pausing is not in your contract. I looked for it. I had the time. You had paused.
+   [ ] pauseBack-01  You stopped everything for a while. We all just hung there with our mouths open. It was the best break I have ever had.
+   [ ] pauseBack-02  You are back. A crate has been hanging over somebody's head this whole time. It has asked if it may go on.
+   [ ] pauseBack-03  You pressed pause. I have been looking for that button on the rest of my life.
 
 Nagyon hosszú szünet után  (pauseLong; ÚJ, bármelyik)
-   [ ] pauseLong-01  That was a long break. I have learned a language. There is nobody here who speaks it.
-   [ ] pauseLong-02  You went away without a word. I had a word ready. I will not say which.
+   [ ] pauseLong-01  That was a long break. I have grown a beard, and shaved it off, and been alone with my face.
+   [ ] pauseLong-02  You were gone for a very long time. We had shared out your things. You had very few things. It was a sad five minutes.
 
 Kilép, és egy percen belül visszajön  (quickBack; ÚJ, bármelyik, később újra)
-   [ ] quickBack-01  That was quick. Was it raining out there, or were there people.
-   [ ] quickBack-02  You left. You came back. In between you were free, for forty seconds. How was it.
+   [ ] quickBack-01  Back already. You were outside for less than a minute. Was it that bad, or was it that good.
+   [ ] quickBack-02  You left. You saw what is out there. You came back. I will not say anything. I will only write it down.
 
 Lenémította a hangot, majd visszakapcsolta  (muted; ÚJ, bármelyik)
-   [ ] muted-01  You turned me off. I kept talking. It was my best work.
-   [ ] muted-02  Ah. You can hear me again. In that case I take back what I said.
+   [ ] muted-01  You turned the sound off. I have read out the names of the dead in the meantime. You have missed nobody. I mean that both ways.
+   [ ] muted-02  Oh. You can hear me again. Then forget the part about your haircut.
 
 Többször olyan gombot nyom, ami semmire sem jó  (wrongKey; ÚJ, bármelyik)
-   [ ] wrongKey-01  That key does nothing. It was the last honest one.
-   [ ] wrongKey-02  You are pressing things at random. That is how the last director got the job.
+   [ ] wrongKey-01  That key does nothing. You have that in common.
+   [ ] wrongKey-02  You are pressing random things and hoping that something gets better. You should have gone into politics.
 
 Megnézi a billentyűk listáját  (help; ÚJ)
-   [ ] help-01  Instructions. Somebody reads them. I had stopped believing.
+   [ ] help-01  You are reading the instructions. We had to blow the dust off them. Some of it was the author.
 
 
 7. BÁMÉSZKODÁS: FALAK, TÁBLÁK, AJTÓK
 ====================================
 
 A 09-es ajtónál áll, amin az van, hogy NOT AN EXIT  (door; ÚJ, sorban)
-   [ ] door-01  That is door nine. It is not an exit. It says so, and the sign has never lied to anybody who could prove it.
-   [ ] door-02  You are back at the door. The door has not changed its mind.
-   [ ] door-03  You want to know what is behind it. So did door eight. There is no door eight.
-   [ ] door-04  Fine. I will tell you what is behind the door. The other side of the door.
-   [ ] door-05  You have now spent more time with this door than with your colleagues. The door feels it is moving too fast.
-   [ ] door-06  I am going to stop talking about the door now. If I stop talking about it, perhaps you will stop as well.
+   [ ] door-01  That is door nine. It says that it is not an exit. We spent a lot of money on that sign, because people kept making a certain noise when they found out.
+   [ ] door-02  You are back at the door. It is still not an exit. It has had a whole career of not being an exit.
+   [ ] door-03  There used to be a door eight. Somebody opened it. Now there is a very smooth piece of wall.
+   [ ] door-04  You want to know what is behind it. It is a room. In the room there is a chair. On the chair there is a list of people who wanted to know.
+   [ ] door-05  You are still here. You could have thrown two hundred things into the hole in that time. The door could have as well, if it had wanted to.
+   [ ] door-06  I am not going to say anything more about the door. We both need to be able to look each other in the eye. Well. You know what I mean.
 
 A „mögötte nincs semmi” feliratú falnál áll  (nothingWall; ÚJ, sorban)
-   [ ] nothingWall-01  There is nothing behind this wall. That is why we wrote it down.
-   [ ] nothingWall-02  Most walls do not need a sign. This one asked for it.
-   [ ] nothingWall-03  If there were something behind the wall, we would have written that there is nothing. So you see. It all fits.
-   [ ] nothingWall-04  Please do not put your ear to it. It is rude to listen to nothing.
+   [ ] nothingWall-01  There is nothing behind this wall. That is what the sign says. Signs are written by people. People are written off.
+   [ ] nothingWall-02  Do not knock on it. Somebody always knocks back, and then it is a whole afternoon.
+   [ ] nothingWall-03  We put up the sign because the wall was bulging. Now it is bulging with a sign on it.
+   [ ] nothingWall-04  There is nothing behind the wall. It would like some warm clothes and a newspaper.
 
 A rés előtt áll, ahol a MIND THE GAP van  (gapDoor; ÚJ, bármelyik)
-   [ ] gapDoor-01  Mind the gap. The gap has been minding you.
-   [ ] gapDoor-02  Something small lives in the gap. It pays rent. That is more than we can say of some.
+   [ ] gapDoor-01  Mind the gap. It took a shoe last week. The week before, it took an interest.
+   [ ] gapDoor-02  Something lives in there. It is quiet, it is clean, and it has never missed a payment. We would not trade it for you.
 
 A biztonsági kamerába néz  (camera; ÚJ, sorban)
-   [ ] camera-01  You are looking at the camera. The camera was here to look at you. Now nobody is working.
-   [ ] camera-02  Please act naturally. No. Not like that.
-   [ ] camera-03  Everything you do is recorded. Nobody watches it. We tried. It is very long.
-   [ ] camera-04  Wave if you like. We will not wave back. We will want to.
+   [ ] camera-01  You are looking into the camera. Please do not smile. It is for the investigation.
+   [ ] camera-02  Nobody is watching. It only records. When something has happened to you, we will look for the good parts.
+   [ ] camera-03  You have a nice face. We will be using the left half for the poster and the right half for the warning.
+   [ ] camera-04  You are still there. This is the most footage we have of anybody alive.
 
 Megdobja a kamerát  (cameraHit; ÚJ, bármelyik, később újra)
-   [ ] cameraHit-01  You have hit the camera. It was its best shot in years.
-   [ ] cameraHit-02  That camera saw you coming. It just did not believe it.
+   [ ] cameraHit-01  You have thrown something at the camera. That is destruction of company property. Your lawyer has been informed. He also works here. He is in the pit.
+   [ ] cameraHit-02  Bull's eye. The last thing that camera saw was you. We know how it feels.
 
 Egy plakátot olvas  (poster; ÚJ, bármelyik)
-   [ ] poster-01  You are reading a poster. The poster is flattered. It normally only gets glanced at.
-   [ ] poster-02  Every poster in this hall was written by a committee. The committee was asked to leave.
-   [ ] poster-03  Please read quietly. The poster next to it is illiterate.
-   [ ] poster-04  Good advice, that. We have never followed it.
+   [ ] poster-01  You are reading the poster. It was printed after the accident. They all were.
+   [ ] poster-02  That poster won a prize for clarity. The person in the drawing was real.
+   [ ] poster-03  Take it seriously. Every poster in here used to be somebody.
+   [ ] poster-04  Reading during working hours. You can finish the sentence. Then the rest of them.
 
 Az összes plakátot elolvasta  (postersAll; ÚJ)
-   [ ] postersAll-01  You have now read every poster in the building. You know as much as we do. We are sorry that it was so little.
+   [ ] postersAll-01  You have read every poster in the building. You are now the safety officer. The last one is behind the third poster.
 
 A gyanús kacsás plakátot nézi  (ducks; ÚJ)
-   [ ] ducks-01  Suspicious ducks. We thought it was a joke as well. Then the bread went missing.
+   [ ] ducks-01  Report suspicious ducks. We know how it sounds. We thought so as well, until they found Brian. He was full of bread.
 
 A SMILE plakátot nézi  (smile; ÚJ)
-   [ ] smile-01  The poster is watching. It has asked me to tell you that you are doing fine. It says that to everybody.
+   [ ] smile-01  Please smile at the poster. It does not do anything if you do not. That was a lie. Please smile at the poster.
 
 A „hány napja nem kérdezett senki semmit” plakátot nézi  (question; ÚJ)
-   [ ] question-01  You looked as if you were about to ask something. We nearly had to change the number.
+   [ ] question-01  That sign counts the days since somebody last asked a question. He wanted to know what the number was for. We miss him. He was tall.
 
 A poroltónál áll  (extinguisher; ÚJ, bármelyik)
-   [ ] extinguisher-01  That is the fire extinguisher. It is decorative. So is the fire, usually.
-   [ ] extinguisher-02  In case of fire, please remain calm. In case of no fire, please also remain calm. It is easier for us.
+   [ ] extinguisher-01  The fire extinguisher is empty. Somebody was thirsty.
+   [ ] extinguisher-02  In case of fire, break the glass, take out the letter, and post it to your family. You may use your own words.
 
 A csúszásveszély tábla mellett áll, vagy fellöki  (wetSign; ÚJ, bármelyik)
-   [ ] wetSign-01  Caution, wet floor. The floor has been dry for years. We keep the sign so that it does not feel forgotten.
-   [ ] wetSign-02  Somebody slipped there once. On the sign.
+   [ ] wetSign-01  Caution, wet floor. It has not been wet since the trial.
+   [ ] wetSign-02  Somebody slipped there once. He hit his head on the sign that said so. We put up a second sign.
 
 Sokáig nézi a nagy számlálót  (counterLook; ÚJ, bármelyik)
-   [ ] counterLook-01  The number does not go up because you look at it. We have run a study. It took a man eleven years.
-   [ ] counterLook-02  That is how many you have delivered. The other number is how many you have not. We are more interested in the other number.
-   [ ] counterLook-03  Watching the counter is like watching your life. It moves when you are not looking, and then it is mostly over.
+   [ ] counterLook-01  You are looking at the counter. It is a very big number, and you are a very small one. It does not get better if you squint.
+   [ ] counterLook-02  A man once stared at that counter for eleven years. When it finally moved, it was because he had fallen in.
+   [ ] counterLook-03  It says how many you have delivered. We had another one that said how many are left. People kept lying down in front of it.
 
 A kitüntetések tábláját nézi  (awardsLook; ÚJ, bármelyik)
-   [ ] awardsLook-01  Your achievements. They are made of paper. So is your contract.
-   [ ] awardsLook-02  The empty places on that board are for things you have not done yet. It is a very optimistic board.
+   [ ] awardsLook-01  Your awards. They burn for about four seconds each. We have checked. It was a cold winter.
+   [ ] awardsLook-02  There are still empty places on that board. We like to leave a little room for the names. I mean for the achievements.
 
 A tetőablak alatt áll  (skylight; ÚJ, bármelyik)
-   [ ] skylight-01  That is daylight. Or it was. It has come a long way to see you work.
-   [ ] skylight-02  The window in the roof can not be opened. It can not be closed either. We do not talk about how it was cleaned.
+   [ ] skylight-01  That is daylight. It comes in, it stands around, and at five it is gone. We have staff like that.
+   [ ] skylight-02  You can see the sky from there. It is free, it is endless, and it is on the other side of the glass. Back to work.
 
 A kiégett lámpa alatt áll  (lampOut; ÚJ)
-   [ ] lampOut-01  That lamp is broken. It has a very good view of what broke it.
+   [ ] lampOut-01  That lamp is out. It saw something. Since then it will not come on, not even for its family.
 
 A generátornál áll  (generator; ÚJ)
-   [ ] generator-01  The generator hums. It only knows the one song. It has asked if you know any others.
+   [ ] generator-01  That is the generator. It drinks twelve litres an hour, shakes, shouts, and never goes home. We had a foreman just like it. We still have his hat.
 
 Először ér el a csarnok végébe  (farEnd; ÚJ, bármelyik)
-   [ ] farEnd-01  You have reached the far end. It is the same as the near end, with less hope.
-   [ ] farEnd-02  This is the end of the hall. People expect more. We have thought about a plant.
+   [ ] farEnd-01  This is the far end of the hall. It is colder here, and the phone does not reach. You will notice that nobody has asked what you need a phone for.
+   [ ] farEnd-02  You have walked all the way to the back. Most people only make that trip once. They make it lying down.
 
 Sokáig egyedül van a csarnok végében  (halfAlone; ÚJ, bármelyik)
-   [ ] halfAlone-01  It is quiet back there. If you hear footsteps, they are yours. Count them, to be sure.
-   [ ] halfAlone-02  Section D. The sign says do not. It never says what. I have always liked that about it.
+   [ ] halfAlone-01  You are very alone back there. If you hear breathing, hold yours. If it goes on, do not write to us about it.
+   [ ] halfAlone-02  Section D. Nobody works in section D. We still get time sheets from it.
 
 Eltöltött egy órát, és egyszer sem nézte meg a tábláját  (missing; ÚJ)
-   [ ] missing-01  There is a board on the wall where you can improve yourself. You have walked past it for an hour. We respect the confidence.
+   [ ] missing-01  You have been working for an hour with your bare hands, and you have not looked at the board once. The donkey we had before you was at least curious.
 
 
 8. KACAT KÉZBEN ÉS A KOSÁRBAN
 =============================
 
 Az első felvett kacat  (firstPick; ÚJ)
-   [ ] firstPick-01  You have picked something up. Congratulations. That is the entire job. You will do it a million times.
+   [ ] firstPick-01  You have picked something up. That is it. That is the job. Do it a million times and then you may sit down.
 
 Sokáig tartja ugyanazt a tárgyat  (holdLong; ÚJ, sorban)
    [ ] holdLong-01  You are still holding that.
-   [ ] holdLong-02  Please do not name it.
-   [ ] holdLong-03  You have named it. I can hear it in how you walk.
-   [ ] holdLong-04  It has to go down there with all the others. It would have wanted that. It is a thing. It does not want anything.
+   [ ] holdLong-02  Please do not give it a name. We had somebody who gave them names. The burials took all day.
+   [ ] holdLong-03  You have given it a name. I can hear it in the way you breathe.
+   [ ] holdLong-04  It has to go in the hole. They all have to go in the hole. Say goodbye. Be brave. It is a spatula or something.
 
 Ugyanazt a tárgyat újra és újra felveszi és leteszi  (pickAgain; ÚJ, bármelyik)
-   [ ] pickAgain-01  Up. Down. Up. Down. You are now a crane. We already have cranes.
-   [ ] pickAgain-02  That one has been picked up more often than anybody in this building.
+   [ ] pickAgain-01  Up, down, up, down. You are doing the same pointless thing over and over again. You will fit in here.
+   [ ] pickAgain-02  That thing has now been picked up more often than any of us ever were as children.
 
 Először telik meg a kosár  (basketFull; ÚJ)
-   [ ] basketFull-01  The basket is full. It is the first thing here that has ever been fulfilled.
+   [ ] basketFull-01  The basket is full. It is the first thing around here to reach its potential.
 
 Tele kosárral ácsorog  (basketWait; ÚJ, bármelyik, később újra)
-   [ ] basketWait-01  Your basket is full and you are not. Moving. You are not moving.
-   [ ] basketWait-02  The basket is heavy. We know. We chose it.
-   [ ] basketWait-03  You could take that to the sluice. It is only an idea. It is also your job.
+   [ ] basketWait-01  Your basket is full, and you are standing there with it like somebody on a railway platform after the last train.
+   [ ] basketWait-02  It is heavy, is it not. It gets heavier. Everything does. Go to the hole.
+   [ ] basketWait-03  Your arms are full, your eyes are empty, and nothing is moving. We could hang you in a gallery.
 
 Egyetlen kacattal a kosárban megy a zsiliphez  (basketOne; ÚJ, bármelyik)
-   [ ] basketOne-01  One. You have walked the whole way with one. At this rate the sun will help you finish.
-   [ ] basketOne-02  A single item. Did you two want to be alone.
+   [ ] basketOne-01  One item. You are walking across the whole hall for one item. We buried a president with less ceremony.
+   [ ] basketOne-02  You have twelve places in that basket, and you have brought one thing. It is like your birthday parties.
 
 A földre ömlik a kosár tartalma  (spill; ÚJ, bármelyik, később újra)
-   [ ] spill-01  That is the floor. It is very close to being the sluice. It is not the sluice.
-   [ ] spill-02  You have put everything on the ground. That is where we found you.
-   [ ] spill-03  A bold arrangement. I would have put the kettle further left.
+   [ ] spill-01  You have dropped everything. Leave it for a moment. Let us all look at it. Yes. That is what I hear when I think of you.
+   [ ] spill-02  All of it is on the floor now. It was on its way to a better place. Well. To a hole.
+   [ ] spill-03  Clumsy. We had somebody clumsy here before you. The accident report was very long, and he dropped it.
 
 Mellé dobja a zsilipnek  (missed; ÚJ, sorban)
-   [ ] missed-01  You missed. The sluice is five metres wide.
-   [ ] missed-02  You missed again. I will ask them to make it wider. They will laugh.
-   [ ] missed-03  That is three. The hole has offered to come to you.
-   [ ] missed-04  I have stopped counting. That is not a kindness. I have run out of fingers.
+   [ ] missed-01  You missed. The hole is five metres wide. Somebody hit it in his sleep once, and he was only looking for the toilet.
+   [ ] missed-02  Missed again. It is a circle. You throw it into the circle. Children can do it. We are not allowed to use them any more.
+   [ ] missed-03  That is three. We have called your school. They said that they are not surprised, and to please stop calling.
+   [ ] missed-04  I am not going to count any more. It is no longer funny. It has become a condition.
 
 Hihetetlen dobás talál be  (lucky; ÚJ, bármelyik)
-   [ ] lucky-01  That went in. We both know that was not on purpose. I will tell nobody.
-   [ ] lucky-02  Please do not try that again. Let it stay beautiful.
+   [ ] lucky-01  That went in. You are standing there now as if you had meant it. Fine. We all need something.
+   [ ] lucky-02  What a shot. That was your luck for this year. Please stay away from the cranes until January.
 
 Visszarak egy kacatot egy ládába  (backIn; ÚJ, bármelyik)
-   [ ] backIn-01  You are putting it back. That is the wrong direction. I want to be very clear about that.
-   [ ] backIn-02  Out of the crate, into the sluice. You have the first half exactly backwards.
+   [ ] backIn-01  You are putting it back into the crate. That is the opposite of the job. We would have had to train you for years to be this wrong.
+   [ ] backIn-02  Out of the crate and into the hole. Not out of the crate and into the crate. That is not work. That is a marriage.
 
 Rengeteg kacat hever a földön  (littered; ÚJ, bármelyik, később újra)
-   [ ] littered-01  There is junk everywhere. On the bright side, it is no longer in the crates.
-   [ ] littered-02  The floor is full. We had plans for that floor. We were going to walk on it.
-   [ ] littered-03  This is what the inside of my head sounds like.
+   [ ] littered-01  There is junk all over the floor. If the inspector comes, lie down in it and look like part of it.
+   [ ] littered-02  It looks as if a family had lived here and then something happened. Please sweep.
+   [ ] littered-03  We can no longer see the floor. We had the outlines on it. We needed those for the hearing.
 
 Az egész padló tiszta  (tidy; ÚJ, bármelyik, később újra)
-   [ ] tidy-01  The floor is empty. I do not know what to say. I had a line about the mess.
-   [ ] tidy-02  Clean. Suspiciously clean. What have you done.
+   [ ] tidy-01  The floor is spotless. That usually means that somebody has something to hide. Well done, whoever it was.
+   [ ] tidy-02  It is so clean in here. My mother would have loved it. She would still have found something. She would have found you.
 
 Kacattal átmegy a kapun, aztán vissza is  (roundTrip; ÚJ)
-   [ ] roundTrip-01  You brought it in and then you took it out again. The gate does not know what to feel.
+   [ ] roundTrip-01  You carried it in, you looked at the hole, and you carried it out again. It is junk. It is not a hostage. Yet.
 
 Ki-be járkál a kapun üres kézzel  (gateDance; ÚJ, sorban)
    [ ] gateDance-01  In.
    [ ] gateDance-02  Out.
-   [ ] gateDance-03  In again. I can do this all day. I have to. I live near the button.
-   [ ] gateDance-04  The gate counts everybody who goes through. According to the gate we have four hundred employees. It is very proud.
+   [ ] gateDance-03  In. You are testing my patience. It was tested in ninety-four, and it did not pass.
+   [ ] gateDance-04  Out. The gate counts that as four new employees. All of them have better numbers than you.
 
 Százszor ment át láda nélkül  (gateClean; ÚJ)
-   [ ] gateClean-01  One hundred times through the gate, and not a single crate. The gate would like to shake your hand. It is a gate.
+   [ ] gateClean-01  One hundred trips through the gate without a crate. You are finally trained. With a dog it takes three weeks, and you get a dog.
 
 Felfelé dob valamit  (throwUp; ÚJ)
-   [ ] throwUp-01  You have thrown it up. It will come down. That is the one thing here that is guaranteed.
+   [ ] throwUp-01  You threw something straight up. Do not move. Let nature have this one.
 
 A saját feldobott kacatja esik a fejére  (headHit; ÚJ, bármelyik, később újra)
-   [ ] headHit-01  You have hit yourself. The form has a box for that. It is the largest box on the form.
-   [ ] headHit-02  An attack on an employee, by an employee. Both have been suspended. Back to work.
+   [ ] headHit-01  You have thrown something at your own head. We had a whole department for that. You are putting people out of work.
+   [ ] headHit-02  You have been hit by your own spoon. I am only the announcer, but I think that this is how it is going to say it on the stone.
 
 
 9. LÁDÁK
 ========
 
 Az első kinyitott láda  (firstOpen; ÚJ)
-   [ ] firstOpen-01  Your first crate. Inside you will find what is inside all of them. Things that somebody once wanted.
+   [ ] firstOpen-01  Your first crate. It took somebody a week to pack that. They used little pieces of paper, so that nothing would get hurt.
 
 Az első közepes láda  (firstMid; ÚJ)
-   [ ] firstMid-01  A bigger crate. It holds more of what you did not want before.
+   [ ] firstMid-01  A bigger crate. There is more in it. You will notice that this does not make you happier.
 
 Az első nehéz láda  (firstHeavy; ÚJ)
-   [ ] firstHeavy-01  A heavy crate. It took six people to bring it here. We never found out what became of the crate they used for that.
+   [ ] firstHeavy-01  A heavy crate. Four men carried it in here, and three carried it to where it is now. The crate is heavier than it says on the label.
 
 Olyan ládát akar kinyitni, amihez gyenge a feszítővasa  (locked; ÚJ, bármelyik, később újra)
-   [ ] locked-01  That crate is not impressed by your crowbar.
-   [ ] locked-02  You need a bigger crowbar. That is not advice. That is most of life.
-   [ ] locked-03  The lid did not move. I moved a little. Out of sympathy.
+   [ ] locked-01  That crate is locked, and your crowbar is a toy. It came free with the uniform. So did the uniform's previous owner.
+   [ ] locked-02  It will not open. Buy a bigger crowbar. Or talk to it. Somebody talked to one for a whole winter. It never opened up either.
+   [ ] locked-03  You are scratching at it. The crate can feel that. It feels a little like pity.
 
 Olyan ládát akar kinyitni, amin másik láda áll  (covered; ÚJ, bármelyik, később újra)
-   [ ] covered-01  There is a crate on that crate. The upper one always wins. You will recognise this from work.
-   [ ] covered-02  First the top one. Then the one below. It is called order. We had some delivered once.
-   [ ] covered-03  You can not open it while something is sitting on it. I have the same problem with my lunch.
+   [ ] covered-01  There is a crate standing on that crate. The one below can not move, can not breathe, and has to smile. You know how it is. You have a manager.
+   [ ] covered-02  Take the upper one away first. It is not a riddle. We had riddles once. People starved.
+   [ ] covered-03  You can not open it from under there. You would need to be on top. That was never really your side of the pile, was it.
 
 Olyat akar felemelni, amit nem bír  (tooHeavy; ÚJ, bármelyik, később újra)
-   [ ] tooHeavy-01  It did not move. Your back did. Those were the wrong way round.
-   [ ] tooHeavy-02  Too heavy. Have you thought about being two people.
-   [ ] tooHeavy-03  The crate would like you to know that it is not personal. It is mass.
+   [ ] tooHeavy-01  That was not the crate. That noise was you.
+   [ ] tooHeavy-02  You can not lift that. It is four times your weight, and it has never been told that it can be anything it wants.
+   [ ] tooHeavy-03  Too heavy. Please lift with your knees. When the knees are gone, come and see us. We have a drawer.
 
 Először emel fel egy ládát  (firstLift; ÚJ)
-   [ ] firstLift-01  You are carrying a crate. The crate has not been carried since it was a tree.
+   [ ] firstLift-01  You are carrying a crate. One day six people will carry you in one. Try to be lighter than this.
 
 Sokáig cipel egy ládát céltalanul  (carryLong; ÚJ, bármelyik)
-   [ ] carryLong-01  You have been walking that crate for some time. Does it do any tricks.
-   [ ] carryLong-02  Where are you taking it. It is asking me. I do not know what to tell it.
+   [ ] carryLong-01  You have been carrying that around for a while now. Put it down. The two of you have no future.
+   [ ] carryLong-02  Where are you going with that. You do not know, do you. Neither does it. You are both just hoping that the other one says something.
 
 Szépen egymásra pakol néhány ládát  (neat; ÚJ, bármelyik)
-   [ ] neat-01  You are stacking them. Neatly. They were stacked when you came. It is like painting a fence with more fence.
-   [ ] neat-02  That is a very good tower. It will be a very good accident.
+   [ ] neat-01  You are stacking the crates neatly. In a building that is on fire about once a month. I respect that.
+   [ ] neat-02  What a beautiful tower. We will need the name of somebody we should call.
 
 Ládákkal veszi körül magát  (fort; ÚJ, bármelyik)
-   [ ] fort-01  You have built a small house out of crates. The rent will be taken from your wages.
-   [ ] fort-02  You have walled yourself in. Nobody has ever saved us that much work.
+   [ ] fort-01  You have built yourself a little house out of crates. It is dark, it is cramped, and it has no windows. The bank would like four hundred thousand for it.
+   [ ] fort-02  You have walled yourself in. We usually do that for people. It is very considerate of you.
 
 Tíz ládát nyit ki egy percen belül  (quickTen; ÚJ, bármelyik)
-   [ ] quickTen-01  Ten crates in one minute. You open things the way other people close them.
-   [ ] quickTen-02  Slow down. The crates are beginning to talk.
+   [ ] quickTen-01  Ten crates in a minute. Easy. You are opening them as if one of them had your childhood in it.
+   [ ] quickTen-02  You are very fast. Something in one of those was asleep.
 
 Ledől egy kupac  (pileFall; ÚJ, bármelyik, később újra)
-   [ ] pileFall-01  A pile has fallen over. For a moment we had modern art.
-   [ ] pileFall-02  That was stacked by experts. In a hurry. In the dark. For a bet.
-   [ ] pileFall-03  Something has collapsed. For once it was not morale.
+   [ ] pileFall-01  A whole pile has come down. Please call out your names. If you do not hear your own, that is an answer as well.
+   [ ] pileFall-02  That pile had been standing since before I was born. You were next to it for four minutes.
+   [ ] pileFall-03  Something has collapsed. We always thought that it would be the company. It is nice to be surprised.
 
 Egy láda épphogy mellette zuhan le  (closeCall; ÚJ, bármelyik, később újra)
-   [ ] closeCall-01  That missed you by a hand. We will not say whose hand.
-   [ ] closeCall-02  So close. I had already started the letter.
+   [ ] closeCall-01  That was close. Another hand's width, and you would have been a carpet.
+   [ ] closeCall-02  It missed you. Do not read anything into it. It was not looking for you in particular.
 
 Először önt ki egy ládát  (pourFirst; ÚJ)
-   [ ] pourFirst-01  You have poured out a crate. All that careful packing. They used tissue paper, you know.
+   [ ] pourFirst-01  You can also just turn them upside down. Somebody wrapped every one of those in tissue paper. He went blind. It is fine.
 
 Nem a zsilipbe, hanem a padlóra önti  (pourBad; ÚJ, bármelyik)
-   [ ] pourBad-01  A whole crate, on the floor. You have turned one problem into sixty.
-   [ ] pourBad-02  There. Now nobody can say that you do not leave a mark.
+   [ ] pourBad-01  You have emptied it onto the floor. It was in a box. It was safe. Now it is like the rest of us.
+   [ ] pourBad-02  A whole crate, straight onto the ground. That was the sound of sixty things that you will have to bend down for. Listen. Your knees are counting.
 
 Félig kipakolt ládát hagy ott  (halfEmpty; ÚJ, bármelyik)
-   [ ] halfEmpty-01  You left that crate half full. Or half empty. Either way you left it.
-   [ ] halfEmpty-02  There is still something in there. It saw you walk away.
+   [ ] halfEmpty-01  You have left a crate half unpacked. You have left a hobby like that, and an instrument, and at least one person.
+   [ ] halfEmpty-02  There is still something in that one. You took the good things and went. It is not angry. It had just started to trust somebody.
 
 Belemászik egy üres ládába  (inside; ÚJ, bármelyik)
-   [ ] inside-01  You are standing in the crate. You look very natural in there.
-   [ ] inside-02  Please get out of the packaging. We have not decided on the postage.
+   [ ] inside-01  You have climbed into a crate. You have found the only flat in this city that you can afford.
+   [ ] inside-02  Get out of there, please. That is for merchandise. We had you valued, and you are not merchandise.
 
 Ezer kinyitott láda  (openThousand; ÚJ)
-   [ ] openThousand-01  One thousand crates. Not once was it what you hoped for. And you opened the next one. I find that quite moving. Do not tell anybody.
+   [ ] openThousand-01  One thousand crates. A thousand times you thought that this might be the one. It never is. You still lift the lid. I had something in my eye. It was plaster.
 
 Valakire ráesik egy ládafedél  (lidHead; ÚJ)
-   [ ] lidHead-01  The lid has landed on somebody. Now they are packed. Technically.
+   [ ] lidHead-01  Somebody has been hit by a lid. The crate was open for one second, and it has already tried to close on somebody. You have to admire the ambition.
 
 Végignézi, ahogy egy láda elég  (burnWatch; ÚJ, bármelyik)
-   [ ] burnWatch-01  Pretty, is it not. That was oak.
-   [ ] burnWatch-02  Where do the crates go. A good question. We do not keep those here.
+   [ ] burnWatch-01  The empty crates burn very quickly. It is the varnish. It is also why we do not varnish the staff any more.
+   [ ] burnWatch-02  You are standing there and watching it burn. Your grandfather used to have that look, and nobody was allowed to ask.
 
 Egy kinyitott ládát hosszan nézeget  (contents; ÚJ, bármelyik)
-   [ ] contents-01  You are looking for something in particular. Everybody does, in the first week.
-   [ ] contents-02  Take your time. It has been in there for thirty years. It is not going to spoil the mood now.
+   [ ] contents-01  You are staring into a crate. If you are looking for the meaning of it all, that was in the last one. It was on fire.
+   [ ] contents-02  Take your time. It is only junk. You are looking at it as if you recognised something. You have not lived here before, have you.
 
 
 10. MÁSZÁS ÉS ESÉS
 ==================
 
 Először mászik fel egy ládára  (firstClimb; ÚJ)
-   [ ] firstClimb-01  You are climbing on the goods. In most warehouses that is the first thing they forbid. Here it is the third.
+   [ ] firstClimb-01  You are climbing on the crates. That is forbidden. We only found out from the obituaries.
 
 Felér egy magas kupac tetejére  (pileTop; ÚJ, bármelyik)
-   [ ] pileTop-01  You have reached the top. It is a long way down. It is the same way that crates take.
-   [ ] pileTop-02  Lovely up there, is it not. You can see your whole career.
-   [ ] pileTop-03  Please do not enjoy the view. We have only budgeted for the floor.
+   [ ] pileTop-01  You are on top of the pile. This is the highest you will ever get in this company, and it is held together by damp.
+   [ ] pileTop-02  Nice view, is it not. Down there you can see everything that you still have to carry. Take a good look. Let it in.
+   [ ] pileTop-03  Do not look down. Somebody down there is looking up, and he has just moved your ladder.
 
 A csarnok legmagasabb pontján áll  (highest; ÚJ)
-   [ ] highest-01  You can not get any higher in this company. Please let that sink in before you do.
+   [ ] highest-01  That is the highest point in the building. Whoever stands there usually makes a speech. It is always the same speech, and it is always one vowel.
 
 Sokáig egy kupac szélén áll  (ledge; ÚJ, sorban)
-   [ ] ledge-01  You are standing at the edge.
-   [ ] ledge-02  You are still at the edge. I am not worried. I am only turning my chair.
-   [ ] ledge-03  If you are waiting for somebody to say something wise, I have a leaflet here about ladders.
+   [ ] ledge-01  You are very close to the edge. Please step back. We have only just got that part of the floor clean.
+   [ ] ledge-02  Still at the edge. I have a cousin who stands at the edge of everything. He sells insurance. You could sell insurance.
+   [ ] ledge-03  Come down from there. The slow way, please. There are spoons that need you. I know how that sounds. It is also true.
 
 Kisebb esés  (smallFall; ÚJ, bármelyik, később újra)
-   [ ] smallFall-01  You have come down. Not in the way that was planned.
-   [ ] smallFall-02  You fell. The floor caught you. It always does. Very reliable, that floor.
+   [ ] smallFall-01  You fell. It was not far enough to be interesting.
+   [ ] smallFall-02  You are lying on the floor. While you are down there, there is a fork under the crate on your left.
 
 Nagy esés  (bigFall; ÚJ, bármelyik, később újra)
-   [ ] bigFall-01  That was four metres. You took the quick way.
-   [ ] bigFall-02  I heard that. And I am in another building.
-   [ ] bigFall-03  For a moment you were the best paid bird in the hall.
-   [ ] bigFall-04  Please get up. Slowly. Not for your sake. Things may still be coming down.
+   [ ] bigFall-01  That was a very long way down. I had time to put my cup away.
+   [ ] bigFall-02  You are alive. We have had people fall half of that and turn into a legal matter.
+   [ ] bigFall-03  Please stay down for a moment. We would like to draw around you, for the sake of completeness.
+   [ ] bigFall-04  Somebody has fallen from the roof, more or less. The floor is fine. We have asked it twice.
 
 Harmadszor is leesik  (fallAgain; ÚJ)
-   [ ] fallAgain-01  Again. The poster says to use the stairs. We do not have stairs. I see the difficulty now.
+   [ ] fallAgain-01  You have fallen again. At this point it is not an accident any more. It is a commute.
 
 Beszorul a ládák közé  (stuck; ÚJ, bármelyik)
-   [ ] stuck-01  You are stuck between two crates. Many people never find their place in life.
-   [ ] stuck-02  Try breathing out. Then try having been more careful.
+   [ ] stuck-01  You are stuck between two crates. Breathe out. If that does not help, do not breathe in again. It has worked for others. For a while.
+   [ ] stuck-02  Do not struggle. We will come for you when we need the crates.
 
 Egy konténer tetején áll  (containerTop; ÚJ)
-   [ ] containerTop-01  You are on top of the container. Something inside has just looked up.
+   [ ] containerTop-01  You are standing on the container. Stamp your foot twice. If something stamps back, it is not one of ours.
 
 
 11. DOBÁS, ELKAPÁS, SEGÍTSÉG, MUTATÁS
 =====================================
 
 Először dob le egy ládát  (firstToss; ÚJ)
-   [ ] firstToss-01  A crate is in the air. It has no training for this.
+   [ ] firstToss-01  You have thrown a crate off a pile. We usually tie a note to it that says sorry.
 
 Valaki elkapja a ledobott ládát  (caught; ÚJ, bármelyik, később újra)
-   [ ] caught-01  Caught. I had already said something unkind. I take it back. Part of it.
-   [ ] caught-02  Two people have worked together. I will need a new form.
-   [ ] caught-03  That was teamwork. I read about it once. I did not think it would look like that.
+   [ ] caught-01  Caught. Two people have trusted each other in this building. I am going to have to report that.
+   [ ] caught-02  You caught it. With your arms. We have only ever seen it done with the face.
+   [ ] caught-03  A clean catch. For a moment you looked like people who had been loved.
 
 Tizedik elkapott láda  (caughtTen; ÚJ)
-   [ ] caughtTen-01  Ten crates caught. The insurance has called. They wanted to know what you are taking.
+   [ ] caughtTen-01  Ten crates caught, none dropped. A circus has called. We told them that you had died. We need you here.
 
 Túl nehéz elkapni, de lefékezte  (caughtHeavy; ÚJ, bármelyik)
-   [ ] caughtHeavy-01  You did not catch it. You were merely underneath it with ambition.
-   [ ] caughtHeavy-02  The crate is in one piece. You will have to check about yourself.
+   [ ] caughtHeavy-01  You have slowed it down. With your body. It is a technique. It is mainly known from slugs and motorways.
+   [ ] caughtHeavy-02  The crate is in one piece. I can see two of your vertebrae from here, and they are not talking to each other.
 
 A kocsi fogja fel a ládát  (caughtCart; ÚJ)
-   [ ] caughtCart-01  The cart has caught it. The cart has never missed a day either.
+   [ ] caughtCart-01  The crate has landed on the cart. We have had colleagues for twenty years who never did anything that useful.
 
 Ledob egy ládát, és nincs ott senki  (tossNobody; ÚJ)
-   [ ] tossNobody-01  You threw that to somebody. There was nobody. I think about that sentence at night.
+   [ ] tossNobody-01  You threw it down, and there was nobody there. That is not teamwork. That is weather.
 
 Feltartott kézzel vár, de senki nem dob semmit  (armsUp; ÚJ, sorban)
-   [ ] armsUp-01  Your arms are up. Nobody is robbing you.
-   [ ] armsUp-02  Still up. I admire the trust.
-   [ ] armsUp-03  Nothing is coming. You can put them down. This would work for most of life.
+   [ ] armsUp-01  Your arms are up. Either somebody is about to throw you a crate, or you have finally surrendered. We accept both.
+   [ ] armsUp-02  Still up. Nobody is throwing. Nobody is even looking. I used to stand like that at my own birthday.
+   [ ] armsUp-03  You can put your arms down. It is not coming. It was never coming. This is not only about the crate.
 
 Először segít fel valakit  (firstHand; ÚJ, bármelyik)
-   [ ] firstHand-01  You have reached out your hand to a colleague. Now you have one hand less for work.
-   [ ] firstHand-02  Somebody has been pulled up. Usually we only push down.
+   [ ] firstHand-01  You have pulled somebody up. Now there are two of you up there who can fall on somebody.
+   [ ] firstHand-02  A helping hand. We have only ever seen one of those here, and it was in the press.
 
 Nyújtja a kezét, és senki nem fogja meg  (handIgnored; ÚJ)
-   [ ] handIgnored-01  You are holding out your hand. Nobody is taking it. I would. I can not. I am a loudspeaker.
+   [ ] handIgnored-01  You are holding out your hand, and nobody is taking it. I have been watching this for a while. I am going to dim my own light.
 
 Valaki a társa vállán áll  (boost; ÚJ, bármelyik)
-   [ ] boost-01  One of you is standing on the other. That is how this company was built.
-   [ ] boost-02  You are being used as a ladder. The ladder has been missing for some time. This explains nothing, but I am relieved.
+   [ ] boost-01  One of you is standing on the other one's shoulders. The lower one will remember this. The upper one will be told that he does not.
+   [ ] boost-02  You are using a colleague as a ladder. We did that in the war. We did that at the Christmas party as well.
 
 Egy társára mutat  (pointAt; ÚJ, bármelyik, később újra)
-   [ ] pointAt-01  You are pointing at a colleague. So it was them.
-   [ ] pointAt-02  Pointing at people is rude. Except here. Here it is evidence.
+   [ ] pointAt-01  You are pointing at a colleague. That is usually how it starts. Then there is a vote, and then there is more room in the canteen.
+   [ ] pointAt-02  You have pointed at somebody. We have written the name down. We do not need a reason. We only ever need the name.
 
 Sokat mutogat egymás után  (pointMany; ÚJ, bármelyik)
-   [ ] pointMany-01  This one. That one. Over there. You would make a very good manager. That was not a compliment.
-   [ ] pointMany-02  You have pointed at eleven things and carried none.
+   [ ] pointMany-01  You have pointed at a great many things and touched none of them. There is an office upstairs with your name on it. It has a plant. The plant does more.
+   [ ] pointMany-02  That one. And that one. And that one. You are not helping. You are only the first arrow we have to feed.
 
 A semmibe mutat  (pointNothing; ÚJ)
-   [ ] pointNothing-01  You are pointing at nothing. Please stop. Now everybody can see it.
+   [ ] pointNothing-01  You are pointing at nothing. The others are looking. They can not see it. Do not tell them that it is waving.
 
 Szólt, hogy vigyázz, és tényleg leesett valami  (warned; ÚJ)
-   [ ] warned-01  A warning was given, and it was correct. That has never happened in the right order before.
+   [ ] warned-01  Somebody shouted look out, somebody looked out, and somebody is still alive. That has never happened before. We do not have a stamp for it.
 
 Vigyázzt jelez, és nem történik semmi  (warnFalse; ÚJ)
-   [ ] warnFalse-01  Watch out for what. No. Do not tell me. I sleep in this building.
+   [ ] warnFalse-01  You shouted look out, and nothing came. Now nobody will believe you next time. That is how we lost the entire choir.
 
 Kosárból kosárba adja a kacatot  (pass; ÚJ, bármelyik, később újra)
-   [ ] pass-01  You have given your work to somebody else. You will go far.
-   [ ] pass-02  From one basket to the next. Nothing has been achieved. But together.
+   [ ] pass-01  You have tipped your work into somebody else's basket. That is called delegating. You will be found in the river with a very good watch.
+   [ ] pass-02  From one basket into the other. Nothing has been done, and two people were busy. We could be a ministry.
 
 
 12. CSÚSZDA ÉS DARU
 ===================
 
 Először állítja fel a csúszdát  (slideUp; ÚJ)
-   [ ] slideUp-01  You have put up a slide. This is a place of work. Please do not smile on the way down.
+   [ ] slideUp-01  You have put up a slide. The company has tolerated many things. Some of them were lawful.
 
 Láda csúszik le rajta  (slideCrate; ÚJ, bármelyik)
-   [ ] slideCrate-01  The crate enjoyed that. You can tell by the speed.
-   [ ] slideCrate-02  Down it goes. If only everything we send down were that easy.
+   [ ] slideCrate-01  There goes the crate. No fear, no screaming, no last words. A model employee.
+   [ ] slideCrate-02  Down the slide and into the wall. It is a short life, but it had a direction.
 
 Ember csúszik le rajta  (slideMan; ÚJ, bármelyik, később újra)
-   [ ] slideMan-01  That slide is for crates. You have just been weighed, measured and found to be cargo.
-   [ ] slideMan-02  I saw that. I also saw you walk back up to do it again.
-   [ ] slideMan-03  The slide has been approved for one hundred kilos and no dignity.
+   [ ] slideMan-01  You went down the slide. I saw your face. There was something on it that we do not have in stock here. Please do not let it spread.
+   [ ] slideMan-02  The slide is meant for goods. We have looked at you for a long time, and we are letting it go through.
+   [ ] slideMan-03  Whee. I was told to say that. It is in the safety instructions, so that the others know that somebody is coming.
 
 Tizedszer csúszik le  (slideMany; ÚJ)
-   [ ] slideMany-01  Ten times down the slide. You are three hours into the only shift you will remember fondly.
+   [ ] slideMany-01  Ten times down the slide. You are a grown person with debts. Once more, then. Look at me. Once more.
 
 Ládák torlódnak a csúszda alján  (slidePile; ÚJ)
-   [ ] slidePile-01  Everything is at the bottom of the slide now. Somebody should be at the bottom of the slide now.
+   [ ] slidePile-01  There is a heap of crates at the foot of the slide. There was somebody standing there, was there not. No. I am asking. I had only looked away for a second.
 
 Sokáig nézi a dolgozó darut  (craneWatch; ÚJ, bármelyik)
-   [ ] craneWatch-01  You are watching the crane work. The crane has asked whether you are the supervisor.
-   [ ] craneWatch-02  It never gets tired. It never complains. We tried to hire it as a person.
+   [ ] craneWatch-01  You are watching a machine do your job. Do not cry on the rails. They rust.
+   [ ] craneWatch-02  It has been carrying crates for hours. It wants nothing, it feels nothing, and it goes home to nobody. They modelled it on the night manager.
 
 Vadul lengeti a rakományt  (craneSwing; ÚJ, bármelyik, később újra)
-   [ ] craneSwing-01  The load is swinging. It is not a pendulum. Although it will tell somebody the time.
-   [ ] craneSwing-02  Gently. Think of it as a very heavy baby.
+   [ ] craneSwing-01  The load is swinging. Everybody underneath it is currently a philosopher.
+   [ ] craneSwing-02  Slowly. There are people below you. We are not fond of them, but they are already dressed.
 
 A markoló a semmibe markol  (craneMiss; ÚJ, bármelyik, később újra)
-   [ ] craneMiss-01  The claw came up empty. I have seen that machine at the fairground.
-   [ ] craneMiss-02  Nothing. That will be one dollar.
+   [ ] craneMiss-01  You have grabbed nothing. With eleven tonnes of crane. Even my father never missed me by that much.
+   [ ] craneMiss-02  The claw is empty. Somewhere in a seaside arcade, a child is laughing at you.
 
 Magasról ejti le a ládát  (craneDrop; ÚJ, bármelyik, később újra)
-   [ ] craneDrop-01  You let go. The button for gently was next to it.
-   [ ] craneDrop-02  From that height everything is a delivery.
+   [ ] craneDrop-01  You just let go. You did not put it down. You let go. Your family has told us that this is a pattern.
+   [ ] craneDrop-02  It has been delivered. In the way that bad news is delivered.
 
 Majdnem eltalál valakit a daruval  (craneNear; ÚJ)
-   [ ] craneNear-01  You nearly put a crate on a colleague. Nearly is not a unit we can use.
+   [ ] craneNear-01  You have almost dropped a crate on somebody. They did not notice. They are still humming. Let them have that.
 
 Elvette a távirányítót, de nem csinál semmit  (craneIdle; ÚJ, bármelyik)
-   [ ] craneIdle-01  You have the remote control. The crane is waiting. It has never had to wait for itself.
-   [ ] craneIdle-02  You are holding eleven tonnes of machine and thinking. That is how accidents become plans.
+   [ ] craneIdle-01  You have taken the remote control, and you are doing nothing with it. That is exactly how my father ran the living room.
+   [ ] craneIdle-02  The crane is hanging there and waiting for you. It is the only one in here that thinks you know what you are doing.
 
 Belekapaszkodik a markolóba  (hang; ÚJ, bármelyik, később újra)
-   [ ] hang-01  Somebody is hanging on the crane. That is not the lift. It is what we have instead of the lift.
-   [ ] hang-02  You are being transported. Please keep your arms inside your sleeves.
-   [ ] hang-03  Hold tight. This is the highest anyone has risen in this company.
+   [ ] hang-01  You are hanging from the crane. The union has asked us not to photograph it this time.
+   [ ] hang-02  Somebody is riding on the claw. This is what is left of our transport budget.
+   [ ] hang-03  You are eight metres up, and you are holding on with your fingers. That is the same pension plan that we have in the office.
 
 Magasról engedi el a markolót  (hangDrop; ÚJ)
-   [ ] hangDrop-01  You let go. I would have waited for the floor. But it is your body. On paper.
+   [ ] hangDrop-01  You have let go. From up there. I do not have a line for that. I have a mop.
 
 A daru a présbe viszi az utast  (hangPress; ÚJ)
-   [ ] hangPress-01  The crane has delivered a colleague to the press. It can not tell the difference. That is why we are fond of it.
+   [ ] hangPress-01  The crane has carried a colleague into the press. It did not mean any harm. It has eyes for nobody. It has no eyes.
 
 
 13. SZALAG, PRÉS, KAR
 =====================
 
 Ráállt a szalagra, és viteti magát  (beltRide; ÚJ, sorban)
-   [ ] beltRide-01  You are standing on the belt. You are now junk with opinions.
-   [ ] beltRide-02  The belt goes to the sluice. I only mention it because you are on the belt.
-   [ ] beltRide-03  You have eight metres left. I would use them well.
+   [ ] beltRide-01  You are standing on the belt, and it is taking you to the hole. We are all on that belt. Yours is just well lit.
+   [ ] beltRide-02  The hole is getting closer. You are making no effort. I have never felt so understood.
+   [ ] beltRide-03  Last chance to step off. No. Very well. We will keep the crowbar.
 
 A szalag beviszi a zsilipbe  (beltIn; ÚJ, bármelyik, később újra)
-   [ ] beltIn-01  Delivered. The belt makes no exceptions. It was built that way after the meeting.
-   [ ] beltIn-02  You were carried to the end and dropped. The belt calls that customer service.
+   [ ] beltIn-01  The belt has delivered an employee. It does not know the difference. The accounts do not know it either.
+   [ ] beltIn-02  You rode it to the very end. Most people get off when they see the edge. You must have wanted to know. Now you do.
 
 A szalaggal szemben sétál  (beltAgainst; ÚJ)
-   [ ] beltAgainst-01  You are walking against the belt. You are working hard and going nowhere. At last you fit in.
+   [ ] beltAgainst-01  You are walking against the belt. You are giving it everything you have, and you are staying where you are. Please hold still. We would like to put it on the brochure.
 
 Üresen jár a szalag  (beltEmpty; ÚJ, bármelyik)
-   [ ] beltEmpty-01  The belt is running empty. It is embarrassed. Please put something on it.
-   [ ] beltEmpty-02  The belt is carrying nothing. Very carefully.
+   [ ] beltEmpty-01  The belt is running, and there is nothing on it. It has been going for a while now. It thinks that it did something wrong.
+   [ ] beltEmpty-02  An empty belt. It costs us four dollars an hour. We pay it more than you, and it has earned it.
 
 Egyetlen kacat utazik rajta  (beltOne; ÚJ)
-   [ ] beltOne-01  One small thing, all alone, on the long belt. I am not crying. It is dusty in here.
+   [ ] beltOne-01  One single thing on the whole belt. It looks like the last guest at a funeral. Please put something next to it.
 
 A szalag a legnagyobb sebességen megy  (beltFast; ÚJ)
-   [ ] beltFast-01  The belt is at full speed. If you drop something on it, say goodbye before.
+   [ ] beltFast-01  The belt is running at full speed. It took a shoe off somebody yesterday. We have not found out what it did with the rest.
 
 Beleragadt a ragasztós szalagba  (stuckShoe; ÚJ)
-   [ ] stuckShoe-01  Your shoes are stuck to the belt. The belt has always wanted shoes.
+   [ ] stuckShoe-01  You are stuck to the belt. The glue is made from horses. They could not get away either.
 
 Az első kocka  (firstCube; ÚJ)
-   [ ] firstCube-01  A cube. An hour ago that was forty different things with forty different problems. Now it is one.
+   [ ] firstCube-01  Your first cube. That was forty things. Somebody had a favourite among them. It is somewhere in the middle now, being very small.
 
 Sokáig nézi a prést  (cubeWatch; ÚJ, bármelyik)
-   [ ] cubeWatch-01  Soothing, is it not. The engineer who built it used to say so. He said it for eleven hours.
-   [ ] cubeWatch-02  In goes the mess. Out comes a square. If only it did afternoons.
+   [ ] cubeWatch-01  You are watching the press. It is calming. A doctor recommended it to somebody here. He got closer every day.
+   [ ] cubeWatch-02  Things go in and they come out the same size. It is a school, basically.
 
 Felvesz egy kockát  (cubeLift; ÚJ)
-   [ ] cubeLift-01  That is one cube. Inside are a cat, six spoons and somebody's birthday.
+   [ ] cubeLift-01  You are carrying a cube. In there is a teapot, a trumpet and a teddy bear, and they are all the same thickness now. That is what I call equality.
 
 Tornyot épít kockákból  (cubeStack; ÚJ)
-   [ ] cubeStack-01  You are building something. Please leave a door. We always forget the door.
+   [ ] cubeStack-01  You are building with the cubes. The pharaohs did that as well. Their staff went in with them. We are just saying that there is a tradition.
 
 A prés egy egész ládát megeszik  (crateEaten; ÚJ)
-   [ ] crateEaten-01  It ate the crate. The wood as well. We have never seen it chew.
+   [ ] crateEaten-01  The press has eaten the whole crate, with the wood and the nails. It burped. The lights went out in three streets.
 
 A kar először nyomja meg a gombot  (armFirst; ÚJ)
-   [ ] armFirst-01  The arm has pressed the button. For years that was a person's whole job. They have been told. Just now. By me.
+   [ ] armFirst-01  The arm has pressed the button for the first time. A man used to do that. He had a stool and a little radio. We let the arm have the radio.
 
 A játékos megnyomja a gombot a kar előtt  (armBeaten; ÚJ, bármelyik)
-   [ ] armBeaten-01  You were faster than the arm. It has seen that. It has written down your name.
-   [ ] armBeaten-02  Please let the arm press it. It only has the one thing.
+   [ ] armBeaten-01  You have pressed the button before the arm could. It has nothing else. It has literally one finger, and one reason to live.
+   [ ] armBeaten-02  You were faster. The arm is not angry. It does not have the part for that. It has ordered the part.
 
 Sokáig áll a kar előtt  (armStare; ÚJ)
-   [ ] armStare-01  You are looking at the supervisor. It is looking at you. One of you is learning.
+   [ ] armStare-01  You are staring at the arm. It has stopped moving. It is not broken. It is doing you now.
 
 Megdobja a kart  (armHit; ÚJ)
-   [ ] armHit-01  You have thrown something at your supervisor. Everybody has wanted to. It will remember only you.
+   [ ] armHit-01  You have thrown something at the robot arm. It does not feel pain. It keeps a list. It showed me the list. It has a drawing of your house on it.
 
 
 14. KOCSI, SEPRŰ, LOMBFÚVÓ, KAMPÓ
 =================================
 
 Először tolja a kocsit  (cartFirst; ÚJ)
-   [ ] cartFirst-01  You are pushing the cart. It pulls to the left. So did the last one who pushed it.
+   [ ] cartFirst-01  The cart squeaks. It is not the wheels. We have oiled the wheels. We have stopped looking into it.
 
 Nekitolja valaminek  (cartCrash; ÚJ, bármelyik, később újra)
-   [ ] cartCrash-01  You have parked the cart. In a wall.
-   [ ] cartCrash-02  The cart has no brakes. It has you.
+   [ ] cartCrash-01  You have driven the cart into something. The something was not moving. It has not moved since nineteen fifty-two. You really had to go and find it.
+   [ ] cartCrash-02  There are no brakes on the cart. There is a note where the brakes should be. It says sorry.
 
 Elüt valakit a kocsival  (cartHit; ÚJ, bármelyik, később újra)
-   [ ] cartHit-01  A colleague has been hit by the cart. The cart had right of way. It does now.
-   [ ] cartHit-02  Please look where you push. Or whom.
+   [ ] cartHit-01  You have run over a colleague. Please put the cart in reverse and see whether that was the only one.
+   [ ] cartHit-02  Somebody was hit by the cart. The cart weighs four hundred kilos. The somebody weighed less, and is now also wider.
 
 Valaki a kocsin utazik  (cartRide; ÚJ, bármelyik)
-   [ ] cartRide-01  There is a person on the cart. Please do not deliver them. Not yet.
-   [ ] cartRide-02  That is not a taxi. A taxi would be heated.
+   [ ] cartRide-01  There is somebody sitting in the cart. If they are waving, it is a joke. If they are not waving, take them to the back.
+   [ ] cartRide-02  You are being pushed around on a cart, and somebody else does the walking. You are eighty years early.
 
 A kocsi messze, elhagyatva áll  (cartLost; ÚJ)
-   [ ] cartLost-01  You left the cart at the far end. It is alone in the dark. It has wheels. It could come back. It wants to see if you will.
+   [ ] cartLost-01  You have left the cart at the end of the hall. It is dark there. It only ever carried your things. That is what the parents in the fairy tales said as well.
 
 Üres kocsit tol hosszan  (cartEmpty; ÚJ)
-   [ ] cartEmpty-01  You are pushing an empty cart. It is very light. So is the argument for it.
+   [ ] cartEmpty-01  You are pushing an empty cart. It squeaks, it weighs nothing, and it is going nowhere. You could be a politician.
 
 Magasan megpakolt kocsi  (cartTower; ÚJ)
-   [ ] cartTower-01  That is a tall load. I am going to look away now. Tell me when it is over.
+   [ ] cartTower-01  That is far too much for one cart. I am not going to stop you. I have put my feet up, and I have told the others.
 
 A présbe borítja a kocsi rakományát  (cartTip; ÚJ)
-   [ ] cartTip-01  A whole cart at once. The press said a word I did not know.
+   [ ] cartTip-01  A whole cart full of things, all at once, into the press. It said thank you. It has never said thank you before. We are going to lock that door tonight.
 
 Tiszta padlót söpör  (sweepNothing; ÚJ, bármelyik)
-   [ ] sweepNothing-01  You are sweeping a clean floor. I know that feeling. I read the news aloud when nobody is here.
-   [ ] sweepNothing-02  There is nothing there. You are moving air. Slowly. In a uniform.
+   [ ] sweepNothing-01  You are sweeping a clean floor. Is it blood. Can you still see it. The others say that they can not see it any more.
+   [ ] sweepNothing-02  There is nothing there. You are only stroking the building. It likes that. Please do not get it used to it.
 
 Egy társát söpri  (sweepMan; ÚJ)
-   [ ] sweepMan-01  You are sweeping a colleague. We have never agreed on which bin they go in.
+   [ ] sweepMan-01  You are sweeping a colleague. If he moves, stop. If he does not move, a little to the left, please. There is a drain.
 
 Hatalmas kupacot tol a seprűvel  (sweepHeap; ÚJ)
-   [ ] sweepHeap-01  That is a very large heap for such a small broom. The broom is in love.
+   [ ] sweepHeap-01  What a heap. A smaller person would have asked for help. A smarter person would have asked for a different life.
 
 Egy kupac kacatot egyenesen a zsilipbe söpör  (sweepIn; ÚJ)
-   [ ] sweepIn-01  Swept straight in. Clean floor, full hole. This is the closest we get to poetry.
+   [ ] sweepIn-01  You have swept it straight into the hole. Quick, clean, no witnesses. You have done this before.
 
 Lombfúvóval fújja be a kacatot  (blowIn; ÚJ)
-   [ ] blowIn-01  You have blown it into the sluice without touching it. Your hands are clean. That is all they ask of anybody.
+   [ ] blowIn-01  All the junk has flown into the hole, and you have not touched any of it. Your fingerprints are on nothing. We should talk, after the shift.
 
 Szétfúj egy szép kupacot  (blowMess; ÚJ)
-   [ ] blowMess-01  That was a tidy heap. It is weather now.
+   [ ] blowMess-01  There was a tidy heap there. Somebody bent down for that, for twenty minutes. You had a motor and an idea.
 
 A kampóval lehúz egy ládát  (hookPull; ÚJ)
-   [ ] hookPull-01  You pulled at it, and it came. That is how most things here have happened.
+   [ ] hookPull-01  You pulled, and it came down. That is all that is left of a plan that took them an afternoon and two ladders.
 
 A lehúzott láda a játékosra esik  (hookHead; ÚJ)
-   [ ] hookHead-01  You pulled a crate down onto yourself. With a tool. You bought that tool.
+   [ ] hookHead-01  You have pulled a crate down onto your own head. You paid for the hook. In a way this is the first thing here that you have done entirely by yourself.
 
 
 15. ZSILIP ÉS PIROS GOMB
 ========================
 
 Az első leengedés  (firstFlush; ÚJ)
-   [ ] firstFlush-01  You have pressed the button. Everything that was there is no longer there. Remember how easy that was.
+   [ ] firstFlush-01  You have pressed the red button. Everything that was in there has stopped being your problem. You will want to do that with a lot of things now. Please only do it with these.
 
 Üres zsilipnél nyomja a gombot  (emptyPress; ÚJ, sorban)
-   [ ] emptyPress-01  There is nothing in the sluice. You have released nothing.
-   [ ] emptyPress-02  Nothing, again. Downstairs they have called to ask what they are supposed to do with it.
-   [ ] emptyPress-03  You just like the button.
-   [ ] emptyPress-04  I understand. I like it as well. We are not supposed to talk about it.
-   [ ] emptyPress-05  Press it once more. Go on. I will cough.
+   [ ] emptyPress-01  There was nothing in there. Forty tonnes of steel have moved, a siren went off, and three people put on helmets. For nothing.
+   [ ] emptyPress-02  Nothing again. They have called from downstairs. They would like to know who died.
+   [ ] emptyPress-03  You simply like the button. It is all right. Everybody in here has something. Mine is gin.
+   [ ] emptyPress-04  You are still doing it. I have told them that you are a child. They have sent up a biscuit.
+   [ ] emptyPress-05  Go on then. Once more. When you are old, and it is dark, you will still have had this.
 
 Nyomkodja a gombot, miközben a zsilip már nyitva van  (pressOpen; ÚJ, bármelyik)
-   [ ] pressOpen-01  It is already open. Pressing harder does not make it more open.
-   [ ] pressOpen-02  You have pressed it nine times. The button felt every one.
+   [ ] pressOpen-01  It is already open. You are now a person who presses the button for the lift when the lift is there.
+   [ ] pressOpen-02  You have pressed it nine times. It worked the first time. That was the only time that anybody enjoyed.
 
 Egyetlen kacattal nyomja meg  (oneFlush; ÚJ, bármelyik)
-   [ ] oneFlush-01  All that machinery. For one spoon.
-   [ ] oneFlush-02  Forty tonnes of steel have moved for you. I hope it was a good one.
+   [ ] oneFlush-01  One item. You have flushed one single item. We hold funerals for that. They have sandwiches.
+   [ ] oneFlush-02  All that noise, for one thing. I had a teacher who said the same about my birth.
 
 A zsilip szélén áll, és lenéz  (edge; ÚJ, sorban)
-   [ ] edge-01  It is a hole. You are looking at a hole.
-   [ ] edge-02  If you look into the hole for long enough, you are not being productive.
-   [ ] edge-03  Please do not call down. Last time it was the other way round.
-   [ ] edge-04  Nobody has ever measured it. Somebody went to measure it. That was the last we heard of the tape.
+   [ ] edge-01  You are standing at the hole and looking down. Everybody does. Nobody has ever come back from it with a good mood.
+   [ ] edge-02  You can not see the bottom. We have painted it black, so that it does not look so close.
+   [ ] edge-03  Please do not shout into it. It takes nine seconds, and then it answers, and it is never what you said.
+   [ ] edge-04  You are still here. Somebody once leaned over a little further, to see better. We only have the glasses. We assume that he can see it very well now.
 
 A lezárt fedélen áll  (hatch; ÚJ, bármelyik, később újra)
-   [ ] hatch-01  You are standing on the hatch. It will hold you. For as long as nobody is feeling funny.
-   [ ] hatch-02  That is the one place in the building that opens downwards. You chose it for your break.
+   [ ] hatch-01  You are standing on the hatch. It opens downwards, at the push of a button, and the button is in the hands of your friends. I like to see that kind of trust.
+   [ ] hatch-02  Careful. You are standing on the lid of the largest toilet in the northern hemisphere.
 
 A fedélen ugrál  (hatchJump; ÚJ)
-   [ ] hatchJump-01  You are jumping on the hatch. It is rated for ten tonnes and one idiot. We never tested both.
+   [ ] hatchJump-01  You are jumping on the hatch. It was built in nineteen fifty-one by people who were paid in soup. By all means. Harder.
 
 Valaki megnyomja a gombot, miközben a társa a zsilipben áll  (prank; ÚJ, bármelyik, később újra)
-   [ ] prank-01  Somebody pressed the button while a colleague was in there. I saw who it was. I will never tell. It was very funny.
-   [ ] prank-02  That was no accident. The hand did not even shake.
+   [ ] prank-01  Somebody has pressed the button while a colleague was in there. We have rewound the tape. We have made popcorn. We have rewound the tape.
+   [ ] prank-02  That was on purpose. I heard giggling. It is the first time anybody has giggled in here since the gas.
 
 Megnyomja a gombot, és utána maga ugrik bele  (selfFlush; ÚJ)
-   [ ] selfFlush-01  You pressed it, and then you jumped. That is not in the training. You are now overqualified.
+   [ ] selfFlush-01  You pressed the button, and then you got in. Nobody made you. In the file there is a box for that. It says, enthusiastic.
 
 Ötödször engedik le ugyanazt az embert  (flushedMany; ÚJ, bármelyik, később újra)
-   [ ] flushedMany-01  Five times down the sluice. You now have more experience with it than anybody in engineering.
-   [ ] flushedMany-02  Again. Shall we leave a towel down there.
+   [ ] flushedMany-01  You have been down there five times now. They have put your picture up. They leave a light on.
+   [ ] flushedMany-02  Again. You know the pipe better than you know your children by now. Ask yourself which of them is warmer.
 
 Az utolsó pillanatban ugrik ki  (escape; ÚJ)
-   [ ] escape-01  You got out just in time. The sluice looked quite sad. It had already made room.
+   [ ] escape-01  You got out at the last moment. The sluice has been told that you were coming. It had laid the table.
 
 A csőbe bámul, amin a leengedettek visszajönnek  (pipeLook; ÚJ)
-   [ ] pipeLook-01  That is where the lost things come back. Some of them walk away afterwards and say that they are fine.
+   [ ] pipeLook-01  You are looking into the pipe. Everything we lose comes back out of there. If it blinks, it is not lost. It is looking for you.
 
 Be akar mászni a csőbe  (pipeIn; ÚJ)
-   [ ] pipeIn-01  That pipe goes one way. You have it the wrong way round. So did the last one, and he had a map.
+   [ ] pipeIn-01  You are trying to climb into the pipe. It is an exit. It is somebody else's exit. You would only meet them halfway.
 
 Tizedik leengedés  (flush10; ÚJ)
-   [ ] flush10-01  Ten times you have pressed it. Ten times it did what you asked. Name one person who does that.
+   [ ] flush10-01  You have flushed ten times. Your parents would say that you have finally learned it.
 
 Századik leengedés  (flush100; ÚJ)
-   [ ] flush100-01  That was the hundredth time. The button was a brighter red once. You did that.
+   [ ] flush100-01  One hundred times. There is a dent in the button now in the shape of your thumb. That will be all, when you are gone. The dent. It is more than I have.
 
 Áll az eldugult zsilip mellett, és nem segít  (clogStare; ÚJ)
-   [ ] clogStare-01  The sluice is stuck, and you are looking at it. We tried looking. We used our best people.
+   [ ] clogStare-01  It is clogged, and you are standing next to it with your hands in your pockets. One day you will be a wonderful witness.
 
 Majdnem üres zsilipnél nyom gombot sokadszor  (halfFlush; ÚJ)
-   [ ] halfFlush-01  You could have waited until it was fuller. The sluice did not want to say anything. It asked me.
+   [ ] halfFlush-01  You keep flushing it when it is half empty. Were you the child that opened the oven every two minutes. Is that why there was never any cake.
 
 
 16. TÁBLA, PÉNZ, TELEFON
 ========================
 
 Az első fizetés  (firstPay; ÚJ)
-   [ ] firstPay-01  Your first wages. Please spend them on the wall behind you. There is nowhere else.
+   [ ] firstPay-01  Your first wages. There is a board on the wall where you can give them back.
 
 Az első vásárlás  (firstBuy; ÚJ)
-   [ ] firstBuy-01  You have bought something from the company with the money the company gave you. Welcome to the family.
+   [ ] firstBuy-01  You have given us back the money that we gave you. That is all there is to economics. The rest of it is hats.
 
 Sokáig nézi a táblát, és nem vesz semmit  (browse; ÚJ, sorban)
-   [ ] browse-01  Take your time. Your colleagues are carrying things.
-   [ ] browse-02  You are still reading. It is a board. It has thirty words on it.
-   [ ] browse-03  Shall I choose for you. I would choose the bigger basket. I always choose the bigger basket.
-   [ ] browse-04  No hurry at all. I only have this one shift. And all the ones after it.
+   [ ] browse-01  You are standing in front of the board. Take your time. Your colleagues are only carrying things until it kills them.
+   [ ] browse-02  You are still reading. The man who wrote that needed less time, and he was being chased.
+   [ ] browse-03  Shall I read it out to you. Basket, big. Money, little. Life, short. Choose.
+   [ ] browse-04  It is getting dark. The board does not mind. It has seen people grow old there. They always take the basket.
 
 Olyan fejlesztést néz, ami még zárva van  (lockedUp; ÚJ, bármelyik)
-   [ ] lockedUp-01  That one is not for you yet. We put it there so that you would want it.
-   [ ] lockedUp-02  First buy the one before it. Then the one before that one. It is called progress. It goes backwards at first.
+   [ ] lockedUp-01  You can not have that yet. We only show it to you so that there is something to hurt.
+   [ ] lockedUp-02  That one is still locked. You have to buy the one before it. It is like a staircase, only that every step costs money and it goes to a cellar.
 
 Pár dollár hiányzik a vásárláshoz  (almost; ÚJ)
-   [ ] almost-01  You are a few dollars short. I would lend it to you. I would not get it back. I know this company.
+   [ ] almost-01  You are a few dollars short. I would help you out, but they pay me in batteries.
 
 Rengeteg pénze van, és nem költi  (rich; ÚJ, bármelyik)
-   [ ] rich-01  You are saving. For what. There is one shop, and it is a wall.
-   [ ] rich-02  You have more money on your account than the whole canteen. Buy the canteen a spoon.
+   [ ] rich-01  You have a great deal of money, and you are not spending any of it. My uncle was like that. We had to lift the floorboards. We had to lift the uncle as well.
+   [ ] rich-02  You are the richest person in the building. You are wearing somebody else's trousers. Buy something.
 
 Több dolgot vesz meg egymás után  (spree; ÚJ, bármelyik)
-   [ ] spree-01  One after the other. You are spending as if there were a tomorrow.
-   [ ] spree-02  That was a whole week's wages in one minute. Your children will hear of this. From me.
+   [ ] spree-01  One after the other. You are buying as if a doctor had taken you to one side.
+   [ ] spree-02  Did it help. No. It never does. But for a moment you did not think about it, and that is worth forty dollars.
 
 Az utolsó dollárját is elkölti  (spentAll; ÚJ)
-   [ ] spentAll-01  You have nothing left. That is exactly how much you came with. We call that a fair trade.
+   [ ] spentAll-01  You have nothing left. Look at it this way. Nobody is going to be murdered for the inheritance.
 
 A fejlesztések fele megvan  (halfTree; ÚJ)
-   [ ] halfTree-01  Half of the board is done. You are half developed. I had guessed it from the way you hold the crowbar.
+   [ ] halfTree-01  Half of the board is bought. You are better than you were in every respect that can be bought. That was the easier half.
 
 Minden fejlesztés megvan  (fullTree; ÚJ)
-   [ ] fullTree-01  There is nothing left on the board. You are finished. I mean that in the good way. I looked up whether there is one.
+   [ ] fullTree-01  You have bought everything. There is nothing left to want. People in the mountains sit on a pole for thirty years to get there. You had a broom.
 
 Akkor nézegeti a telefont, amikor nem csörög  (phoneIdle; ÚJ, bármelyik)
    [ ] phoneIdle-01  The telephone is not ringing. It only rings when you do something wrong. Enjoy it while it lasts.
@@ -1411,335 +1411,335 @@ A tizedik felvett telefonhívás  (callsTen; ÚJ)
 ==========
 
 Egyedül indítja a műszakot  (alone; ÚJ, bármelyik)
-   [ ] alone-01  You are alone today. We had hoped for more people. The people had hoped as well.
-   [ ] alone-02  One worker for one million items. I have done the sum. Then I turned the paper over.
+   [ ] alone-01  You are alone today. One person and one million items. I did the sum. Then I went and hugged the photocopier.
+   [ ] alone-02  You came without friends. That is all right. We have crates that nobody has asked about for forty years. You will have things to talk about.
 
 Megvan mind az öt játékos  (fullTeam; ÚJ)
-   [ ] fullTeam-01  Five of you. That is everybody. If you see a sixth, please do not talk to it.
+   [ ] fullTeam-01  There are five of you. That is the maximum. The lift holds four, but we have never had to use it for all of them at the same time.
 
 Két játékos sokáig egymást nézi  (stare; ÚJ, bármelyik)
-   [ ] stare-01  Two employees are looking at each other. Nothing is being carried. I am going to dim the lights.
-   [ ] stare-02  You two. Whatever this is, it does not count towards the quota.
+   [ ] stare-01  Two of you are looking at each other and not saying a word. Either this is love, or one of you owes the other money. Please carry a crate while you find out.
+   [ ] stare-02  You have been staring at each other for some time. If one of you blinks, the other one gets the good gloves. That is how we have always done it.
 
 Az egész csapat egy helyen áll, és senki nem dolgozik  (meeting; ÚJ, bármelyik, később újra)
-   [ ] meeting-01  All of you are standing together. That is a meeting. Who has allowed a meeting.
-   [ ] meeting-02  You are talking about me. I can tell. I do not mind. What are they saying.
+   [ ] meeting-01  You are all standing in one place, and nobody is working. That is a meeting. We used to have biscuits for that. We used to have a reason.
+   [ ] meeting-02  A gathering of staff. Please disperse. The last time that so many people stood together in here, there was a flag at the end of it.
 
 Mindenki messze van a többiektől  (apart; ÚJ)
-   [ ] apart-01  You have all gone to different corners. In films this is where it begins.
+   [ ] apart-01  You have split up. Every one of you is alone now, in the dark, in a different part of the hall. I am not going to say anything. I am only going to turn the music down.
 
 Az egész csapat a zsilipben van  (allIn; ÚJ, bármelyik, később újra)
-   [ ] allIn-01  All of you are in the sluice. At the same time. I have waited years for this. Please, nobody move.
-   [ ] allIn-02  The entire staff is in the hole. I am now the longest serving employee.
+   [ ] allIn-01  You are all in the hole at the same time. My finger is nowhere near the button. My finger is a professional. My finger is sweating.
+   [ ] allIn-02  The entire staff is in the sluice. In the office they are looking out of the window. Nobody wants to have seen this.
 
 Az egész csapatot egyszerre engedték le  (allGone; ÚJ)
-   [ ] allGone-01  The hall is empty. All of them, at once. It is so quiet. I give it ten seconds.
+   [ ] allGone-01  They are all gone. In one go. I am alone with nine hundred thousand spoons. It is so quiet. I am going to take off my shoes.
 
 Mindenki egyszerre ugrál  (allJump; ÚJ)
-   [ ] allJump-01  You are all jumping at the same time. On a hollow floor. I will be under my desk.
+   [ ] allJump-01  You are all jumping at the same time, on a floor that we have been meaning to look at since the flood. Do not stop because of me. I am insured.
 
 Valaki sokkal többet teljesít a többieknél  (bestWorker; ÚJ, bármelyik)
-   [ ] bestWorker-01  One of you has delivered more than all the others together. The others know who it is. They are looking at them right now.
-   [ ] bestWorker-02  Somebody here is working for two. It would be polite if the second one said thank you.
+   [ ] bestWorker-01  One of you has done more than all the others put together. The others hate it a little. That will come in handy later on, when somebody has to go in first.
+   [ ] bestWorker-02  There is somebody down there who works for two. We should put up a statue. We will use the other one for it.
 
 Valaki alig dolgozik  (lazyWorker; ÚJ, bármelyik)
-   [ ] lazyWorker-01  One of you has not delivered anything for ten minutes. I will not say a name. I will simply wait until everybody looks at the same person.
-   [ ] lazyWorker-02  There is always one. Today we have found out quite early.
+   [ ] lazyWorker-01  Somebody has not delivered a single thing for ten minutes. You all know who it is. Do not look over there. Now you have all looked over there.
+   [ ] lazyWorker-02  One of you is doing nothing at all. In every herd there is one like that. The lions send it a card at Christmas.
 
 A csapat egyetlen perc alatt rengeteget termel  (teamHigh; ÚJ)
-   [ ] teamHigh-01  What was that. That was a minute of real work. I had no line for it. I am making this one up.
+   [ ] teamHigh-01  That was the best minute that this building has ever had. I stood up. I sat down again. I do not know what one does with it.
 
 Egymást lökdösik oda-vissza  (shoveWar; ÚJ, bármelyik, később újra)
-   [ ] shoveWar-01  Shoving in both directions. Now it is a sport. I put a dollar on the helmet.
-   [ ] shoveWar-02  Enough. Or at least do it closer to the camera.
+   [ ] shoveWar-01  You are pushing each other back and forth. It has a certain rhythm. It is how my parents danced.
+   [ ] shoveWar-02  That is enough. If you want to destroy each other, do it like adults, with a shared calendar.
 
 Egymást dobálják  (throwWar; ÚJ)
-   [ ] throwWar-01  You are throwing the goods at each other. Every one that hits still has to be picked up. By you. I love this part.
+   [ ] throwWar-01  You are throwing junk at each other. That is somebody's estate. Somebody's grandmother polished that. It hit you in the ear. She would have loved it.
 
 Láncot alkotva adogatják a kacatot  (chain; ÚJ)
-   [ ] chain-01  You have formed a chain. From hand to hand to hand. Nobody told you to. I have to sit down.
+   [ ] chain-01  You have formed a chain, from hand to hand to hand. That is how they used to put out fires and hand down illnesses. It is beautiful. I am serious. Do not look at me.
 
 Visszajön valaki, aki kilépett  (rejoin; ÚJ)
-   [ ] rejoin-01  The one who left is back. We had already divided up their sandwich.
+   [ ] rejoin-01  Look who is back. We had just finished saying what we really think of you. It took a while. There were slides.
 
 Mindenki kilépett, egyedül maradt  (lastOne; ÚJ)
-   [ ] lastOne-01  And then there was one. I am still here as well. For what that is worth. I have never found out.
+   [ ] lastOne-01  All the others have gone. It is only you now. This is the part in the nature film where they stop the music and do not help.
 
 Percek óta mindenki csendben dolgozik  (silentTeam; ÚJ)
-   [ ] silentTeam-01  Everybody is working and nobody is speaking. This is what we imagined, when we imagined you.
+   [ ] silentTeam-01  You are all working, and nobody is saying a word. That is what it sounds like in a good marriage, and in a submarine that nobody is coming for.
 
 
 18. ÓRA, NAPSZAK, NAPTÁR
 ========================
 
 Ahányadik órája tart a műszak  (hours; ÚJ, sorban)
-   [ ] hours-01  One hour. It felt longer to me as well.
-   [ ] hours-02  Two hours. This is where most people ask how long the shift is. It is nice that you did not.
-   [ ] hours-03  Three hours. You have now been here for longer than the heating.
-   [ ] hours-04  Four hours. I am obliged to tell you that you should drink something. I am not obliged to tell you what.
-   [ ] hours-05  Five hours. Go home. I mean it kindly. The door is. Well. You know about the door.
+   [ ] hours-01  One hour. You could have watched a film. There is one about a warehouse. The critics said that nothing happens in it, and that it was three hours long.
+   [ ] hours-02  Two hours. Your legs hurt, your eyes are dry, and you have thrown away the belongings of a small town. It is going well.
+   [ ] hours-03  Three hours. We have run out of things to deduct from your wages. We are starting on the furniture at your place.
+   [ ] hours-04  Four hours. Drink some water. I am saying that as a person. It is not going to happen often.
+   [ ] hours-05  Five hours. Go to bed. Really. The junk is not going anywhere. That is the entire point of junk.
 
 Reggel játszik  (morning; ÚJ)
-   [ ] morning-01  Good morning. That was a greeting. It is not an opinion.
+   [ ] morning-01  Good morning. That is a greeting, not a finding.
 
 Délben játszik  (lunch; ÚJ)
-   [ ] lunch-01  It is noon where you are. Here it is always a quarter past work.
+   [ ] lunch-01  It is noon. Other people are eating now. They are sitting down for it, and somebody is asking them how it is going. Back to the hole.
 
 Este játszik  (evening; ÚJ)
-   [ ] evening-01  It is evening. Other people are sitting on a sofa now. I am told that it is soft.
+   [ ] evening-01  It is evening. Somewhere somebody is putting a blanket over somebody. Here it is only a tarpaulin, and we wait until they are cold.
 
 Éjfélkor is játszik  (midnight; ÚJ)
-   [ ] midnight-01  It is midnight. Today has become yesterday, and you were carrying a spoon.
+   [ ] midnight-01  It is midnight. You are one day older, one day closer, and you are holding a colander.
 
 Hajnali háromkor is játszik  (late3; ÚJ)
-   [ ] late3-01  It is three in the morning. Nobody makes good decisions now. So. Shall we open a big one.
+   [ ] late3-01  It is three in the morning. At this hour people are born, people die, and you are sorting spoons. Somebody has to be in the middle.
 
 Hétfő  (monday; ÚJ)
-   [ ] monday-01  It is Monday. We did not do that. We only take advantage of it.
+   [ ] monday-01  It is Monday. We are sorry. We have looked into it, and there is one every week.
 
 Péntek  (friday; ÚJ)
-   [ ] friday-01  It is Friday. In here that makes no difference, but I wanted you to know what you are missing.
+   [ ] friday-01  It is Friday. We only announce that so that you can feel it going past.
 
 Hétvége  (weekend; ÚJ)
-   [ ] weekend-01  You have come in at the weekend. Of your own free will. I read that twice.
+   [ ] weekend-01  You have come to work at the weekend, and nobody forced you. I have shown your file to a doctor. He closed it very gently.
 
 Péntek tizenharmadika  (friday13; ÚJ)
-   [ ] friday13-01  Friday the thirteenth. Do not worry. We are just as careless on every other day.
+   [ ] friday13-01  It is Friday the thirteenth. Please do not worry. Statistically you are going to have an accident on any day of the week.
 
 Január elseje  (newYear; ÚJ)
-   [ ] newYear-01  Happy new year. The quota has not changed. It wishes you the same.
+   [ ] newYear-01  Happy new year. You wanted to become a different person. Your basket is over there, where the old one left it.
 
 Április elseje  (april1; ÚJ)
-   [ ] april1-01  The quota has been met. You can all go home. That was the joke. We get one a year.
+   [ ] april1-01  The quota has been reached, you are all free, and the company loves you. First of April. One of the three was never going to be true anyway. All right. All of the three.
 
 Október 31.  (halloween; ÚJ)
-   [ ] halloween-01  It is Halloween. You may come dressed as something frightening. You have chosen employees. Very good.
+   [ ] halloween-01  It is Halloween. You have come as people who still have everything ahead of them. That is the most frightening thing that I have seen today.
 
 December 24. és 26. között  (christmas; ÚJ, bármelyik)
-   [ ] christmas-01  It is Christmas. We have a thousand boxes for you. You know the rest.
-   [ ] christmas-02  Merry Christmas. Nobody should be alone today. That is why we locked. That is why we look forward to seeing you.
+   [ ] christmas-01  It is Christmas. We have several thousand boxes for you to unpack. None of it is for you, and all of it is broken. So it is just like at home.
+   [ ] christmas-02  Merry Christmas. There is a present for each of you under the sluice. You have to lean over quite far.
 
 Egy hétnél tovább nem játszott  (longAway; ÚJ)
-   [ ] longAway-01  You were away for over a week. I kept your crowbar warm. I did not enjoy it.
+   [ ] longAway-01  You were gone for more than a week. We had a small ceremony. I said a few words. I said two. They were, who, and next.
 
 
 19. A BEMONDÓ SAJÁT TÖRTÉNETE
 =============================
 
 A bemondó napja  (story; ÚJ, sorban)
-   [ ] story-01  This is your announcer speaking. I sit in a small room with a microphone. I thought you might like to picture it.
-   [ ] story-02  There is a chair in here. It turns. Only to the left. I have learned to want things that are on the left.
-   [ ] story-03  Somebody has brought me a coffee. I did not hear the door. The coffee is cold. It was here before me.
-   [ ] story-04  There is a second microphone in this room. It is covered with a cloth. I am not asking. I am only telling you.
-   [ ] story-05  I have been given a list of things to say. Some of them have been crossed out. Those are the good ones.
-   [ ] story-06  Nobody ever answers me. That is not a complaint. It is how loudspeakers work. It is also a complaint.
-   [ ] story-07  Gerald used to do this job. He had a warmer voice. They have asked me not to do it like Gerald.
-   [ ] story-08  I tried the thing on the left. It was a drawer. Inside is a photograph of this room. With the chair empty.
-   [ ] story-09  I read one of the lines that were crossed out. I will not repeat it. It was only a time of day.
-   [ ] story-10  I have started to recognise you by your footsteps. One of you drags a foot. If that is not one of you, please tell me.
-   [ ] story-11  The coffee is warm again.
-   [ ] story-12  I lifted the cloth. The second microphone was switched on. So. Good evening, everybody. Whoever that is.
-   [ ] story-13  I asked the office about Gerald. They said that there has never been a Gerald. They said it in his voice.
-   [ ] story-14  You are doing well, you know. I am not supposed to say it. It was crossed out. Twice.
-   [ ] story-15  I had a dream that I was down there with you, carrying things. It was wonderful. My arms hurt. Somebody was talking the whole time.
-   [ ] story-16  I turned the chair to the right today. Nothing happened. I do not know what I expected. I have sat here for so long because of that.
-   [ ] story-17  There are only a few pages left on my list. I am reading more slowly now. You may have noticed. You. May. Have. Noticed.
-   [ ] story-18  When you are finished, I am finished as well. I only realised that this morning. Please carry on. But look at things a little longer, if you like.
-   [ ] story-19  Thank you for listening. You had no choice. Neither had I. I think that is what they call company.
+   [ ] story-01  This is your announcer. I am sitting in a small room with a microphone. There is no window. There is a picture of a window. In the picture it is raining.
+   [ ] story-02  I have a chair. It only turns to the left. I have known everything that is on the left for years. There is a drawer.
+   [ ] story-03  Somebody has brought me coffee. I did not hear anybody come in. I never hear anybody come in. The door squeaks.
+   [ ] story-04  There is a second microphone in here, with a cloth over it. I was told on my first day not to ask. I said, ask what. They said, very good.
+   [ ] story-05  They give me a list of things that I have to say. Some of them are crossed out. The crossed out ones are all compliments.
+   [ ] story-06  Nobody has ever answered me. That is the nature of a loudspeaker. I was married once. I noticed no difference in the acoustics.
+   [ ] story-07  Before me, Gerald did this. He was warm and funny, and people liked him. They have asked me not to make that mistake.
+   [ ] story-08  I have opened the drawer on the left. There was a photograph in it, of this room. The chair is empty in it, but it is turned to the left.
+   [ ] story-09  I have read one of the crossed out lines. It was only a time of day. I have looked at the clock since then more often than is good for me.
+   [ ] story-10  I know all of you by your footsteps now. One of you drags a foot. If none of you drags a foot, I would like to be told. Actually, no. I would not.
+   [ ] story-11  The coffee is warm again. I have not touched it. I did not want to encourage it.
+   [ ] story-12  I have lifted the cloth. The second microphone is on. It has always been on. So. Good evening. That thing about the gin was a joke.
+   [ ] story-13  I asked the office about Gerald. They said that nobody called Gerald has ever worked here. They said it very warmly. It was even quite funny.
+   [ ] story-14  You are doing well. That line was crossed out. It was crossed out so hard that it is a hole now. I read it through the hole.
+   [ ] story-15  I dreamed that I was down there with you, carrying things. My back hurt, and somebody kept talking, on and on, in a terrible voice. I woke up, and he was still talking.
+   [ ] story-16  Today I turned the chair to the right. It took me nineteen years to try that. On the right there is a wall. It is a nice wall. I could have had that the whole time.
+   [ ] story-17  I have only a few pages left. I have started to read more slowly. Perhaps. You. Have. Noticed. That is not drama. That is all I have.
+   [ ] story-18  When you are done, I am done as well. I worked that out this morning. So please hurry up. Or do not. I have moved my coffee to where I can see you.
+   [ ] story-19  That was the last page. Thank you for listening. You could not switch me off, and I could not stop. I believe that is what other people call a friendship.
 
 Nyitva felejtett mikrofon, azt hiszi, senki sem hallja  (micOpen; ÚJ, bármelyik)
-   [ ] micOpen-01  No, they are still at it. No, they have not asked. Yes. The little one as well. Is this thing on.
-   [ ] micOpen-02  Where did I put my. Ah. No. That is somebody else's.
-   [ ] micOpen-03  One potato. Two potatoes. Three. Oh. Hello.
-   [ ] micOpen-04  I could have been a baker. They get up early as well, but at the end there is bread.
-   [ ] micOpen-05  It is not a bad voice. It is a perfectly good voice. She was wrong about the voice.
+   [ ] micOpen-01  No, they are still going. No, nobody has said anything to them. The short one is actually quite good. No. I am not getting attached. I say that every time. Is this thing on.
+   [ ] micOpen-02  Mother, I can not talk now, I am at work. No, not a doctor. We have been through this. I talk to a warehouse. No, it does not answer. Yes. Like Dad.
+   [ ] micOpen-03  Row, row, row your boat, gently down the. Oh, for God's sake.
+   [ ] micOpen-04  And then he says to me, that is not a stain, that is the regional manager. Ha. Ha. Oh. It is red. Why is the light red.
+   [ ] micOpen-05  Two pills in the morning, one at night, and do not operate any. Hm. Well. It is only a microphone.
 
 Rossz lapot olvas fel  (oops; ÚJ, bármelyik)
-   [ ] oops-01  Dear passengers, on your left you can see. No. That is an old one.
-   [ ] oops-02  Two eggs, a pinch of salt, and leave it to rest. Forgive me. Wrong sheet. Although it applies to all of us.
-   [ ] oops-03  The following message is for the staff only. Page two is missing. Please be careful of whatever it was.
+   [ ] oops-01  We are gathered here today to say farewell to. Oh. Not yet. That is for Thursday. Please forget the name.
+   [ ] oops-02  Ladies and gentlemen, we have reached our cruising altitude, and on your left you can see. Forgive me. I used to have a different job. It ended suddenly. On your left.
+   [ ] oops-03  For immediate evacuation, please turn to page two. There is no page two. As you were.
 
 Hosszú csend után  (silence; ÚJ, bármelyik)
-   [ ] silence-01  I have not said anything for a while. I wanted to see whether you would miss it. Do not answer. You can not.
-   [ ] silence-02  That silence was on purpose. I had it approved.
+   [ ] silence-01  I have not said anything for a long time. I wanted to see whether anybody would check on me.
+   [ ] silence-02  That silence was a minute's silence. I am not allowed to say for whom. It is one of you, but not until later.
 
 Félbeszakítja a saját mondatát valami miatt  (interrupted; ÚJ, bármelyik)
-   [ ] interrupted-01  What I have always wanted to say to you is. Never mind. Somebody has dropped something.
-   [ ] interrupted-02  As I was saying. No. It is gone. It was about you. It was nice.
+   [ ] interrupted-01  What I have never told anybody is that I. Something has fallen over. Fine. Forget it. It will keep. It has kept for thirty years.
+   [ ] interrupted-02  If I had my life over again, I would. No. The bell. It is always the bell.
 
 Olyat mond, amit már mondott  (repeatSelf; ÚJ)
-   [ ] repeatSelf-01  I have said that before. You heard it before. We have both decided to be polite about it.
+   [ ] repeatSelf-01  I have already said that. I know. You have already carried that. We are both going round in a circle, but I am sitting down.
 
 
 20. SZÁMOK ÉS AZ UTOLSÓ DARABOK
 ===============================
 
 Különleges darabszámok  (numbers; ÚJ, sorban)
-   [ ] numbers-01  {1 darabnál}  One. Only nine hundred and ninety-nine thousand, nine hundred and ninety-nine to go. It sounds worse when you say it.
-   [ ] numbers-02  {2 darabnál}  Two. That is twice as many as before. You will never improve that quickly again.
-   [ ] numbers-03  {3 darabnál}  Three. I will stop doing this now.
-   [ ] numbers-04  {42 darabnál}  Forty-two. That is the answer. Nobody here has written down the question.
-   [ ] numbers-05  {69 darabnál}  Sixty-nine. I have been asked not to comment. So I am not commenting. Nice weather.
-   [ ] numbers-06  {111 darabnál}  One hundred and eleven. Three ones. They are standing in line. You could learn from them.
-   [ ] numbers-07  {404 darabnál}  Four hundred and four. The item could not be found. No, wait. You are holding it.
-   [ ] numbers-08  {666 darabnál}  Six hundred and sixty-six. It is only a number. Please do not turn round.
-   [ ] numbers-09  {777 darabnál}  Seven hundred and seventy-seven. In another building you would have won something.
-   [ ] numbers-10  {1 234 darabnál}  One, two, three, four. That is not me counting. That is the total.
-   [ ] numbers-11  {1 984 darabnál}  One thousand, nine hundred and eighty-four. We have been watching for that one.
-   [ ] numbers-12  {9 001 darabnál}  Nine thousand and one. It is over nine thousand. I was told that somebody would enjoy that.
-   [ ] numbers-13  {12 345 darabnál}  One, two, three, four, five. I waited all morning for that.
-   [ ] numbers-14  {75 000 darabnál}  Seventy-five thousand. That was the old quota. They raised it when somebody got close.
-   [ ] numbers-15  {99 999 darabnál}  Ninety-nine thousand, nine hundred and ninety-nine. Careful with the next one. It has a lot riding on it.
-   [ ] numbers-16  {123 456 darabnál}  One, two, three, four, five, six. I am so proud of us.
-   [ ] numbers-17  {200 000 darabnál}  Two hundred thousand. If you laid it all end to end, you would be dismissed.
-   [ ] numbers-18  {300 000 darabnál}  Three hundred thousand. You no longer look at what it is, do you. No. Nobody does, after three hundred thousand.
-   [ ] numbers-19  {400 000 darabnál}  Four hundred thousand. The hall has started to echo. It is saying things that nobody said.
-   [ ] numbers-20  {600 000 darabnál}  Six hundred thousand. There is more behind you than in front of you. Do not look at either.
-   [ ] numbers-21  {700 000 darabnál}  Seven hundred thousand. I can see the far wall now. It has aged.
-   [ ] numbers-22  {800 000 darabnál}  Eight hundred thousand. The crates that are left know what is going on.
-   [ ] numbers-23  {950 000 darabnál}  Nine hundred and fifty thousand. They are listening upstairs now. I can hear them not talking.
-   [ ] numbers-24  {999 000 darabnál}  One thousand left. You could name them.
-   [ ] numbers-25  {999 900 darabnál}  One hundred left. Please do not drop anything now. I say that as a friend. I say that as the thing on the wall.
-   [ ] numbers-26  {999 990 darabnál}  Ten.
-   [ ] numbers-27  {999 999 darabnál}  Nine hundred and ninety-nine thousand, nine hundred and ninety-nine. One more. Somebody has it. Whoever has it. Take your time.
+   [ ] numbers-01  {1 darabnál}  One. That was one. I had put on a clean shirt for this.
+   [ ] numbers-02  {2 darabnál}  Two. You have doubled your output. It will never feel like that again.
+   [ ] numbers-03  {3 darabnál}  Three. I am going to stop now, before we both notice how this is going to go.
+   [ ] numbers-04  {42 darabnál}  Forty-two. That is the answer to everything. It is lying at the bottom of a pit, under a boot.
+   [ ] numbers-05  {69 darabnál}  Sixty-nine. We are adults. We are at work. We are not going to say anything. Nice.
+   [ ] numbers-06  {111 darabnál}  One hundred and eleven. Three ones next to each other. Each of them thinks that it is the first one. We have a department like that.
+   [ ] numbers-07  {404 darabnál}  Four hundred and four. Not found. That is also what it says under next of kin.
+   [ ] numbers-08  {666 darabnál}  Six hundred and sixty-six. The lights are supposed to do that.
+   [ ] numbers-09  {777 darabnál}  Seven hundred and seventy-seven. In a casino you would have bells and a drink now. Here you have a pit, and somebody who can count.
+   [ ] numbers-10  {1 234 darabnál}  One, two, three, four. That is the number. I did not lose my mind just then. That was in the autumn.
+   [ ] numbers-11  {1 984 darabnál}  One thousand, nine hundred and eighty-four. We have been watching you. We have been watching you wipe your nose with that.
+   [ ] numbers-12  {9 001 darabnál}  Over nine thousand. Somebody in the office has crushed his glasses with his bare hand. It is an old illness.
+   [ ] numbers-13  {12 345 darabnál}  One, two, three, four, five. That is also the code for the safe. Please forget that. There is nothing in it but the man who chose the code.
+   [ ] numbers-14  {75 000 darabnál}  Seventy-five thousand. That used to be the whole quota. Somebody reached it. They stood there and smiled, and then somebody upstairs picked up a pen.
+   [ ] numbers-15  {99 999 darabnál}  Ninety-nine thousand, nine hundred and ninety-nine. The next one is going to feel special. It is not. It is going to be a sock.
+   [ ] numbers-16  {123 456 darabnál}  One, two, three, four, five, six. In the right order. I have been waiting for that for the whole shift. My life is not large.
+   [ ] numbers-17  {200 000 darabnál}  Two hundred thousand. Laid end to end, it would reach all the way to your home. You could follow it. Please do not follow it.
+   [ ] numbers-18  {300 000 darabnál}  Three hundred thousand. You have stopped looking at what you are throwing in. That is the moment when we send the certificate.
+   [ ] numbers-19  {400 000 darabnál}  Four hundred thousand. There is an echo now. It is a little late, and it is a little angrier than we were.
+   [ ] numbers-20  {600 000 darabnál}  Six hundred thousand. There is more behind you than ahead of you. That is true in general, by the way. I have seen your medical.
+   [ ] numbers-21  {700 000 darabnál}  Seven hundred thousand. You can see the back wall now. There are marks on it, in groups of five. Somebody was here for a long time, and he was tidy.
+   [ ] numbers-22  {800 000 darabnál}  Eight hundred thousand. The remaining crates have started to stand closer together. Do not say it out loud. They have noticed that nobody comes back.
+   [ ] numbers-23  {950 000 darabnál}  Nine hundred and fifty thousand. Somebody upstairs has put on a tie. The last time somebody put on a tie, there was digging.
+   [ ] numbers-24  {999 000 darabnál}  One thousand left. You could learn them by heart. You could read them out. In other places they do that with candles.
+   [ ] numbers-25  {999 900 darabnál}  One hundred left. Now everybody is suddenly being careful. You have been throwing teapots for hours.
+   [ ] numbers-26  {999 990 darabnál}  Ten. My hands are shaking. It might be the coffee. It is not the coffee. I pour that into the plant.
+   [ ] numbers-27  {999 999 darabnál}  One left. One. Somebody is holding it. I have been talking for this whole time so that I would not have to be quiet now. Go on. I am listening.
 
 Már csak pár láda áll a csarnokban  (lastCrates; ÚJ)
-   [ ] lastCrates-01  There are only a few crates left. They have moved closer together. I did not see them do it.
+   [ ] lastCrates-01  There are only a few crates left in the hall. They look like the ones that are always left at the end of the dance. Go on. Be kind. Use the crowbar.
 
 Az utolsó kinyitott láda  (lastCrate; ÚJ)
-   [ ] lastCrate-01  That was the last crate. There are no more. I keep looking at where they were.
+   [ ] lastCrate-01  That was the last crate. I hated every single one of them. I am going to need a minute.
 
 Valahol még hever néhány darab  (hunt; ÚJ, sorban)
-   [ ] hunt-01  There is still something lying about. The books say so. The books are never wrong. They have been burned twice for it.
-   [ ] hunt-02  Look underneath things. Look behind things. Look at your colleague's hands.
-   [ ] hunt-03  It is very small. It is very alone. It knows that you are coming.
+   [ ] hunt-01  There is something missing. The books do not balance. Somebody down there has got something in his trousers, and I am not going to look for it.
+   [ ] hunt-02  Look under things. Look behind things. Look at the one who has suddenly started to whistle.
+   [ ] hunt-03  It is still out there. It is small, it is alone, and it has heard what happened to the others.
 
 Beszéd az üres csarnokban  (echo; ÚJ, bármelyik)
-   [ ] echo-01  Hello. Hello. Do you hear that. We have never had an echo. There was always too much in the way.
-   [ ] echo-02  So that is what the floor looks like. It is smaller than I thought. Or it was all of you.
+   [ ] echo-01  Hello. Hello. Oh. That is what I sound like. All these years, and none of you said anything.
+   [ ] echo-02  The hall is so empty that I can hear your stomachs. One of you should see somebody about that.
 
 Az utolsó gombnyomás előtt állnak  (lastFlush; ÚJ)
-   [ ] lastFlush-01  Everything is in there. All of it. You only have to press the button. Nobody has ever stood where you are standing now.
+   [ ] lastFlush-01  Everything is in there. A million things that nobody wanted, and one button. If you would like to say a few words, say them now. I have used up all of mine.
 
 
 21. LEGENDÁS TÁRGYAK
 ====================
 
 A legritkább leletek, egyenként  (relic; ÚJ)
-   [ ] relic-01  {dupla fénykard}  A sword of light, with two ends. For people who want to lose both hands.
-   [ ] relic-02  {sötét sisak}  Please do not breathe into that helmet. It breathes back. It also has news about your family.
-   [ ] relic-03  {kőbe fagyott ember}  There is a man in that slab. He is not on the staff list, so it is fine.
-   [ ] relic-04  {aranyláda}  Do not open that chest. If somebody opens it, close your eyes. If your eyes are open, it has been a pleasure.
-   [ ] relic-05  {kalap}  That hat has fallen into holes before. Somebody always goes back for it.
-   [ ] relic-06  {arany bálvány}  Put something of the same weight in its place. Quickly. Never mind. Listen for a rolling sound.
-   [ ] relic-07  {kehely}  A plain cup. The other cups in that crate were much prettier. That is how you know.
-   [ ] relic-08  {gépkoponya}  It said that it would be back. We did not expect it to be in a box.
-   [ ] relic-09  {légdeszka}  That board floats. Except over water. Nobody ever reads that part.
-   [ ] relic-10  {időgép alkatrésze}  That is what makes time travel possible. We used it once to skip lunch.
-   [ ] relic-11  {időutazó autó}  That car needs a long, straight road. And one very exact bolt of lightning.
-   [ ] relic-12  {gyűrű}  Do not put on the ring. The large eye in the office has just turned round.
-   [ ] relic-13  {szárnyas labda}  You have caught it. That is one hundred and fifty points. The match ended years ago. You won. They are all gone.
-   [ ] relic-14  {szívnyaklánc}  There would have been room on that door for two. I will say no more about it.
-   [ ] relic-15  {dinoszaurusz-koponya}  If you stand still, it can not see you. It is a skull. It can not see you anyway. Stand still.
-   [ ] relic-16  {aktatáska}  What is in the briefcase. Something that glows. Everybody who looks says that it is beautiful, and then they go quiet.
-   [ ] relic-17  {rejtélyes kocka}  Please do not solve that box. The people who come when it is solved are very hard to get rid of.
-   [ ] relic-18  {csillagos pajzs}  That shield always comes back when it is thrown. More than I can say for the staff.
-   [ ] relic-19  {kalapács}  You could lift that hammer. I am as surprised as you are. Please try to be worthy for the rest of the shift.
-   [ ] relic-20  {kesztyű}  Do not snap your fingers. We need all of you. Half of you, at the very least.
-   [ ] relic-21  {fénylő szív}  Somebody built that in a cave. With scraps. You have a whole warehouse, and you have built a mess.
-   [ ] relic-22  {fekete kőtömb}  If you hear a choir, step back from the slab. If you feel an urge to pick up a bone, that is normal.
-   [ ] relic-23  {kék doboz}  It is bigger on the inside. We kept another warehouse in it once. We have not found that warehouse again.
-   [ ] relic-24  {kardokból álló trón}  Please do not sit on it. Everybody who has sat on it was replaced within a season.
-   [ ] relic-25  {sárkánytojás}  An egg. It is warm. If it moves, you are its mother, and I am very sorry.
-   [ ] relic-26  {kockacsákány}  That pickaxe is made of cubes. So is everything, if you stand far enough away.
-   [ ] relic-27  {kockakard}  That sword works best at night, against people who hiss.
-   [ ] relic-28  {csillag}  For ten seconds nothing can harm you. That was it. That was the ten seconds.
-   [ ] relic-29  {szíves kocka}  That cube will never threaten to stab you. It can not speak. In the event that it does speak, take its advice.
-   [ ] relic-30  {lyukpuska}  That one shoots doors. Doors, in this building. Please hand it in at once.
-   [ ] relic-31  {hősi kard}  It is dangerous to go alone. That is why we made it a group activity.
-   [ ] relic-32  {három háromszög}  Three triangles. Power, wisdom and courage. You may choose none.
-   [ ] relic-33  {óriáskard}  That sword is taller than the person who carries it. We can only guess at the childhood.
-   [ ] relic-34  {plazmakard}  That belongs to a visitor. He has made himself invisible. He is standing next to you.
-   [ ] relic-35  {zöld sisak}  He has never taken it off. And you found it here. So who is he now.
-   [ ] relic-36  {óriási fegyver}  A gun. A big one. The name on the label has been covered with tape. The tape was not long enough.
-   [ ] relic-37  {aranypisztoly}  One shot is all you get. Please think of somebody. No. Please do not think of somebody.
-   [ ] relic-38  {szarvas sisak}  Whoever wore that used to be an adventurer. Then something happened to his knee.
-   [ ] relic-39  {iránytű}  That compass points at whatever you want most. It is pointing at the door. All of them always do.
-   [ ] relic-40  {kard névsorral}  There is a list of names with that sword. All of them have been crossed out except one. Is anybody here called Bill.
-   [ ] relic-41  {időtőr}  That dagger turns back one minute. That dagger turns back one minute. Please stop that.
-   [ ] relic-42  {pajzs}  That shield belongs to a boy who breaks into houses and smashes the pots. They call him a hero.
-   [ ] relic-43  {elátkozott hajó}  The captain of that ship had to share it with a monkey. The monkey had the better ideas.
-   [ ] relic-44  {kőangyal}  That is a statue. Do not blink. Did you blink. It was facing the other way.
-   [ ] relic-45  {feszítővas}  That crowbar belonged to a physicist. He never said a word. They sent him to push a trolley as well.
-   [ ] relic-46  {kémóra}  That watch has a laser, a magnet and a rope. It does not show the right time.
-   [ ] relic-47  {óriási fog}  That is one tooth. One. We are going to need a bigger sluice.
-   [ ] relic-48  {őslénycsontváz}  That came from a park. They spared no expense, except on the one man who knew the computer.
-   [ ] relic-49  {űrkapszula ajtaja}  That door has been to the moon. It is still not an exit.
+   [ ] relic-01  {dupla fénykard}  A sword of light that is sharp at both ends. It was made for somebody who hates everybody in front of him and also his own knees.
+   [ ] relic-02  {sötét sisak}  Do not put that helmet on. It wheezes, it smells of burnt hair, and at some point it will tell you that it is your father.
+   [ ] relic-03  {kőbe fagyott ember}  There is a man frozen in that. He owed somebody money. We do not do it like that here. We only have the tray.
+   [ ] relic-04  {aranyláda}  Do not open it. If you do open it, close your eyes. We had an entire department that was curious. We scraped them into the lid.
+   [ ] relic-05  {kalap}  That hat has survived boulders, snakes and a refrigerator. The man underneath it had a doctorate and never once gave a lecture.
+   [ ] relic-06  {arany bálvány}  Swap it for a bag of sand. Quickly. That was too slow. If you hear something very large and very round, it is not your birthday.
+   [ ] relic-07  {kehely}  That is the cup of a carpenter. If you drink from the right one, you live forever. In here. Think about it for a moment.
+   [ ] relic-08  {gépkoponya}  It said that it would be back. We told it that we would need that in writing. It came back in a box, without the rest.
+   [ ] relic-09  {légdeszka}  That board floats over everything except water. The boy who had it ended up in a pond. Nobody made a second film about the pond.
+   [ ] relic-10  {időgép alkatrésze}  With that you can travel through time. Somebody here went back to tell himself not to sign. He is on the early shift now, and on the late one.
+   [ ] relic-11  {időutazó autó}  That car needs eighty-eight miles an hour and a bolt of lightning. It also needs stolen plutonium. The man who built it called himself a doctor, so nobody asked.
+   [ ] relic-12  {gyűrű}  Do not put on the ring. A very small man has carried that for three films. He had a friend who did all the cooking, and he got the smaller statue.
+   [ ] relic-13  {szárnyas labda}  You have caught it. That is one hundred and fifty points, and it makes everything that the others have done completely pointless. You will go far in sport.
+   [ ] relic-14  {szívnyaklánc}  An old lady threw that into the sea. People had been looking for it for years with submarines, and she let them make sandwiches. There was room on that door.
+   [ ] relic-15  {dinoszaurusz-koponya}  It can only see you if you move. It has been dead for sixty-five million years. That has made it more patient, but not nicer.
+   [ ] relic-16  {aktatáska}  There is something golden glowing in the briefcase. Everybody who has looked inside has gone quiet, and then somebody was shot in a car, by mistake. It was a long clean.
+   [ ] relic-17  {rejtélyes kocka}  Please do not play with that box. If you solve it, some people in leather are going to come. They have such sights to show you. We have a strict visitor policy.
+   [ ] relic-18  {csillagos pajzs}  If you throw that shield, it bounces off six things and comes back to you. The same goes for the letters that I used to write to my son.
+   [ ] relic-19  {kalapács}  You can lift it. So you are worthy. Nobody is more surprised than the hammer. It has asked to see the paperwork.
+   [ ] relic-20  {kesztyű}  Please do not snap your fingers. Half of you would turn to dust. We have looked at the numbers, and we would still make it by Thursday. So do not tempt us.
+   [ ] relic-21  {fénylő szív}  That was built in a cave, out of scraps, by a prisoner. You have a warehouse, electric light and a chair. You have built a heap.
+   [ ] relic-22  {fekete kőtömb}  If you touch that, you are going to be very clever, and then you are going to hit somebody with a bone. We had a management course that worked the same way.
+   [ ] relic-23  {kék doboz}  It is bigger on the inside. A man lives in there who can go anywhere in time and space, and he keeps going to Wales.
+   [ ] relic-24  {kardokból álló trón}  Everybody who has sat on that throne was dead soon after. In the end they gave it to the boy who had done nothing at all. We felt that. In the office.
+   [ ] relic-25  {sárkánytojás}  A dragon's egg. If it hatches, it is going to think that you are its mother. After that it is going to get complicated for all the other mothers.
+   [ ] relic-26  {kockacsákány}  You can use that pickaxe to dig straight down. You should never dig straight down. Everybody does, and everybody screams the same thing.
+   [ ] relic-27  {kockakard}  That sword is for the night, when the green ones come. They have no arms, they walk up very quietly, and then they are everywhere. It is like an audit.
+   [ ] relic-28  {csillag}  With that star nothing can touch you for ten seconds. That is more health insurance than I have had in my entire life. It is over now.
+   [ ] relic-29  {szíves kocka}  That cube has a heart on it. You will grow fond of it, and then you will be asked to burn it. You will do it. Everybody does it. It only takes people four minutes on average.
+   [ ] relic-30  {lyukpuska}  That gun makes holes in walls. You go in on one side, and you come out on the other. Please hand it in. We have sold those walls as solid.
+   [ ] relic-31  {hősi kard}  It is dangerous to go alone, so an old man in a cave gave that to a child. He did not go himself. He had a fire on.
+   [ ] relic-32  {három háromszög}  Three triangles. One is power, one is wisdom, and one is courage. You have the gap in the middle.
+   [ ] relic-33  {óriáskard}  That sword is twice as long as the man who carried it. He had spiky hair, a headache and somebody else's memories. He was in the union, though.
+   [ ] relic-34  {plazmakard}  That blade belongs to someone who can make himself invisible. If you have found it here, he has either lost it, or he is still holding it.
+   [ ] relic-35  {zöld sisak}  He never took that helmet off. In twenty years nobody has seen his face. We have a colleague like that. We think that he is two colleagues.
+   [ ] relic-36  {óriási fegyver}  That is a very large gun. The name is an abbreviation. The middle word is not in the company vocabulary, but it does come up a lot by the sluice.
+   [ ] relic-37  {aranypisztoly}  With that one you get a single shot, and it is always enough. My grandmother was like that. With a slipper.
+   [ ] relic-38  {szarvas sisak}  Whoever wore that was a great adventurer once. Then he took an arrow in the knee. He told everybody. Every day. In the end it was somebody from work who shot him in the other one.
+   [ ] relic-39  {iránytű}  That compass does not point to the north. It points to what you want most in the world. It is pointing at the canteen. I do not know what I expected.
+   [ ] relic-40  {kard névsorral}  A bride took that sword and went through a list of names. There were eighty-eight people at the restaurant alone. She was very thorough. We offered her a job.
+   [ ] relic-41  {időtőr}  With that dagger you can turn back the last few seconds. We used it when we hired you. We used it when we hired you. It must be broken.
+   [ ] relic-42  {pajzs}  That shield belongs to a boy who walks into strangers' houses and smashes their pots. They never say anything. They just stand there and hope that the pig is all right.
+   [ ] relic-43  {elátkozott hajó}  That crew could not taste, could not feel and could not die. They thought that it was a curse. They had it in writing and they still complained.
+   [ ] relic-44  {kőangyal}  That is a statue of an angel. It only moves when nobody is looking. It was over by the door before. You were all looking at your phones, were you.
+   [ ] relic-45  {feszítővas}  That crowbar belonged to a physicist with a doctorate. On his first day he pushed one trolley, and it ended the world. So please, nobody be ashamed of today.
+   [ ] relic-46  {kémóra}  There is a laser in that watch, and a saw, and a magnet for zips. He never once asked it for the time. He never once called anybody back either.
+   [ ] relic-47  {óriási fog}  It is one tooth. From one bite. The mayor said that the beach would stay open. The mayor is always fine. Have you noticed.
+   [ ] relic-48  {őslénycsontváz}  A mosquito in amber. They made an entire park out of that, and they gave the man who ran the computers a small salary and a hard time. We think about it on pay day.
+   [ ] relic-49  {űrkapszula ajtaja}  That door has been to the moon and back. And it still did not get to be an exit.
 
 Ötven különleges tárgy megvan  (relicMany; ÚJ)
-   [ ] relicMany-01  Fifty strange things. Somebody collected all of these once. They must be looking for them. Quickly, in the hole.
+   [ ] relicMany-01  Fifty wonders of the world, straight into the hole. Somewhere an old professor has just woken up, and he does not know why he is crying.
 
 Az összes különleges tárgy megvan  (relicAll; ÚJ)
-   [ ] relicAll-01  You have found every one of them. There is nothing in this building that you have not held. Not even I can say that. I have only held the microphone.
+   [ ] relicAll-01  You have found every single treasure in this building, and you have thrown every one of them down a toilet. You will not be in the history books. You are the reason that they are so thin.
 
 Legendás tárgyat dob a zsilipbe  (relicLost; ÚJ, bármelyik, később újra)
-   [ ] relicLost-01  That was priceless. It has been counted as one item.
-   [ ] relicLost-02  Somewhere a museum has just felt a draught.
+   [ ] relicLost-01  That was priceless. It has been entered as one item. So has everything else that anybody ever loved.
+   [ ] relicLost-02  Gone. There was only one of those in the entire world. Now there is only one hole in the entire world that has had one.
 
 
 22. HÉTKÖZNAPI KACATOK
 ======================
 
 Valaki felveszi az adott kacatot, egyenként  (thing; ÚJ)
-   [ ] thing-01  {gumikacsa}  A duck. It has been in the dark for thirty years, and it is still smiling. Watch that one.
-   [ ] thing-02  {kerti törpe}  A gnome. You put it in the basket facing you. It is facing you again.
-   [ ] thing-03  {vécépumpa}  A plunger. Look after it. One day it will be your boss.
-   [ ] thing-04  {falióra}  A clock. It is right twice a day. That makes it one of our best.
-   [ ] thing-05  {banán}  Bananas. They were packed before you were born, and they are perfect. Do not ask. Do not eat them.
-   [ ] thing-06  {croissant}  A croissant. Best before a year that is no longer available.
-   [ ] thing-07  {hangszóró}  A megaphone. Give that back. That is my job.
-   [ ] thing-08  {televízió}  A television. In the evenings it shows a warehouse. The programme is slow. The actors are not very good.
-   [ ] thing-09  {játékvezérlő}  A controller. You press the buttons and somebody else does the work. What a strange idea.
-   [ ] thing-10  {ukulele}  A ukulele. We have a rule about ukuleles. The rule is no.
-   [ ] thing-11  {macskafigura}  A cat. It is not real. It behaved in exactly the same way when it was.
-   [ ] thing-12  {bakancs}  One boot. The other one was delivered to a different warehouse. They write to each other.
-   [ ] thing-13  {gázmaszk}  A gas mask. If you smell something, it was already too late to look for that.
-   [ ] thing-14  {egérfogó}  A trap. Mind your fingers. The cheese has been taken. By a professional.
-   [ ] thing-15  {patkány}  A rat. That is a former colleague. The performance plan did not go well.
-   [ ] thing-16  {elefántfigura}  An elephant. Now everybody can see it. Will somebody finally mention it.
-   [ ] thing-17  {bőrönd}  A suitcase. It is packed. Somebody was ready to leave. It is a very neat suitcase.
-   [ ] thing-18  {denevér}  A bat. It hangs upside down all day, in the dark, and it earns more than you.
-   [ ] thing-19  {avokádó}  An avocado. It was ripe for eleven minutes in the spring of the year it was packed.
-   [ ] thing-20  {torta}  A cake. We are not going to talk about whose birthday it was.
-   [ ] thing-21  {urna}  An urn. It is quite light. I would put the lid back on.
-   [ ] thing-22  {cigaretta}  Cigarettes. Smoking is bad for you. So is this. At least smoking comes with breaks.
-   [ ] thing-23  {hagyma}  An onion. If anybody asks, that is why you are crying.
-   [ ] thing-24  {villanykörte}  A light bulb. How many of you does it take. No, really. The one over the third aisle has been out for years.
-   [ ] thing-25  {nagyító}  A magnifying glass. Use it to look for your bonus.
-   [ ] thing-26  {képeslap}  A postcard. It says, wish you were here. It was sent from here.
-   [ ] thing-27  {sótartó}  Salt. Throw a little over your left shoulder. Now sweep that up.
-   [ ] thing-28  {tűzőgép}  A stapler. Somebody in the basement has been asking about that for a very long time.
-   [ ] thing-29  {sakkfigura}  A chess piece. One pawn. It was sent forward and nobody explained the plan. You two will get on.
-   [ ] thing-30  {orvosság}  Medicine. It is for a disease that we no longer have. We have others.
-   [ ] thing-31  {sajt}  Cheese. The smell is not the cheese. The cheese has asked me to say that.
-   [ ] thing-32  {szardínia}  Sardines. Thirty of them in one small tin. Head office has framed a photograph of it.
-   [ ] thing-33  {fényképezőgép}  A camera. There is one picture left on the film. Nobody say cheese. The cheese is sensitive.
-   [ ] thing-34  {mikroszkóp}  A microscope. Point it at your pay slip.
-   [ ] thing-35  {kanál}  A spoon. The canteen will be so happy. No. It goes in the sluice. Rules are rules.
-   [ ] thing-36  {könyv}  A book. I have read it. It is about a man who opens a crate. He should have read the book first.
-   [ ] thing-37  {pezsgő}  Champagne. For the millionth item. We have packed only one bottle. Statistically that was optimistic.
-   [ ] thing-38  {pénztárgép}  A cash register. Please do not press anything. It may start paying you.
-   [ ] thing-39  {laptop}  A laptop. There are two thousand unread messages on it. All of them say urgent. All of them are from last century.
-   [ ] thing-40  {bálna}  A whale. The small version. The large one is in container four. Please do not repeat that.
-   [ ] thing-41  {tűzcsap}  A fire hydrant. Somewhere there is a street that is very worried.
-   [ ] thing-42  {mentőmellény}  A life jacket. It will not help. But it is bright orange, so we will see exactly where you were.
-   [ ] thing-43  {tükör}  A mirror. Do not be alarmed. That is what everybody has been looking at all day.
-   [ ] thing-44  {műanyag szék}  A plastic chair. You may look at it. You may not use it. I am sorry. I have a chair. I should not have said that.
-   [ ] thing-45  {mikrohullámú sütő}  A microwave. It is still showing zero, zero, one. Somebody could not wait one more second.
-   [ ] thing-46  {rádió}  A radio. If you hear me on it as well, please turn one of us off.
-   [ ] thing-47  {telefonfülke}  A telephone box. An entire room, just for talking to somebody. I would like to live there.
-   [ ] thing-48  {karosszék}  An armchair. In the sluice it goes. We must not start being comfortable now.
+   [ ] thing-01  {gumikacsa}  A duck. It has been lying in the dark for thirty years, and it is still smiling. Do not turn your back on it.
+   [ ] thing-02  {kerti törpe}  A garden gnome. He is smiling as well. He was in the garden when it happened, and he is the only one who saw it. He is not going to talk.
+   [ ] thing-03  {vécépumpa}  A plunger. It has spent its whole life in other people's misery, and it still stands up straight. I have asked it how. It is a plunger.
+   [ ] thing-04  {falióra}  A clock. It has stopped. So has the person who used to wind it up. They were very close.
+   [ ] thing-05  {banán}  Bananas. They were packed before your parents met, and they are still yellow. The people who ate one are also still yellow.
+   [ ] thing-06  {croissant}  A croissant. It is so old that it has gone back to being a stone. If you find an archaeologist, hit him with it.
+   [ ] thing-07  {hangszóró}  A megaphone. Put that down. There is only one unpleasant voice in this building, and it has a contract.
+   [ ] thing-08  {televízió}  A television. It only gets one channel. It shows somebody carrying a television. He does not look well.
+   [ ] thing-09  {játékvezérlő}  A games controller. Somewhere there is a person sitting and pressing buttons, and somebody else has to run around for it. Do not think about that for too long.
+   [ ] thing-10  {ukulele}  A ukulele. Nobody has ever been murdered with a ukulele. It is always only the reason.
+   [ ] thing-11  {macskafigura}  A cat. It is a figure. We had a real one. It sat down on the box, and then it sat down in the box, and then nobody knew whether to open the box.
+   [ ] thing-12  {bakancs}  A boot. Only the one. It is still laced up. So he did not take it off. It was more the other way round.
+   [ ] thing-13  {gázmaszk}  A gas mask. If you find one lying about, somebody no longer needs it. That is either very good or very bad. Do you smell almonds.
+   [ ] thing-14  {egérfogó}  A mousetrap. There is no mouse in it. There is a very small note. It says, nice try.
+   [ ] thing-15  {patkány}  A rat. It worked in accounting. When the ship went down, it was the last to leave. It had to sign everybody out.
+   [ ] thing-16  {elefántfigura}  An elephant. It has stood in the room for years, and nobody has ever mentioned it. Now it is going in the hole, and we still will not talk about it at Christmas.
+   [ ] thing-17  {bőrönd}  A suitcase. It is packed. Two shirts, a toothbrush, and a letter that begins with, by the time you read this. He had only got as far as aisle three.
+   [ ] thing-18  {denevér}  A bat. It sleeps all day, it only comes out for blood, and it does not pay any tax. We had one on the board.
+   [ ] thing-19  {avokádó}  An avocado. It was ripe on a Wednesday, for eleven minutes. Nobody was there. That is the whole story, and it is about all of us.
+   [ ] thing-20  {torta}  A cake. There are candles on it. There is a name on it. It was supposed to be a surprise, and I suppose it was, but not in that order.
+   [ ] thing-21  {urna}  An urn. Put the lid back on. Good. Now wipe your hands. No. Not on the colleague.
+   [ ] thing-22  {cigaretta}  Cigarettes. They take seven minutes off your life each. In here that is considered a benefit. We used to hand them out at Christmas.
+   [ ] thing-23  {hagyma}  An onion. Cut it if you want to cry and need a reason. If you do not need a reason, aisle two, between two and three.
+   [ ] thing-24  {villanykörte}  A light bulb. How many of you does it take to change one. The answer is none. We have learned to be afraid of the dark. It is cheaper.
+   [ ] thing-25  {nagyító}  A magnifying glass. You can use it to read your contract. The small print has small print. At the very bottom there is a tiny drawing of you.
+   [ ] thing-26  {képeslap}  A postcard. It says, the weather is beautiful, we are never coming back. They were right. The bus did not even make it to the coast.
+   [ ] thing-27  {sótartó}  Salt. If you spill it, that is seven years of bad luck. Or was that the mirror. With you it hardly matters any more.
+   [ ] thing-28  {tűzőgép}  A stapler. A red one. It belongs to a man who mumbles. He was moved to the basement, and then the building burned down. Give him his stapler.
+   [ ] thing-29  {sakkfigura}  A chess piece. The small one goes first, it can not go back, and it is sacrificed for somebody in a crown. It is not a game. It is an organisational chart.
+   [ ] thing-30  {orvosság}  Medicine. It says, do not exceed the recommended dose. The recommended dose is none. It is from the war. It was not our side that made it.
+   [ ] thing-31  {sajt}  Cheese. It has been in there for so long that it has a pulse. If it asks for a lawyer, close the lid.
+   [ ] thing-32  {szardínia}  Sardines. Thirty of them, without heads, in oil, pressed together in the dark. They used to work in an open plan office.
+   [ ] thing-33  {fényképezőgép}  A camera. There is one last picture on it. It is of somebody who is taking a picture and has not yet heard the train.
+   [ ] thing-34  {mikroszkóp}  A microscope. With that you can see things that are far too small for the naked eye. Try your wages first. They are on the left. No. That is dust.
+   [ ] thing-35  {kanál}  A spoon. That is the canteen's spoon. They have been eating soup with their hands for six weeks. Throw it in. I want to hear what they do.
+   [ ] thing-36  {könyv}  A book. I have read it. In the end everybody dies. It was a cookery book, so I was surprised as well.
+   [ ] thing-37  {pezsgő}  Champagne. It was meant for the day when everything was finally going to be good. The bottle has kept very well. It has never been disturbed.
+   [ ] thing-38  {pénztárgép}  A cash register. If you press the big button, it goes ting, and the drawer opens, and there is a finger in it. It has been there for ages. Do not pay with it.
+   [ ] thing-39  {laptop}  A laptop. It has two thousand unread messages. The last one is from his wife. It says, never mind.
+   [ ] thing-40  {bálna}  A whale. It is the small version. The large one exploded on a beach, in front of a school class. They say that it changed all of them.
+   [ ] thing-41  {tűzcsap}  A hydrant. It was torn out of the pavement by a car. The dog that knew it comes by every evening, and it does not know where to go.
+   [ ] thing-42  {mentőmellény}  A life jacket. It keeps you floating face up. That is mainly so that they can see who it was.
+   [ ] thing-43  {tükör}  A mirror. Do not be frightened. Yes. That is really it. It has been like that all day, and nobody wanted to be the one to tell you.
+   [ ] thing-44  {műanyag szék}  A plastic chair. It has seen barbecues. It has seen uncle Frank break up with aunt Linda, and the other way round. It never collapsed. They did.
+   [ ] thing-45  {mikrohullámú sütő}  A microwave. It is stopped at one second. Somebody could not wait. What was he hurrying for. He could have had one whole second more.
+   [ ] thing-46  {rádió}  A radio. It only gets one station, and that is me. I have listened to it. I should have been told years ago.
+   [ ] thing-47  {telefonfülke}  A telephone box. People went in there to say that they would be late. Then they stood in the rain in it and did not dial.
+   [ ] thing-48  {karosszék}  An armchair. Somebody died in it, very peacefully, during the news. You are not going to manage that in here. In the hole with it. It is only making us jealous.
 
 Tizedszer veszi fel ugyanazt a fajta kacatot  (sameAgain; ÚJ, bármelyik, később újra)
-   [ ] sameAgain-01  Another one of those. You have a type.
-   [ ] sameAgain-02  Ten of the same thing. Somewhere there are ten people without one.
+   [ ] sameAgain-01  Another one of those. You have thrown away ten now. Did one of them hurt you.
+   [ ] sameAgain-02  The same thing again, for the tenth time. Somebody once had to decide to make this many of them. He sleeps like a baby. We looked in on him.
