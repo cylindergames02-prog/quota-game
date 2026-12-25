@@ -19,7 +19,7 @@ export function makeBroom(scene){
    const L=1.26;add(stick,[cylG(.0145,.0145,L,14).translate(0,L/2,0)],pole);add(stick,[cylG(.0185,.0185,.24,14).translate(0,L-.16,0)],look?M.rubber:M.black);if(!look)add(stick,[cylG(.0165,.0165,.10,12).translate(0,.62,0),cylG(.0168,.0168,.05,12).translate(0,.70,0)],M.grey);add(stick,[new THREE.SphereGeometry(.0165,12,8).translate(0,L,0)],look?M.red:M.wood)},
   toggle(){o.on=!o.on;o.d=NEAR;o.lift=.05;o.back=false;o.v=0},
   /** one physics step. go: the button is held. Returns how much junk was pushed */
-  step(dt,me,go,items,claim){o.busy=false;if(!o.on)return 0;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,q=val('sweep')/100,push=(1.75+.13*G.S.lv.broom)*q,d0=o.d;
+  step(dt,me,go,items,claim){o.busy=false;if(!o.on)return 0;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,q=val('sweep')/100,push=(2.0+.13*G.S.lv.broom)*q,d0=o.d;
    if(!go){o.d+=(NEAR-o.d)*Math.min(1,dt*9);o.lift+=(.05-o.lift)*Math.min(1,dt*10);o.back=false;o.v=0;return 0}
    if(walk>1.2){o.back=false;o.d+=clamp(PLOUGH-o.d,-dt*2.2,dt*2.2);o.lift=Math.max(0,o.lift-dt*.9)}
    else if(o.back){o.d-=dt*4.6*q;o.lift=Math.min(.13,o.lift+dt*1.3*q);if(o.d<=NEAR){o.d=NEAR;o.back=false;o.stroke=true}}
@@ -29,11 +29,11 @@ export function makeBroom(scene){
    const near=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),ring=near<PR+.62;if(!ring&&o.d>free){o.d=Math.max(.35,free);if(walk<=1.2&&!o.back)o.back=true}
    // over the sluice there is nothing to sweep: the stroke ends at the rim
    o.v=(o.d-d0)/dt+Math.max(0,walk);if(o.lift>.02||o.back)return 0;o.busy=true;const hx=me.x+fx*o.d,hz=me.z+fz*o.d,v=Math.max(0,o.v);let n=0;
-   for(const it of items){if(it.fix||it.counted||it.box||it.held)continue;const p=it.b.translation();if(p.y>me.y+.75||p.y<me.y-.3)continue;const dx=p.x-hx,dz=p.z-hz,a=dx*fx+dz*fz,r=it.t.R,b=dx*-fz+dz*fx,cr=Math.hypot(p.x-PX,p.z),rim=cr<PR+.62+r&&cr>PR-.05;if(a<-.20||a>r*.75+(rim?.30:.06)||Math.abs(b)>W/2+r*.5)continue;
+   for(const it of items){if(it.fix||it.counted||it.box||it.held)continue;const p=it.b.translation();if(p.y>me.y+.75||p.y<me.y-.3)continue;const dx=p.x-hx,dz=p.z-hz,a=dx*fx+dz*fz,r=it.t.R,b=dx*-fz+dz*fx,cr=Math.hypot(p.x-PX,p.z),rim=cr<PR+.62+r&&cr>PR-.05;if(a<-.20||a>r*.85+(rim?.30:.08)||Math.abs(b)>W/2+r*.5)continue;
     n++;claim?.(it);const u=it.b.linvel(),ix=(PX-p.x)/(cr||1),iz=-p.z/(cr||1);
     // at the foot of the rim: a flick, and it is over
     if(rim&&ix*fx+iz*fz>.35){const s=2.3+.4*r;if(u.y<1.2)it.b.setLinvel({x:ix*s,y:Math.max(u.y,2.75+r*1.2),z:iz*s},true);continue}
-    const k=v*1.04+clamp(r*.75+.04-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
+    const k=v*1.04+clamp(r*.85+.05-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
    o.n=n;return n},
   /** hand: where the upper hand is, seen from the eyes */
   draw(dt,cam,me,hide){const k=o.on&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:me.y>-.3?me.y:me.y;
