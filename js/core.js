@@ -92,7 +92,7 @@ export const meshGeo=(m,buf=m.own?geo.ownBuf:geo.buf)=>{const g=new THREE.Buffer
 const HF=THREE.DataUtils.toHalfFloat,V3=(...a)=>new THREE.Vector3(...a);
 /* The hall's lamps are worked out in the shader. Their shadows come from a height map of the stock (hgt), which changes as crates go;
    the two lamps nearest to the player are swapped, softly, for lights with a sharp shadow map (lampK says how much of each lamp is left here). */
-export const LAMPS=[],MAXL=20,HM={x:-66,z:-22,w:660,h:440,s:.1,top:5.75};
+export const LAMPS=[],MAXL=20,HM={x:-66,z:-22,w:660,h:440,s:.1,top:7};
 export const hgtData=new Uint16Array(HM.w*HM.h),hgt=new THREE.DataTexture(hgtData,HM.w,HM.h,THREE.RedFormat,THREE.HalfFloatType);hgt.magFilter=THREE.LinearFilter;hgt.minFilter=(hgt.generateMipmaps=ren.extensions.has('EXT_color_buffer_float'))?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;hgt.needsUpdate=true;
 export const LAMP={ang:1.06,pen:.92,dist:19,decay:1.35,col:new THREE.Color(0xffd6a4)};
 export const U={vA:{value:null},vB:{value:null},lmT:{value:null},envA:{value:null},envB:{value:null},giK:{value:1.1},aMin:{value:V3(-66,-1,-22)},aDim:{value:V3(1,1,1)},bMin:{value:V3(0,-5,-9)},bDim:{value:V3(1,1,1)},cel:{value:new THREE.Vector2(1,.5)},eRef:{value:.6},time:{value:0},

@@ -19,7 +19,7 @@ if(process.argv[2]==='play'){const{open}=await import('./lib.mjs');const g=await
  // an old save keeps what was bought
  const old=await J(()=>{const S=JSON.parse(JSON.stringify(kvota.S));S.v=3;for(const k of['throw','belt','wide','sides','sticky','arm','soles','wheels','shoes','stock','eye','sweep','brim','phone','reach','wind','luck','flush'])delete S.lv[k];Object.assign(S.lv,{count:4,cart:2,value:11,strength:0});return JSON.stringify(S)});
  await g.p.addInitScript(s=>localStorage.setItem('kvota-proto-1',s),old);await g.p.reload();await g.p.waitForFunction(()=>window.kvota,null,{timeout:60000});
- const s=await J(()=>{const S=kvota.S;return[S.v,S.lv.count,kvota.tree.UP.find(u=>u.key==='count').v[S.lv.count],S.lv.cart,S.lv.value,S.lv.throw].join()});ok('an old game goes on',s==='4,5,7,2,11,0',s);
+ const s=await J(()=>{const S=kvota.S;return[S.v,S.lv.count,kvota.tree.UP.find(u=>u.key==='count').v[S.lv.count],S.lv.cart,S.lv.value,S.lv.throw].join()});ok('an old game goes on',s==='4,5,6,2,11,0',s);
  console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0)}
 const none=Object.fromEntries(UP.map(u=>[u.key,0]));
 ok('every key once',new Set(UP.map(u=>u.key)).size===UP.length,UP.length);ok('nothing is drawn on top of another',new Set(UP.map(u=>u.at.join())).size===UP.length);

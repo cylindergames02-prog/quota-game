@@ -28,7 +28,7 @@ const ICON=Object.fromEntries(Object.entries({
  reach:'M3 26L15 22L25 13L34 5M34 5L35 13M34 5L26 5M3 34L17 29L30 17',wind:'M4 13H24C32 13 31 4 25 5M4 21H33C40 21 38 31 32 29M4 29H20C26 29 25 37 20 36',
  luck:'M20 20C8 18 8 5 16 7C20 8 20 14 20 20C20 14 21 8 25 7C33 5 32 18 20 20C32 20 33 33 25 32C21 31 20 26 20 20C20 26 19 31 15 32C7 33 8 20 20 20M20 20L27 38',
  flush:'M4 9H15L20 15L25 9H36M20 15V28M13 22L20 29L27 22M8 36H32M8 30V36M32 30V36',
- shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',stock:'M3 10H23V29H3ZM23 16H31L37 23V29H23'+O(10,30,3.6)+O(30,30,3.6),
+ shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',hook:'M5 36L25 13M25 13C28 9 26 4 31 4C37 4 37 12 32 13M8 33L12 37',charge:'M8 16H30V24H8ZM8 24H30V32H8ZM30 20C35 20 31 10 36 8M36 3V6M39 6L37 8M12 16V32M26 16V32',blower:'M4 14H16V28H4ZM16 18L30 16V26L16 24M8 14C8 7 16 7 16 13M33 15H38M33 21H39M33 27H38',
  eye:'M3 20C11 8 29 8 37 20C29 32 11 32 3 20Z'+O(20,20,6)+O(20,20,1.5),sweep:'M3 12H17M7 20H21M3 28H15M35 5L29 19M24 18L34 23L30 35L18 28Z',
  brim:'M7 15L11 36H29L33 15M4 15H36M10 15C11 6 17 8 18 11C20 2 27 5 27 10C32 8 32 12 31 15',
  phone:'M5 13C13 3 27 3 35 13L32 19L25 17V12C21 11 19 11 15 12V17L8 19ZM12 20L7 35H33L28 20'+O(20,27,3.8)}).map(([k,p])=>[k,new Path2D(p)])),LOCK=new Path2D('M9 18H31V35H9ZM13 18V12C13 3 27 3 27 12V18'),TICK=new Path2D('M6 21L16 32L35 7');
@@ -57,6 +57,6 @@ export function drawBoard(out,w,h){base??=wood(w,h);layer??=cv(w,h,()=>{});grain
   if(lk){icon(LOCK,x+.190,y+.112,.058,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.145,.050,'#c9a04a',{al:'left',mw:TW-.29})}
   else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.098)*P,(wd/n-.005)*P,.015*P)}
    t(lvl(u,l),x0,y+.158,.052,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.130,.056,GRN,5);t('DONE',x+TW-.095,y+.158,.050,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.158,.062,col,{al:'right',mw:.30})}}
- {const x=tx(3)+.02,y=ty(3)+.05;[['yellow: can be paid for right now',Y],['dashed: locked, follow the line back',OFF],['green: cannot get any better',GRN],['complaints: see sluice',DIM]].forEach(([s,c],i)=>t(s,x,y+i*.075,.054,c,{al:'left',mw:TW}))}
+ {const x=tx(3)+.02,y=ty(4)+.0;[['yellow: can be paid for right now',Y],['dashed: locked, follow the line back',OFF],['green: cannot get any better',GRN],['complaints: see sluice',DIM]].forEach(([s,c],i)=>t(s,x,y+i*.075,.054,c,{al:'left',mw:TW}))}
  // chalk does not reach the pores
  g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);}

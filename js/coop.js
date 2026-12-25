@@ -46,8 +46,8 @@ export function makeCoop(C){
    while(spots.length&&spots[0][4]<n)spots.shift();
    if(claims.length)N.send('c',claims.splice(0));
    if(turn){if(C.heldBox)awake.unshift(C.heldBox);const M=170;if(awake.length>M){rot=(rot+M)%awake.length;awake.push(...awake.splice(0,rot));awake.length=M}for(const e of awake)mv.push(isBox(e)?e.nid:e.id,...pose(e));if(mv.length)N.send('m',mv);if(rel.length)N.send('r',rel)}
-   if(n%3===0){const b=C.heldBox;N.send('p',+me.x.toFixed(3),+me.y.toFixed(3),+me.z.toFixed(3),+me.yaw.toFixed(3),+me.pitch.toFixed(3),(me.run?1:0)|(me.ground?0:2)|(C.broom.on?4:0)|(b?8:0)|(C.cart.on?16:0)|(C.prying?32:0)|(C.broom.on&&C.inp.thr?64:0),C.held.length,b?b.nid:0);if(C.cart.on)N.send('cs',+C.cart.x.toFixed(3),+C.cart.z.toFixed(3),+C.cart.yaw.toFixed(3),1)}
-   if(n%30===0){const b=C.held.slice(-14).map(h=>h.t.id),s=b.join();if(s!==lastBag){lastBag=s;N.send('bg',b)}
+   if(n%3===0){const b=C.heldBox;N.send('p',+me.x.toFixed(3),+me.y.toFixed(3),+me.z.toFixed(3),+me.yaw.toFixed(3),+me.pitch.toFixed(3),(me.run?1:0)|(me.ground?0:2)|(C.broom.on?4:0)|(b?8:0)|(C.cart.on?16:0)|(C.prying?32:0)|(C.broom.on&&C.inp.thr?64:0)|(C.broom.on&&C.broom.kind?128:0),C.held.length,b?b.nid:0);if(C.cart.on)N.send('cs',+C.cart.x.toFixed(3),+C.cart.z.toFixed(3),+C.cart.yaw.toFixed(3),1)}
+   if(n%30===0){const b=C.held.slice(-14).map(h=>h.t.id),u=C.held.reduce((n,h)=>n+h.t.units,0),s=b.join()+'/'+u;if(s!==lastBag){lastBag=s;N.send('bg',b,u)}
     if(!N.lead){const k=Object.keys(todo);if(k.length){N.tell(N.host,'tk',{...todo});for(const q of k)delete todo[q]}}}
    if(N.lead){if(n%12===0)o.share();if(n%20===0)o.phone();if(wait.length&&n%10===0&&C.flush.t<=0&&![...C.boxes].some(b=>b.auto||b.moving)){const w=o.world();for(const id of wait.splice(0))if(N.names.has(id))N.tell(id,'w',w)}}
    o.bonks();N.flush()},
@@ -60,6 +60,8 @@ export function makeCoop(C){
     if(p.y<w.ty+1.85&&d<.34+it.t.R*.5){it.bonk=true;it.lost=true;it.b.setLinvel({x:v.x*-.25,y:Math.abs(v.y)*.3+.6,z:v.z*-.25},true);w.hit=.5;C.bonk(it.t,p);N.tell(w.id,'bk',it.t.id,r3(v.x/s),r3(v.z/s));C.tick('bonk');break}}}},
   /** who stands close enough to lend a hand with this crate */
   hands(b){if(!N.on||!b)return 0;const p=b.b?b.b.translation():b;let k=0;for(const w of crew.values())if(!w.hold&&!(w.fl&16)&&Math.abs(w.ty-me.y)<1&&Math.hypot(w.tx-p.x,w.tz-p.z)<1.5+b.T.s[0]/2)k++;return k},
+  /** the leaf blower pushes colleagues along */
+  windy(L,cone,dt){for(const w of crew.values()){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),dx=w.tx-me.x,dz=w.tz-me.z,a=dx*fx+dz*fz;w.wind=(w.wind||0)-dt;if(a<.2||a>L||Math.abs(w.ty-me.y)>1.3||Math.abs(dx*-fz+dz*fx)>cone(a)+.25||w.wind>0)continue;w.wind=.15;N.tell(w.id,'bw',r3(fx*(1-.5*a/L)),r3(fz*(1-.5*a/L)))}},
   /** the colleague right in front of me */
   facing(){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let best=null,bd=1.75;for(const w of crew.values()){const dx=w.tx-me.x,dz=w.tz-me.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(w.ty-me.y)<1.2&&(dx*fx+dz*fz)/(d||1)>.82){bd=d;best=w}}return best},
   shove(w){N.tell(w.id,'sh',r3(-Math.sin(me.yaw)),r3(-Math.cos(me.yaw)));N.send('ge');w.hit=.35;C.tick('shove')},
@@ -73,7 +75,7 @@ export function makeCoop(C){
    const ct=[];for(const e of C.boxes)if(e.cont)ct.push([K.cols.length?+e.nid.slice(1).split('.')[0]:0,e.gen,e.opened?1:0,e.seed||0,e.fk||'',e.cur||0,e.empty?1:0,e.full||0,e.own||0]);
    const c=C.cart;return{S:{count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:S.stat},gen:K.cols.map(c=>c.gen),gone,cr,it,ct,belt:C.belt.why,cart:[c.x,c.z,c.yaw,c.riders.map(r=>[r.b.nid,r.x,r.y,r.z,r.ry])],ph:C.phone.state()}},
   apply(w){C.clear();Object.assign(G.S,tidy(w.S));K.regen(w.gen);for(const id of w.gone){const e=K.ids.get(id);if(e)K.destroy(e)}
-   for(const d of w.cr){const[id,ti,v,tone,a,fl,op,ins,full,own,ver]=d;let e=K.ids.get(id);const P=a.map(v=>v/1000);Q.set(P[3],P[4],P[5],P[6]).normalize();if(e){const col=e.col;K.loosen(e,null,true);if(fl&8&&col){e.col=col;col.gap=false}}else{e=K.born(ti,P[0],P[1],P[2],Q.clone(),null,id,v)}e.ins=ins;if(fl&4){K.openQuiet(e,op);e.full=full;e.b.setEnabledRotations(true,true,true,true)}setPose(e,a);e.own=0;e.ver=ver;e.want=[fl,own]}
+   for(const d of w.cr){const[id,ti,v,tone,a,fl,op,ins,full,own,ver]=d;let e=K.ids.get(id);const P=a.map(v=>v/1000);Q.set(P[3],P[4],P[5],P[6]).normalize();if(e){const col=e.col;K.loosen(e,null,true);if(fl&8&&col)e.col=col}else{e=K.born(ti,P[0],P[1],P[2],Q.clone(),null,id,v)}e.ins=ins;if(fl&4){K.openQuiet(e,op);e.full=full;e.b.setEnabledRotations(true,true,true,true)}setPose(e,a);e.own=0;e.ver=ver;e.want=[fl,own]}
    for(const d of w.cr){const e=K.ids.get(d[0]);if(e.ins)e.inside=K.ids.get(e.ins)||null}
    for(const[i,gen,op,seed,fk,cur,empty,full,own]of w.ct){const e=[...C.boxes].find(b=>b.cont&&b.nid.startsWith(`k${i}.`));if(!e)continue;K.shut(e,gen);if(!op)continue;C.fillBox(e,seed,fk);e.todo=[];e.cur=cur;e.full=full;e.own=own;K.openCont(e);e.popT=9;e.awake=true;C.skipTo(e,cur);e.empty=!!empty}
    C.belt.set(G.S.lv);for(const[id,t,...a]of w.it){const ty=C.all[t];if(!ty)continue;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,box:a[12]?K.ids.get(a[12])||null:null});if(!i)continue;i.ver=a[8];i.counted=!!a[9];if(a[11]){i.fix=true;i.b.setBodyType(FIX,false)}if(a[13]&&C.belt.ride(i))continue;if(a[7]){i.own=a[7];if(i.own!==N.id)puppet(i)}}
@@ -90,7 +92,7 @@ export function makeCoop(C){
  H.lost=why=>C.lost(why);
  H.p=(from,...s)=>{if(ok(...s.slice(0,7)))crew.get(from)?.set(s)};
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
- on('bg',(f,b)=>{const w=crew.get(f);if(w)w.bag=b.map(i=>C.all[i]).filter(Boolean).slice(0,14)});
+ on('bg',(f,b,u)=>{const w=crew.get(f);if(w){w.bag=b.map(i=>C.all[i]).filter(Boolean).slice(0,14);w.units=clamp(num(u),0,2000)}});
  on('sp',(f,id,t,...a)=>{const ty=C.all[t];if(!ty||iid.has(id)||!ok(...a))return;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true});if(!i)return;i.own=f;puppet(i);i.tp=new THREE.Vector3(a[0]/1000+a[7]/1e4,a[1]/1000+a[8]/1e4,a[2]/1000+a[9]/1e4);i.tq=Q.clone()});
  on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e){if(early.size<3000)early.set(L[i],{f,v});continue}if(v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(e===C.heldBox)C.letFall();e.ver=v;e.own=e.by=f;puppet(e)}});
  on('m',(f,L)=>{for(let i=0;i<L.length;i+=8){const e=find(L[i]);if(!e||e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;const a=L.slice(i+1,i+8);if(!ok(...a))continue;const p=new THREE.Vector3(a[0]/1000,a[1]/1000,a[2]/1000);if(e.tp){const v=p.clone().sub(e.tp).multiplyScalar(15);if(e.tv&&v.y-e.tv.y>2.2)C.hitAt(e,v.y-e.tv.y,p);e.tv=v;const c=e.b.translation();if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)>3)e.b.setTranslation(p,true)}e.tp=p;(e.tq??=new THREE.Quaternion()).set(a[3],a[4],a[5],a[6]).normalize()}});
@@ -116,7 +118,7 @@ export function makeCoop(C){
  on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.phone.answer()});
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
  on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
- on('fi',lead((_,i,g)=>{quiet=30;K.refillCol(i,g)}));on('sc',lead((_,i,g)=>{const e=[...C.boxes].find(b=>b.cont&&b.nid.startsWith(`k${i}.`));if(e)K.shut(e,g)}));
+ on('bc',(f,id,x,y,z,a,b,c)=>{if(ok(x,y,z,a,b,c))C.stuck(K.ids.get(id),V.set(x/1000,y/1000,z/1000).clone(),new THREE.Vector3(a,b,c).normalize())});on('ex',(f,x,y,z,L,fk)=>{if(ok(x,y,z)&&Array.isArray(L)){for(const[id]of L){const b=K.ids.get(id);if(b)round(b)}C.blow(V.set(x/1000,y/1000,z/1000).clone(),L.slice(0,20),String(fk),f)}});on('bw',(f,x,z)=>{if(ok(x,z))C.blown(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});on('wo',lead((_,L,all)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(b)round(b)}if(all)C.books.wipe(L);else for(const id of L){const b=K.ids.get(id);if(b)C.books.drop(b)}}));
  on('ca',(f,id)=>{const i=iid.get(id);if(i&&!i.counted)C.caught(i)});on('pt',(f,x,y,z)=>{const w=crew.get(f);if(!w||!ok(x,y,z))return;w.mark.show(V.set(x/1000,y/1000,z/1000));w.point=2;C.pointed()});on('ge',f=>{const w=crew.get(f);if(w)w.shove=1.4});on('sh',(f,x,z)=>{if(ok(x,z))C.shoved(x/1000,z/1000,f)});on('bk',(f,t,x,z)=>{if(C.all[t]&&ok(x,z))C.bonked(C.all[t],x/1000,z/1000,f)});
- K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};K.hook.filled=(i,g)=>N.send('fi',i,g);K.hook.shut=(i,g)=>N.send('sc',i,g);
+ K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};
  return o}

@@ -1,5 +1,5 @@
 // The stock: every wooden crate and container in the warehouse can be opened. Crates nobody has touched are drawn in bulk.
-import {THREE,T,TYPES,val,geo,lit,sr,rnd,pick,clamp,mix,ss,HP,TAU,touch,ren,scene,cam,HM,hgtData,hgt} from './core.js';
+import {THREE,T,TYPES,QUOTA,val,geo,lit,sr,rnd,pick,clamp,mix,ss,HP,TAU,touch,ren,scene,cam,HM,hgtData,hgt} from './core.js';
 import {R,world,ents,obst,cbox,cv,tex,text,SANS,STEN,MARK,conts,XW} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const HF=THREE.DataUtils.toHalfFloat,NT=4;
@@ -165,7 +165,7 @@ export const thick=(c,on)=>{for(const k in c.ws){const[t,h]=wide(k,c.wd[k],on);c
 export const cover=(c,on)=>{if(on&&!c.hand){const[t,h]=wide(c.op,c.wd[c.op],true);OUT[c.op].forEach((v,i)=>t[i]+=v*.05);c.hand=world.createCollider(R.ColliderDesc.cuboid(...h).setTranslation(...t).setDensity(0),c.b);ents.set(c.hand.handle,c)}else if(!on&&c.hand){ents.delete(c.hand.handle);world.removeCollider(c.hand,true);c.hand=null}};
 const unwall=(c,k)=>{const o=c.ws?.[k];if(!o)return;ents.delete(o.handle);world.removeCollider(o,true);delete c.ws[k];c.cs=Object.values(c.ws)};
 /** let go of the ground: crates standing on it lose their support */
-export const loosen=(c,push,quiet)=>{if(c.cont)return;promote(c);const was=c.fix,r=[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);if(c.col){c.col.t=0;c.col.gap=true;c.col=null}c.b.setBodyType(R.RigidBodyType.Dynamic,true);c.idle=0;if(push)c.b.setLinvel(push,true);if(!quiet){hook.loose?.(c);if(was)unsettle(...r)}};
+export const loosen=(c,push,quiet)=>{if(c.cont)return;promote(c);const was=c.fix,r=[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);if(c.col){c.col=null}c.b.setBodyType(R.RigidBodyType.Dynamic,true);c.idle=0;if(push)c.b.setLinvel(push,true);if(!quiet){hook.loose?.(c);if(was)unsettle(...r)}};
 /** does it stand on the floor or on crates that are at rest? On loose junk it must stay a free body */
 /** the crates that stand on this one: it stays shut until they are gone. Containers have doors, they do not mind */
 export const above=c=>{const L=[];if(c.cont||c.tip)return L;around(c.x0,c.x1,c.z0,c.z1,o=>{if(o!==c&&!o.cont&&Math.abs(o.y0-c.y1)<.09&&Math.min(o.x1,c.x1)-Math.max(o.x0,c.x0)>.06&&Math.min(o.z1,c.z1)-Math.max(o.z0,c.z0)>.06)L.push(o)});return L};
@@ -174,7 +174,7 @@ export const unsettle=(x0,x1,z0,z1,y)=>{const up=[];around(x0,x1,z0,z1,o=>{if(!o
 const readBack=c=>{const p=c.b.translation(),q=c.b.rotation();c.x=p.x;c.y=p.y;c.z=p.z;c.ry=eu.setFromQuaternion(qa.set(q.x,q.y,q.z,q.w),'YXZ').y;c.tip=Math.abs(eu.x)+Math.abs(eu.z)>.03?qa.clone():null;eu.order='XYZ'};
 export const settle=c=>{readBack(c);c.falling=false;if(!c.opened&&!c.ws&&!c.tip){dispose(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);c.inside=null;rest(c)}else{c.b.setBodyType(R.RigidBodyType.Fixed,true);enter(c)}};
 const dispose=c=>{if(c.g&&!c.cont){scene.remove(c.g);c.g.traverse(o=>o.isInstancedMesh&&o.dispose())}};
-export const destroy=(c,keep)=>{if(c.cont)return;name(c,null);if(c.still){leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c);lodDirty=true}else{const r=c.fix&&[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);if(!keep)dispose(c);if(r)unsettle(...r)}if(c.col){c.col.t=0;c.col.gap=true;c.col=null}};
+export const destroy=(c,keep)=>{if(c.cont)return;name(c,null);if(c.still){leave(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);crates.delete(c);lodDirty=true}else{const r=c.fix&&[c.x0,c.x1,c.z0,c.z1,c.y1];leave(c);uncol(c);world.removeRigidBody(c.b);boxes.delete(c);if(!keep)dispose(c);if(r)unsettle(...r)}if(c.col){c.col=null}};
 export const free=dispose;
 
 /* ============ OPENING: the lid or the side that faces you comes off ============ */
@@ -216,20 +216,39 @@ export const stepPanels=(dt,f)=>{let loose=0;for(const p of panels)if(!p.end)loo
   // one that got stuck upright or on a ledge is helped down; one whose support has gone falls
   va.set(p.ax===0?1:0,p.ax===1?1:0,p.ax===2?1:0).applyQuaternion(qa.set(r.x,r.y,r.z,r.w));const v=p.b.linvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z<.05,flat=Math.abs(va.y)>.9;if(slow&&(!flat||q.y>.42)){p.b.wakeUp();if(p.tries<4&&p.t<12){p.tries++;const g=land(p.own,{x:q.x,y:q.y+.15,z:q.z},p.h);if(g){p.gone=g;p.ghost=g.T*.8;p.b.setLinvel({x:g.vx,y:g.vy,z:g.vz},true);if(!flat){const s=va.y<0?-1:1;p.b.setAngvel({x:va.z*s*-1.6/g.T,y:0,z:va.x*s*1.6/g.T},true)}}}}}p.w.position.set(q.x,q.y,q.z);p.w.quaternion.set(r.x,r.y,r.z,r.w);if(!p.end&&(p.t>lids.stay||(loose>16&&i===0&&p.t>5)))p.end=.001;if(p.end){p.end+=dt;const k=p.end/.8;burn(p.m,p.tone,k);if(k<.9&&f)ember(p.w,[p.h.x*2,p.h.y*2,p.h.z*2],k,1,f)}if(p.end>.8||q.y<-9){world.removeRigidBody(p.b);scene.remove(p.w);p.w.traverse(o=>o.isInstancedMesh&&o.dispose());panels.splice(i,1)}}};
 
+/* ============ HOW MUCH IS IN IT: every crate has its contents from the start, so the whole stock can be counted ============ */
+const units=[],unitOf=(id,k)=>id>=300&&id<400?units[id-300][k%units[id-300].length]:id>=200&&id<300?10:1;
+/** which of the crates inside another one gets which contents: they take turns */
+geo.cram.forEach((L,ti)=>units[ti]=L.map(p=>{let k=0;return p.reduce((n,e)=>n+unitOf(e[0],e[0]>=300?k++:0),0)}));
+/** the number of its contents: nested ones carry it at the end of their name, the others in the plan of the stock */
+export const packOf=(nid,ti)=>{let m=/p(\d+)$/.exec(nid);if(m)return+m[1]%units[ti].length;m=/^s(\d+)\.(\d+)/.exec(nid);return m?cols[+m[1]].spec[+m[2]].pk:toss(nid)()*units[ti].length|0};
+export const unitsIn=(nid,ti)=>units[ti][packOf(nid,ti)],unitsOf=c=>c.cont?c.pk.reduce((n,p)=>n+units[4][p],0):unitsIn(c.nid,c.ti),unitsPack=(ti,k)=>units[ti][k];
+
 /* ============ THE STOCK ITSELF ============ */
-const put=(col,ti,x,y,z,ry,bias)=>{const old=clamp(bias+sr(-.45,.45),0,1),s={ti,v:variant(ti,sr()<.55?0:1,toss('k'+cols.length+(ti===col.ti?'':'.'+col.spec.length))()),x,y:y+TYPES[ti].s[1]/2,z,ry:ry+(sr()<.5?Math.PI:0),tone:[old,sr(.80,1.12)*(1-old*.10),(sr(0,10)|0)/16]};col.spec.push(s);return y+TYPES[ti].s[1]};
-const column=(ti,x,z,ry,H,bias)=>{const[w,h,d]=TYPES[ti].s,c={ti,x,z,w,d,spec:[],t:0,gap:false};let y=0,n=0;do{y=put(c,ti,x+sr(-.012,.012)*(n>0),y,z+sr(-.012,.012)*(n>0),ry+(n?sr(-.02,.02):sr(-.008,.008))*(ti<2?1.6:1),bias);n++}while(y+h<=H);
- if(ti>1&&sr()<.6){const s=ti===3?1:0;const k=ti===3?2:Math.min(2,1+(sr()*2|0));for(let i=0;i<k;i++){const t=sr()<.6?1:0,W=TYPES[t].s[0];const px=x+(k===1?sr(-.2,.2):(i-.5)*w*.5),pz=z+sr(-.12,.12)*d;if(k>1&&W>w*.5-.02&&t===1&&w<2)put(c,0,px,y,pz,sr(-.2,.2),bias);else{const y2=put(c,t,px,y,pz,sr(-.12,.12),bias);if(sr()<.35)put(c,0,px+sr(-.1,.1),y2,pz,sr(-.3,.3),bias)}}}
- cols.push(c);return c};
+const put=(col,ti,x,y,z,ry,bias)=>{const old=clamp(bias+sr(-.45,.45),0,1),s={ti,v:variant(ti,sr()<.55?0:1,toss('k'+col.id+(ti===col.ti?'':'.'+col.spec.length))()),x,y:y+TYPES[ti].s[1]/2,z,ry:ry+(sr()<.5?Math.PI:0),tone:[old,sr(.80,1.12)*(1-old*.10),(sr(0,10)|0)/16]};col.spec.push(s);return y+TYPES[ti].s[1]};
+const column=(ti,x,z,ry,H,bias,deep)=>{const c={id:cols.length,ti,x,z,w:TYPES[ti].s[0],d:TYPES[ti].s[2],spec:[],ry,bias,deep,y:0};do higher(c);while(c.y+TYPES[ti].s[1]<=H);cols.push(c);return c};
+const HIGH=6.55,DEEP=1.35,higher=c=>{const n=c.spec.length;c.y=put(c,c.ti,c.x+sr(-.012,.012)*(n>0),c.y,c.z+sr(-.012,.012)*(n>0),c.ry+(n?sr(-.02,.02):sr(-.008,.008))*(c.ti<2?1.6:1),c.bias)};
+/** smaller ones on top */
+const crown=c=>{const{ti,x,z,w,d,y,bias}=c;if(ti>1&&sr()<.6){const s=ti===3?1:0;const k=ti===3?2:Math.min(2,1+(sr()*2|0));for(let i=0;i<k;i++){const t=sr()<.6?1:0,W=TYPES[t].s[0];const px=x+(k===1?sr(-.2,.2):(i-.5)*w*.5),pz=z+sr(-.12,.12)*d;if(k>1&&W>w*.5-.02&&t===1&&w<2)put(c,0,px,y,pz,sr(-.2,.2),bias);else{const y2=put(c,t,px,y,pz,sr(-.12,.12),bias);if(sr()<.35)put(c,0,px+sr(-.1,.1),y2,pz,sr(-.3,.3),bias)}}}};
 const busy=(x0,x1,z0,z1)=>conts.some(c=>x1>c.x-1.3&&x0<c.x+1.3&&z1>c.z-3.15&&z0<c.z+3.1);
 /** fill a rectangle with rows of crates, low by the aisle and higher further in */
 const block=(x0,x1,z0,z1,inn,far,both)=>{const s=Math.sign(z1-z0),D=Math.abs(z1-z0);let q=0,i=0;const bias0=sr(.1,.7);while(q<D-.44){const left=D-q,edge=both?Math.min(q,D-q):q;let ti;const r=sr();ti=edge<.9?(r<.40?0:r<.93?1:2):edge<2.2?(r<.5?1:r<.96-far*.2?2:3):(r<.18?1:r<.62-far*.3?2:3);if(i===0&&far<.25&&ti>1)ti=1;while(ti>0&&TYPES[ti].s[2]+.03>left)ti--;const d=TYPES[ti].s[2];let x=x0+sr(0,.1);
   while(x<x1-.44){let t=ti;const w0=TYPES[t].s[0];if(x+w0>x1){while(t>0&&x+TYPES[t].s[0]>x1)t--;if(x+TYPES[t].s[0]>x1)break}const w=TYPES[t].s[0],zc=z0+s*(q+d/2);if(busy(x,x+w,Math.min(zc-d/2,zc+d/2),Math.max(zc-d/2,zc+d/2))){x+=.3;continue}
-   if(sr()<.05){x+=sr(.25,.8);continue}const e2=edge+d/2,H=Math.min(4.55,(.95+e2*1.05)*sr(.74,1.24)*(1+far*.25));column(t,x+w/2,zc,s>0?Math.PI:0,Math.max(Math.min(H,[2.1,3.3,9,9][t]),TYPES[t].s[1]),clamp(bias0+sr(-.2,.2),0,1));x+=w+sr(.02,.085)}
+   if(sr()<.05){x+=sr(.25,.8);continue}const e2=edge+d/2,H=Math.min(4.55,(.95+e2*1.05)*sr(.74,1.24)*(1+far*.25));column(t,x+w/2,zc,s>0?Math.PI:0,Math.max(Math.min(H,[2.1,3.3,9,9][t]),TYPES[t].s[1]),clamp(bias0+sr(-.2,.2),0,1),e2+far*.8);x+=w+sr(.02,.085)}
   q+=d+sr(.03,.09);i++}};
 [[-21,-9.4],[-36.2,-24.2],[-51.4,-39.4],[-65.6,-54.6]].forEach(([a,b],i)=>{const f=i/3;for(const s of[-1,1]){block(a,b,s*2.62,s*8.92,0,f,true);block(a,b,s*12.78,s*21.7,0,f,false)}});
 for(const s of[-1,1])block(-7.4,-.75,s*12.78,s*21.7,0,0,false);
-const stockCol=(c,gen=(c.gen??-1)+1)=>{c.gap=false;c.t=0;c.gen=gen;const i=cols.indexOf(c);for(const[k,s]of c.spec.entries())rest(name(newCrate(s,c),`s${i}.${k}.${gen}`))};for(const c of cols)stockCol(c);
+for(const c of cols){c.n=c.spec.length;crown(c)}
+/** one more layer, under whatever lies on top */
+const raise=c=>{const y=c.y,top=c.spec.splice(c.n);higher(c);for(const s of top)s.y+=c.y-y;c.spec.push(...top);c.n++};
+/* Exactly one million: the piles further in grow until it is nearly there, then some crates get other contents until it is there to the piece */
+export const WHOLE=QUOTA;{conts.forEach((k,i)=>k.e.pk=[0,1,2,3].map(q=>toss(`k${i}/${q}`)()*units[4].length|0));
+ let sum=conts.reduce((n,k)=>n+unitsOf({cont:1,pk:k.e.pk}),0);const L=[],pk=(s,id)=>{s.pk=toss(id)()*units[s.ti].length|0;sum+=units[s.ti][s.pk];L.push(s)};cols.forEach((c,i)=>c.spec.forEach((s,k)=>pk(s,`p${i}.${k}`)));
+ const grow=cols.map((c,i)=>({c,i,h:TYPES[c.ti].s[1],H:Math.min(HIGH,(1.2+c.deep*DEEP)*sr(.72,1.2)),o:sr()})).filter(g=>g.c.deep>1.7&&g.c.ti).sort((a,b)=>a.o-b.o);
+ for(let more=true;more&&sum<WHOLE-1700;){more=false;for(const g of grow){if(g.c.y+g.h>g.H||Math.max(...g.c.spec.map(s=>s.y+TYPES[s.ti].s[1]/2))+g.h>6.95||sum>=WHOLE-1700)continue;raise(g.c);pk(g.c.spec[g.c.n-1],`p${g.i}.${g.c.n}+`);more=true}}
+ for(let r=0;sum!==WHOLE&&r<4;r++)for(const s of L){const d=WHOLE-sum;if(!d)break;if(s.ti>1)continue;const u=units[s.ti],was=u[s.pk];let b=s.pk;for(let q=0;q<u.length;q++)if(Math.abs(d-(u[q]-was))<Math.abs(d-(u[b]-was)))b=q;sum+=u[b]-was;s.pk=b}
+ if(sum!==WHOLE)console.warn('stock',sum)}
+const stockCol=(c,gen=(c.gen??-1)+1)=>{c.gen=gen;const i=cols.indexOf(c);for(const[k,s]of c.spec.entries())rest(name(newCrate(s,c),`s${i}.${k}.${gen}`))};for(const c of cols)stockCol(c);
 // containers
 for(const k of conts){const e=k.e;Object.assign(e,{ti:4,T:TYPES[4],cont:k,still:false,opened:false,prog:0,shake:0,hop:0,popT:0,fix:true,x:k.x,y:1.27,z:k.z,x0:k.x-1.2,x1:k.x+1.2,z0:k.z-3,z1:k.z+3,y0:0,y1:2.55,a:0,v:0,t:0});e.g=new THREE.Group();e.g.applyMatrix4(k.M4);e.g.position.y=1.27;e.g.updateMatrixWorld();span(e,q=>{if(!cells.has(q))cells.set(q,new Set());cells.get(q).add(e)});k.open=[];e.gen=0;name(e,`k${conts.indexOf(k)}.0`);boxes.add(e)}
 const off=o=>{o.on=false;o.o&&(o.o[2]=99);o.c.setEnabled(false)},on=(o,y)=>{o.on=true;o.o&&(o.o[2]=y);o.c.setEnabled(true)};
@@ -239,20 +258,13 @@ export const openCont=e=>{off(e.cont.shut);e.opened=true;for(const o of e.cont.l
 export const contFront=(e,lx=-2.9)=>{const k=e.cont,b=2.88,o=k.fill.o,top=2.36;if(lx>b-.1){off(k.fill);return}const m=(lx+b)/2,h=(b-lx)/2,z=k.z+k.q0*m;if(!k.fill.on)on(k.fill,k.fill.y);k.fill.c.setHalfExtents({x:k.d/2-.05,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});o[3]=top;o[4]=z-h;o[5]=z+h};
 /** crates that can be seen in there but not touched yet */
 export const ghosts=new Set();export const ghost=(ti,x,y,z,q)=>{const s={ti,v:variant(ti,Math.random()<.55?0:1,Math.random()),x,y,z,tone:[Math.random(),rnd(.8,1.12),(rnd(0,10)|0)/16],m:new Float32Array(16)};m4.compose(va.set(x,y,z),q,one1).toArray(s.m);ghosts.add(s);lodDirty=true;return s};export const unghost=s=>{ghosts.delete(s);lodDirty=true};
+/** nothing in it any more, not even for those who never looked */
+export const hollowOut=e=>{if(e.empty)return;for(const s of e.ghosts||[])unghost(s);e.ghosts=[];e.sec=[[],[],[],[]];e.todo=[];e.list=[];e.cur=3;e.moving=e.auto=false;if(!e.opened){openCont(e);e.popT=0}contFront(e,9);e.empty=e.awake=true};
 export const shut=(e,gen)=>shutCont(e,gen);const shutCont=(e,gen=e.gen+1)=>{e.gen=gen;name(e,`k${conts.indexOf(e.cont)}.${gen}`);e.own=0;e.empty=e.awake=e.moving=e.auto=false;e.todo=null;const k=e.cont;on(k.shut,k.shut.y);on(k.fill,k.fill.y);contFront(e);for(const s of e.ghosts||[])unghost(s);e.ghosts=null;e.sec=null;e.n=0;for(const o of k.leaf)o[2]=99;e.opened=false;e.list=e.P=e.ord=e.see=null;e.prog=0;e.a=e.v=0;e.t=0;e.popT=0;for(const d of k.doors)d.o.rotation.y=0};
 
-/* ============ RESTOCKING: only where nobody is looking ============ */
-const fr=new THREE.Frustum(),sp=new THREE.Sphere();let ri=0;
+/* ============ OUT OF SIGHT ============ */
+const fr=new THREE.Frustum(),sp=new THREE.Sphere();
 export const unseen=(x,z,r=1.8)=>{for(const e of hook.eyes)if(Math.hypot(e.x-x,e.z-z)<16+r)return false;if(Math.hypot(cam.position.x-x,cam.position.z-z)<9+r)return false;fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));return !fr.intersectsSphere(sp.set(va.set(x,1.8,z),r+1.2))};
-export const restock=(dt,items)=>{let done=0;for(const c of cols)if(c.gap)c.t+=dt;for(const k of conts)if(k.e.opened&&k.e.empty)k.e.t+=dt;
- for(let n=0;n<60;n++){const c=cols[ri++%cols.length];if(!c.gap||c.t<val('stock')||!unseen(c.x,c.z))continue;const x0=c.x-c.w/2-.05,x1=c.x+c.w/2+.05,z0=c.z-c.d/2-.05,z1=c.z+c.d/2+.05;let clash=false;const mine=[];around(x0,x1,z0,z1,o=>{if(o.cont)clash=true;else if(o.col===c||(!o.col&&o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1&&!o.opened))mine.push(o);else if(Math.min(o.x1,x1)-Math.max(o.x0,x0)>.12&&Math.min(o.z1,z1)-Math.max(o.z0,z0)>.12)clash=true});
-  if(!clash)for(const b of boxes)if(!b.fix&&!b.cont){const p=b.b.translation();if(p.x>x0-.8&&p.x<x1+.8&&p.z>z0-.8&&p.z<z1+.8)clash=true}if(!clash)for(const it of items){const p=it.b.translation();if(p.x>x0&&p.x<x1&&p.z>z0&&p.z<z1){clash=true;break}}if(clash){c.t=val('stock')-6;continue}
-  refill(c,mine);hook.filled?.(cols.indexOf(c),c.gen);done++}
- for(const k of conts)if(k.e.t>val('stock')*1.4&&unseen(k.x,k.z,3.2)&&unseen(k.x,k.z-k.q0*4,1)){shutCont(k.e);hook.shut?.(conts.indexOf(k),k.e.gen);done++}
- return done};
-const refill=(c,mine,gen)=>{for(const o of mine){name(o,null);o.col=null;leave(o);if(o.still){ents.delete(o.c.handle);world.removeCollider(o.c,false);crates.delete(o)}else{uncol(o);world.removeRigidBody(o.b);boxes.delete(o);dispose(o)}}stockCol(c,gen)};
-/** somebody else's computer says that this column has been filled up again */
-export const refillCol=(i,gen)=>{const c=cols[i];if(!c)return;const x0=c.x-c.w/2-.05,x1=c.x+c.w/2+.05,z0=c.z-c.d/2-.05,z1=c.z+c.d/2+.05,mine=[];around(x0,x1,z0,z1,o=>{if(!o.cont&&(o.col===c||(!o.col&&o.x>x0&&o.x<x1&&o.z>z0&&o.z<z1&&!o.opened)))mine.push(o)});refill(c,mine,gen)};
 /** the names a stock that has been refilled has on the host's computer */
 export const regen=L=>{cols.forEach((c,i)=>c.gen=L[i]|0);for(const o of crates)if(o.col)name(o,o.nid.replace(/\d+$/,o.col.gen))};
 /** open, without the show: the lid is simply not there */

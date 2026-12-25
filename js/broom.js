@@ -2,12 +2,13 @@
    walk with it and it stays down like a plough. It only gives the junk a push: everything else is ordinary physics. */
 import {THREE,G,val,clamp,rnd,lit} from './core.js';
 import {R,world,ents,cbox,cylG,muv,M,PX,PR,RIM} from './world.js';
+import {makeBlower} from './blower.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const NEAR=.52,FAR=1.85,PLOUGH=1.35,UP=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),D=new THREE.Vector3(),Q=new THREE.Quaternion();
 const bristle=(c,alb)=>lit(new THREE.MeshStandardMaterial({color:c,roughness:.95,vertexColors:true}),{alb});
 export function makeBroom(scene){
  const head=new THREE.Group(),stick=new THREE.Group(),BR=[bristle(0x9a7446,[.3,.2,.12]),bristle(0x8e1c14,[.3,.06,.05]),bristle(0xd8a21a,[.4,.3,.06])],ray=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:0});head.visible=stick.visible=false;scene.add(head,stick);
- const o={parts:[head,stick],on:false,w:.45,d:NEAR,lift:.05,v:0,back:false,busy:false,show:0,n:0,head,
+ const air=makeBlower(scene),o={air,kind:0,parts:[head,stick,...air.parts],on:false,w:.45,d:NEAR,lift:.05,v:0,back:false,busy:false,show:0,n:0,head,
   build(lv){const W=o.w=val('broom')/100,look=lv<2?0:lv<5?1:2;for(const g of[head,stick])for(const c of[...g.children]){g.remove(c);c.geometry.dispose()}
    const add=(g,qs,m)=>{const x=new THREE.Mesh(qs.length>1?mergeGeometries(qs):qs[0],m);x.castShadow=x.receiveShadow=true;g.add(x)},block=[M.wood,M.yellow,M.hazS][look],pole=[M.wood,M.wood,M.chrome][look];
    // tufts in rows, fanned out a little, dark at the root
@@ -17,9 +18,10 @@ export function makeBroom(scene){
    if(look){const s=[];for(const q of[-1,1]){{const a=new THREE.Vector3(q*.125,.125,0),b=new THREE.Vector3(q*.012,.205,.05),e=b.clone().sub(a),l=e.length(),c=cylG(.0055,.0055,l,8);c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,e.normalize())).translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);s.push(c)}s.push(muv(cbox(.05,.006,.05,.002)).translate(q*.125,.125,0))}add(head,s,M.gun)}
    if(look>1)add(head,[-1,1].map(q=>muv(cbox(.02,.06,.09,.006)).translate(q*W/2,.095,0)),M.rubber);
    const L=1.26;add(stick,[cylG(.0145,.0145,L,14).translate(0,L/2,0)],pole);add(stick,[cylG(.0185,.0185,.24,14).translate(0,L-.16,0)],look?M.rubber:M.black);if(!look)add(stick,[cylG(.0165,.0165,.10,12).translate(0,.62,0),cylG(.0168,.0168,.05,12).translate(0,.70,0)],M.grey);add(stick,[new THREE.SphereGeometry(.0165,12,8).translate(0,L,0)],look?M.red:M.wood)},
-  toggle(){o.on=!o.on;o.d=NEAR;o.lift=.05;o.back=false;o.v=0},
+  /** broom, then the blower if there is one, then nothing */
+  toggle(){if(!o.on){o.on=true;o.kind=0}else if(!o.kind&&val('blower'))o.kind=1;else o.on=false;o.d=NEAR;o.lift=.05;o.back=false;o.v=0},
   /** one physics step. go: the button is held. Returns how much junk was pushed */
-  step(dt,me,go,items,claim){o.busy=false;if(!o.on)return 0;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,q=val('sweep')/100,push=(2.0+.13*G.S.lv.broom)*q,d0=o.d;
+  step(dt,me,go,items,claim){o.busy=false;air.busy=false;if(!o.on)return 0;if(o.kind){const n=air.step(dt,me,go,items,claim,o.belt);o.busy=air.busy;return n}const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,q=val('sweep')/100,push=(2.0+.13*G.S.lv.broom)*q,d0=o.d;
    if(!go){o.d+=(NEAR-o.d)*Math.min(1,dt*9);o.lift+=(.05-o.lift)*Math.min(1,dt*10);o.back=false;o.v=0;return 0}
    if(walk>1.2){o.back=false;o.d+=clamp(PLOUGH-o.d,-dt*2.2,dt*2.2);o.lift=Math.max(0,o.lift-dt*.9)}
    else if(o.back){o.d-=dt*4.6*q;o.lift=Math.min(.13,o.lift+dt*1.3*q);if(o.d<=NEAR){o.d=NEAR;o.back=false;o.stroke=true}}
@@ -38,7 +40,7 @@ export function makeBroom(scene){
     const k=v*1.04+clamp(r*.85+.05-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
    o.n=n;return n},
   /** hand: where the upper hand is, seen from the eyes */
-  draw(dt,cam,me,hide){const k=o.on&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:me.y>-.3?me.y:me.y;
+  draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&!!o.kind&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:me.y>-.3?me.y:me.y;
    head.position.set(me.x+fx*o.d,Math.max(fl,me.y)+o.lift-(1-o.show)*.9,me.z+fz*o.d);head.rotation.set(o.busy?-.05:o.lift*.9,me.yaw+(o.busy?0:.06),0,'YXZ');
    A.set(0,.14,.012).applyQuaternion(head.quaternion).add(head.position);B.set(.30,-.52-(1-o.show)*.5,-.36-.30*(o.d-NEAR)).applyQuaternion(Q.setFromAxisAngle(UP,me.yaw)).add(cam.position);D.copy(B).sub(A).normalize();stick.position.copy(A);stick.quaternion.setFromUnitVectors(UP,D)}};
  return o}

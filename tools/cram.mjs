@@ -6,7 +6,7 @@ await R.init();const kind=+process.argv[2],seed=+process.argv[3],file=process.ar
 let sd=(seed+1)*7919+kind*104729+3;const rnd=(a=0,b=1)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647},pick=a=>a[Math.floor(rnd(0,a.length))];for(let i=0;i<9;i++)rnd();
 const IN=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]][kind],[HX,HY,HZ]=IN.map((v,i)=>v/(i===1?1:2)-.004);
 const CR=[[.62,.46,.46],[.98,.80,.76],[1.5,1.3,1.2]];
-const MIX=[[1,0,0,0],[.50,.44,0,.06],[.30,.42,.20,.08],[.16,.42,.30,.12],[.34,.36,.18,.12]][kind];
+const MIX=[[1,0,0,0],[.35,.35,0,.30],[.20,.15,.05,.60],[.10,.10,.10,.70],[.10,.15,.10,.65]][kind];
 // the same shapes as in the game (js/game.js), so that everything lies still when a crate is opened
 const DIRS=Array.from({length:24},(_,i)=>{const y=1-(i+.5)/12,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
 const ext=(p)=>{const set=new Set();for(const d of DIRS){let b=-1e9,k=0;for(let i=0;i<p.length;i+=3){const q=p[i]*d[0]+p[i+1]*d[1]+p[i+2]*d[2];if(q>b){b=q;k=i}}set.add(k)}return Float32Array.from([...set].flatMap(k=>[p[k],p[k+1],p[k+2]]))};
