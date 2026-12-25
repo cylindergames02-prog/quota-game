@@ -1,4 +1,5 @@
 /* Achievements, a first simple set, and the board in the sluice room that shows them next to every special find so far. */
+import {N} from './net.js';
 import {THREE,G,T,HP,TAU,touch,ren,geo,meshGeo} from './core.js';
 import {text,sign,BOARD} from './world.js';
 import {relics,relicFrag,TIER} from './relics.js';
@@ -33,9 +34,13 @@ export const AWARDS=[
  ['jobs','YES, OFFICE','Finish 5 jobs for the office',()=>st('jobs'),5],
  ['spring','BOING','Open a crate that was packed wrong',()=>st('spring'),1],
  ['cart','OWN VEHICLE','Buy the crate cart',()=>G.S.lv.cart,1],
- ['maxed','NOTHING LEFT TO BUY','Finish any upgrade',()=>st('maxed'),1]];
-/** something happened: count it */
-export const tick=(k,n=1)=>{G.S.stat[k]=st(k)+n};
+ ['maxed','NOTHING LEFT TO BUY','Finish any upgrade',()=>st('maxed'),1],
+ // these take two
+ ['catch','SAFE HANDS','Throw 25 things into a colleague\'s basket',()=>st('catch'),25],
+ ['bonk','WORKPLACE ACCIDENT','Hit a colleague with junk',()=>st('bonk'),1],
+ ['shove','TEAM BUILDING','Shove a colleague 10 times',()=>st('shove'),10]];
+/** something happened: count it. What a guest does counts on the host's card; todo is sent there twice a second */
+export const todo={};export const tick=(k,n=1)=>{G.S.stat[k]=st(k)+n;if(!N.lead)todo[k]=(todo[k]||0)+n};
 /** which ones were just earned? */
 export const check=()=>AWARDS.filter(a=>!G.S.got[a[0]]&&a[3]()>=a[4]&&(G.S.got[a[0]]=1));
 

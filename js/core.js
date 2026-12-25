@@ -1,4 +1,5 @@
 // Settings, renderer, asset loading, and the one lighting model every surface in the game shares.
+import {N} from './net.js';
 import * as THREE from 'three';
 export {THREE};
 
@@ -64,7 +65,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
 /** what the player likes: kept apart from the shift itself */
 export const SET={mouse:1,vol:.8,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
 export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
-export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
+export const save=()=>{if(N.guest)return;try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];
 
 /* ============ SMALL HELPERS ============ */

@@ -38,6 +38,10 @@ export function makePhone(scene,{ring,say,ding}){
    else if(o.ringing>0){const was=o.ringing;o.ringing-=dt;if(Math.floor(was/2.6)!==Math.floor(o.ringing/2.6))ring();if(o.ringing<=0)o.wait=rnd(60,110)}
    else if(S.count>=60&&o.double<=0&&(o.wait-=dt)<=0){o.ringing=31;ring()}},
   answer(){if(o.job||o.ringing<=0)return false;o.ringing=0;o.lift=1.6;const L=JOBS.filter(j=>(!j.if||j.if())&&j!==o.last),J=o.next||pick(L);o.next=null;o.last=J;const[n,t]=J.mk();o.job={key:J.key,n,t,t0:t,pay:J.pay,title:J.title(n),from:G.S.stat[J.key]||0,now:0};say(J.say);return true},
+  /** a guest only watches the clock; everything else comes from the host */
+  follow(dt){o.double=Math.max(0,o.double-dt);if(o.job)o.job.t=Math.max(0,o.job.t-dt);if(o.ringing>0){const was=o.ringing;o.ringing=Math.max(0,o.ringing-dt);if(Math.floor(was/2.6)!==Math.floor(o.ringing/2.6))ring()}},
+  state:()=>[o.job&&{title:o.job.title,n:o.job.n,now:o.job.now,t:o.job.t,t0:o.job.t0},o.ringing,o.double],
+  put([job,r,d]){const had=o.job;if(o.ringing<=0&&r>0)ring();if(r<=0&&o.ringing>0&&job)o.lift=1.6;o.job=job;o.ringing=r;if(had&&!job)ding(d>0);o.double=d},
   reset(){o.job=null;o.ringing=0;o.wait=75;o.double=0},
   draw(dt,time){const r=o.ringing>0&&(o.ringing%2.6)>1.0;o.lift=Math.max(0,o.lift-dt);const k=clamp(Math.min(o.lift*5,(1.6-o.lift)*5),0,1);
    h.position.set(-.165-k*.02+(r?Math.sin(time*90)*.003:0),-.01+k*.05,.125+k*.12);h.rotation.set(k*.5,0,r?Math.sin(time*83)*.035:0);for(const[i,b]of bells.entries())b.position.x=r?Math.sin(time*97+i*2)*.002:0;
