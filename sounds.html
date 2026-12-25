@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quota: sound check</title>
+<meta name="claude:search" content="Sound check for the warehouse game Quota: a soundboard that lists every recording in the game by group, from junk materials to the sluice. A person presses a number to hear a take, marks the ones that do not fit and copies the list. Dark page with rows of small buttons.">
+<style>
+:root{color-scheme:dark;--bg:#191815;--panel:#24221d;--ink:#e9e3d2;--dim:#a59d89;--line:#3b372e;--hot:#f0a51e;--bad:#e2553f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:24px 16px 150px}main{max-width:860px;margin:auto}h1{font-size:28px;line-height:1.15;margin:0 0 6px}p{margin:0 0 20px;color:var(--dim);max-width:60ch}h2{font-size:17px;margin:26px 0 6px}
+.r{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.r b{flex:0 0 11em;font-weight:500}.t{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;min-height:38px;min-width:38px;padding:4px 10px;cursor:pointer}button:hover{border-color:var(--hot)}button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}.on{background:var(--hot);color:#1a1408}.x[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#1a0805}
+footer{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px}footer div{max-width:860px;margin:auto;display:flex;gap:12px;align-items:center}output{flex:1;min-width:0;overflow-wrap:anywhere;max-height:4.5em;overflow:auto}
+@media(max-width:560px){.r{flex-wrap:wrap}.r b{flex-basis:100%}}
+</style></head><body><main><h1>Sound check</h1><p>Every recording in the game. Press a number to hear it. If one does not fit, press Wrong, then copy the list at the bottom and send it.</p><div id="l">Loading the recordings…</div></main>
+<footer><div><output id="o">Nothing marked yet</output><button id="c">Copy list</button></div></footer>
+<script type="module">
+const N={'Junk, by material':{glass:'Glass',ceramic:'Ceramic',tin:'Tin can',metal:'Metal tool',iron:'Heavy metal',wood:'Wood',plastic:'Plastic',soft:'Cloth, soft',fruit:'Fruit',ball:'Ball',squeak:'Rubber duck',book:'Book',jingle:'Watch, chain',thud:'Heavy thud'},
+'Hands and body':{grab:'Pick up',throw:'Throw',step:'Footstep',grit:'Grit underfoot',grate:'Step on grating',breath:'Out of breath',punch:'Shove, hit',snap:'Point',sweep:'Broom'},
+'Crates and containers':{creak:'Lid creaks',crack:'Wood cracks',break:'Lid comes off',plank:'Lid falls',crate:'Crate lands',boom:'Big crate lands',slam:'Steel door',groan:'Metal groans',hinge:'Door hinge',whoof:'Crate vanishes',fire:'Sparks',spring:'Spring crate'},
+'Sluice and gate':{button:'Button',alarm:'Warning',hydra:'Hydraulics',air:'Compressed air',rumble:'Rumble',junkfall:'Junk falls',splat:'Out of the pipe',gate:'Junk gate buzzer'},
+'Money and messages':{tally:'Piece counted',coin:'Piece paid',register:'Payout, purchase',bell:'Long shot',award:'Achievement',gem:'Special find',deny:'Not allowed',ring:'Phone rings',handset:'Phone picked up',chime:'Announcement',gong:'Far off bang',drip:'Drip'},
+'Always there':{'~hall':'Hall','~room':'Sluice room','~wind':'Wind','~pump':'Pump','~roll':'Cart wheels','~rattle':'Cart rattle','~grind':'Hatch grinds','~static':'Loudspeaker hiss','~lamp':'Dying lamp'}};
+const bad=new Set(),l=document.getElementById('l'),o=document.getElementById('o'),c=document.getElementById('c');let ctx,cur,curB;
+const text=()=>[...bad].join(', ');
+try{const[idx,t]=await Promise.all([fetch('assets/snd.json').then(r=>r.json()),fetch('assets/snd.b64.json').then(r=>r.json()).then(j=>atob(j[0]))]);l.textContent='';
+ const stop=()=>{try{cur?.stop()}catch{}cur=null;curB?.classList.remove('on')};
+ const play=async(g,i,b)=>{const was=curB===b&&cur;stop();if(was)return;ctx??=new AudioContext();ctx.resume();const[at,n,loop]=idx[g][i],u=new Uint8Array(n);for(let k=0;k<n;k++)u[k]=t.charCodeAt(at+k);const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=await ctx.decodeAudioData(u.buffer);v.gain.value=.6;if(loop){s.loop=true;s.loopStart=.06;s.loopEnd=.06+loop}s.connect(v).connect(ctx.destination);s.start();cur=s;curB=b;b.classList.add('on');s.onended=()=>{if(cur===s)stop()}};
+ const names=new Set();const add=(h,G)=>{const H=document.createElement('h2');H.textContent=h;l.append(H);for(const[g,n]of Object.entries(G)){if(!idx[g])continue;names.add(g);const r=document.createElement('div');r.className='r';const b=document.createElement('b');b.textContent=n;const T=document.createElement('div');T.className='t';idx[g].forEach((_,i)=>{const e=document.createElement('button');e.textContent=i+1;e.setAttribute('aria-label',`${n}, take ${i+1}`);e.onclick=()=>{play(g,i,e);r.last=i+1;show()};T.append(e)});const x=document.createElement('button');x.className='x';x.textContent='Wrong';x.setAttribute('aria-pressed','false');x.title='Marks the take you heard last';const key=()=>`${n}${idx[g].length>1?' '+(r.last||'(all)'):''}`,show=()=>x.setAttribute('aria-pressed',bad.has(key()));x.onclick=()=>{const k=key();if(!bad.delete(k))bad.add(k);show();o.textContent=text()||'Nothing marked yet'};r.append(b,T,x);l.append(r)}};
+ for(const h in N)add(h,N[h]);const rest=Object.keys(idx).filter(g=>!names.has(g));if(rest.length)add('Others',Object.fromEntries(rest.map(g=>[g,g])))}
+catch(e){l.textContent='The recordings could not be loaded. Reload the page to try again.'}
+c.onclick=async()=>{if(!bad.size)return;const s='Wrong sounds: '+text();try{await navigator.clipboard.writeText(s);c.textContent='Copied'}catch{o.textContent=s;getSelection().selectAllChildren(o);c.textContent='Selected'}setTimeout(()=>c.textContent='Copy list',1500)};
+</script></body></html>
