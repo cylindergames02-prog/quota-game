@@ -35,28 +35,6 @@ export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 /** the cart for every level: width, length and height of the load in metres */
 export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];
-export const LINES={ // recorded voice lines go here later
- start:'Welcome to your first day. The quota is one million items. Please keep your questions to yourself.',
- gate:['Crates are not allowed in the sluice room. You know why.','A crate is not junk. Junk is junk.','This has been noted.'],
- pay:'Noted. You are paid when the sluice is emptied. Not a second earlier.',
- full:'The sluice is full. Press the red button. Only that one.',
- flush:['Sluice emptied. Do not ask where.','The rumbling is perfectly normal.','Do not look down there.','The floor is warm because we care.'],
- clog:['The sluice is clogged. Somebody has to go in. It does not have to be a volunteer.','Clogged again. The plunger resigned. You are the plunger.'],
- unclog:['It has come loose. So have you.','Thank you for your weight.'],
- clogLate:'It has come loose by itself. Nobody helped. This has been noted.',
- human:['Human waste detected. Flushing.','You do not count towards the quota.'],
- pipe:'Welcome back to your shift. The flushing fee has been waived.',
- stock:'The stock has been replenished. Nobody saw by whom. Neither did you.',
- crush:['A workplace accident has been recorded. Yours.','The crate is fine, thank you for asking.'],
- find:'Some of it is worth more than the rest. Do not ask how it got here. Do not keep it.',
- broom:'You have found the broom. It was here before you. It will be here after you.',
- count:'Accounting has checked your numbers and found them too small.',
- long:'Throwing is not in your contract. The aim was good, though.',
- spring:['That one was packed by the intern.','Contents may have shifted.','The crate says surprise. The crate is not wrong.'],
- bulk:['This order was correct. Nobody knows why.','Somebody pressed the button twice. Then a few more times.','Purchasing would like to apologise. Purchasing no longer works here.'],
- vanish:'Empty crates remove themselves. Please do not be inside one.',
- at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
-
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
 export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:3});

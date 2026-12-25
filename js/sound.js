@@ -23,6 +23,7 @@ function hall(){const sr=ctx.sampleRate,n=sr*2.3|0,b=ctx.createBuffer(2,n,sr);fo
 export function wake(){if(ctx){ctx.resume();return}try{ctx=new(window.AudioContext||webkitAudioContext)()}catch{return}
  out=ctx.createDynamicsCompressor();Object.assign(out.threshold,{value:-13});out.knee.value=14;out.ratio.value=5;out.attack.value=.004;out.release.value=.22;master=ctx.createGain();out.connect(master).connect(ctx.destination);volume();
  wet=ctx.createGain();const r=ctx.createConvolver();r.buffer=hall();wet.connect(r).connect(out);
+ tannoy();
  raw.then(async s=>{if(!s)return;const[idx,d]=s,b={};await Promise.all(Object.entries(idx).map(async([g,L])=>{const T=await Promise.all(L.map(([o,n])=>ctx.decodeAudioData(d.slice(o,o+n).buffer).catch(()=>null)));b[g]=T.map((a,i)=>a&&{a,loop:L[i][2]}).filter(Boolean)}));bank=b})}
 export const volume=()=>{if(master)master.gain.value=SET.vol};
 export const hearing=me=>{ear=me};
@@ -32,14 +33,37 @@ const last={};
 /** play(name, volume, {r: speed and pitch, at: seconds from now, lp: cut the highs above, wet: share of the hall, i: this very take}) */
 export function play(name,v=1,o={}){const L=bank?.[name];log?.push([name,+(v*k0).toFixed(3)]);if(!L?.length||(v*=k0)<.004||live>46&&v<.25||live>80)return;
  let i=o.i??(Math.random()*L.length|0);if(o.i==null&&L.length>1&&i===last[name])i=(i+1)%L.length;last[name]=i;const s=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime+(o.at||0);s.buffer=L[i%L.length].a;s.playbackRate.value=(o.r||1)*rnd(.95,1.055);g.gain.value=v*rnd(.88,1.06);
- let n=s;const lp=Math.min(o.lp||2e4,far>.12?15000*Math.pow(.13,Math.min(1.2,far)):2e4);if(lp<1.4e4){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;n=n.connect(f)}n=n.connect(g);
- if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(out);const w=ctx.createGain();w.gain.value=o.wet??.16+far*.9;n.connect(w).connect(wet);
- live++;s.onended=()=>{live--;w.disconnect()};s.start(t);if(o.len){g.gain.setValueAtTime(g.gain.value,t+o.len*.8);g.gain.linearRampToValueAtTime(0,t+o.len);s.stop(t+o.len+.02)}}
+ let n=s;const lp=Math.min(o.lp||2e4,far>.12&&!o.bus?15000*Math.pow(.13,Math.min(1.2,far)):2e4);if(lp<1.4e4){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;n=n.connect(f)}n=n.connect(g);
+ if(pan&&!o.bus&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;n=n.connect(p)}if(o.bus){n.connect(o.bus)}else n.connect(out);const w=ctx.createGain();w.gain.value=o.bus?0:o.wet??.16+far*.9;n.connect(w).connect(wet);
+ live++;o.keep?.push(s);s.onended=()=>{live--;w.disconnect()};s.start(t);if(o.len){g.gain.setValueAtTime(g.gain.value,t+o.len*.8);g.gain.linearRampToValueAtTime(0,t+o.len);s.stop(t+o.len+.02)}}
 const loops={};
 /** a sound that goes on: called every frame with how loud it is now */
 export function hum(name,v,r=1,o={}){v*=k0;let l=loops[name];if(!l){const b=bank?.['~'+(o.of||name)]?.[0];if(!b||v<.003)return;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner?.()||ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp||18000;s.buffer=b.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+b.loop;g.gain.value=0;s.connect(f).connect(g).connect(p).connect(out);if(o.wet){const w=ctx.createGain();w.gain.value=o.wet;p.connect(w).connect(wet)}s.start(0,rnd(0,b.loop));l=loops[name]={s,g,p,v:0,r:1,x:0}}
  const t=ctx.currentTime;if(Math.abs(v-l.v)>.002||v===0&&l.v){l.v=v;l.g.gain.setTargetAtTime(v,t,o.soft||.09)}if(Math.abs(r-l.r)>.01){l.r=r;l.s.playbackRate.setTargetAtTime(r,t,.12)}if(l.p.pan&&Math.abs(pan-l.x)>.03){l.x=pan;l.p.pan.setTargetAtTime(pan,t,.06)}}
 export const hush=()=>{for(const k in loops)hum(k,0)};
+
+/* ---- the announcer: somebody picks up a receiver, talks, and hangs up ---- */
+const voices=fetch('assets/voice.json').then(r=>r.json()).then(async i=>({i,d:Object.keys(i).length?await fetch('assets/voice.b64.json').then(r=>r.json()).then(([s])=>{const t=atob(s),b=new Uint8Array(t.length);for(let k=0;k<b.length;k++)b[k]=t.charCodeAt(k);return b}):null})).catch(()=>({i:{}}));
+let recs={},pa=null,ear2=null;voices.then(v=>{recs=v.i});
+/** pa: a telephone line into old horn loudspeakers all over the hall. ear2: the same line, but in the receiver at your ear */
+function tannoy(){const bq=(type,f,q=.7,g=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},gn=v=>{const g=ctx.createGain();g.gain.value=v;return g},
+  bend=k=>{const w=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(x*k+.12)-Math.tanh(.12)}w.curve=c;w.oversample='2x';return w},chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n},
+  line=()=>[bq('highpass',430,.8),bq('highpass',330),bq('peaking',1250,.9,5),bq('lowpass',3300,.8)];
+ const c=ctx.createDynamicsCompressor();c.threshold.value=-26;c.ratio.value=8;c.attack.value=.003;c.release.value=.16;
+ pa=gn(1);const L=chain(pa,...line(),c,bend(3.4),bq('peaking',2300,1.6,5),bq('highpass',420),bq('lowpass',4200),gn(.27)),end=L.at(-1);end.connect(out);
+ for(const[t,v,f]of[[.083,.34,2600],[.171,.24,1900],[.29,.15,1300]]){const d=ctx.createDelay(1);d.delayTime.value=t;chain(end,d,bq('lowpass',f),gn(v),out)}chain(end,gn(.75),wet);
+ ear2=gn(1);chain(ear2,...line(),bend(1.7),bq('lowpass',3400),gn(.29),out)}
+let talk=null;
+/** put the receiver down now, whatever is being said */
+export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)down(t.bus,0)};
+const down=(bus,at)=>{play('hangup',.8,{bus,at,i:0});play('hook',.45,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
+/** say a line; returns how long it takes. Without a recording only the line is heard, for as long as it takes to read */
+export function speak(id,text,atEar){const r=recs[id],len=r?r[2]:1.1+text.length*.055,T0=.62,all=T0+len+.35;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+.4}
+ const bus=atEar?ear2:pa,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
+ play('pickup',.75,{bus,keep:on});play('hook',.4,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on});
+ const h=bank['~static']?.[0];if(h){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;g.gain.setValueAtTime(0,t+.2);g.gain.linearRampToValueAtTime(r?.05:.09,t+.3);s.connect(g).connect(bus);s.start(t+.2,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
+ if(r)voices.then(v=>ctx.decodeAudioData(v.d.slice(r[0],r[0]+r[1]).buffer)).then(a=>{if(talk!==me)return;const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(Math.max(ctx.currentTime,t+T0));on.push(s)}).catch(()=>{});
+ me.id=setTimeout(()=>{if(talk===me){talk=null;down(bus,0)}},all*1000);return all+.4}
 
 /** something falls, hits or is picked up: the harder, the louder and the brighter. Big things sound lower */
 export const strike=(t,v)=>{const m=of[t.key]||KIND[t.snd]||'plastic',R=clamp(t.R||.1,.04,.45),r=clamp(Math.pow(.13/R,.28),.68,1.3);play(m,v*(.5+R*1.3),{r,lp:900+v*15000});if(v>.35&&R>.16&&m!=='soft'&&m!=='fruit')play('thud',v*R*1.1,{r:r*1.05})};
@@ -48,4 +72,4 @@ export const crash=(k,v)=>{play('crate',v*.8,{r:1.08-k*.16});if(v>.5)play('plank
 export const creak=k=>{play(Math.random()<.45?'crack':'creak',.34,{r:1.08-k*.1});if(k>1)play('creak',.2,{r:.7,at:.05})};
 /** what has been played, for the tests */
 let log=null;export const listen=()=>{const l=log||[];log=[];return l};
-export const state=()=>({ready:!!bank,live,loops:Object.fromEntries(Object.entries(loops).map(([k,l])=>[k,l.v])),bank,ctx,out,master});
+export const state=()=>({ready:!!bank,live,loops:Object.fromEntries(Object.entries(loops).map(([k,l])=>[k,l.v])),bank,ctx,out,master,recs});
