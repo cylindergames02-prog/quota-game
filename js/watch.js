@@ -35,7 +35,7 @@ export function makeWatch(C){
    mark(g,n);last[g]=T;if(day)H()['@'+g]=Date.now();spoken.push(T);o.log.push(`${g}-${String(n+1).padStart(2,'0')}`);if(o.log.length>400)o.log.shift();return true},
   /** a guest asks the host to say something to all */
   asked(g,i){if(Object.hasOwn(TEAM,g))o.tell(g,{i:Number.isInteger(i)&&i>=0&&i<LINES[g].length?i:null,q:TEAM[g],team:true,cool:20})},
-  on(e,...a){if(C.playing())return ON[e]?.(...a)},
+  on(e,...a){if(C.playing()){C.did(e,...a);return ON[e]?.(...a)}},
   tick(k,n,far){if(!C.playing())return;if(!far)TICK[k]?.(n)},
   /** instead of the usual words when somebody lands in the sluice */
   fell(){pitT=T;if(T-onBelt<1.5&&o.tell('beltIn',{q:0,cool:10}))return true;return C.pitN<9&&C.flush.t<=0&&o.tell('hatch',{q:0,cool:20,p:.5})},
@@ -171,7 +171,7 @@ export function makeWatch(C){
   if(dwell('against',run&&go&&me.vx<-.5&&C.belt.pace>.3,dt)>4)o.tell('beltAgainst',{q:1});if(run&&L.sticky)o.tell('stuckShoe',{q:1});
   // the press, the arm, the telephone
   const m=C.press.lv?C.press.at(me.z):null;if(dwell('cubes',m&&calm&&sees(HX,1.1,m.z,7,.9)&&m.load>0,dt)>11)o.tell('cubeWatch',{q:3,cool:260});if(dwell('arm',L.arm&&calm&&sees(BTN[0]+.7,1.5,BTN[1]+.2,3.2,.88)&&C.pitN>0,dt)>9)o.tell('armStare',{q:3});
-  const ph=C.phone,pd=dist(PHONE[0],PHONE[2]);if(dwell('phone',calm&&ph.ringing<=0&&!ph.job&&pd<2.4&&sees(...PHONE,2.6,.9),dt)>4)o.tell('phoneIdle',{q:2,cool:220});if(ph.ringing>0){call=Math.min(call,pd);if(call<2.4&&pd>6.5){call=99;o.tell('phonePass',{q:.5})}
+  const ph=C.phone,pd=dist(PHONE[0],PHONE[2]);if(dwell('phone',calm&&ph.ringing<=0&&pd<2.4&&sees(...PHONE,2.6,.9),dt)>4)o.tell('phoneIdle',{q:2,cool:220});if(ph.ringing>0){call=Math.min(call,pd);if(call<2.4&&pd>6.5){call=99;o.tell('phonePass',{q:.5})}
    if(N.lead){const P=[{x:me.x,z:me.z,r:me.run},...crew().map(w=>({x:w.tx,z:w.tz,r:w.fl&1}))].map(p=>({...p,d:Math.hypot(p.x-PHONE[0],p.z-PHONE[2])}));if(P.filter(p=>p.r&&p.d<11).length>1)o.tell('phoneRace',{q:.3,team:true});if(ph.ringing<17&&P.every(p=>p.d>8))o.tell('phoneRing',{q:1,cool:200,team:true})}}else call=99;
   // the cart
   const cv=C.cart.on?v:0,ride=C.cart.riders;if(C.cart.on){cartUse=T;first('cartFirst',{q:1});if(!cart0)cart0=walked;if(!ride.length){if(walked-cart0>70&&o.tell('cartEmpty',{q:2,cool:0}))cart0=walked}else cart0=walked;if(pv>3.1&&v<.8&&go)o.tell('cartCrash',{q:.3,cool:60});if(cv>2.2&&crew().some(w=>Math.hypot(w.tx-C.cart.x+Math.sin(C.cart.yaw)*.7,w.tz-C.cart.z+Math.cos(C.cart.yaw)*.7)<.85&&w.ty<.2))o.tell('cartHit',{q:0,cool:60,team:true});if(cv>.8&&crew().some(w=>w.ty>.1&&w.ty<1.2&&C.cart.inside(w.tx,w.tz)))o.tell('cartRide',{q:.5,cool:120,team:true});
@@ -205,7 +205,7 @@ export function makeWatch(C){
   if(st>3600&&st<9e3&&!H()['@board'])o.tell('missing',{q:3});
   if(!N.lead)return;
   // for everybody, from the computer in charge
-  const is=(g,v,n,m=1.4)=>{if(v>=n&&v<n*m)o.tell(g,{q:1,wait:30,cool:0,team:true})};is('openThousand',stat('open'),1000,1.05);is('caughtTen',stat('caught'),10);is('flush10',stat('flushes'),10);is('flush100',stat('flushes'),100,1.1);is('jobsTen',stat('jobs'),10);
+  const is=(g,v,n,m=1.4)=>{if(v>=n&&v<n*m)o.tell(g,{q:1,wait:30,cool:0,team:true})};is('openThousand',stat('open'),1000,1.05);is('caughtTen',stat('caught'),10);is('flush10',stat('flushes'),10);is('flush100',stat('flushes'),100,1.1);is('callsTen',stat('calls'),10);
   {const k=Math.floor(st/3600);if(k>0&&k<6&&st%3600<240)o.tell('hours',{i:k-1,q:2,cool:0,team:true})}
   if(dayT>0&&(dayT-=dt)<=0)day(h,mi,n0);if(mi<20&&h===0)o.tell('midnight',{q:3,day:true});if(h===3)o.tell('late3',{q:4,day:true});if(h===12&&mi<15)o.tell('lunch',{q:4,day:true});
   if(!N.on&&stat('time')>70&&stat('time')<2e4&&T>50)o.tell('alone',{q:5,cool:4800});

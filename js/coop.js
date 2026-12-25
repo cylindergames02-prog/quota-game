@@ -1,6 +1,6 @@
 /* Several people in one warehouse. Everybody simulates what they have touched last, the others see it follow.
    own: 0 it lies still and belongs to nobody, otherwise the number of the player whose computer moves it. ver: how often it changed hands. */
-import {N} from './net.js';
+import {LINES} from './lines.js';import {N} from './net.js';
 import {THREE,G,UP,clamp,rnd,fmt,usd,HP} from './core.js';
 import {R,PX,PR} from './world.js';
 import * as K from './stock.js';
@@ -20,7 +20,7 @@ export function makeCoop(C){
   e.pin=45;e.hp=e.b.translation()};
  const find=id=>iid.get(id)||K.ids.get(id);
  /** what comes over the wire is only taken as numbers and plain words */
- const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>{const j=a?.[0];return[j&&{title:String(j.title).replace(/[<>&]/g,'').slice(0,80),n:num(j.n),now:num(j.now),t:num(j.t),t0:num(j.t0)||1},num(a?.[1]),num(a?.[2])]};
+ const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>clamp(num(a),0,60);
  const pack=(v,m=2000)=>clamp(num(v)|0,0,m),early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
  const o={crew,iid,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
@@ -52,7 +52,7 @@ export function makeCoop(C){
    if(N.lead){if(n%12===0)o.share();if(n%20===0)o.phone();if(wait.length&&n%10===0&&C.flush.t<=0&&![...C.boxes].some(b=>b.auto||b.moving)){const w=o.world();for(const id of wait.splice(0))if(N.names.has(id))N.tell(id,'w',w)}}
    o.bonks();N.flush()},
   share(now){const S=G.S,s={count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:{...S.stat,time:Math.round(S.stat.time||0)}},j=JSON.stringify(s);if(j!==lastS||now){lastS=j;N.send('S',s)}},
-  phone(){const s=C.phone.state(),k=`${s[0]?.title}${s[1]>0}${s[2]>0}`;if(k!==lastPh||n%60===0){lastPh=k;N.send('ph',s)}},
+  phone(){const s=C.phone.state(),k=`${s>0}`;if(k!==lastPh||n%60===0){lastPh=k;N.send('ph',s)}},
   /** room in the basket of somebody who has their hands free */
   takes:w=>!(w.fl&(8|16|4|256|512))&&!w.hold&&w.n<C.cap()-1,
   give(w,t){N.tell(w.id,'gv',t.id);w.n++},
@@ -120,7 +120,8 @@ export function makeCoop(C){
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
  on('fd',(f,k)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;if(!G.S.found[k])C.log(`${N.names.get(f)} found: ${t.name}`);G.S.found[k]=1;C.dirty()});
  on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));
- on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.phone.answer()});
+ on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.advise(f)});on('td',(f,k)=>{if(N.lead)C.tips.did(String(k),f)});on('pl',lead((_,id)=>{if(id!==N.id&&N.names.has(id))C.log(`${N.names.get(id)} is on the telephone`)}));
+ on('tp',lead((_,k,n,m)=>{if(C.tips.has(k)&&Number.isInteger(n)&&LINES[k][n])C.hear(k,n,String(m??'').replace(/[<>&]/g,'').slice(0,140))}));
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
  on('ey',(f,g,i)=>{if(N.lead)C.asked(String(g),i)});on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
  const row=k=>clamp(num(k)|0,0,2),loads=L=>C.press.list.forEach((m,i)=>m.load=m.worth=pack(L?.[i],1e6));on('ps',lead((_,u,l,k)=>C.press.list[row(k)].stroke(pack(u),pack(l,1e6))));on('pl',lead((_,L)=>loads(L)));on('eb',(f,id,i)=>{const b=K.ids.get(id);if(b&&!b.cont){round(b);C.eatBox(b,clamp(num(i)|0,0,20))}});

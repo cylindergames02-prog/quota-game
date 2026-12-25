@@ -96,7 +96,7 @@ if(part==='money'){
  await S('lockedUp',()=>kvota.eyes.on('deny',null,true));await S('beltFast',()=>{later(30);kvota.S.cash=1e9;const b=kvota.tree.UP.findIndex(u=>u.key==='belt');for(const u of kvota.tree.UP)if(u.key==='depth')kvota.S.lv.depth=u.v.length-1;while(kvota.tree.cost(kvota.tree.UP[b])!=null){kvota.buy(b);later(9)}});
  await S('rich',()=>{kvota.S.cash=1e8;at(-10,3);run(1);later(440)});
  await S('halfTree fullTree',()=>{const U=kvota.tree.UP;let n=0;for(let k=0;k<40;k++)for(const[i,u]of U.entries())if(kvota.tree.cost(u)!=null&&!kvota.tree.missing(u,kvota.S.lv).length){kvota.S.cash=1e9;kvota.buy(i);if(++n%2===0)later(13)}});
- await S('phoneIdle',()=>{const P=kvota.W.PHONE;see(P[0]-1.6,P[2],P);run(6)});await S('phoneRing',()=>{at(-20,3);kvota.phone.ringing=18;run(3)});await S('phonePass',()=>{const P=kvota.W.PHONE;kvota.phone.ringing=30;at(P[0]-1.5,P[2]);run(1);at(-10,3);run(1);kvota.phone.ringing=0});await S('jobsTen',()=>{kvota.S.stat.jobs=10;run(1.2)});
+ await S('phoneIdle',()=>{const P=kvota.W.PHONE;see(P[0]-1.6,P[2],P);run(6)});await S('phoneRing',()=>{at(-20,3);kvota.phone.ringing=18;run(3)});await S('phonePass',()=>{const P=kvota.W.PHONE;kvota.phone.ringing=30;at(P[0]-1.5,P[2]);run(1);at(-10,3);run(1);kvota.phone.ringing=0});await S('callsTen',()=>{kvota.S.stat.calls=10;run(1.2)});
  }
 if(part==='talk'){
  await S('caughtTen caught',()=>{kvota.S.stat.caught=10;kvota.eyes.tick('caught',1);run(1.2)});await S('story* silence micOpen oops interrupted repeatSelf',()=>{kvota.S.stat.time=2e4;kvota.S.count=99e4;at(-10,3);run(1);for(let i=0;i<60;i++){later(100);for(let k=0;k<3;k++)kvota.eyes.chat()}kvota.eyes.still=200;for(let k=0;k<600;k++)kvota.eyes.chat()})}

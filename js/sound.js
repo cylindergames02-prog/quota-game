@@ -57,13 +57,13 @@ let talk=null;
 /** put the receiver down now, whatever is being said */
 export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)down(t.bus,0)};
 const down=(bus,at)=>{play('hangup',.5,{bus,at,i:0});play('hook',.26,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
-/** say a line; returns how long it takes. Without a recording only the line is heard, for as long as it takes to read */
-export function speak(id,text,atEar){const r=recs[id],len=r?r[2]:1.1+text.length*.055,T0=.62,all=T0+len+.35;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+.4}
+/** say a line; returns how long it takes. slam: the receiver is slammed down at the end. Without a recording only the line is heard, for as long as it takes to read */
+export function speak(id,text,atEar,slam){const r=recs[id],len=r?r[2]:1.1+text.length*.055,T0=.62,all=T0+len+.35;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+.4}
  const bus=atEar?ear2:pa,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
  play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on});
  const h=bank['~static']?.[0];if(h){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;g.gain.setValueAtTime(0,t+.2);g.gain.linearRampToValueAtTime(r?.05:.09,t+.3);s.connect(g).connect(bus);s.start(t+.2,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
  if(r)voices.then(v=>ctx.decodeAudioData(v.d.slice(r[0],r[0]+r[1]).buffer)).then(a=>{if(talk!==me)return;const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(Math.max(ctx.currentTime,t+T0));on.push(s)}).catch(()=>{});
- me.id=setTimeout(()=>{if(talk===me){talk=null;down(bus,0)}},all*1000);return all+.4}
+ me.id=setTimeout(()=>{if(talk===me){talk=null;down(bus,0);if(slam){play('handset',1,{bus,i:1});play('thud',.7,{bus,at:.02});play('bell',.3,{bus,i:1,at:.05})}}},all*1000);return all+.4}
 
 /** something falls, hits or is picked up: the harder, the louder and the brighter. Big things sound lower */
 export const strike=(t,v)=>{const m=of[t.key]||KIND[t.snd]||'plastic',R=clamp(t.R||.1,.04,.45),r=clamp(Math.pow(.13/R,.28),.68,1.3);play(m,v*(.5+R*1.3),{r,lp:900+v*15000});if(v>.35&&R>.16&&m!=='soft'&&m!=='fruit')play('thud',v*R*1.1,{r:r*1.05})};

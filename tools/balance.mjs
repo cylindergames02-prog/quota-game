@@ -3,7 +3,7 @@
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {UP,price,missing,node,CUBE,STROKE} from '../js/tree.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
-export function sim({n=1,eff=.72,jobs=.12,full=.6,find=.10}={}){
+export function sim({n=1,eff=.72,full=.6,find=.10}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
  /** items a second: by hand over the rim or the belt, whole crates into the press, and what the crane fetches */
  const v2=l=>l||0,clamp1=x=>Math.max(.45,Math.min(.92,x));let took=0;const flow=L=>{const v=k=>at(L,k),carry=v('carry'),hands=v('hands'),cart=L.cart>0,shoe=v('shoes')/100,items=[1,1.7,2,2.1,2.4][L.tool];
@@ -26,7 +26,7 @@ export function sim({n=1,eff=.72,jobs=.12,full=.6,find=.10}={}){
   // whoever feeds the press does not carry junk by hand; everybody does what brings in more
   const best=throat*k>hand;return{hand:best?0:hand,throat:best?throat*k:0,crane:best?crane*k:Math.min(crane,line),all:0}};
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};
- const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*(1+v('brim')/100*full)*(1+jobs*v('phone')/100)*(1+find*(L.feed?.4:1)*v('eye')/100*(.4+.6*v('luck')/100))};
+ const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*(1+v('brim')/100*full)*(1+find*(L.feed?.4:1)*v('eye')/100*(.4+.6*v('luck')/100))};
  while(count<1e6&&t<4e4){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
   for(;;){let best=null;for(const u of UP){const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others

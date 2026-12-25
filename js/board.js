@@ -31,8 +31,7 @@ const ICON=Object.fromEntries(Object.entries({
  flush:'M4 9H15L20 15L25 9H36M20 15V28M13 22L20 29L27 22M8 36H32M8 30V36M32 30V36',
  shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',hook:'M5 36L25 13M25 13C28 9 26 4 31 4C37 4 37 12 32 13M8 33L12 37',blower:'M4 14H16V28H4ZM16 18L30 16V26L16 24M8 14C8 7 16 7 16 13M33 15H38M33 21H39M33 27H38',
  eye:'M3 20C11 8 29 8 37 20C29 32 11 32 3 20Z'+O(20,20,6)+O(20,20,1.5),sweep:'M3 12H17M7 20H21M3 28H15M35 5L29 19M24 18L34 23L30 35L18 28Z',
- brim:'M7 15L11 36H29L33 15M4 15H36M10 15C11 6 17 8 18 11C20 2 27 5 27 10C32 8 32 12 31 15',
- phone:'M5 13C13 3 27 3 35 13L32 19L25 17V12C21 11 19 11 15 12V17L8 19ZM12 20L7 35H33L28 20'+O(20,27,3.8)}).map(([k,p])=>[k,new Path2D(p)])),LOCK=new Path2D('M9 18H31V35H9ZM13 18V12C13 3 27 3 27 12V18'),TICK=new Path2D('M6 21L16 32L35 7');
+ brim:'M7 15L11 36H29L33 15M4 15H36M10 15C11 6 17 8 18 11C20 2 27 5 27 10C32 8 32 12 31 15'}).map(([k,p])=>[k,new Path2D(p)])),LOCK=new Path2D('M9 18H31V35H9ZM13 18V12C13 3 27 3 27 12V18'),TICK=new Path2D('M6 21L16 32L35 7');
 let base,layer,grain,rs=1;const rr=(a=0,b=1)=>{rs=rs*16807%2147483647;return a+rs/2147483647*(b-a)};
 const wood=(w,h)=>cv(w,h,(g)=>{rs=77;g.fillStyle='#1b2a24';g.fillRect(0,0,w,h);for(let i=0;i<46;i++){const x=rr(0,w),y=rr(0,h),r=rr(.06,.3)*w,q=g.createRadialGradient(x,y,0,x,y,r),a=rr(.012,.05);q.addColorStop(0,`rgba(205,215,205,${a})`);q.addColorStop(1,'rgba(205,215,205,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
  // where somebody wiped it with a sleeve

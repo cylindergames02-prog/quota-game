@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 868 mondat 327 helyzetben (ebből új: 540 mondat 228 helyzetben). Felvéve: 0, hiányzik: 868.
+Összesen 908 mondat 356 helyzetben (ebből új: 540 mondat 228 helyzetben). Felvéve: 0, hiányzik: 908.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -17,7 +17,7 @@ Tartalom:
    2. Kapu és zsilip
    3. Ládák, kacatok, dobások
    4. Vásárlás és kollégák
-   5. Az irodai telefon
+   5. Az irodai telefon: tippek
    6. Első percek és mozgás
    7. Bámészkodás: falak, táblák, ajtók
    8. Kacat kézben és a kosárban
@@ -521,66 +521,164 @@ Valakit eltalált egy kacat  (hit; bármelyik)
    [ ] hit-04  A direct hit. No points were awarded.
 
 
-5. AZ IRODAI TELEFON
-====================
+5. AZ IRODAI TELEFON: TIPPEK
+============================
 
-Engedjetek le sok kacatot  (callPieces; bármelyik)
-   [ ] callPieces-01  The office is expecting numbers. Large ones. Now, please.
-   [ ] callPieces-02  We need pieces. A lot of them. Do not ask which.
-   [ ] callPieces-03  Somebody upstairs has made a promise on your behalf.
+SEGÍTŐKÉSZ: 2 perce mennek, és még egy ládát sem nyitottak ki  (tipStart; bármelyik)
+   [ ] tipStart-01  Hello, and welcome. I see you've found the crates. Wonderful. Now, the next step is to open one. You take the crowbar, you look at a small crate, and you open it. I know, it's a lot for a first day. Take your time. You are paid by the piece, so we can wait.
+   [ ] tipStart-02  This is about the crates. You open them. That is the job. The interview took longer than this.
 
-Nyissatok ki ládákat  (callOpen; bármelyik)
-   [ ] callOpen-01  A crate has gone missing. Open some others until you feel better about it.
-   [ ] callOpen-02  We are looking for something. We will not say what. Open everything.
-   [ ] callOpen-03  There is a ticking sound on the list. Please open a few and listen.
+SEGÍTŐKÉSZ: nyitottak ládát, de semmi nem került a zsilipbe  (tipCarry; bármelyik)
+   [ ] tipCarry-01  You're doing so well with the opening. Truly. Now, about the junk inside. You put it in your basket, you walk through the gate, and you throw it into the big hole. The junk, not yourself. We had to add that sentence after last year.
+   [ ] tipCarry-02  There is a hole behind the gate. Whatever you are holding belongs in it. Then you let go. People have retired before they understood that.
 
-Engedjetek le egy teli zsilipet  (callFull; bármelyik)
-   [ ] callFull-01  Somebody downstairs has ordered a full one.
-   [ ] callFull-02  One sluice, filled to the brim. To go.
-   [ ] callFull-03  They have sent back the last one. Not enough. Fill it properly.
+SEGÍTŐKÉSZ: van mit leengedni, de senki nem nyomja meg a piros gombot  (tipButton; bármelyik)
+   [ ] tipButton-01  Quick question, and there are no wrong answers. Have you seen a red button? Next to the hole? Big, and red, because we thought red would be enough? You press it, the junk goes down, you get paid. Whenever you're ready. No pressure. That was a joke. Press it.
+   [ ] tipButton-02  Somebody has to press the red button. Nobody is paid until it goes down. We do not make the rules. We only enjoy them.
 
-Valakit húzzatok le  (callFlushed; bármelyik)
-   [ ] callFlushed-01  Drain inspection. Somebody has to go down. A volunteer has already been chosen.
-   [ ] callFlushed-02  We have dropped a key down there. Send a colleague. Head first is fine.
-   [ ] callFlushed-03  The pipe is lonely. Those are not my words.
+SEGÍTŐKÉSZ: eldugult a zsilip, és senki nem ugrik bele  (tipClog; bármelyik)
+   [ ] tipClog-01  So the sluice is clogged. It happens to the best, and now it has happened to you. All it needs is somebody to jump in. It's quite safe. I've never done it, nobody I know has done it, and the ones who have done it don't answer their phones.
+   [ ] tipClog-02  It is clogged. Somebody has to jump in. It is perfectly safe. That is what it says on the form you signed.
 
-Borítsatok ki ládákat  (callPour; bármelyik)
-   [ ] callPour-01  Our lawyers say you are allowed to simply tip them over.
-   [ ] callPour-02  Too much care has been observed. Tip them out.
-   [ ] callPour-03  Unpacking by hand is so last year. Pour.
+SEGÍTŐKÉSZ: újra meg újra majdnem üres zsilipet engednek le  (tipFill; bármelyik)
+   [ ] tipFill-01  I can see you pressing the button for just a few pieces. That's very eager. But if you wait until the sluice is full, you get extra money for the very same press. I've made a drawing of it for you. It's a picture of a full hole. It's on my fridge now.
+   [ ] tipFill-02  You are flushing a nearly empty hole. Fill it first. A full one pays more, and we only have to look up once.
 
-Söpörjetek  (callSweep; bármelyik)
-   [ ] callSweep-01  We are having guests. They are the kind that looks at floors.
-   [ ] callSweep-02  I can see the floor from here. I wish I could not.
-   [ ] callSweep-03  Sweep. Something has to look good in the photographs.
+SEGÍTŐKÉSZ: valaki többször majdnem üres kosárral megy át a kapun  (tipBasket; bármelyik)
+   [ ] tipBasket-01  That basket of yours holds quite a bit more than that. You can fill it up before you walk all the way over. Fewer trips, same junk. I worked it out on a napkin. It took me one minute. You've been at it for twenty.
+   [ ] tipBasket-02  Fill the basket before you walk. Your knees have been counted. There will be no new ones.
 
-Fussatok  (callRun; bármelyik)
-   [ ] callRun-01  It is wellness day. Participation is voluntary and will be checked.
-   [ ] callRun-02  You have been sitting too much. Do not argue. Run.
-   [ ] callRun-03  We are testing the floor. Please run on it.
+SEGÍTŐKÉSZ: még egyetlen fejlesztést sem vettek, pedig volna rá pénzük  (tipBoard; bármelyik)
+   [ ] tipBoard-01  Well, you know, there is an improvement board where you find upgrades, so you don't have to work non-stop for years, carrying scraps one by one. You go there, you read the description of what the upgrade does, and you decide if you want it or not. If you want it, and you can afford it, then buy it! The company will certainly appreciate your contributions.
+   [ ] tipBoard-02  You haven't bought a single upgrade yet. That's fine. Some people like to suffer, we have a whole department of them. But there is a board on the wall, with prices, and you have the money. Go and look at it. Looking is free. It's the only thing on there that is.
 
-Álljatok mozdulatlanul  (callStill; bármelyik)
-   [ ] callStill-01  We are counting the employees. Do not move. The number has to be right this time.
-   [ ] callStill-02  Nobody move. Something is walking about up there and it is not one of you.
-   [ ] callStill-03  We are taking a photograph for the insurance. Hold still.
+SEGÍTŐKÉSZ: van pénzük, de percek óta nem vesznek semmit  (tipBuy; bármelyik)
+   [ ] tipBuy-01  You have money and you are not spending it. You can not take it with you. We have searched the last one.
+   [ ] tipBuy-02  Go to the board and buy something. It will not make you happy. It will make you faster. The difference is not on your payslip.
 
-Sikerült, dupla fizetés  (callGood; bármelyik)
-   [ ] callGood-01  Good. Double pay, for a moment.
-   [ ] callGood-02  The office is pleased. That is rare. Double pay.
-   [ ] callGood-03  Adequate. Enjoy your double pay.
-   [ ] callGood-04  Well done. I had money on the other outcome. Double pay.
-   [ ] callGood-05  That will do. Double pay until I change my mind.
+SEGÍTŐKÉSZ: olyan ládát próbálnak nyitni, amihez nagyobb feszítővas kell  (tipCrowbar; bármelyik)
+   [ ] tipCrowbar-01  That crate won't open with the crowbar you have. You need a bigger one, it's on the board. I do admire that you keep trying. We had a man who tried for six years. Lovely man. Never got it open. We buried him in a smaller one.
+   [ ] tipCrowbar-02  Buy the next crowbar. The crate has been shut for forty years. It can wait longer than you can.
 
-Lejárt az idő  (callLate; bármelyik)
-   [ ] callLate-01  You took too long. This has been noted.
-   [ ] callLate-02  Never mind. Somebody else did it. There is nobody else.
-   [ ] callLate-03  Too late. The moment has passed. So has the money.
-   [ ] callLate-04  Forget it. We have lowered our expectations of you. Again.
+SEGÍTŐKÉSZ: olyan ládát próbálnak nyitni, amin másik láda áll  (tipCovered; bármelyik)
+   [ ] tipCovered-01  The reason it won't open is that there's another crate standing on the lid. You take the top one off first, then you open the next one. It's like eating a cake. Except that the cake weighs nineteen kilos and has killed somebody.
+   [ ] tipCovered-02  Begin at the top of the pile. Whoever begins at the bottom ends there.
+
+SEGÍTŐKÉSZ: túl nehéz ládát próbálnak felemelni  (tipHeavy; bármelyik)
+   [ ] tipHeavy-01  It's too heavy for you, my dear. That isn't an insult, that's physics. You can buy a stronger back at the board, or you open the crate right where it stands. Please don't keep pulling at it. That is the only back you have, until you buy the other one.
+   [ ] tipHeavy-02  Stop lifting that. Open it where it stands. We have seen your spine. It is on the wall in the canteen.
+
+SEGÍTŐKÉSZ: ládát akarnak átvinni a kapun  (tipGate; bármelyik)
+   [ ] tipGate-01  The gate only lets junk through. Not crates. So you open the crate in the hall, you take the junk out, and you walk through with that. The gate doesn't hate you. It hates crates. You just keep standing behind them.
+   [ ] tipGate-02  The gate throws crates back. It has done that for thirty years. You will not wear it down. Take the junk out first.
+
+SEGÍTŐKÉSZ: tele van a padló kacattal  (tipFloor; bármelyik)
+   [ ] tipFloor-01  There's quite a lot of junk on the floor. Now, I'm not your mother. I have spoken to her, and she isn't surprised. There's a broom. You can sweep it all straight into the hole, and it counts like everything else. Isn't that nice.
+   [ ] tipFloor-02  There is junk all over the floor. Take the broom. Sweeping is not beneath you. Very little is.
+
+SEGÍTŐKÉSZ: valaki mindig kifulladásig fut  (tipBreath; bármelyik)
+   [ ] tipBreath-01  A little health advice from somebody who sits all day. Don't run until you collapse. Stop just before that, and your breath comes back much faster. There are better lungs on the board. We don't ask where the company gets them. You shouldn't either.
+   [ ] tipBreath-02  You run until you fall over. Stop a little earlier. Then you can run again at once. Dead people can not, and we have asked several.
+
+SEGÍTŐKÉSZ: különleges tárgy hever a padlón  (tipFind; bármelyik)
+   [ ] tipFind-01  I don't want to alarm you, but there's something valuable lying on the floor up there. A real collector's piece. People would pay a fortune for it. Throw it in the hole, please. It pays much better than the rest, and then nobody has to explain it.
+   [ ] tipFind-02  There is something valuable lying on the floor. It pays far more than the rest. It pays more than you.
+
+SEGÍTŐKÉSZ: az utolsó darabokat keresik; megmondja, hol vannak  (tipLast; bármelyik)
+   [ ] tipLast-01  You're nearly there. I'm so proud, I've told everybody, and they have asked me to stop. There are only a few pieces left, and you're looking in the wrong place. I'll tell you where they are. I could have done that earlier, but it has been a slow day.
+   [ ] tipLast-02  You are looking in the wrong place. It is almost moving to watch. Here is the right one.
+   [ ] tipLast-03  There is still something lying about. We can hear it not being thrown in.
+
+SEGÍTŐKÉSZ: 5 perce nem ment le semmi  (tipStuck; bármelyik)
+   [ ] tipStuck-01  I'm only calling because nothing has come down for a while, and we worry. Not about you. So, once more, all together. You open a crate, you fill the basket, you throw it in the hole, you press the button. And then you do that until you're old.
+   [ ] tipStuck-02  It has gone quiet. We thought you were dead. Somebody down here has lost a bet. Please carry on.
+
+SEGÍTŐKÉSZ: nem használják (vagy nem veszik meg) a kocsit  (tipCart; bármelyik)
+   [ ] tipCart-01  Have you thought about using the cart? You put crates on it, and then the cart carries them, and not you. It's an old invention. It has wheels. People cried when they first saw it. You may cry as well, but please push while you do it.
+   [ ] tipCart-02  Take the cart. The crates at the back are not coming any closer. We have written to them.
+
+SEGÍTŐKÉSZ: üresen megy a futószalag  (tipBelt; bármelyik)
+   [ ] tipBelt-01  So you've bought a conveyor belt. Congratulations. It's moving, it's beautiful, and there's nothing on it. You can put junk on it, and it takes it to the hole, all by itself. That's what it's for. It isn't a pet. Although we do understand.
+   [ ] tipBelt-02  Use the belt. It does not get tired. It does not phone in sick. It has never asked what all this is for.
+
+SEGÍTŐKÉSZ: éhezik a kockaprés  (tipCube; bármelyik)
+   [ ] tipCube-01  There's a press at the far end of the hall. You throw junk in, and it makes neat little cubes, a great many pieces in one. One cube is much easier to carry than a great many pieces. I'll give you a moment with that. Just junk, please. Somebody always asks.
+   [ ] tipCube-02  There is a press at the back, and you are carrying things past it one at a time. It is embarrassing for both of you.
+
+SEGÍTŐKÉSZ: soha nem borítottak még ki ládát  (tipPour; bármelyik)
+   [ ] tipPour-01  I've been watching you empty crates by hand, one piece after the other. It's very soothing. But you can also lift the open crate and simply tip it out, everything at once. I'd have told you an hour ago, but it looked like a hobby.
+   [ ] tipPour-02  Lift the open crate, tip it out, sweep up the rest. That is the whole course. There is no certificate and no survivor has asked for one.
+
+SEGÍTŐKÉSZ: többen vannak, de még senki nem kapott el ládát  (tipCatch; bármelyik)
+   [ ] tipCatch-01  Here's an idea for the whole team. One of you climbs up and throws the crates down, and somebody at the bottom catches them. With the arms, not with the face. If it goes wrong, something breaks open, and that's fine. I mean the crate.
+   [ ] tipCatch-02  One of you climbs up and throws the crates down. The other one catches them. If nobody catches, that opens them as well.
+
+SEGÍTŐKÉSZ: többen vannak, de még senki nem segített fel senkit  (tipBoost; bármelyik)
+   [ ] tipBoost-01  If you can't get up onto a pile, ask a colleague for a hand. They reach down, you take it, they pull you up. It's the closest thing to affection that the company allows. Please let go of each other afterwards.
+   [ ] tipBoost-02  A colleague can pull you up a pile. Hold out a hand. It is called teamwork. It is cheaper than a ladder, and it screams when it breaks.
+
+SEGÍTŐKÉSZ: még nem használtak csúszdát  (tipSlide; bármelyik)
+   [ ] tipSlide-01  Did you know that you can put up a slide on top of a pile? You push the crates down it, and then you go down it. It was approved as equipment. Nobody here has had the heart to call it fun, so please don't laugh too loudly.
+   [ ] tipSlide-02  You can put up a slide on top of a pile. Crates go down. People go down. Morale goes down. All of it arrives.
+
+SEGÍTŐKÉSZ: senki nem vezeti a darut  (tipCrane; bármelyik)
+   [ ] tipCrane-01  You have a crane, and it works all by itself, and that's lovely. But you can also take the remote control and drive it yourself. It isn't difficult. The last trainee learned it in one afternoon. It was a short afternoon, and we have painted over most of it.
+   [ ] tipCrane-02  The remote control of the crane is free. You may drive it yourself. The trainee is not coming back. You will find the hat.
+
+SEGÍTŐKÉSZ: megvették a kampós rudat, de nem használják  (tipHook; bármelyik)
+   [ ] tipHook-01  You've bought the pole with the hook. May I ask what you're doing with it? You look up, you pull, and the crate on top of the pile comes down. Quite fast. So first you pull, and then you are somewhere else. In that order. It matters.
+   [ ] tipHook-02  You have bought a pole with a hook, and you keep it as a friend. It pulls down the crate on top of a pile. Stand somewhere else when the crate arrives.
+
+SEGÍTŐKÉSZ: ritkán, ha hosszú ideje minden rendben megy  (tipAny; bármelyik)
+   [ ] tipAny-01  If something falls from above, step aside. It sounds simple. We have a whole wall of photographs.
+   [ ] tipAny-02  If something in a crate glows, hums or looks at you, throw that in first. It pays more. It also stops looking at you.
+   [ ] tipAny-03  There is no tip today. You are doing it right. We have looked for the form for that. There is no form for that.
+   [ ] tipAny-04  We called to warn you about something. It has already happened. Carry on.
+
+MÉRGES, a végén lecsapja a telefont: sokáig bámulja a néma telefont, erre megcsörren  (rageStare; bármelyik)
+   [ ] rageStare-01  Go back to work. We log everything, including you doing nothing but watching a telephone and expecting a call. Well, here's your call. Are you happy now? You fucking idiot.
+   [ ] rageStare-02  What. What do you want. You've been staring at this telephone as if it owed you money. It doesn't. You owe us a million pieces of junk. Turn around, pick something up, and never look at me like that again.
+   [ ] rageStare-03  Stop looking at the phone! I can feel it down here! There's a whole hall full of crates behind you, and you've picked the one box you can't open! Idiot. Goodbye.
+
+MÉRGES, a végén lecsapja a telefont: valaki percek óta nem mozdul, a többiek dolgoznak  (rageIdle; bármelyik)
+   [ ] rageIdle-01  One of you is standing up there doing nothing. Nothing! I've been watching for three minutes, and I've seen furniture with more ambition. Go over there and wake them up, and if they're dead, take their basket. Don't call back.
+   [ ] rageIdle-02  Who is that, standing around like a plant? We pay by the piece, not by the root! Tell them to move, or I'll have them dusted and added to the inventory.
+
+MÉRGES, a végén lecsapja a telefont: megint ládát akarnak átvinni a kapun  (rageGate; bármelyik)
+   [ ] rageGate-01  No crates through the gate! I've told you that. Nicely. That was my nice voice, and I don't have many of those left. Open the damn crate, take the junk out, and leave the gate alone. It has more qualifications than you do.
+   [ ] rageGate-02  Again? With the crate? Into the gate? What do you think is going to happen, you absolute turnip? It's a gate! It has one job, and it's better at it than you are!
+
+MÉRGES, a végén lecsapja a telefont: megint lefedett ládát próbálnak nyitni  (rageCovered)
+   [ ] rageCovered-01  There is a crate on top of it! On top! Look up! It's the one direction you never look in! Take that one off, then open the other one. A pigeon could do this. We had a pigeon. It got promoted.
+
+MÉRGES, a végén lecsapja a telefont: megint olyan ládát próbálnak nyitni, amihez nagyobb feszítővas kell  (rageCrowbar)
+   [ ] rageCrowbar-01  It's locked! It was locked the first time, it was locked the tenth time, and it'll be locked at your funeral! Buy the bigger crowbar, you stubborn piece of furniture!
+
+MÉRGES, a végén lecsapja a telefont: megint túl nehéz ládát próbálnak felemelni  (rageHeavy)
+   [ ] rageHeavy-01  Put it down! You can't lift it! You couldn't lift it a minute ago, and you haven't grown! Buy a stronger back, or open the thing where it stands, like a normal animal!
+
+MÉRGES, a végén lecsapja a telefont: megint majdnem üres kosárral járkálnak  (rageBasket)
+   [ ] rageBasket-01  Do you know what I'm looking at? A grown adult, walking across an entire warehouse with a handful of junk. A handful! I've coughed up more than that! Fill the damn basket, or I'll come up there and put you in it!
+
+MÉRGES, a végén lecsapja a telefont: megint majdnem üres zsilipet engednek le  (rageFill)
+   [ ] rageFill-01  Who keeps pressing that button? Do you know what happens down here every time you flush? A siren! We get a siren, for four spoons! Fill the damn thing first!
+
+MÉRGES, a végén lecsapja a telefont: megint tele van a padló kacattal  (rageFloor)
+   [ ] rageFloor-01  It looks like a landfill up there! There's junk everywhere, and there's a broom, and there's you, and somehow the three of you have never met! Sweep the bloody floor!
+
+MÉRGES, a végén lecsapja a telefont: megint kifulladásig futnak  (rageBreath)
+   [ ] rageBreath-01  Stop running until you fall over! You stand there wheezing like a broken accordion, and I have to listen to it! Slow down before you're out of air! It isn't complicated! Fish manage it!
+
+MÉRGES, a végén lecsapja a telefont: megint nem nyomja meg senki a piros gombot  (rageButton)
+   [ ] rageButton-01  The red button! It's red! It's next to the hole! It's the size of your head, and you walk past it like somebody you owe money! Press it! I want to go home!
+
+MÉRGES, a végén lecsapja a telefont: megint nem megy le semmi  (rageStuck)
+   [ ] rageStuck-01  What the hell are you doing up there? Nothing has come down for ages! I've had lunch. I've had dinner. I've learned a language, just so that I can insult you in it. Crate! Basket! Hole! Button! Move, you lazy bastards!
 
 Senki nem vette fel  (callMissed; bármelyik)
-   [ ] callMissed-01  The telephone rang. You let it ring. It remembers.
-   [ ] callMissed-02  Nobody answered. We have answered for you. It was not flattering.
-   [ ] callMissed-03  That was an important call. We will never know how important.
+   [ ] callMissed-01  Nobody answered. It was good advice. We have given it to the plant.
+   [ ] callMissed-02  You let it ring. What they wanted to say will become clear to you. Later. Suddenly.
+   [ ] callMissed-03  They have hung up. It would have helped you. We are fine with either.
 
 
 6. ELSŐ PERCEK ÉS MOZGÁS
@@ -1292,21 +1390,21 @@ Minden fejlesztés megvan  (fullTree; ÚJ)
    [ ] fullTree-01  There is nothing left on the board. You are finished. I mean that in the good way. I looked up whether there is one.
 
 Akkor nézegeti a telefont, amikor nem csörög  (phoneIdle; ÚJ, bármelyik)
-   [ ] phoneIdle-01  The telephone is not ringing. Please do not look at it like that. It feels watched.
-   [ ] phoneIdle-02  You can not call out from there. Who would you call. No. Do not answer that.
+   [ ] phoneIdle-01  The telephone is not ringing. It only rings when you do something wrong. Enjoy it while it lasts.
+   [ ] phoneIdle-02  You can not call out from there. The last one who tried is still on hold.
 
 Csörög a telefon, és senki nem megy oda  (phoneRing; ÚJ, bármelyik, később újra)
-   [ ] phoneRing-01  The telephone is ringing. I can not answer it. I am on the other end of something else.
-   [ ] phoneRing-02  Would somebody pick that up. It could be important. It could be for me. It has never been for me.
+   [ ] phoneRing-01  The telephone is ringing. It is about something you are doing wrong. They have a list. It is alphabetical.
+   [ ] phoneRing-02  Somebody should answer that. They only call when they can not bear to watch any more.
 
 Elsétál a csörgő telefon mellett  (phonePass; ÚJ)
-   [ ] phonePass-01  You walked past a ringing telephone. I saw your eyes. You heard it.
+   [ ] phonePass-01  You are walking past a ringing telephone. It is for you. It is always for you.
 
 Ketten rohannak a telefonhoz  (phoneRace; ÚJ)
-   [ ] phoneRace-01  Two of you are running for the telephone. I have never been so jealous of a machine.
+   [ ] phoneRace-01  Two of you are running to be told what you are doing wrong. I have never seen such ambition in here.
 
-Tíz teljesített irodai kérés  (jobsTen; ÚJ)
-   [ ] jobsTen-01  Ten jobs done for the office. The office has asked for your name. I gave them a different one. You can thank me later.
+A tizedik felvett telefonhívás  (callsTen; ÚJ)
+   [ ] callsTen-01  That was the tenth call. The office has stopped taking notes. It has started taking bets.
 
 
 17. CSAPAT

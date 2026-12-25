@@ -7,7 +7,7 @@ import {makeBasket} from './basket.js';
 import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {makeCart} from './cart.js';
 import {makeBooks} from './books.js';
 import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makePress,makeCubes,cubes,unitsOfItem as uOf,around4,roomOver,turnOf,leans,square,HX,RIM_Y,X1 as PX1} from './press.js';import {makeTeam} from './team.js';import {makeSlide} from './slide.js';import {makeShow} from './show.js';
-import {makePhone,JOBS} from './phone.js';
+import {makePhone} from './phone.js';import {makeTips} from './tips.js';
 import {N,connect,leaveShift,newCode,way} from './net.js';
 import {makeCoop} from './coop.js';
 import {LINES,line,idOf,AT} from './lines.js';
@@ -170,7 +170,7 @@ let quietGone=0;const books=makeBooks({items,boxes,held:()=>held,auth:e=>coop.au
 const tick=(k,n=1,far)=>{counted(k,n);eyes.tick(k,n,far)};
 let lastHit=0;const hit=(t,v,p)=>{const n=performance.now();if(n-lastHit<35)return;from(p.x,p.z,k=>{if(k*v<.02)return;lastHit=n;strike(t,clamp(v,.05,1))})};
 /** The announcer rings in, speaks and hangs up. k: 0 small talk, which anything may cut short; 1 a remark, dropped while another one is on; 2 must be heard, so it waits its turn */
-let sayT=0,sayEnd=0,sayK=0,quiet=0;const sayQ=[],say=(s,k=1)=>{if(sayT>0&&k<=sayK){if(k===2&&sayQ.length<3)sayQ.push(s);return k===2}if(sayT>0)hangUp();sayK=k;quiet=0;$('say').firstChild.textContent=s;const id=idOf(s),ear=/^call(?!Missed)/.test(id)&&Math.hypot(me.x-phone.g.position.x,me.z-phone.g.position.z)<3;sayT=speak(id,s,ear);sayEnd=performance.now()+sayT*1000;$('say').style.opacity=1;return true};
+let sayT=0,sayEnd=0,sayK=0,quiet=0;const sayQ=[],say=(s,k=1)=>{if(sayT>0&&k<=sayK){if(k===2&&sayQ.length<3)sayQ.push(s);return k===2}if(sayT>0)hangUp();sayK=k;quiet=0;$('say').firstChild.textContent=s;const id=idOf(s),ear=/^(tip|rage)/.test(id)&&Math.hypot(me.x-phone.g.position.x,me.z-phone.g.position.z)<3;sayT=speak(id,s,ear,ear&&id[0]==='r');$('say').classList.toggle('long',s.length>150);sayEnd=performance.now()+sayT*1000;$('say').style.opacity=1;return true};
 const log=s=>{const d=document.createElement('div');d.textContent=s;const l=$('log');l.append(d);while(l.children.length>5)l.firstChild.remove();setTimeout(()=>d.remove(),3000)};
 
 /* ============ PLAYER ============ */
@@ -191,7 +191,11 @@ let beltSay=0;const pole=makePole(scene),show=makeShow(cam);const press=makePres
   sound(k,x,z){from(x,z,()=>{if(k==='stroke'){play('hydra',.5,{r:.7});play('crack',.45,{r:.6,at:.35});play('slam',.55,{r:.6,at:.62});play('junkfall',.4,{r:.7,at:.4});play('air',.35,{at:1.5});if(Math.hypot(me.x-HX,me.z-z)<9)me.shake=Math.max(me.shake,.03)}else if(k==='crunch'){play('break',.6,{r:.75});play('plank',.6,{r:.7,at:.12});play('crack',.5,{r:.8,at:.3});play('junkfall',.5,{r:.8,at:.35})}else if(k==='hoist')play('hydra',.35,{r:1.4});else if(k==='open'){play('iron',.45,{r:.9});play('air',.3,{at:.05})}else if(k==='grab'){play('iron',.5,{r:.7});play('creak',.4,{r:.7,at:.2});play('crate',.4,{at:.1})}})},
   dust:(x,y,z)=>puff(x,y,z,rnd(-.8,.8),rnd(.6,2),rnd(-.8,.8),rnd(.4,.9),pick(['#b08d5a','#8a7048','#5a5245']),3),
   lift(b){if(b===target)target=null},fell(b){if(N.lead)coop.claimBox(b)},look:pickCrates,unitsAt:id=>{const c=K.ids.get(id);return c?K.unitsOf(c):0},pick:pickCrates,target:craneTarget,tellGo:(...a)=>N.send('kg',...a),tellGrab:(i,L)=>N.send('kt',i,L),tellRelease:i=>N.send('kr',i)});let chewT=0;broom.belt=belt;const arm=makeArm(scene);cart.hump=belt.hump;K.hook.deck=belt.deck;belt.set(G.S.lv);arm.set(G.S.lv.arm||0);press.set(G.S.lv);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
-const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),ding:good=>{if(good){play('register',.6);play('bell',.35,{i:1,at:.1})}else play('deny',.35,{r:.8});dirty=true}});
+const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),due:()=>tips.due(),over:(k,ok)=>tips.over(k,ok)});
+/** the advice of the office, in short, for whoever has answered */
+let memo='',memoT=0;const hear=(k,n,m)=>{memo=String(m).replace(/[<>&]/g,'');memoT=m?50:0;play('bell',.22,{i:1});say(LINES[k][n],2)},
+/** somebody has picked up: only this one hears it */
+advise=id=>{const k=phone.answer();if(!k)return false;const w=tips.words(k);tick('calls');N.send('ph',phone.state());const who=N.names.get(id);if(N.on&&who){N.send('pl',id);if(id!==N.id)log(`${who} is on the telephone`)}if(id===N.id)hear(...w);else N.tell(id,'tp',...w);return true};
 /** bare concrete, or the grating around the sluice */
 const footstep=(x,z,v)=>{const d=Math.hypot(x-PX,z);if(d>PR+.55&&d<PR+1.55)play('grate',.26*v,{r:rnd(.9,1.2),lp:5000});play('step',.32*v,{r:.92});play('grit',.10*v)};
 hearing(me);
@@ -250,13 +254,13 @@ function hint(){if(remote)return remote.by!==N.id&&N.on?'Waiting for the crane':
  if(t.kind==='press')return`${fmt(t.m.load)} of ${fmt(val('press'))} pieces for the next cube${G.S.lv.feed?'':'<br>Only loose junk fits'}`;
  if(t.t?.cube)return k('E')+`Push<br>${fmt(t.u)} pieces, pressed`;
  if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
- if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':phone.job?'They have hung up':'No dial tone';
+ if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':'No dial tone';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
  return''}
 /** what junk of this weight brings in right now */
 /** special finds bring in more once somebody has an eye for them */
 const rare=t=>t.relic?t.worth*val('eye')/100:t.worth||1;
-const worth=w=>w*val('value')*(phone.double>0?2:1);
+const worth=w=>w*val('value');
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1)=>{basket.add(t,from,q,k)};
 const take=it=>{broom.on=false;if(it.counted)return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w));strike(it.t,.3);play('grab',.16);if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
@@ -313,7 +317,7 @@ function use(dt){
    else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){take(it);useT=1/val('hands')}}}
   else if(t.kind==='item'&&t.t.cube){if(!useDone){useDone=true;coop.claim(t);if(t.belt)belt.leave(t);if(t.fix){t.fix=false;t.b.setBodyType(R.RigidBodyType.Dynamic,true)}cam.getWorldDirection(fwd);t.b.setLinvel({x:fwd.x*2.6,y:1.7,z:fwd.z*2.6},true);play('grab',.3);play('thud',.4,{r:.8});me.dip-=.03;eyes.on('cube')}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&!full){take(t);useT=1/val('hands')}}
-  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0){eyes.on('press',pitN);doFlush()}else eyes.on('open')}else if(t.kind==='shop')buy(t.i);else if(t.kind==='phone'){if(N.lead?phone.answer():phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
+  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0){eyes.on('press',pitN);doFlush()}else eyes.on('open')}else if(t.kind==='shop')buy(t.i);else if(t.kind==='phone'){if(N.lead?advise(N.id):phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
  }else if(inp.use&&N.on&&held.length&&!broom.on&&!useDone){if((useT-=dt)<=0){const w=coop.facing();if(w&&coop.takes(w)){const h=basket.top();coop.give(w,h.t);play('grab',.14);tick('given');eyes.on('given',w.id);useT=Math.max(.06,.7/val('hands'))}}}
  else if(!inp.use){useDone=false;useT=0}
  thrT-=dt;if(inp.thr&&thrT<=0&&N.on&&!broom.on&&!heldBox&&!held.length&&!cart.on){const w=coop.facing();if(w){coop.shove(w);eyes.on('shove',w.id);thrT=.7;play('punch',.5);play('throw',.4)}}if(inp.thr&&thrT<=0&&!broom.on){if(heldBox){dropBox(6.5);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3),F=7.6*val('throw')/100;const it=spawnItem(h.t,V,{x:fwd.x*F+me.vx*.6+rnd(-.25,.25),y:fwd.y*F+1.5,z:fwd.z*F+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});if(it&&me.y>-.5){it.far=Math.hypot(me.x-PX,me.z)-PR;it.air=fr}eyes.on('thrown',it);play('throw',.2);thrT=clamp(.75/val('hands'),.045,.13)}}}
@@ -409,7 +413,7 @@ const announce=(s,k=1)=>{N.send('sy',s,k);return say(s,k)};
 const aloud=g=>N.lead?announce(line(g)):say(line(g));
 /** a word about a purchase: the first of each kind always, later ones now and then */
 const thank=u=>{const S=G.S,l=S.lv[u.key],top=l===u.v.length-1,first=!S.said['b-'+u.key],own='buy'+u.key[0].toUpperCase()+u.key.slice(1),g=top?'maxed':first||Math.random()<.12?(LINES[own]?own:'buy'):Math.random()<.2?'buy':'';S.said['b-'+u.key]=1;if(g)setTimeout(()=>announce(line(g)),600)};let weak=0;
-function gateKick(seen){gateT=1.3;if(!seen){tick('gate');N.send('gk')}from(-.5,0,()=>{play('gate',.55)});if(gateSay<=0){say(line('gate'));gateSay=9}}
+function gateKick(seen){gateT=1.3;if(!seen){tick('gate');tips.did('gate');N.send('gk')}from(-.5,0,()=>{play('gate',.55)});if(gateSay<=0){say(line('gate'));gateSay=9}}
 let loadWas='';function step(dt){ // 60 Hz
  movePlayer(dt);if(playing){eyes.fast(dt);eyes.step(dt)}burstSay-=dt;team.step(dt,{lift:keys.KeyF||inp.lift,hand:!remote&&(keys.KeyC||inp.hand)});if(slide.on&&N.lead&&tallyN%30===0&&!slide.held()){slide.off();N.send('sl');play('iron',.6,{r:.6});log('The slide has lost its pile')}if(N.lead&&tallyN%4===0)for(const c of press.cranes)if(c.man){N.send('km',c.no,c.by,...[c.man.x,c.man.z,c.man.y].map(v=>+v.toFixed(3)));if((c.man.idle+=4/60)>25||c.by!==N.id&&!coop.crew.has(c.by))letCrane(c)}
  if(heldBox){carry(dt);if(N.on){weak=strong(heldBox)?0:weak+dt;if(weak>.6){weak=0;no('Too heavy for you alone');dropBox()}}}if(broom.on)sweep(dt);coop.pre();if(cart.w&&(cart.on||cart.by||cart.riders.length||tallyN%30===0))cart.put();belt.pre(dt);press.pre(dt);
@@ -425,7 +429,7 @@ let loadWas='';function step(dt){ // 60 Hz
   else if(p.x>.4||p.y<-3||p.x<XW+.3||Math.abs(p.z)>21.7){if(heldBox===b)dropBox();b.b.setTranslation({x:clamp(p.x,XW+2,-4),y:2,z:clamp(p.z,-11,11)},true);b.b.setLinvel({x:0,y:0,z:0},true)}
   }
  for(const s of[...springs])if((s[1]-=dt)<=0){springs.splice(springs.indexOf(s),1);if(boxes.has(s[0])&&s[0].b)unspring(s[0])}
- if(N.lead){phone.step(dt,Math.hypot(me.vx,me.vz)>.25||!me.ground||[...coop.crew.values()].some(w=>Math.hypot(w.vx,w.vz)>.3));G.S.stat.time=(G.S.stat.time||0)+dt}else phone.follow(dt);
+ tips.step(dt);if(N.lead){phone.step(dt);G.S.stat.time=(G.S.stat.time||0)+dt}else phone.clock(dt);
  K.stepPanels(dt,spark);if(N.lead&&begun&&flush.t<=0)books.step(dt);
  const cap=val('depth');
  for(const it of[...items]){if(it.belt){if(belt.pace){const x=it.b.translation().x;if(x<.3){if(Math.abs(x-me.x)<11)stirA=Math.max(stirA,2)}else stirB=Math.max(stirB,2)}continue}if(it.d0&&(--it.d0[2]<0||it.box&&it.box===heldBox||it.b.isSleeping()))rouse(it);const p=it.b.translation();if(!coop.auth(it)){it.py=p.y;if(p.x<.3)stirA=Math.max(stirA,it.tp?9:0);else stirB=Math.max(stirB,it.tp?9:0);continue}const v=it.b.linvel(),sp2=v.x*v.x+v.y*v.y+v.z*v.z;if(sp2>150){const k=11/Math.sqrt(sp2);it.b.setLinvel({x:v.x*k,y:v.y*k,z:v.z*k},true)}
@@ -483,11 +487,11 @@ const ambience=dt=>{const side=ss(-2.5,1.5,me.x);hum('hall',.075*(1-side*.6),1,{
  if((ambT-=dt)>0)return;ambT=rnd(13,38);const a=rnd(0,TAU),r=rnd(9,16);from(me.x<0?Math.min(-1,me.x+Math.cos(a)*r):me.x+Math.cos(a)*r,me.z+Math.sin(a)*r,()=>pick(ODD)(),.24)};
 let jobS='',endT=0;
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-/** the lines under the counter: the job from the office, double pay */
-function notes(dt){const j=phone.job,q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(j?`<b>${j.title}</b><span>${j.n>1?`${fmt(j.now)} of ${fmt(j.n)}, `:''}${mmss(Math.ceil(j.t))} left</span><u style="width:${j.t/j.t0*100|0}%"></u>`:phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':'')+(phone.double>0?`<b class="dbl">Double pay ${mmss(Math.ceil(phone.double))}</b>`:'');if(q!==jobS)$('job').innerHTML=jobS=q}
+/** the lines under the counter: a clogged sluice, a ringing telephone, the advice from the office */
+function notes(dt){memoT-=dt;const q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':memoT>0?`<b>The office says</b><span>${memo}</span>`:'');if(q!==jobS)$('job').innerHTML=jobS=q}
 /** the quota is met: the time card */
 const wasOn=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
-function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Items delivered',fmt(G.S.count)],['Cubes pressed',n('cubes')],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Jobs for the office',n('jobs')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
+function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Items delivered',fmt(G.S.count)],['Cubes pressed',n('cubes')],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Calls from the office',n('calls')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
  $('card2').innerHTML=R.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');pause();$('menu').hidden=true;$('end').hidden=false}
 let stirA=9,stirB=9,staOn=false,awardT=1;
 function draw(dt){
@@ -554,7 +558,7 @@ const offClaw=()=>{const h=me.hang;if(!h)return;me.hang=null;eyes.on('offclaw',m
 function hanging(dt){const h=me.hang,p=h.c.at;if(!h.c.g.visible||keys.Space){offClaw();return false}h.t=Math.min(1,h.t+dt*4);const x=p.x+h.x,z=p.z+h.z,y=Math.max(0,p.y-h.c.arms.deep*.55-1.75);let hit=false;K.around(x-.22,x+.22,z-.22,z+.22,c=>{if(!c.cont&&!c.hung&&c.y1>y+.35&&c.y0<y+1.6)hit=true});if(hit&&h.t>=1){offClaw();me.shake=.12;play('thud',.5);no('You have been wiped off');return false}me.x+=(x-me.x)*h.t;me.y+=(y-me.y)*h.t;me.z+=(z-me.z)*h.t;me.ground=false;me.vy=0;me.vx=me.vz=0;return true}
 const team=makeTeam({me,boxes,held,cart,broom,get heldBox(){return heldBox},get coop(){return coop},mate:b=>mate(b),play,caughtBox});
 const joinFrom=()=>{const a=rnd(0,TAU);Object.assign(me,START,{x:START.x+Math.cos(a)*1.1,z:START.z+Math.sin(a)*1.1})};
-const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
+const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,advise:id=>advise(id),hear:(k,n,m)=>hear(k,n,m),get tips(){return tips},inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
  mate,slide,giveCrane,letCrane,remoteOff:c=>{if(remote===c)remote=null},spawnItem,killItem,fillBox,shatter,team:()=>team,vanish,
  seen:(...a)=>eyes.on(...a),asked:(g,i)=>eyes.asked(g,i),
  given(t,x,y,z,by){eyes.on('got',by);if(held.length<val('carry')&&!heldBox&&!cart.on){broom.on=false;grab(t,V.set(x,y+1.1,z),Q.random());play('grab',.14);if(t.relic)meet(t)}else spawnItem(t,{x:me.x,y:me.y+1.1,z:me.z},{x:0,y:0,z:0})},
@@ -566,7 +570,7 @@ const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,inp,flush,relics,
  skipTo(b,i){K.contFront(b,secX(i)+SEC/2);behind(b,i+1)},
  /** an empty hall, to be filled with what the host has */
  clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();books.reset();flush.t=flush.jam=0;growing=false;belt.clear();press.drop();slide.off();remote=null;me.hang=null},
- joined(){dirty=true;G.S.heard={};eyes.begin();joinFrom();if(!playing)start();$('go').textContent='Back to work';$('reset').hidden=true},
+ joined(){dirty=true;G.S.heard={};eyes.begin();tips.begin();joinFrom();if(!playing)start();$('go').textContent='Back to work';$('reset').hidden=true},
  lost(why){log(why||'The connection was lost');$('coopmsg').textContent=(why||'The connection was lost')+'. Reload the page to go back to your own shift.';pause()},
  theEnd(){endT=9},hitAt:(e,v,p)=>{if(e.t)hit(e.t,v/9,p)},foot:w=>from(w.x,w.z,()=>footstep(w.x,w.z,1.2)),
  cap:()=>val('carry'),caught(i){if(heldBox||cart.on||broom.on||held.length>=val('carry'))return;take(i);play('thud',.3,{r:1.4});me.dip-=.012},
@@ -575,7 +579,7 @@ const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,inp,flush,relics,
  bonked(t,x,z,by){eyes.on('bonked',by);strike(t,.9);play('punch',.7);me.shake=Math.max(me.shake,.10);me.dv-=1.1;me.vx+=x*2.2;me.vz+=z*2.2;if(bonkT<=0){bonkT=6;log(`${N.names.get(by)} hit you with: ${t.name.toLowerCase()}`);if(Math.random()<.4)aloud('hit')}},
  shoved(x,z,by){eyes.on('shoved',by);me.vx+=x*8;me.vz+=z*8;me.vy=Math.max(me.vy,2.6);me.ground=false;me.shake=Math.max(me.shake,.08);play('punch',.6);play('grab',.4);if(Math.random()<.25)aloud('shove');log(`${N.names.get(by)} shoved you`)}});let bonkT=0;
 /** what the announcer sees */
-const eyes=makeWatch({me,items,boxes,held,keys,inp,flush,coop,cart,belt,press,arm,broom,phone,slide,team,say,announce,playing:()=>playing,quiet:()=>quiet,level:()=>sayT>0?sayK:-1,get S(){return G.S},get heldBox(){return heldBox},get target(){return target},get remote(){return remote},get pitN(){return pitN},get pitU(){return pitU},get pushed(){return pushed}});
+const sight={me,items,boxes,held,keys,inp,flush,coop,cart,belt,press,arm,broom,phone,slide,team,say,announce,playing:()=>playing,quiet:()=>quiet,level:()=>sayT>0?sayK:-1,get S(){return G.S},get heldBox(){return heldBox},get target(){return target},get remote(){return remote},get pitN(){return pitN},get pitU(){return pitU},get pushed(){return pushed},did:(e,n)=>{if(e==='press'){if(n>0&&n<val('depth')*.25)tips.did('early')}else tips.did(e)}},tips=makeTips(sight),eyes=makeWatch(sight);
 const nameEl=$('nick');try{nameEl.value=localStorage.getItem(KEY+'-name')||''}catch{}
 async function together(hosting){const m=$('coopmsg'),code=(hosting?newCode():$('code').value).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code){m.textContent='Type the code your host gave you';$('code').focus();return}try{localStorage.setItem(KEY+'-name',nameEl.value)}catch{}
  m.textContent='Connecting…';if(!hosting)keep();try{await connect(code,nameEl.value,hosting)}catch(e){m.textContent=e.message;return}
@@ -586,7 +590,7 @@ way().then(w=>{if(!w){$('coop').classList.add('off');$('coopmsg').textContent='U
 {let bg=null;document.addEventListener('visibilitychange',()=>{if(document.hidden&&N.on&&!bg){bg=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));let p=performance.now();bg.onmessage=()=>{if(!N.on)return;const n=performance.now();let d=Math.min(.25,(n-p)/1000);p=n;opening(d);while(d>0){step(1/60);d-=1/60}}}else if(!document.hidden&&bg){bg.terminate();bg=null;prev=performance.now()}})}
 const pause=()=>{if(!playing)return;playing=false;left=performance.now();hush();inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;$('go').textContent='Back to work';keep();if(document.pointerLockElement)document.exitPointerLock()};
 $('go').onclick=start;
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();books.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();endT=0;belt.set(G.S.lv);press.set({});press.drop();cart.arm(0);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);eyes.begin();save();hud();sure=0;$('reset').textContent='Start over';start()};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();books.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();memoT=0;endT=0;belt.set(G.S.lv);press.set({});press.drop();cart.arm(0);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);eyes.begin();tips.begin();save();hud();sure=0;$('reset').textContent='Start over';start()};
 document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l)pause();locked=l;lockAt=performance.now()});
 addEventListener('pagehide',()=>{if(begun)keep()});
 for(const k of['mouse','vol','fov']){const e=$('s_'+k),show=()=>{e.nextElementSibling.textContent=k==='fov'?SET.fov+'\u00b0':Math.round(SET[k]*100)+'%'};e.value=SET[k];show();e.oninput=()=>{SET[k]=+e.value;show();if(k==='vol')volume();if(k==='fov'){cam.fov=SET.fov;cam.updateProjectionMatrix()}saveSet()}}
@@ -611,5 +615,5 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 drawShops(cam.position);for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
-window.kvota={eyes,LINES,NUMBERS,cubeType:i=>cubes[i],team,slide,doR,doX,holdOn,offClaw,get remote(){return remote},shatter,eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,JOBS,phone,unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW,dbl:phone.double}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={eyes,LINES,NUMBERS,cubeType:i=>cubes[i],team,slide,doR,doX,holdOn,offClaw,get remote(){return remote},shatter,eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,phone,tips,advise,get memo(){return memoT>0?memo:''},unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);
