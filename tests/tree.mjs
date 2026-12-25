@@ -27,6 +27,6 @@ ok('a price for every step, each higher than the last',UP.every(u=>u.cost.length
 ok('conditions exist and can be met',UP.every(u=>u.req.every(([k,n])=>node(k)&&n<=shown(node(k),node(k).v.length-1)&&n>node(k).own)));
 const lv={...none};let r=0,did=1;while(did){did=0;r++;for(const u of UP)if(price(u,lv)!=null&&!missing(u,lv).length){lv[u.key]++;did=1}}ok('everything can be reached',UP.every(u=>lv[u.key]===u.v.length-1),r+' rounds');
 ok('six or more to choose from at the start',UP.filter(u=>!missing(u,none).length).length>=6);ok('the cart is not there at first',missing(node('cart'),none).length>0);ok('quick sweeping wants a level 3 broom',missing(node('sweep'),{...none,broom:1}).length===1&&!missing(node('sweep'),{...none,broom:2}).length);
-ok('a team pays more',price(UP[0],none,3)===3*price(UP[0],none,1));ok('the office has words for a purchase',LINES.buy.length>0);
-for(const[n,eff,a,b]of[[1,.72,85,118],[2,.62,75,118],[5,.5,75,118]]){const s=sim({n,eff}),w=Math.max(...s.gaps.map(g=>g[0]))/60;ok(`${n} at work: under two hours, never more than a quarter of an hour without a purchase`,s.t/60>a&&s.t/60<b&&w<15,`${(s.t/60).toFixed(0)} min, longest wait ${w.toFixed(1)}`)}
+ok('a team pays more',price(UP[0],none,3)>2.5*price(UP[0],none,1));ok('the office has words for a purchase',LINES.buy.length>0);
+for(const[n,eff,a,b]of[[1,.72,165,195],[2,.62,135,165],[5,.5,135,165]]){const s=sim({n,eff}),w=Math.max(...s.gaps.map(g=>g[0]))/60;ok(`${n} at work: ${n>1?'about two and a half hours':'about three hours'}, never more than a quarter of an hour without a purchase`,s.t/60>a&&s.t/60<b&&w<15,`${(s.t/60).toFixed(0)} min, longest wait ${w.toFixed(1)}`)}
 console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0);

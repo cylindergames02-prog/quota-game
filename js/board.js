@@ -1,5 +1,6 @@
 /* The development plan: a chalkboard with every upgrade drawn on it, and lines from what has to come first (js/tree.js).
    Everything is in metres from the top left corner of the board; the picture is redrawn only when something on it changes. */
+import {TEAM} from './tree.js';
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
 export const BW=4.36,BH=2.20,PPM=520;
@@ -39,19 +40,19 @@ const wood=(w,h)=>cv(w,h,(g)=>{rs=77;g.fillStyle='#1b2a24';g.fillRect(0,0,w,h);f
  const q=g.createLinearGradient(0,h*.86,0,h);q.addColorStop(0,'rgba(225,230,222,0)');q.addColorStop(1,'rgba(225,230,222,.10)');g.fillStyle=q;g.fillRect(0,0,w,h)});
 const W='#e9ece4',Y='#ffd24a',DIM='#8d9a92',OFF='#5d6c64',GRN='#9fe08c';
 /** what decides how the picture looks */
-export const sign_=hover=>[hover,team(),...UP.map(u=>{const c=cost(u);return G.S.lv[u.key]+(c==null?'m':missing(u,G.S.lv).length?'l':G.S.cash>=c?'y':'n')}),hover>=0?big(G.S.cash):Math.round(G.S.cash).toPrecision(2)].join();
-export function drawBoard(out,w,h,hover){base??=wood(w,h);layer??=cv(w,h,()=>{});grain??=cv(w,h,g=>{rs=5;g.fillStyle='#000';for(let i=0;i<w*h/26;i++){g.globalAlpha=rr(.15,.75);g.fillRect(rr(0,w),rr(0,h),rr(.7,2.1),rr(.7,1.6))}});
+export const sign_=()=>[team(),...UP.map(u=>{const c=cost(u);return G.S.lv[u.key]+(c==null?'m':missing(u,G.S.lv).length?'l':G.S.cash>=c?'y':'n')}),Math.round(G.S.cash).toPrecision(2)].join();
+export function drawBoard(out,w,h){base??=wood(w,h);layer??=cv(w,h,()=>{});grain??=cv(w,h,g=>{rs=5;g.fillStyle='#000';for(let i=0;i<w*h/26;i++){g.globalAlpha=rr(.15,.75);g.fillRect(rr(0,w),rr(0,h),rr(.7,2.1),rr(.7,1.6))}});
  const g=layer.getContext('2d'),P=PPM,L=G.S.lv;g.clearRect(0,0,w,h);rs=11;g.lineCap=g.lineJoin='round';
  const pen=(c,lw)=>{g.strokeStyle=c;g.lineWidth=lw},stroke=(p,c,lw)=>{pen(c,lw);for(let k=0;k<2;k++){g.beginPath();p.forEach(([x,y],i)=>{const X=x*P+rr(-1.3,1.3),Y1=y*P+rr(-1.3,1.3);i?g.lineTo(X,Y1):g.moveTo(X,Y1)});g.globalAlpha=k?.45:1;g.stroke()}g.globalAlpha=1},
   t=(s,x,y,sz,c,o={})=>text(g,s,x*P,y*P,sz*P,c,{font:MARK,wt:400,...o,mw:o.mw&&o.mw*P}),icon=(p,x,y,s,c,lw=2.6)=>{g.save();g.translate(x*P,y*P);g.scale(s*P/40,s*P/40);pen(c,lw);g.stroke(p);g.restore()};
- t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`everything costs ${team()} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
+ t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`everything costs ${TEAM[Math.min(5,team())]} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
  // what comes first: solid once it is reached
  for(const u of UP)for(const[k,n,no]of u.req){if(no)continue;const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
   if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2}
   else{const x0=tx(c0)+TW+.004,x1=tx(c1)-.006,y0=ty(r0)+TH/2,y1=ty(r1)+TH/2,far=c1-c0>1,yy=far?y1+.05:y1,yb=ty(r0)-GY/2;stroke(far?[[x0,y0-.045],[x0+m,y0-.045],[x0+m,yb],[x1-m*1.2,yb],[x1-m*1.2,yy],[x1,yy]]:[[x0,y0],[x1,y1]],c,ok?4:3);g.setLineDash([]);stroke([[x1-.02,yy-.014],[x1,yy],[x1-.02,yy+.014]],c,ok?4:3);lx=far?x1-.105:(x0+x1)/2-.006;ly=far?yb-.024:UP.some(o=>o.req.some(q=>q[0]===k)&&o.at[0]-c0>1)?y0+.034:y0-.028}
-  g.setLineDash([]);if(!ok||UP[hover]===u)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
- for(const[i,u]of UP.entries()){const x=tx(u.at[0]),y=ty(u.at[1]),l=L[u.key],c=cost(u),miss=missing(u,L),lk=miss.length>0,top=c==null,can=!top&&!lk&&G.S.cash>=c,on=i===hover,col=top?GRN:lk?OFF:can?Y:W;
-  if(can||on){g.fillStyle=can?'rgba(255,210,74,.13)':'rgba(233,236,228,.08)';g.fillRect(x*P,y*P,TW*P,TH*P)}if(lk)g.setLineDash([9,10]);stroke([[x,y],[x+TW,y+.002],[x+TW-.001,y+TH],[x+.002,y+TH-.001],[x,y-.002]],col,on?6:can?4:2.4);g.setLineDash([]);
+  g.setLineDash([]);if(!ok)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
+ for(const u of UP){const x=tx(u.at[0]),y=ty(u.at[1]),l=L[u.key],c=cost(u),miss=missing(u,L),lk=miss.length>0,top=c==null,can=!top&&!lk&&G.S.cash>=c,col=top?GRN:lk?OFF:can?Y:W;
+  if(can){g.fillStyle='rgba(255,210,74,.13)';g.fillRect(x*P,y*P,TW*P,TH*P)}if(lk)g.setLineDash([9,10]);stroke([[x,y],[x+TW,y+.002],[x+TW-.001,y+TH],[x+.002,y+TH-.001],[x,y-.002]],col,can?4:2.4);g.setLineDash([]);
   icon(ICON[u.key],x+.022,y+.030,.142,col);t(u.name,x+.190,y+.056,.060,lk?DIM:col,{al:'left',mw:TW-.21});
   if(lk){icon(LOCK,x+.190,y+.112,.058,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.145,.050,'#c9a04a',{al:'left',mw:TW-.29})}
   else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.098)*P,(wd/n-.005)*P,.015*P)}

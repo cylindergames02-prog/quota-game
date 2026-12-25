@@ -313,11 +313,11 @@ export const fx={ledFlash:0};export const drawLed=()=>{for(const l of leds)l.red
  box(x-.075,SY-BH/2-.058,SZ,.11,.014,BW*.62,M.wood,{b:.004});box(x-.128,SY-BH/2-.046,SZ,.010,.026,BW*.62,M.wood,{b:.003});for(const[z,l,m]of[[-.55,.07,M.white],[-.42,.05,M.yellow],[-.30,.08,M.white],[.38,.04,M.white]])rod([x-.085,SY-BH/2-.045,SZ+z],[x-.08,SY-BH/2-.045,SZ+z+l],.0058,m,10);box(x-.075,SY-BH/2-.033,SZ+.62,.06,.034,.13,M.yellow,{b:.01});
  solid(x-.03,SY,SZ,.09,BH+.12,BW+.12,{ent:shopEnt})}
 export const shopSign=sign(-WT-.029,SY,SZ,BW,BH,-HP,()=>{},{r:PPM,back:null,t:0,self:.42,rough:.95,screws:false});
-let shopWas='',shopT=0;const redrawShop=()=>{const s=sign_(shopEnt.i);if(s===shopWas)return;shopWas=s;shopT=performance.now();shopSign.redraw((g,w,h)=>drawBoard(g,w,h,shopEnt.i))};
+let shopWas='',shopT=0;const redrawShop=()=>{const s=sign_();if(s===shopWas)return;shopWas=s;shopT=performance.now();shopSign.redraw((g,w,h)=>drawBoard(g,w,h))};
 /** once a frame: a big picture, so only for somebody who can see it, and not for every coin */
 export const drawShops=p=>{if(p.x<.5&&Math.hypot(p.x,p.z-SZ)<16&&performance.now()-shopT>250||!shopWas)redrawShop()};
 /** the player looks from here in this direction (null: elsewhere): which upgrade is there? */
-export const lookShop=(p,d)=>{const t=p&&(-WT-.0305-p.x)/d.x,i=p?nodeAt(p.z+d.z*t-SZ+BW/2,SY+BH/2-p.y-d.y*t):-1;if(i!==shopEnt.i){shopEnt.i=i;redrawShop()}};
+export const lookShop=(p,d)=>{const t=p&&(-WT-.0305-p.x)/d.x,i=p?nodeAt(p.z+d.z*t-SZ+BW/2,SY+BH/2-p.y-d.y*t):-1;shopEnt.i=i};
 /** a corner of its box in the room (side -1 left, 1 right), for the bubble next to it */
 export const shopEdge=(i,side,v)=>{const[a,b,y]=nodeBox(i);return v.set(-WT-.03,SY+BH/2-y,SZ-BW/2+(side<0?a:b))};
 /** where upgrade i is drawn: height and place along the wall */
