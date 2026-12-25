@@ -13,6 +13,8 @@
 #include <cstring>
 using namespace std;
 struct V{float x,y,z;V(float a=0,float b=0,float c=0):x(a),y(b),z(c){}V operator+(V o)const{return{x+o.x,y+o.y,z+o.z};}V operator-(V o)const{return{x-o.x,y-o.y,z-o.z};}V operator*(float k)const{return{x*k,y*k,z*k};}V operator*(V o)const{return{x*o.x,y*o.y,z*o.z};}float&operator[](int i){return(&x)[i];}float operator[](int i)const{return(&x)[i];}};
+// with -ffast-math the root of exactly 0 is not a number, and one such sample would spoil a whole probe
+static float root(float x){return sqrtf(max(x,1e-12f));}
 static float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}static V cross(V a,V b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};}static V norm(V a){return a*(1/sqrtf(dot(a,a)));}
 struct Tri{V a,e1,e2,n;int m;};struct Mat{V alb,emit;int sky,two;};struct Light{int sun;V p,c;float I;V t;float ang,pen,dist;int rt;V dir;float cc,pc;};
 struct Chart{int ua;float u0,u1;int va;float v0,v1;int fa;float f,nrm;int x,y,w,h;};
@@ -35,10 +37,10 @@ static V arrive(const Light&l,V p,V&w,float&dist,Rng&r){if(l.sun){V j(r.f()-.5f,
 static V direct(V p,V n,Rng&r,bool bounce){V E;for(auto&l:L){if(!bounce&&l.rt)continue;if(l.sun&&p.x>0)continue;V w;float d;V e=arrive(l,p,w,d,r);float c=dot(w,n);if(c<=0||e.x+e.y+e.z<=1e-4f)continue;float t=d-.02f;if(trace<true>(p,w,t)<0)E=E+e*c;}return E;}
 // one light only, picked by its unshadowed contribution: much cheaper for bounces
 static V direct1(V p,V n,Rng&r){float cdf[96],s=0;V es[96],ws[96];float ds[96];int k=L.size();for(int i=0;i<k;i++){auto&l=L[i];float g=0;if(!(l.sun&&p.x>0)){es[i]=arrive(l,p,ws[i],ds[i],r);float c=dot(ws[i],n);if(c>0){es[i]=es[i]*c;g=es[i].x+es[i].y+es[i].z;}}s+=g;cdf[i]=s;}if(s<=1e-5f)return{};float u=r.f()*s;int i=0;while(i<k-1&&cdf[i]<=u)i++;float g=cdf[i]-(i?cdf[i-1]:0);if(g<=0)return{};float t=ds[i]-.02f;if(trace<true>(p,ws[i],t)>=0)return{};return es[i]*(s/g);}
-static V cosDir(V n,Rng&r){float a=6.2831853f*r.f(),u=r.f(),q=sqrtf(u);V t=fabsf(n.y)<.9f?norm(cross(n,V(0,1,0))):norm(cross(n,V(1,0,0))),b=cross(n,t);return norm(t*(q*cosf(a))+b*(q*sinf(a))+n*sqrtf(1-u));}
+static V cosDir(V n,Rng&r){float a=6.2831853f*r.f(),u=r.f(),q=root(u);V t=fabsf(n.y)<.9f?norm(cross(n,V(0,1,0))):norm(cross(n,V(1,0,0))),b=cross(n,t);return norm(t*(q*cosf(a))+b*(q*sinf(a))+n*root(1-u));}
 static const float SKY=1.5f;
 static V radiance(V o,V d,Rng&r,int&back){V thr(1,1,1),L0;for(int b=0;b<5;b++){float t=1e9;int h=trace<false>(o,d,t);if(h<0)return L0;const Tri&q=T[h];const Mat&m=M[q.m];if(m.sky){V s=V(.50,.72,1.f)*SKY;return L0+thr*s;}V n=q.n;if(dot(n,d)>0){if(!m.two){if(b==0)back=1;return L0;}n=n*-1;}L0=L0+thr*m.emit;V p=o+d*t+n*.004f;thr=thr*m.alb;V e=direct1(p,n,r);float mx=max(e.x,max(e.y,e.z));if(mx>14)e=e*(14/mx);L0=L0+thr*e*(1/3.14159265f);
-  if(b>=2){float k=min(.95f,max(thr.x,max(thr.y,thr.z)));if(r.f()>k)return L0;thr=thr*(1/k);}o=p;d=cosDir(n,r);}return L0;}
+  if(b>=2){float k=min(.95f,max(thr.x,max(thr.y,thr.z)));if(r.f()>=k)return L0;thr=thr*(1/k);}o=p;d=cosDir(n,r);}return L0;}
 static uint16_t half(float f){uint32_t x;memcpy(&x,&f,4);uint32_t s=(x>>16)&0x8000;int e=int((x>>23)&255)-112;uint32_t m=x&0x7fffff;if(e<=0){if(e<-10)return s;m|=0x800000;return s|(m>>(14-e));}if(e>=31)return s|0x7bff;return s|(e<<10)|(m>>13);}
 static uint32_t rgb9e5(V c){float m=max(c.x,max(c.y,c.z));if(!(m>1e-6f))return 0;int e=max(-16,int(floorf(log2f(m))))+16;float d=powf(2,e-24);if(floorf(m/d+.5f)==512){d*=2;e++;}auto q=[&](float v){return uint32_t(min(511.f,max(0.f,floorf(v/d+.5f))));};return q(c.x)|(q(c.y)<<9)|(q(c.z)<<18)|(uint32_t(e)<<27);}
 template<class F>static void par(int n,F f){atomic<int>k{0};vector<thread>v;for(unsigned i=0;i<max(1u,thread::hardware_concurrency());i++)v.emplace_back([&]{for(int j;(j=k++)<n;)f(j);});for(auto&t:v)t.join();}
@@ -65,7 +67,7 @@ int main(int c,char**a){string d=a[1],out=a[2];int spp=c>3?atoi(a[3]):128,ps=c>4
  struct Pb{V c0,c[3];float ok=0;};struct Grid{V mn;float cell;int nx,ny,nz;V lo,hi;};vector<Grid>gr={{V(-66,-1,-22),1.f,67,13,45,V(-65.9f,.08f,-21.9f),V(-.3f,10.9f,21.9f)},{V(0,-5,-9),.5f,31,26,37,V(.28f,-5,-8.93f),V(14.93f,7.5f,8.93f)}};
  vector<uint16_t>vol;vector<long>offs;V avg;float an=0;
  for(auto&g:gr){int nx=g.nx,ny=g.ny,nz=g.nz;vector<Pb>pb(nx*ny*nz);
- par(ny*nz,[&](int k){int y=k%ny,z=k/ny;Rng r(k+900001);for(int x=0;x<nx;x++){Pb&q=pb[(z*ny+y)*nx+x];V p=g.mn+V(x,y,z)*g.cell;for(int a=0;a<3;a++)p[a]=min(g.hi[a],max(g.lo[a],p[a]));if(g.cell<.9f&&y==10)p.y=.06f;int bk=0;float m0=1.f/ps;for(int s=0;s<ps;s++){float u=1-2*(s+r.f())/ps,ph=6.2831853f*(s*.6180339887f+r.f()*.02f),t=sqrtf(max(0.f,1-u*u));V w(t*cosf(ph),u,t*sinf(ph));int b=0;V l=radiance(p,w,r,b);bk+=b;float m=max(l.x,max(l.y,l.z));if(m>12)l=l*(12/m);q.c0=q.c0+l*(3.14159265f*m0);for(int j=0;j<3;j++)q.c[j]=q.c[j]+l*(6.2831853f*m0*w[j]);}
+ par(ny*nz,[&](int k){int y=k%ny,z=k/ny;Rng r(k+900001);for(int x=0;x<nx;x++){Pb&q=pb[(z*ny+y)*nx+x];V p=g.mn+V(x,y,z)*g.cell;for(int a=0;a<3;a++)p[a]=min(g.hi[a],max(g.lo[a],p[a]));if(g.cell<.9f&&y==10)p.y=.06f;int bk=0;float m0=1.f/ps;for(int s=0;s<ps;s++){float u=1-2*(s+r.f())/ps,ph=6.2831853f*(s*.6180339887f+r.f()*.02f),t=root(1-u*u);V w(t*cosf(ph),u,t*sinf(ph));int b=0;V l=radiance(p,w,r,b);bk+=b;float m=max(l.x,max(l.y,l.z));if(m>12)l=l*(12/m);q.c0=q.c0+l*(3.14159265f*m0);for(int j=0;j<3;j++)q.c[j]=q.c[j]+l*(6.2831853f*m0*w[j]);}
    for(int s=0;s<16;s++)for(auto&l:L){if(l.rt)continue;V w;float dd;V e=arrive(l,p,w,dd,r);if(e.x+e.y+e.z<=1e-4f)continue;float t=dd-.02f;if(trace<true>(p,w,t)>=0)continue;q.c0=q.c0+e*(.25f/16);for(int j=0;j<3;j++)q.c[j]=q.c[j]+e*(.5f/16*w[j]);}
    q.ok=bk<ps*.25f;}});
  fprintf(stderr,"probes traced\n");for(auto&q:pb)if(q.ok&&g.cell<.9f){avg=avg+q.c0;an++;}

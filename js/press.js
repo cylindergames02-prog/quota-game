@@ -3,7 +3,7 @@
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
 import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt} from './core.js';
-import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN} from './world.js';
+import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /** the hopper: middle, half width inside, how high its rim is; X1: where the housing ends and the cubes come out */
@@ -151,7 +151,7 @@ export const roomOver=y=>TOP-HEAD-.10-y;
 /** the turn that fits a crate, never more than an eighth */
 export const square=r=>r-Math.round(r/HP)*HP;
 function makeCrane(scene,C,P,no){
- const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),ropes=[],hoist=[],arms=[];g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
+ const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),ropes=[],hoist=[],arms=[];let cone;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
  const e0=no*.5,ANCH=[[-65.7,9.35,-21.4+e0],[-65.7,9.35,21.4-e0],[-1.2,9.35,-21.4+e0],[-1.2,9.35,21.4-e0]];
  // the platform, the claw (where it is, how it hangs) and how fast it swings
  const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0};let yaw=0,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
@@ -159,7 +159,8 @@ function makeCrane(scene,C,P,no){
  const plan=(x,z,y,a,b)=>{const v=val('motor'),k=Math.sqrt(4/v),go=.7+(Math.abs(x-HX)+Math.abs(z-a)*.8)/v,dn=(.9+Math.max(0,6.6-y)*.28)*k,at=go+dn,up=at+dn+.35,back=up+.7+(Math.abs(x-HX)+Math.abs(z-b)*.8)/v;return{go,at,up,back,end:back+2.35}};
  /** the claw opens: whatever is in it falls */
  const drop=()=>{const L=load;load=[];for(const{b}of L){if(K.ids.get(b.nid)!==b||!b.hung)continue;b.ride=b.hung=false;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setLinvel({x:sw.vx*.6,y:-.2,z:sw.vz*.6},true);b.idle=0;C.fell(b)}return L.length};
- const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},get swing(){return Math.hypot(sw.x,sw.z)},get arms(){return{ext,foot,deep,yaw,grip}},
+ const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},/** the lamp under its platform: it lights whatever it is after */
+  get lamp(){return g.visible?[top.x,ROOF-.14,top.z,trip||man?96:34]:null},get swing(){return Math.hypot(sw.x,sw.z)},get arms(){return{ext,foot,deep,yaw,grip}},
   /** somebody has the remote control: from now on it goes where they want */
   get by(){return by},get man(){return man},get vel(){return[top.vx+sw.vx,top.vz+sw.vz]},
   take(id){if(!built){built=true;make()}by=id;if(man)return;const y=pos.y;man={x:top.x,z:top.z,y,ix:0,iz:0,iy:0,n:0,shut:0,seen:0,idle:0};trip=null;C.sound('hoist',top.x,top.z)},
@@ -216,7 +217,7 @@ function makeCrane(scene,C,P,no){
    if(!n||!C.lead()||(wait-=dt)>0)return;const lim=Math.max(val('press')*3,2500),own=P.list[no],m=own.lv&&own.load+own.due<lim*.5?own:P.least();if(m.load+m.due>lim){wait=1;return}
    const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const on=no<val('crane')&&P.lv>0||!!trip||!!man;if(on&&!built){built=true;make()}g.visible=on;if(!on)return;const{x,z}=top;
-   plat.position.set(x,ROOF,z);claw.position.copy(pos);claw.quaternion.copy(rot);beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
+   plat.position.set(x,ROOF,z);claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
    arms.forEach((a,i)=>{const r=ext[i],o=(1-grip)*.03;a.beam.scale.z=Math.max(.05,r+o-.10);a.sleeve.scale.z=Math.min(.34,Math.max(.12,r*.6));a.knee.position.z=r+o;a.leg.position.z=r+o;a.leg.scale.y=Math.max(.1,deep-.18);a.tube.position.z=r+o;a.tube.scale.y=Math.max(.1,(deep-.18)*.5);a.toe.position.set(0,-deep,r+o);a.lip.rotation.x=(1-grip)*HP;a.lip.scale.z=Math.max(.12,Math.min(.6,r-foot[i]+.13))});
    ropes.forEach((r,i)=>line(r,A.set(...ANCH[i]),B.set(x+(i>1?.42:-.42),ROOF+.12,z+(i%2?.36:-.36))));hoist.forEach((r,i)=>line(r,A.set(x+(i%2?.26:-.26),ROOF-.1,z+(i>1?.22:-.22)),B.set(i%2?.16:-.16,.12,i>1?.14:-.14).applyQuaternion(rot).add(pos)))}};
  const shape=(B,k)=>{for(let i=0;i<4;i++){ext[i]+=(B.e[i]-ext[i])*k;foot[i]+=(B.f[i]-foot[i])*k}deep+=(pos.y-B.lo+.02-deep)*k};
@@ -224,7 +225,7 @@ function makeCrane(scene,C,P,no){
  function make(){const bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),mesh=(L,m,p)=>{const e=new THREE.Mesh(mergeGeometries(L.map(q=>q.index?q.toNonIndexed():q)),m);e.castShadow=e.receiveShadow=true;p.add(e);return e},rope=(r,m)=>{const e=new THREE.Mesh(cylG(r,r,1,8).translate(0,.5,0),m);e.frustumCulled=false;g.add(e);return e};
   mesh([bx(0,0,0,1.02,.20,.86,.02)],PAINT[no],plat);mesh([cylG(.15,.15,.62,24).rotateX(HP).translate(0,.20,0),bx(.34,.19,0,.22,.24,.40,.02),bx(0,-.10,0,.7,.05,.6)],M.gun,plat);mesh([-1,1].map(s=>bx(0,0,s*.44,1.04,.10,.02,.004)),M.hazS,plat);for(const i of[-1,1])for(const j of[-1,1])mesh([cylG(.06,.06,.05,16).translate(i*.42,.11,j*.36)],M.chrome,plat);g.add(plat);
   {const nm=tex(cv(512,96,q=>{q.fillStyle='#14130f';q.fillRect(0,0,512,96);text(q,NAME[no],256,52,64,'#e8b02a',{font:STEN,wt:400,mw:480})}),true);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.169),new THREE.MeshStandardMaterial({map:nm,roughness:.6}));p.position.set(0,-.02,s*.462);if(s<0)p.rotation.y=Math.PI;plat.add(p)}}
-  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.07,16,10).translate(-.36,.16,0)],beacon,plat);mesh([-.28,.28].flatMap(z=>[cylG(.05,.05,.03,18).translate(.40,-.095,z),cylG(.05,.05,.03,18).translate(-.40,-.095,z)]),eye,plat);
+  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.07,16,10).translate(-.36,.16,0)],beacon,plat);mesh([-.28,.28].flatMap(z=>[cylG(.05,.05,.03,18).translate(.40,-.095,z),cylG(.05,.05,.03,18).translate(-.40,-.095,z)]),eye,plat);cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,3.1,6,40,1,true).translate(0,-3.15,0),coneMat(0xffe2b8,.10));plat.add(cone);
   // the head, and the four arms: a sleeve with a beam that slides out of it, a leg that does the same, and a toe that folds in under the lowest crate
   mesh([cylG(.23,.27,.17,28),cylG(.10,.10,.14,20).translate(0,.13,0)],PAINT[no],claw);mesh([cylG(.28,.28,.05,28).translate(0,-.10,0),bx(0,-.16,0,.24,.10,.24,.02)],M.gun,claw);
   for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.y=i*HP;claw.add(a);const part=(L,m,at)=>{const e=mesh(L,m,a);if(at)e.position.set(...at);return e},grp=()=>{const q=new THREE.Group();a.add(q);return q};
