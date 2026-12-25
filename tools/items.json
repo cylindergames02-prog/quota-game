@@ -1,4 +1,5 @@
-[["duck", "rubber_duck_toy", 0, "Rubber duck (unionised)", "squeak", 0.25, 60],
+[
+["duck", "rubber_duck_toy", 0, "Rubber duck (unionised)", "squeak", 0.25, 60],
 ["gnome", "garden_gnome", 0, "Garden gnome (off duty)", "clink", 0.46, 110],
 ["plunger", "plunger", 0, "Plunger (used once)", "squeak", 0.42, 70],
 ["clock", "alarm_clock_01", 0, "Alarm clock (always late)", "jingle", 0.21, 110],
@@ -152,11 +153,11 @@
 ["handdrill", "vintage_hand_drill", 0, "Hand drill (cardio)", "clink", 0.4, 110],
 ["microscope", "vintage_microscope", 0, "Microscope (found your salary)", "clink", 0.38, 130],
 ["spaceship", "vintage_spacecraft_instrument", 0, "Spaceship part (probably spare)", "clatter", 0.4, 100],
-["wicker1", "wicker_basket_01", 0, "Basket (all eggs were in it)", "soft", 0.42, 50],
+["wicker1", "wicker_basket_01", 0, "Basket (all eggs were in it)", "soft", 0.42, 50, {"tris": 3400, "lo": 1100}],
 ["wicker2", "wicker_basket_02", 0, "Basket with a lid (don't)", "soft", 0.38, 50],
 ["bowl", "wooden_bowl_01", 0, "Wooden bowl (ate its spoon)", "clatter", 0.32, 70],
 ["candlestick", "wooden_candlestick", 0, "Candlestick (in the library)", "clatter", 0.3, 80],
-["mallet", "wooden_hammer_01", 0, "Wooden mallet (gentle opinions)", "clatter", 0.32, 90],
+["mallet", "wooden_hammer_01", 0, "Claw hammer (gentle opinions)", "clatter", 0.32, 90],
 ["lantern", "wooden_lantern_01", 0, "Lantern (the moth moved in)", "clatter", 0.42, 70],
 ["spoon", "wooden_spoon", 0, "Wooden spoon (last place)", "clatter", 0.32, 60],
 ["board", "wooden_cutting_board", 0, "Cutting board (bored)", "clatter", 0.4, 70],
@@ -192,9 +193,10 @@
 ["microwave", "vintage_microwave", 0, "Microwave (someone heated fish)", "clatter", 0.54, 90],
 ["radio", "vintage_radio_transceiver", "(transceiver|_dial)$", "Radio (they are not coming)", "clatter", 0.46, 100],
 ["wateringcan", "watering_can_metal_01", 0, "Watering can (can't)", "clink", 0.46, 80],
-["barrel", "wine_barrel_01", 0, "Barrel (you scraped it)", "clatter", 0.48, 100],
+["barrel", "wine_barrel_01", 0, "Barrel (you scraped it)", "clatter", 0.48, 100, {"tris": 3600, "lo": 1100}],
 ["bucket", "wooden_bucket_01", 0, "Bucket (kicked)", "clatter", 0.44, 80],
 ["axe", "wooden_axe", 0, "Axe (questions welcome)", "clatter", 0.56, 100],
 ["armchair", "ArmChair_01", 0, "Armchair (for very small bosses)", "soft", 0.5, 70],
 ["shield", "kite_shield", 0, "Shield (against feedback)", "clink", 0.58, 110],
-["phonebooth", "vintage_telephone_wall_clock", 0, "Phone clock (time is calling)", "clatter", 0.46, 90, {"all": 1}]]
+["phonebooth", "vintage_telephone_wall_clock", 0, "Phone clock (time is calling)", "clatter", 0.46, 90, {"all": 1}]
+]

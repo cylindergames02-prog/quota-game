@@ -22,10 +22,14 @@ export const UP=[
  up('trick','TRICK SHOTS','pay for long throws',[100,125,150,200,250,300],1800,3.90,{at:[2,0],req:[['throw',3]],pct:1}),
  up('wheels','GREASED WHEELS','cart speed',[100,115,130,150,175],2400,3.64,{at:[3,1],req:[['cart',1]],pct:1}),
  up('shoes','SAFETY SHOES','walking speed',[100,105,110,115,121,128],300,3.77,{at:[1,2],req:[['legs',3]],pct:1}),
- up('stock','FASTER DELIVERIES','seconds until new stock',[50,42,34,27,20,14],5000,3.77,{at:[2,2],req:[['cart',2]]}),
+ up('stock','FASTER DELIVERIES','seconds until new stock',[50,42,34,27,20,14],5000,3.77,{at:[3,2],req:[['wheels',2]]}),
  up('eye','COLLECTOR\'S EYE','pay for special finds',[100,150,200,300,400,600],1400,4.16,{at:[1,3],req:[['tool',2]],pct:1}),
  up('sweep','QUICK SWEEPING','sweeping speed',[100,125,150,180,215],500,3.38,{at:[1,4],req:[['broom',3]],pct:1}),
  up('brim','TO THE BRIM','extra pay for a full sluice',[25,35,45,60,80,100],1200,4.03,{at:[1,5],req:[['depth',3]],pct:1}),
+ up('reach','LONG ARMS','reach',[100,118,136,155,175],900,3.60,{at:[3,0],req:[['trick',2]],pct:1}),
+ up('wind','SECOND WIND','faster to get your breath back',[100,130,165,210,260],450,3.40,{at:[2,2],req:[['shoes',2]],pct:1}),
+ up('luck','LUCKY LABELS','special finds in the crates',[100,125,155,190,230],3200,3.90,{at:[2,3],req:[['eye',2]],pct:1}),
+ up('flush','FASTER PLUMBING','sluice speed',[100,115,130,145,160],1600,3.60,{at:[2,5],req:[['brim',2]],pct:1}),
  up('phone','COMPANY PHONE','longer double pay',[100,130,170,220,300],6000,3.90,{at:[2,6],req:[['count',4]],pct:1})];
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */

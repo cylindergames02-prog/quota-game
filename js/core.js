@@ -47,7 +47,8 @@ export const fmt=n=>Math.floor(n).toLocaleString('en-US'),usd=n=>'$'+fmt(n);
 export const big=n=>n<1e6?usd(n):'$'+(n/(n<1e9?1e6:1e9)).toFixed(n<1e7||n>=1e9&&n<1e10?2:1)+(n<1e9?'M':'B');
 export const HP=Math.PI/2,TAU=Math.PI*2;
 // the level is built from a fixed seed: the baked light only fits this exact layout
-let seed=20261224;export const sr=(a=0,b=1)=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)};
+let seed=20261224;/** things that were added later throw their own dice, so that the warehouse around them stays as it was */
+export const aside=(n,f)=>{const s=seed;seed=n;try{return f()}finally{seed=s}};export const sr=(a=0,b=1)=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)};
 
 /* ============ RENDERER ============ */
 export const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touch');
@@ -75,9 +76,13 @@ export let geo,bake=null;const geoT=[];
  jobs.push((async()=>{const[a,b]=await Promise.all([fetch('assets/finds.json').then(r=>r.json()),bin('finds.bin')]);geo.finds=a.items;geo.findBuf=b})());
  jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));for(const k of['bales','cram'])jobs.push(fetch(`assets/${k}.json`).then(r=>r.json()).then(b=>{geo[k]=b}));
  jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
- await Promise.all(jobs)}
+ // models of the owner's own (tools/own.mjs) take the place of ours: as long as the old one at its longest, standing in the same spot
+ jobs.push((async()=>{try{const o=await(await fetch('assets/own.json')).json();T.posters=await Promise.all([...Array(o.posters||0)].map((_,i)=>image(`ownposter${i}.webp`,true,false)));if(!o.tex)return;geo.own=o;geo.ownBuf=await bin('own.bin');const n=j.tex.length;await Promise.all([...Array(o.tex)].map(async(_,i)=>{geoT[n+i]={};for(const k of['col','nor','arm'])geoT[n+i][k]=await image(`own${i}_${k}.webp`,k==='col',false)}))}catch(e){console.warn('own models',e);geo.own=null}})());
+ await Promise.all(jobs);
+ const box=L=>[0,1,2].map(k=>[Math.min(...L.map(m=>m.min[k])),Math.max(...L.map(m=>m.max[k]))]);
+ for(const[name,L]of Object.entries(geo.own?.props||{})){const a=box(L),b=geo.props[name]&&box(geo.props[name]),len=q=>Math.max(...q.map(v=>v[1]-v[0])),s=b?len(b)/len(a):1,c=(q,k)=>k===1?q[1][0]:(q[k][0]+q[k][1])/2;for(const m of L){m.own=1;m.t+=j.tex.length;if(b)for(let k=0;k<3;k++)for(const e of[m.min,m.max])e[k]=(e[k]-c(a,k))*s+c(b,k)}geo.props[name]=L}}
 // quantised mesh -> BufferGeometry
-export const meshGeo=(m,buf=geo.buf)=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(buf,m.p,m.n*3),N=new Int16Array(buf,m.nn,m.n*3),U=new Uint16Array(buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
+export const meshGeo=(m,buf=m.own?geo.ownBuf:geo.buf)=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(buf,m.p,m.n*3),N=new Int16Array(buf,m.nn,m.n*3),U=new Uint16Array(buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
  for(let i=0;i<m.n*3;i++){const k=i%3;p[i]=m.min[k]+P[i]/65535*(m.max[k]-m.min[k]);n[i]=N[i]/32767}for(let i=0;i<m.n*2;i++){const k=i%2;u[i]=m.umin[k]+U[i]/65535*(m.umax[k]-m.umin[k])}
  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(m.x,m.x+m.i*2)),1));return g};
 

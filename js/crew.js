@@ -1,6 +1,6 @@
 /* The other workers, as you see them: everybody wears the same overalls and vest, only the hard hat has a colour of its own. */
 import {THREE,HP,TAU,plain,scene,clamp,mix} from './core.js';
-import {tex,cv,text,muv,cbox,propParts} from './world.js';
+import {tex,cv,text,muv,cbox,basketParts} from './world.js';
 import {makeBroom} from './broom.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const HATS=[0xd9a514,0xd8d5cc,0x2f6fb0,0xb8351f,0x3f8a4a],hatOf=id=>HATS[(id-1)%5];
@@ -31,7 +31,7 @@ export function makeWorker(id,name){
  const arm=s=>{const sh=grp(chest,s*.212,.425,-.005),el=grp(sh,0,-.275,0);mesh(sh,CLOTH,limb(.066,.050,.31));mesh(el,CLOTH,limb(.051,.040,.24));const h=grp(el,0,-.235,0);mesh(h,GLOVE,limb(.038,.045,.10,.72),ball(.018,s*-.032,-.045,.022,1,1.9,1));return{sh,el,h}},leg=s=>{const hp=grp(hips,s*.092,-.05,0),kn=grp(hp,0,-.42,0);mesh(hp,CLOTH,limb(.088,.066,.47));mesh(kn,CLOTH,limb(.066,.056,.36));mesh(kn,BOOT,limb(.060,.056,.16).translate(0,-.27,0),loft([[-.462,.050,.135,.050],[-.440,.053,.140,.052],[-.405,.052,.130,.046],[-.37,.050,.080,.008]]));return{hp,kn}};
  const L=[arm(-1),arm(1)],F=[leg(-1),leg(1)];
  // the basket
- const bas=new THREE.Group();{const parts=propParts('pcrate','c'),z=parts[0].size,k=.52/Math.max(z[0],z[2]),t=z[2]>z[0];for(const{g:q,mat}of parts){q.scale(k,k*.8,k);if(t)q.rotateY(HP);const m=new THREE.Mesh(q,mat);m.castShadow=m.receiveShadow=true;bas.add(m)}g.add(bas)}bas.visible=false;
+ const bas=new THREE.Group();{for(const{g:q,mat}of basketParts(.52).parts){const m=new THREE.Mesh(q,mat);m.castShadow=m.receiveShadow=true;bas.add(m)}g.add(bas)}bas.visible=false;
  const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(cv(512,96,(c,w,h)=>{c.shadowColor='#000';c.shadowBlur=12;text(c,name,w/2,h/2,58,'#f1ece0',{mw:480})})),transparent:true,depthWrite:false,fog:false}));label.scale.set(.96,.18,1);g.add(label);
  const broom=makeBroom(scene);broom.build(0);scene.add(g);
  g.userData.nm=name;const o={g,id,name,x:0,y:0,z:0,yaw:0,pitch:0,vx:0,vz:0,fl:0,bag:[],tx:0,ty:0,tz:0,tyaw:0,tpitch:0,ph:0,lean:0,car:0,hit:0,shove:0,point:0,mark:makeMark(id,name),broom,fresh:true,

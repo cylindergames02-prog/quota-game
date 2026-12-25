@@ -1,0 +1,27 @@
+// The owner's own models. Put them into the folder own/ with the name of the thing they replace (own/basket.glb), then: node tools/own.mjs
+// Makes assets/own.json, own.b64.json and own*_*.webp; the game takes them instead of the built-in ones. An empty folder gives the old ones back.
+// Pictures called own/poster1.png to own/poster4.png (or .jpg, .webp; upright, about 3 to 4) are hung on the walls as they are.
+// own/settings.json, only if needed: {"basket":{"turn":90,"zup":true,"tris":6000,"px":1024,"inner":[0.9,1,0.9]}}
+//   turn: degrees around the upright axis; zup: the model lies on its side; tris, px: how fine; inner: how much of its size is room inside (baskets with handles)
+import fs from 'fs';import path from 'path';import {spawnSync} from 'child_process';import {fileURLToPath} from 'url';
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {dequantize,unweld,normals,weld,metalRough} from '@gltf-transform/functions';import {MeshoptDecoder} from 'meshoptimizer';import draco3d from 'draco3dgltf';import sharp from 'sharp';
+const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.join(HERE,'..'),DIR=path.join(ROOT,'own'),OUT=path.join(ROOT,'assets');
+const settings=()=>{try{return JSON.parse(fs.readFileSync(path.join(DIR,'settings.json')))}catch(e){if(e.code!=='ENOENT')console.log('settings.json cannot be read:',e.message);return{}}};
+/** any .glb or .gltf, put upright, with everything the packer expects */
+export async function read(f){await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder}),d=await io.read(f),root=d.getRoot(),o=settings()[path.basename(f).replace(/\.\w+$/,'')]||{};
+ await d.transform(metalRough(),dequantize());for(const m of root.listMeshes())for(const p of m.listPrimitives()){if(p.getMode()!==4||!p.getAttribute('POSITION')){p.dispose();continue}if(!p.getMaterial())p.setMaterial(d.createMaterial('plain'))}
+ if(root.listMeshes().some(m=>m.listPrimitives().some(p=>!p.getAttribute('NORMAL'))))await d.transform(unweld(),normals({overwrite:false}));await d.transform(weld());root.listMaterials().forEach((m,i)=>m.setName(`${i}_${m.getName()}`));
+ const a=(o.turn||0)*Math.PI/360,s=root.getDefaultScene()||root.listScenes()[0],up=d.createNode('up').setRotation(o.zup?[-Math.SQRT1_2,0,0,Math.SQRT1_2]:[0,0,0,1]),turn=d.createNode('turn').setRotation([0,Math.sin(a),0,Math.cos(a)]);turn.addChild(up);for(const n of s.listChildren())up.addChild(n);s.addChild(turn);return d}
+/** colour, bumps, and shade + roughness + metal; what a model lacks is made up from its plain colours */
+export async function pictures(mt,px,to){const col=mt.getBaseColorTexture(),nor=mt.getNormalTexture(),mr=mt.getMetallicRoughnessTexture(),ao=mt.getOcclusionTexture(),raw=async(t,k)=>t?(await sharp(Buffer.from(t.getImage())).resize(px,px,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true})).data.filter((_,i)=>k==null||i%3===k):null;
+ const f=mt.getBaseColorFactor(),n=px*px,enc=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055,C=await raw(col),c=new Uint8Array(n*3);for(let i=0;i<n*3;i++){const g=enc(f[i%3]);c[i]=Math.round((C?C[i]:255)*g)}
+ const A=await raw(ao,0),R=await raw(mr,1),M=await raw(mr,2),arm=new Uint8Array(n*3),rf=mt.getRoughnessFactor(),mf=mt.getMetallicFactor();for(let i=0;i<n;i++){arm[i*3]=A?A[i]:255;arm[i*3+1]=(R?R[i]:255)*rf;arm[i*3+2]=(M?M[i]:255)*mf}
+ const N=await raw(nor)||new Uint8Array(n*3).map((_,i)=>i%3===2?255:128),r={raw:{width:px,height:px,channels:3}};for(const[k,d,q]of[['col',c,84],['nor',N,82],['arm',arm,76]])await sharp(d,r).webp({quality:q}).toFile(to+k+'.webp')}
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ fs.mkdirSync(DIR,{recursive:true});const o=settings(),known=Object.keys(JSON.parse(fs.readFileSync(path.join(OUT,'geo.json'))).props),L={};
+ for(const f of fs.readdirSync(DIR)){if(!/\.(glb|gltf)$/i.test(f))continue;const n=f.replace(/\.\w+$/,'');if(n!=='basket'&&!known.includes(n)){console.log(`${f}: nothing in the game is called that. Names: basket, ${known.join(', ')}`);continue}const s=o[n]||{};L[n]=[f,0,s.tris||6000,s.px||1024,{all:true,plain:true,...(s.inner?{inner:s.inner}:{})}]}
+ for(const f of fs.readdirSync(OUT))if(/^own(\d+_\w+\.webp|poster\d+\.webp|\.bin|\.b64\.json)$/.test(f))fs.unlinkSync(path.join(OUT,f));
+ const pics=fs.readdirSync(DIR).filter(f=>/^poster\d+\.(png|jpe?g|webp)$/i.test(f)).sort((a,b)=>a.match(/\d+/)-b.match(/\d+/));if(pics.length>4)console.log('there is room for four pictures; not used: '+pics.splice(4).join(', '));
+ for(const[i,f]of pics.entries())await sharp(path.join(DIR,f)).rotate().resize(756,1026,{fit:'cover'}).webp({quality:86}).toFile(path.join(OUT,`ownposter${i}.webp`));if(pics.length)console.log('posters: '+pics.join(', '));
+ if(!Object.keys(L).length){fs.writeFileSync(path.join(OUT,'own.json'),JSON.stringify({props:{},tex:0,posters:pics.length}));console.log('no own models: the game uses its built-in ones')}
+ else{const r=spawnSync(process.execPath,[path.join(HERE,'pack.mjs'),DIR,OUT],{stdio:'inherit',env:{...process.env,OWN:JSON.stringify(L)}});if(r.status)process.exit(r.status);spawnSync(process.execPath,[path.join(HERE,'text.mjs'),path.join(OUT,'own.bin')],{stdio:'inherit'});const F=path.join(OUT,'own.json');fs.writeFileSync(F,JSON.stringify({...JSON.parse(fs.readFileSync(F)),posters:pics.length}))}}

@@ -2,8 +2,8 @@
    Everything is in metres from the top left corner of the board; the picture is redrawn only when something on it changes. */
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
-export const BW=2.86,BH=1.88,PPM=560;
-const TW=.56,TH=.185,GX=.145,GY=.046,X0=.075,Y0=.235,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY),CARD=[tx(2)+.03,ty(3)+.005,TW*2+GX-.05,TH*3+GY*2-.02];
+export const BW=4.36,BH=2.06,PPM=520;
+const TW=.76,TH=.205,GX=.36,GY=.050,X0=.12,Y0=.275,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY),CARD=[tx(3)-.16,ty(3)+.03,TW+.24,TH*3.1+GY*2];
 /** which upgrade is at this place? -1: none */
 export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+TW+.012&&y>=ty(u.at[1])-.012&&y<=ty(u.at[1])+TH+.012);
 export const nodeSpot=i=>[tx(UP[i].at[0])+TW/2,ty(UP[i].at[1])+TH/2];
@@ -21,6 +21,9 @@ const ICON=Object.fromEntries(Object.entries({
  cart:'M4 8H10L14 26H33L36 13H12'+O(17,32,2.6)+O(30,32,2.6),broom:'M32 4L20 21M13 18L27 25L22 36L6 28ZM12 27L10 30M17 29L15 33',
  count:'M8 8V32M15 8V32M22 8V32M29 8V32M3 27L36 12',throw:'M5 34C7 12 20 5 30 14M30 14L23 13M30 14L30 7'+O(33,25,4),
  trick:O(20,20,15)+O(20,20,8.5)+O(20,20,2),wheels:O(20,20,15)+O(20,20,3.5)+'M20 5V16M20 24V35M5 20H16M24 20H35',
+ reach:'M3 26L15 22L25 13L34 5M34 5L35 13M34 5L26 5M3 34L17 29L30 17',wind:'M4 13H24C32 13 31 4 25 5M4 21H33C40 21 38 31 32 29M4 29H20C26 29 25 37 20 36',
+ luck:'M20 20C8 18 8 5 16 7C20 8 20 14 20 20C20 14 21 8 25 7C33 5 32 18 20 20C32 20 33 33 25 32C21 31 20 26 20 20C20 26 19 31 15 32C7 33 8 20 20 20M20 20L27 38',
+ flush:'M4 9H15L20 15L25 9H36M20 15V28M13 22L20 29L27 22M8 36H32M8 30V36M32 30V36',
  shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',stock:'M3 10H23V29H3ZM23 16H31L37 23V29H23'+O(10,30,3.6)+O(30,30,3.6),
  eye:'M3 20C11 8 29 8 37 20C29 32 11 32 3 20Z'+O(20,20,6)+O(20,20,1.5),sweep:'M3 12H17M7 20H21M3 28H15M35 5L29 19M24 18L34 23L30 35L18 28Z',
  brim:'M7 15L11 36H29L33 15M4 15H36M10 15C11 6 17 8 18 11C20 2 27 5 27 10C32 8 32 12 31 15',
@@ -38,18 +41,18 @@ export function drawBoard(out,w,h,hover){base??=wood(w,h);layer??=cv(w,h,()=>{})
  const g=layer.getContext('2d'),P=PPM,L=G.S.lv;g.clearRect(0,0,w,h);rs=11;g.lineCap=g.lineJoin='round';
  const pen=(c,lw)=>{g.strokeStyle=c;g.lineWidth=lw},stroke=(p,c,lw)=>{pen(c,lw);for(let k=0;k<2;k++){g.beginPath();p.forEach(([x,y],i)=>{const X=x*P+rr(-1.3,1.3),Y1=y*P+rr(-1.3,1.3);i?g.lineTo(X,Y1):g.moveTo(X,Y1)});g.globalAlpha=k?.45:1;g.stroke()}g.globalAlpha=1},
   t=(s,x,y,sz,c,o={})=>text(g,s,x*P,y*P,sz*P,c,{font:MARK,wt:400,...o,mw:o.mw&&o.mw*P}),icon=(p,x,y,s,c,lw=2.6)=>{g.save();g.translate(x*P,y*P);g.scale(s*P/40,s*P/40);pen(c,lw);g.stroke(p);g.restore()};
- t('DEVELOPMENT PLAN',X0,.105,.105,W,{al:'left',mw:1.5});stroke([[X0,.175],[X0+1.12,.170]],W,3);t(team()>1?`everything costs ${team()} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.085,.044,DIM,{al:'right',mw:1.45});t(`Till: ${big(G.S.cash)}`,BW-X0,.155,.058,Y,{al:'right',mw:.7});
+ t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`everything costs ${team()} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
  // what comes first: solid once it is reached
- for(const u of UP)for(const[k,n]of u.req){const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.045;g.setLineDash(ok?[]:[9,10]);let lx,ly;
-  if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.06;ly=ty(r1)-GY/2}
+ for(const u of UP)for(const[k,n]of u.req){const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
+  if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2}
   else{const x0=tx(c0)+TW+.004,x1=tx(c1)-.006,y0=ty(r0)+TH/2,y1=ty(r1)+TH/2,far=c1-c0>1,yy=far?y1+.05:y1,yb=ty(r0)-GY/2;stroke(far?[[x0,y0-.045],[x0+m,y0-.045],[x0+m,yb],[x1-m*1.2,yb],[x1-m*1.2,yy],[x1,yy]]:[[x0,y0],[x1,y1]],c,ok?4:3);g.setLineDash([]);stroke([[x1-.02,yy-.014],[x1,yy],[x1-.02,yy+.014]],c,ok?4:3);lx=far?x1-.105:(x0+x1)/2-.006;ly=far?yb-.024:UP.some(o=>o.req.some(q=>q[0]===k)&&o.at[0]-c0>1)?y0+.034:y0-.028}
-  g.setLineDash([]);if(!ok||UP[hover]===u)t(`LV ${n}`,lx,ly,.032,ok?DIM:'#c9a04a')}
+  g.setLineDash([]);if(!ok||UP[hover]===u)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
  for(const[i,u]of UP.entries()){const x=tx(u.at[0]),y=ty(u.at[1]),l=L[u.key],c=cost(u),miss=missing(u,L),lk=miss.length>0,top=c==null,can=!top&&!lk&&G.S.cash>=c,on=i===hover,col=top?GRN:lk?OFF:can?Y:W;
   if(can||on){g.fillStyle=can?'rgba(255,210,74,.13)':'rgba(233,236,228,.08)';g.fillRect(x*P,y*P,TW*P,TH*P)}if(lk)g.setLineDash([9,10]);stroke([[x,y],[x+TW,y+.002],[x+TW-.001,y+TH],[x+.002,y+TH-.001],[x,y-.002]],col,on?6:can?4:2.4);g.setLineDash([]);
-  icon(ICON[u.key],x+.018,y+.030,.122,col);t(u.name,x+.165,y+.052,.049,lk?DIM:col,{al:'left',mw:TW-.185});
-  if(lk){icon(LOCK,x+.165,y+.103,.05,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.228,y+.131,.040,'#c9a04a',{al:'left',mw:TW-.25})}
-  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.166,wd=TW-.186;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.088)*P,(wd/n-.005)*P,.013*P)}
-   t(lvl(u,l),x0,y+.142,.043,DIM,{al:'left',mw:.16});if(top){icon(TICK,x+TW-.072,y+.116,.05,GRN,5);t('DONE',x+TW-.085,y+.142,.042,GRN,{al:'right'})}else t(big(c),x+TW-.022,y+.142,.050,col,{al:'right',mw:.21})}}
+  icon(ICON[u.key],x+.022,y+.030,.142,col);t(u.name,x+.190,y+.056,.060,lk?DIM:col,{al:'left',mw:TW-.21});
+  if(lk){icon(LOCK,x+.190,y+.112,.058,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.145,.050,'#c9a04a',{al:'left',mw:TW-.29})}
+  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.098)*P,(wd/n-.005)*P,.015*P)}
+   t(lvl(u,l),x0,y+.158,.052,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.130,.056,GRN,5);t('DONE',x+TW-.095,y+.158,.050,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.158,.062,col,{al:'right',mw:.30})}}
  // chalk does not reach the pores
  g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);
  // the note with the details

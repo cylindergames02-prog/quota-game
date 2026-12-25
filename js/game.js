@@ -73,7 +73,7 @@ for(const t of relics)all[t.id]=t;
 /** Now and then something special lies among the junk: it takes the place of whatever is in its way. k: kind of crate, 4 is a quarter of a container */
 const ROOM=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]],LUCK=[.34,.5,.75,1,.7],ODDS=[10,5.5,2.4,1];let luck=1;
 const spread=(h,q)=>{const[x,y,z,w]=q;return[Math.abs(1-2*(y*y+z*z))*h[0]+Math.abs(2*(x*y-w*z))*h[1]+Math.abs(2*(x*z+w*y))*h[2],Math.abs(2*(x*y+w*z))*h[0]+Math.abs(1-2*(x*x+z*z))*h[1]+Math.abs(2*(y*z-w*x))*h[2],Math.abs(2*(x*z-w*y))*h[0]+Math.abs(2*(y*z+w*x))*h[1]+Math.abs(1-2*(x*x+y*y))*h[2]]};
-function hide(L,k){if(Math.random()>LUCK[k]*luck)return L;const D=ROOM[k],fit=relics.filter(t=>t.R*2<Math.max(D[0],D[2])*.97&&[...t.half].sort((a,b)=>a-b)[1]*2<Math.min(...D)*.95),w=t=>ODDS[t.tier]*(fks[t.id-400]==='1'?1:2.5);if(!fit.length)return L;let r=Math.random()*fit.reduce((s,t)=>s+w(t),0),t=fit[0];for(t of fit)if((r-=w(t))<=0)break;
+function hide(L,k){if(Math.random()>LUCK[k]*luck*val('luck')/100)return L;const D=ROOM[k],fit=relics.filter(t=>t.R*2<Math.max(D[0],D[2])*.97&&[...t.half].sort((a,b)=>a-b)[1]*2<Math.min(...D)*.95),w=t=>ODDS[t.tier]*(fks[t.id-400]==='1'?1:2.5);if(!fit.length)return L;let r=Math.random()*fit.reduce((s,t)=>s+w(t),0),t=fit[0];for(t of fit)if((r-=w(t))<=0)break;
  const ax=[0,1,2].sort((a,b)=>t.half[b]-t.half[a]),cr=L.filter(e=>isCr(e[0])).map(e=>[e,spread(TYPES[e[0]-300].s.map(v=>v/2),e.slice(4))]);let best=null;
  for(let n=0;n<40;n++){const o=pick(L);if(o[2]<D[1]*.35&&n<30)continue;
   // longest side along the crate or across it, thinnest side up, and a little askew
@@ -164,7 +164,7 @@ const setHatch=()=>{W.hatchBody.setTranslation({x:PX,y:-depth-.3,z:0},true);W.ir
 function movePlayer(dt){
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+inp.mx,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+inp.my;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
  const want=(keys.ShiftLeft||keys.ShiftRight)&&l>.3&&!me.spent,load=heldBox?1-.45*Math.min(1,weigh(heldBox)/power(heldBox)):cart.on?clamp(1-cart.weight()/(val('strength')*14),.45,.92):1;me.run=want&&me.sta>0;
- if(me.run){me.sta=Math.max(0,me.sta-dt/val('legs'));if(!me.sta){me.spent=true;play('breath',.4,{wet:.04});if(Math.random()<.2)say(line('tired'))}}else{me.sta=Math.min(1,me.sta+dt*(l>.1?.13:.24));if(me.sta>.3)me.spent=false}
+ if(me.run){me.sta=Math.max(0,me.sta-dt/val('legs'));if(!me.sta){me.spent=true;play('breath',.4,{wet:.04});if(Math.random()<.2)say(line('tired'))}}else{me.sta=Math.min(1,me.sta+dt*(l>.1?.13:.24)*val('wind')/100);if(me.sta>.3)me.spent=false}
  const sp=(me.run?7.3:4.4)*(cart.on?Math.min(1.15,load*val('wheels')/100):load)*val('shoes')/100,s=Math.sin(me.yaw),c=Math.cos(me.yaw),k=1-Math.exp(-dt*(me.ground?12:2.5));
  me.vx+=((ix*c+iz*s)*sp-me.vx)*k;me.vz+=((-ix*s+iz*c)*sp-me.vz)*k;
 const hits=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[4]-m&&z<o[5]+m&&o[3]>me.y+.28&&o[2]<me.y+1.75;
@@ -184,7 +184,7 @@ const hits=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[4]-m&&z<o[5]+m&&o[3]>me.y+.28&&o[2
 const ray=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});
 function aim(){
  cam.getWorldDirection(fwd);Object.assign(ray.origin,{x:cam.position.x,y:cam.position.y,z:cam.position.z});Object.assign(ray.dir,{x:fwd.x,y:fwd.y,z:fwd.z});
- const hh=world.castRay(ray,2.9,true,undefined,0x00010001,mCol,heldBox?.b);target=hh&&ents.get(hh.collider.handle)||null;hitP.copy(fwd).multiplyScalar(hh?hh.timeOfImpact:2.2).add(cam.position);if(heldBox&&target?.box===heldBox)target=null;target?.kind==='shop'?lookShop(cam.position,fwd):lookShop();
+ const hh=world.castRay(ray,2.9*val('reach')/100,true,undefined,0x00010001,mCol,heldBox?.b);target=hh&&ents.get(hh.collider.handle)||null;hitP.copy(fwd).multiplyScalar(hh?hh.timeOfImpact:2.2).add(cam.position);if(heldBox&&target?.box===heldBox)target=null;target?.kind==='shop'?lookShop(cam.position,fwd):lookShop();
  if(!target||(target.kind==='item'&&target.counted)){target=null;const d=hh?hh.timeOfImpact:2;V.copy(fwd).multiplyScalar(d).add(cam.position);let bd=.55;for(const it of items){if(it.counted||it.box&&(!it.box.opened||it.box===heldBox))continue;const p=it.b.translation(),e=Math.hypot(p.x-V.x,p.y-V.y,p.z-V.z);if(e<bd){bd=e;target=it}}}}
 const weigh=b=>b.opened?b.T.kg*(.25+.75*Math.min(1,b.n/(b.full||1))):b.T.kg,/** crates can be too heavy for one: whoever stands next to it lends a hand */
 power=b=>val('strength')*(1+coop.hands(b)),strong=b=>weigh(b)<=power(b),mate=b=>coop.other(b)&&[...coop.crew.values()].find(w=>w.hold===b.nid);
@@ -192,7 +192,7 @@ const onCart=t=>t&&(t.kind==='cart'||t.ride);
 function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');
  if(heldBox)return heldBox.opened?k('E')+'Pour out'+sp+k('F')+'Put down':onCart(t)?cart.spot(heldBox)?k('E')+'Put on the cart':'No room on the cart':k('F')+'Put down';
  if(cart.on)return k('E')+'Let go of the cart';if(!held.length&&!broom.on&&N.on){const w=coop.facing();if(w)return(touch?'':'<b>Left button</b>')+'Shove '+w.g.userData.nm}if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept?'':(touch?'':'<b>Left button</b>')+'Sweep'+sp+k('Q')+'Put away';if(!t)return'';
- if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':strong(t)?sp+k('F')+'Lift':'';if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:k('E')+'Open '+w.toLowerCase())+lift}
+ if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':strong(t)?sp+k('F')+'Lift':'';if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:K.above(t).length?`${w}<br>Clear the crates on top first`:k('E')+'Open '+w.toLowerCase())+lift}
  if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
  if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':phone.job?'They have hung up':'No dial tone';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
@@ -250,6 +250,7 @@ function use(dt){
  else if(inp.use&&t){
   if(t.kind==='box'){
    if(!t.opened){if(t.T.tool>tier){if(!useDone){useDone=true;creak(3);no('Your crowbar is too small for this one')}}
+    else if(!t.auto&&K.above(t).length){if(!useDone){useDone=true;creak(t.ti);const n=K.above(t).length;no(n>1?`${n} crates are standing on this one. Clear them first`:'A crate is standing on this one. Clear it first')}}
     else if(!useDone&&!t.auto){useDone=true;beginOpen(t,undefined,undefined,undefined,N.on?N.id:0);N.send('op',t.nid,t.seed,t.fk,t.op||0);me.dip-=.02}}
    else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){take(it);useT=1/val('hands')}}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&!full){take(t);useT=1/val('hands')}}
@@ -323,7 +324,7 @@ function step(dt){ // 60 Hz
   it.py=p.y;if(p.y<-11||p.y>30||p.x>XE+.6||p.x<XW-.6||Math.abs(p.z)>22.6){if(!it.counted&&flush.t<=0&&p.y>-1)it.b.setTranslation({x:3.2,y:1,z:0},true);else killItem(it)}}
  if(flush.jam>0&&flush.t<=3.3){const was=flush.jam;flush.jam=Math.max(.001,was-dt);if(was===32){me.shake=.16;from(PX,0,()=>{play('slam',.9,{r:.75});play('boom',.6)});if(N.lead)announce(line('clog'),2)}leafA=.13+.02*Math.sin(flush.jam*23)*(Math.sin(flush.jam*2.1)>0?1:0);if(Math.floor(was/1.5)!==Math.floor(flush.jam/1.5))from(PX,0,()=>{play('groan',.4,{r:rnd(.5,.75),len:1.3});play('iron',.4,{r:.6})});
   if(inShaft(me.x,me.z)&&me.y<-.3){if((me.inPit+=dt)>.8)unjam(true)}else if(flush.jam<=.001&&N.lead)unjam(false)}
- else if(flush.t>0){flush.t-=dt;const T=flush.t;if(T<3.55&&T>.75)leafA=Math.min(1,leafA+dt*1.5);else if(T<=.75)leafA=Math.max(0,leafA-dt*1.5);
+ else if(flush.t>0){const fk=val('flush')/100;flush.t-=dt*fk;const T=flush.t;if(T<3.55&&T>.75)leafA=Math.min(1,leafA+dt*1.5*fk);else if(T<=.75)leafA=Math.max(0,leafA-dt*1.5*fk);
   if(!flush.drop&&T<3.2){flush.drop=true;world.removeCollider(hatchCol,true);hatchCol=null;me.shake=.12;thaw()}
   if(T>.8&&T<3.6)for(let i=0;i<2;i++){const a=rnd(0,TAU),r=PR*rnd(.7,.98);puff(PX+Math.cos(a)*r,-depth*rnd(.2,1),Math.sin(a)*r,-Math.cos(a)*1.2,rnd(.4,1.8),-Math.sin(a)*1.2,.9,pick(['#3a3b3b','#4a4742','#2e2c29']),1)}
   if(T<=0){for(const it of[...items]){const p=it.b.translation();if(coop.auth(it)&&p.y<-depth-.05&&inShaft(p.x,p.z,-.1)){pay(it);killItem(it)}}if(paid){if(flush.brim)tick('full');N.send('pd',paidU,paidSum,!!flush.brim);paidOut(paidU,paidSum,flush.brim);save()}recount();setHatch();flush.after=2.4;from(PX,0,()=>{play('slam',.9,{r:.65});play('boom',.7,{at:.02})});if(N.lead&&G.S.count>=QUOTA&&!G.S.said.done){G.S.said.done=1;endT=9;N.send('en');save()}if(flush.line){announce(flush.line,2);flush.line=null}else if(N.lead&&flush.brim&&Math.random()<.6)announce(line('brim'));else if(N.lead&&Math.random()<.45)announce(line('flush'));paid=paidU=paidSum=0}}
