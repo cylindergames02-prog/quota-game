@@ -126,7 +126,7 @@ export const LINES={
  at50:['Fifty. At this rate you will be done in a hundred and ten years. The pension starts at a hundred and nine.'],
  at100:['One hundred. The bigger crates need a bigger crowbar. It is on the board. The bigger dreams you will have to leave in the locker.'],
  at250:['Two hundred and fifty. We were going to give you a balloon. Somebody inhaled it.'],
- at500:['Five hundred. You may now buy a cart. It carries things, so that you can be tired in a different way.'],
+ at500:['Five hundred. There is a cart on the board. You can not afford it. It is there so that you have something to look up to.'],
  at1000:['One thousand. That is one tenth of one per cent. Please do not work out what that means for your evening.'],
  at2500:['Two thousand five hundred. Your grandmother would have been proud. She worked here as well. She is in aisle two.'],
  at5000:['Five thousand. This is where most people ask themselves what they are doing with their lives. It is this. You are doing this.'],

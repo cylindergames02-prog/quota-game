@@ -64,7 +64,7 @@ Amikor később visszatértek  (back; bármelyik)
    [ ] at250-01  Two hundred and fifty. We were going to give you a balloon. Somebody inhaled it.
 
 500 darabnál  (at500)
-   [ ] at500-01  Five hundred. You may now buy a cart. It carries things, so that you can be tired in a different way.
+   [ ] at500-01  Five hundred. There is a cart on the board. You can not afford it. It is there so that you have something to look up to.
 
 1 000 darabnál  (at1000)
    [ ] at1000-01  One thousand. That is one tenth of one per cent. Please do not work out what that means for your evening.

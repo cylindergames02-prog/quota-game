@@ -45,7 +45,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 h1{margin:0;font:400 clamp(56px,min(12vw,15vh),138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
 #menu p{max-width:40em;margin:14px 0;font-size:21px}
 #keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;max-width:26em}#cols{display:flex;flex-wrap:wrap;gap:20px 48px;margin:4px 0 22px}
-#keys dt{font-weight:700;color:var(--y)}#keys dd{margin:0}
+#keys dt[hidden],#keys dt[hidden]+dd{display:none}#keys dt{font-weight:700;color:var(--y)}#keys dd{margin:0}
 button{font:700 23px/1 var(--f);min-height:50px;padding:10px 28px;border:0;border-radius:3px;cursor:pointer;background:var(--y);color:#14130f;font-variant-numeric:tabular-nums}
 button:disabled{background:#3a3528;color:var(--ink);cursor:default}
 button.q{background:transparent;color:var(--ink);font-weight:500;font-size:19px}
@@ -82,8 +82,8 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
 </div>
 <div id="menu">
   <h1>Quota</h1>
-  <p id="intro">Prise the small crates open; the big ones hold more crates and need a bigger crowbar. Carry the junk through the gate and throw it into the sluice. Press the red button to let it go and get paid. Only one million to go.</p>
-  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough; hold to catch one</dd><dt>C</dt><dd>give a colleague a leg up, or a hand from above</dd><dt>Q</dt><dd>broom, later the leaf blower; hold the left button to use it</dd><dt>G</dt><dd>show your colleagues a crate or a spot; twice: watch out</dd><dt>R</dt><dd>put up the slide from the top of a pile, or fold it</dd><dt>X</dt><dd>remote control of a crane; E: hold on to its claw</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump and climb</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <p id="intro">Open crates. Throw the junk into the sluice. Press the red button. Only one million to go.</p>
+  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, take (hold), press, buy</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>Shift, Space</dt><dd>run, jump and climb</dd><dt>Q</dt><dd>broom; hold the left button to sweep</dd><dt>F</dt><dd>lift or put down a crate</dd><dt data-for="team">G</dt><dd>point at something; twice: watch out</dd><dt data-for="team">C</dt><dd>give a colleague a hand up</dd><dt data-for="team">F (hold)</dt><dd>catch a crate</dd><dt data-for="slide">R</dt><dd>put up the slide on top of a pile, or fold it</dd><dt data-for="crane">X</dt><dd>drive a crane; E: hold on to its claw</dd><dt>Esc</dt><dd>pause</dd></dl>
   <div id="set"><label for="s_mouse">Mouse speed</label><input id="s_mouse" type="range" min=".3" max="2.5" step=".05"><output></output><label for="s_vol">Volume</label><input id="s_vol" type="range" min="0" max="1" step=".05"><output></output><label for="s_fov">Field of view</label><input id="s_fov" type="range" min="60" max="100" step="1"><output></output></div></div>
   <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button></div><div id="lb"><i id="load"></i></div>
   <div id="coop"><label for="nick">Your name</label><input id="nick" type="text" maxlength="16" autocomplete="off" placeholder="Worker"><button id="host" class="q">Start a shift together</button><label for="code">Shift code</label><input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join" class="q">Join</button><p id="coopmsg" role="status"></p></div>

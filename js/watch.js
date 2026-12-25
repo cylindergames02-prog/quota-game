@@ -94,9 +94,9 @@ export function makeWatch(C){
   remote(on){if(!on)claw=null;dw.remote=0},claw(c){claw={c,had:c.load.length,y:c.at.y-c.arms.deep,t:T}},offclaw(h){if(h>3)o.tell('hangDrop',{q:0})},
   cube(){first('cubeLift',{q:1,wait:4})},deny(short,shut){if(shut)o.tell('lockedUp',{q:1,cool:120});else if(short!=null&&short<=Math.max(5,S().cash*.03))return o.tell('almost',{q:.5});return false},
   buy(){buys.push(T);dw.board=0;if(buys.length>9)buys.shift()},
-  press(n){press=T;ownFlush++;if(crew().some(w=>inPit(w.tx,w.ty,w.tz))){o.tell('prank',{q:0,cool:30,team:true});return}if(!n){o.tell('emptyPress',{q:0,cool:5});return}if(first('firstFlush',{q:0}))return;if(n===1&&o.tell('oneFlush',{q:.4,cool:120}))return;if(C.S.lv.arm&&n>=val('depth')&&o.tell('armBeaten',{q:.5,cool:240}))return;lowN=n<val('depth')*.15?lowN+1:0;if(lowN>=5&&o.tell('halfFlush',{q:.5}))lowN=0},
+  press(n){press=T;ownFlush++;if(crew().some(w=>inPit(w.tx,w.ty,w.tz))){o.tell('prank',{q:0,cool:30,team:true});return}if(!n){o.tell('emptyPress',{q:0,cool:5});return}if(said('firstPay').length&&first('firstFlush',{q:0}))return;if(n===1&&o.tell('oneFlush',{q:.4,cool:120}))return;if(C.S.lv.arm&&n>=val('depth')&&o.tell('armBeaten',{q:.5,cool:240}))return;lowN=n<val('depth')*.15?lowN+1:0;if(lowN>=5&&o.tell('halfFlush',{q:.5}))lowN=0},
   open(){wrong=T-press<12?wrong+1:1;if(wrong>=9)o.tell('pressOpen',{i:1,q:.3,cool:0});else if(wrong>=2)o.tell('pressOpen',{i:0,q:.3,cool:0})},
-  paid(){first('firstPay',{q:1,wait:14})},
+  paid(){first('firstPay',{q:0,k:2})},
   count(was,now){for(let i=NUMBERS.length;i--;){const n=NUMBERS[i];if(n<4||!(was<n&&now>=n))continue;if(n<2e5&&n!==75e3){if(now===n)o.tell('numbers',{i,q:0,cool:0,team:true})}else num=i;break}},
   shoved(id){hits.s=[id,T];if(shove.id===id&&T-shove.t<7){shove.n=(shove.n||0)+1;if(shove.n>=2){shove.n=0;o.tell('shoveWar',{q:0,cool:120,team:true})}}},shove(id){if(hits.s&&hits.s[0]===id&&T-hits.s[1]<7)shove.n=(shove.n||0)+.5;Object.assign(shove,{id,t:T})},
   bonked(id){hits.b=[id,T];if(hits.a&&hits.a[0]===id&&T-hits.a[1]<12)o.tell('throwWar',{q:.5,team:true})},bonk(id){hits.a=[id,T]},
@@ -110,7 +110,7 @@ export function makeWatch(C){
   for(let i=thrown.length;i--;){const e=thrown[i],b=e.it;e.t+=dt;if(!C.items.has(b)||e.in||e.t>2.4){thrown.splice(i,1);continue}const p=b.b.translation();
    if(e.t<1.6){for(const c of camsM)if(Math.hypot(p.x-c.position.x,p.y-c.position.y-.13,p.z-c.position.z)<.42)o.tell('cameraHit',{q:0});if(C.arm.lv&&Math.abs(p.x-BTN[0]-.6)<.5&&Math.abs(p.z-BTN[1])<.35&&p.y>1&&p.y<2.3)o.tell('armHit',{q:0});
     if(e.up&&e.t>.45&&Math.hypot(p.x-m.x,p.z-m.z)<.4&&p.y<m.y+2.1&&p.y>m.y+1.3){e.up=false;o.tell('headHit',{q:0})}}
-   if(e.t>1.4&&!e.seen&&b.b.linvel){e.seen=true;if(b.belt||b.counted)continue;if(e.aim&&p.y<.5&&Math.hypot(p.x-PX,p.z)>PR+.25&&p.x>0)o.tell('missed',{q:.3,cool:14});
+   if(e.t>1.4&&!e.seen&&b.b.linvel){e.seen=true;if(b.belt||b.counted)continue;if(e.aim&&p.y<.5&&C.pitN<val('depth')&&C.flush.t<=0&&Math.hypot(p.x-PX,p.z)>PR+.25&&p.x>0)o.tell('missed',{q:.3,cool:14});
     if(e.hall&&p.x<-.4){for(const c of C.boxes)if(c.opened&&!c.cont&&c!==C.heldBox&&c.b){const q=c.b.translation();if(Math.abs(p.x-q.x)<c.T.s[0]*.45&&Math.abs(p.z-q.z)<c.T.s[2]*.45&&p.y>q.y-c.T.s[1]*.5&&p.y<q.y+c.T.s[1]*.5+.3){o.tell('backIn',{q:.6,cool:90});e.box=1;break}}
      if(!e.box&&p.y<.45&&!C.belt.on(p.x,p.z,.5)&&Math.abs(p.x-HX)>3){spill.push(T);while(spill.length&&T-spill[0]>7)spill.shift();if(spill.length>=8&&o.tell('spill',{q:.8,cool:240}))spill.length=0}}}}
   if(K.panels.length)for(const q of K.panels){if(q.end||q.t<.08||q.hit||!q.b)continue;const p=q.b.translation();if(Math.hypot(p.x-m.x,p.z-m.z)<.55&&p.y>m.y+1.2&&p.y<m.y+2.05&&q.b.linvel().y<-.8){q.hit=1;o.tell('lidHead',{q:0})}}}
@@ -119,7 +119,7 @@ export function makeWatch(C){
  function see(dt){const s=S(),L=s.lv,t=C.target,held=C.held,v=Math.hypot(me.vx,me.vz),go=going(),cp=Math.cos(me.pitch),d=pit(),hall=me.x<-.4,up=me.y>.5,use=C.inp.use||C.inp.thr;f=[-Math.sin(me.yaw)*cp,Math.sin(me.pitch),-Math.cos(me.yaw)*cp];
   const step=Math.hypot(me.x-px,me.z-pz);if(step<3)walked+=step;px=me.x;pz=me.z;still=step<.05&&!go?still+dt:0;const calm=still>1.2&&me.ground;
   // the very first moments
-  if(s.count<1&&!said('firstStep').length){if(walked>1.2)first('firstStep',{q:.8});else if(stat('time')<400)steps('frozen',dwell('frozen',still>0,dt),[20,37,56,78,104,120],{q:2})}
+  if(s.count<1&&!said('firstStep').length){if(walked>1.2&&stat('time')>3)first('firstStep',{q:.8});else if(stat('time')<400)steps('frozen',dwell('frozen',still>0,dt),[20,37,56,78,104,120],{q:2})}
   if(me.run&&v>5)first('firstRun',{q:2});
   // turning on the spot, walking backwards, walking into things
   let dy=((me.yaw-yaw0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw0=me.yaw;if(v>1.5||Math.abs(dy)<.02||dy*turn<0)turn*=v>1.5||dy*turn<0?0:.8;turn+=dy;if(Math.abs(turn)>19){turn=0;o.tell('spin',{q:1,cool:120})}

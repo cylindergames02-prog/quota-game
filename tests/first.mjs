@@ -1,0 +1,20 @@
+// What a new worker is told to do next: node tests/first.mjs
+import {open} from './lib.mjs';
+const g=await open({w:480,h:270,blind:true,start:false}),{J,p,adv,place}=g;let bad=0;
+const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok ':'FAIL ',n,x)},now=async()=>{await adv(30);await p.waitForTimeout(250);return J(()=>({now:kvota.guide.now,on:kvota.guide.on,mark:kvota.guide.mark.on,at:kvota.guide.mark.at.toArray(),kind:kvota.guide.mark.kind,text:document.getElementById('job').textContent}))};
+ok('short list of keys',await J(()=>[...document.querySelectorAll('#keys dt')].filter(e=>e.offsetParent).length)===7);
+await J(()=>kvota.start());let s=await now();
+ok('first: open a crate',s.now==='open'&&/small crate/.test(s.text)&&s.mark,s.text);
+ok('the arrow is over a crate that can be opened',await J(a=>{let c=null;kvota.K.around(a[0]-.05,a[0]+.05,a[2]-.05,a[2]+.05,q=>{if(Math.abs(q.y1-a[1])<.05)c=q});return!!c&&c.ti===0&&!kvota.K.above(c).length},s.at),s.at.map(v=>v.toFixed(1)).join());
+await J(()=>{const a=kvota.guide.mark.at;let c=null;kvota.K.around(a.x-.05,a.x+.05,a.z-.05,a.z+.05,q=>{if(Math.abs(q.y1-a.y)<.05)c=q});Object.assign(kvota.me,{x:c.x+1.3,z:c.z});kvota.beginOpen(c)});
+for(let i=0;i<8;i++){await adv(20);await p.waitForTimeout(150)}s=await now();ok('then: fill the basket',s.now==='fill'&&/basket/.test(s.text),s.text);
+await J(()=>{for(let i=0;i<12;i++)kvota.basket.add(kvota.types[i],new kvota.THREE.Vector3(-3,1.5,0),new kvota.THREE.Quaternion())});await place(-4,0,0);s=await now();
+ok('then: to the gate',s.now==='throw'&&s.kind===2&&/gate/.test(s.text),s.text);await place(1.2,0,0);s=await now();ok('and the hole',s.kind===3&&s.at[0]>7,s.text);
+await J(()=>{kvota.basket.clear();for(let i=0;i<12;i++)kvota.spawnItem(kvota.types[i*3],{x:7.2+(i%4)*.2,y:1,z:(i%3)*.2},{x:0,y:-1,z:0})});await adv(120);s=await now();ok('then: the red button',s.now==='press'&&s.kind===4&&/red button/.test(s.text),s.text);
+await J(()=>kvota.doFlush());await adv(330);await place(-5,0,0);s=await now();ok('then: more, and how much is missing',s.now==='more'&&/\$\d+ short/.test(s.text),s.text);
+await J(()=>{kvota.S.cash=60});s=await now();ok('then: the board',s.now==='buy'&&s.kind===5&&/board/.test(s.text),s.text);
+await J(()=>kvota.buy(kvota.UPi('hands')));s=await now();ok('over after the first purchase',!s.on&&!s.mark&&!/upgrade/.test(s.text),s.text);
+ok('remembered',await J(()=>JSON.parse(localStorage.getItem('kvota-proto-1-set')).known===1));
+await J(()=>{document.getElementById('reset').click();document.getElementById('reset').click()});s=await now();ok('a new shift begins with it again',s.on&&s.now==='open',s.text);
+await J(()=>{for(let i=0;i<46;i++){kvota.spawnItem(kvota.types[i],{x:7.6+Math.cos(i*2.4)*1.2,y:1,z:Math.sin(i*2.4)*1.2},{x:0,y:-2,z:0});for(let k=0;k<4;k++)kvota.step(1/60)}});await place(3.5,0,0);await adv(60);await p.waitForTimeout(700);s=await now();ok('a full sluice says so',/sluice is full/.test(s.text),s.text);
+console.log(bad?bad+' failed':'all fine');await g.b.close();process.exit(bad?1:0);
