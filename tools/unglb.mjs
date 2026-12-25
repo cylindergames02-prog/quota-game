@@ -1,0 +1,5 @@
+// .glb -> the folder layout tools/pack.mjs reads: node tools/unglb.mjs <models dir> <file.glb>...
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {dequantize} from '@gltf-transform/functions';import draco3d from 'draco3dgltf';import fs from 'fs';import path from 'path';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule()});const[dst,...L]=process.argv.slice(2);
+for(const f of L)try{const n=path.basename(f,'.glb'),d=await io.read(f);await d.transform(dequantize());d.getRoot().listExtensionsUsed().filter(e=>/draco|meshopt/i.test(e.extensionName)).forEach(e=>e.dispose());fs.mkdirSync(`${dst}/${n}`,{recursive:true});await io.write(`${dst}/${n}/${n}.gltf`,d);
+ console.log(n,d.getRoot().listNodes().filter(x=>x.getMesh()).map(x=>x.getName()+':'+x.getMesh().listPrimitives().map(p=>(p.getIndices()?.getCount()/3|0)+'/'+p.getMaterial()?.getName()+(p.getMaterial()?.getAlphaMode()==='OPAQUE'?'':'~')+(p.getMaterial()?.getBaseColorTexture()?'':'-')).join(',')).join(' | '))}catch(e){console.log(f,String(e).slice(0,200))}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quota prototype</title>
-<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with nine upgrades, a crate cart, a broom, a hundred rare finds, achievements, dollars and a one million item quota, built with Three.js and Rapier physics.">
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with ten upgrades, a crate cart, a broom, over a hundred rare finds, achievements, dollars and a one million item quota, jobs from an office telephone, built with Three.js and Rapier physics.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
 <style>
 :root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -33,16 +33,23 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #card{position:absolute;left:50%;top:18px;width:min(88vw,460px);transform:translate(-50%,-150%);opacity:0;transition:transform .3s,opacity .3s;padding:12px 20px 14px;text-align:center;background:#16150ff0;border-bottom:4px solid var(--k,#c3c9bd);border-radius:3px;text-shadow:none}
 #card.on{transform:translate(-50%,0);opacity:1}#card small,#card b,#card span{display:block}#card small{font-size:17px;color:var(--k,#c3c9bd)}#card b{font-size:30px;line-height:1.1;font-weight:700;margin:2px 0 4px;text-wrap:balance}#card span{font-size:18px}
 #card.q1{--k:#6fb7e8}#card.q2{--k:#c58bf0}#card.q3{--k:#f0b93a}
-#menu{position:fixed;inset:0;display:grid;align-content:center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
-h1{margin:0;font:400 clamp(64px,12vw,138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
-#menu p{max-width:32em;margin:16px 0;font-size:21px}
-#keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:4px 0 22px;max-width:30em}
+#menu{position:fixed;inset:0;display:grid;align-content:safe center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
+h1{margin:0;font:400 clamp(56px,min(12vw,18vh),138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
+#menu p{max-width:40em;margin:14px 0;font-size:21px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;max-width:30em}#cols{display:flex;flex-wrap:wrap;gap:20px 64px;margin:4px 0 22px}
 #keys dt{font-weight:700;color:var(--y)}#keys dd{margin:0}
 button{font:700 23px/1 var(--f);min-height:50px;padding:10px 28px;border:0;border-radius:3px;cursor:pointer;background:var(--y);color:#14130f;font-variant-numeric:tabular-nums}
 button:disabled{background:#3a3528;color:var(--ink);cursor:default}
 button.q{background:transparent;color:var(--ink);font-weight:500;font-size:19px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lb{width:min(100%,300px);height:4px;margin-top:14px;background:#0008}#lb i{display:block;height:100%;width:0;background:var(--y)}.ready #lb{visibility:hidden}
+#job,#shot{font-size:21px;line-height:1.2;margin-top:10px;max-width:340px}#job b,#job span{display:block}#job b{font-size:23px;font-weight:700}#job u{display:block;height:4px;margin-top:5px;background:var(--y);border-radius:2px}#job .dbl{color:var(--y);margin-top:6px}
+#shot{position:absolute;left:50%;top:calc(50% - 92px);transform:translateX(-50%);text-align:center;font-weight:700;color:var(--y);margin:0;white-space:nowrap}#shot i{font-style:normal;color:var(--ink);font-weight:600;margin-left:8px}
+#set{display:grid;grid-template-columns:auto minmax(120px,230px) 3.2em;gap:4px 16px;align-items:center;align-content:start;margin:0;flex:0 1 26em}#set output{font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#end{position:fixed;inset:0;display:grid;place-items:safe center;padding:20px;background:#0b0a08e6;overflow:auto}#end[hidden]{display:none}
+#end article{width:min(100%,520px);padding:26px 30px 28px;background:#d8cfb4;color:#1c1a15;border-radius:4px}#end h2{margin:0 0 2px;font:400 44px/1 "Saira Stencil One",Impact,sans-serif}#end p{margin:0 0 14px;font-size:20px}
+#card2{display:grid;grid-template-columns:1fr auto;margin:0 0 20px;font-size:20px}#card2 dt,#card2 dd{margin:0;padding:5px 0;border-bottom:1px solid #1c1a1540}#card2 dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}#end button{background:#1c1a15;color:#f1ece0}#end button:focus-visible{outline-color:#a3190f}
 #touch{display:none}
 .touch #touch{display:block}.touch #hands{bottom:auto;top:62px;display:block;text-align:right}.touch #hands b{font-size:26px}.touch #log{bottom:auto;top:76px}.touch #keys{display:none}.touch #say{bottom:auto;top:22%;font-size:19px;width:min(60vw,520px)}
 #touch button{position:absolute;pointer-events:auto;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f1ece0cc;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -59,7 +66,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 <canvas id="c"></canvas><div id="vig"></div><div id="soot"></div>
 <div id="hud" hidden>
-  <div id="stat"><div id="cnt">0</div></div><div id="cash">$0</div>
+  <div id="stat"><div id="cnt">0</div><div id="job" aria-live="off"></div></div><div id="shot"></div><div id="cash">$0</div>
   <div id="dot"></div><div id="tip"></div><div id="sta"><i></i></div>
   <div id="card"><small></small><b></b><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button></div>
@@ -67,9 +74,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="menu">
   <h1>Quota</h1>
   <p id="intro">Prise the small crates open; the big ones hold more crates and need a bigger crowbar. Carry the junk through the gate and throw it into the sluice. Press the red button to let it go and get paid. Only one million to go.</p>
-  <dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Q</dt><dd>take the broom or put it away; hold the left button to sweep junk together or into the sluice</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Q</dt><dd>take the broom or put it away; hold the left button to sweep junk together or into the sluice</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <div id="set"><label for="s_mouse">Mouse speed</label><input id="s_mouse" type="range" min=".3" max="2.5" step=".05"><output></output><label for="s_vol">Volume</label><input id="s_vol" type="range" min="0" max="1" step=".05"><output></output><label for="s_fov">Field of view</label><input id="s_fov" type="range" min="60" max="100" step="1"><output></output></div></div>
   <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button></div><div id="lb"><i id="load"></i></div>
 </div>
+<div id="end" hidden><article><h2>Time card</h2><p>One million items. The quota has been met. The doors will be looked into.</p><dl id="card2"></dl><button id="more">Keep working</button></article></div>
 <script>
 const fail=m=>{document.getElementById('go').textContent='Error: '+m};
 addEventListener('error',e=>{if(e.message)fail(e.message)});

@@ -1,5 +1,5 @@
 // The level: warehouse A (x -66..0, z -22..22), sluice room B (x 0..15, z -9..9). All sizes in metres.
-import {THREE,U,T,G,shutOff,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
+import {THREE,U,T,G,shutOff,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,big,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from 'rapier';
 import {cbox} from './shape.js';
@@ -282,21 +282,21 @@ export const leds=[];for(const[x,y,w,h,ry]of[[XE-.02,4.02,5.2,1.02,-HP],[-WT-.02
 export const fx={ledFlash:0};export const drawLed=()=>{for(const l of leds)l.redraw((g,w,h)=>{g.fillStyle='#0a0503';g.fillRect(0,0,w,h);const on=fx.ledFlash>0?'#fff0c4':'#ff7a1e',s=fmt(G.S.count);const full='8,888,888',pad=full.slice(0,full.length-s.length).replace(/8/g,' ')+s;const H=h*.56,u=pad.replace(/ ,/g,' ,');seg7(g,pad.split('').map((c,i)=>c===','&&pad[i-1]===' '?' ,'.trim():c).join('').replace(/^[ ,]+/,m=>m.replace(/,/g,'')),w*.955,h*.12,H,on,'rgba(120,40,8,.20)',true);text(g,'DELIVERED',w*.045,h*.25,h*.17,'#c65c14',{al:'left',wt:600});text(g,'QUOTA '+fmt(QUOTA),w*.955,h*.86,h*.15,'#a94c10',{al:'right',wt:600,ls:2});text(g,'KEEP GOING',w*.045,h*.86,h*.15,'#a94c10',{al:'left',wt:600,ls:2});g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1.4)})};
 
 /* ---------- upgrade terminals ---------- */
-{for(const y of[.8,1.36,1.74,2.3]){const e=y>1.5?12.42:10.53;box(-WT-.03,y,(2.83+e)/2,.05,.05,e-2.83,M.dirtySteel,{b:.004})}
+{for(const y of[.8,1.36,1.74,2.3]){const e=12.42;box(-WT-.03,y,(2.83+e)/2,.05,.05,e-2.83,M.dirtySteel,{b:.004})}
  sign(-WT-.004,3.58,6.68,3.4,.4,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:360})}
-export const shops=UP.map((u,i)=>{const z=i<8?3.8+(i%4)*1.92:11.48,y=i<4||i>7?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
+export const shops=UP.map((u,i)=>{const z=i<8?3.8+(i%4)*1.92:11.48,y=i<4||i===8?2.02:1.08,x=-WT-.05,W=1.74,H=.86,D=.2,f=x-D;box(x-D/2,y,z,D,H,W,M.green,{b:.022});solid(x-D/2,y,z,D+.1,H+.06,W+.1,{ent:{kind:'shop',i}});
  // screen bezel, hood, buy button and louvres beside it, screws
  const sw=1.24,sh=.68,sz=z-.19,bz=z+.655;for(const q of[-1,1]){box(f-.012,y,sz+q*(sw/2+.03),.04,sh+.12,.06,M.black,{b:.012});box(f-.012,y+q*(sh/2+.03),sz,.04,.06,sw,M.black,{b:.012})}box(f-.05,y+sh/2+.07,sz,.13,.016,sw+.14,M.green,{b:.005,rz:.18});
  for(const a of[-1,1])for(const b of[-1,1])bolt([f,y+b*(H/2-.03),z+a*(W/2-.03)],[-1,0,0],.01);
  box(f-.004,y+.2,bz,.012,.26,.24,M.gun,{b:.003});for(let k=0;k<11;k++)box(f-.011,y+.1+k*.02,bz,.004,.007,.19,M.black,{b:.001,cast:false});
  rod([f+.01,y-.13,bz],[f-.02,y-.13,bz],.085,M.chrome,28);
- if(i<4||i>7)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
+ if(i<4||i===8)conduit([[x-.05,y+H/2,z+.5],[x-.05,3.2,z+.5]]);else conduit([[x-.05,y+H/2,z+.5],[x-.05,2.02-H/2,z+.5]]);
  const lamp=new THREE.Mesh(lathe([[0,.03],[.03,.028],[.056,.016],[.06,0]].reverse(),24).rotateZ(HP),new THREE.MeshStandardMaterial({color:0x123a1c,emissive:0x39ff70,emissiveIntensity:.1,roughness:.3}));lamp.position.set(f-.02,y-.13,bz);scene.add(lamp);
  const m=sign(f-.004,y,sz,sw,sh,-HP,()=>{},{glow:1,r:440,back:null,t:0});m.lamp=lamp;
  m.draw=()=>m.redraw((g,w,h)=>{const l=G.S.lv[u.key],c=u.cost[l],nL=u.v.length,wd=typeof u.v[0]==='string',lk=shutOff(u),ok=!lk&&c!=null&&G.S.cash>=c,A=lk?'#6f7f70':'#b9f5b4',B='#5f9c66',bg=g.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.62);bg.addColorStop(0,'#0e2016');bg.addColorStop(1,'#050c08');g.fillStyle=bg;g.fillRect(0,0,w,h);text(g,u.name,22,34,42,A,{al:'left',ls:1,mw:w*.72});text(g,`${l+1} / ${nL}`,w-22,35,25,B,{al:'right',wt:600});g.fillStyle=B;g.fillRect(22,60,w-44,2);
   const d=u.usd?'$':'';if(lk){text(g,'LOCKED',w/2,112,72,A,{mw:w-60,ls:4})}else if(c==null)text(g,d+u.v[l],w/2,112,wd?60:80,A,{mw:w-60});else{const X0=wd?.25:.30,X1=wd?.76:.70,z=wd?46:78;text(g,d+u.v[l],w*X0,112,z,B,{mw:w*.4});text(g,d+u.v[l+1],w*X1,112,z,A,{mw:w*.44});g.fillStyle=B;g.beginPath();g.moveTo(w*.475,94);g.lineTo(w*.52,112);g.lineTo(w*.475,130);g.fill()}text(g,lk?`${fmt(G.S.count)} of ${fmt(u.need)} items delivered`:u.unit,w/2,164,26,B,{wt:500});
   for(let k=0;k<nL;k++){g.fillStyle=k<=l?A:'#173222';g.fillRect(22+k*(w-44)/nL+2,186,(w-44)/nL-4,8)}
-  g.fillStyle=c==null?'#12281a':ok?'#d9a21b':'#1b2a1f';g.fillRect(22,h-84,w-44,62);text(g,lk?`DELIVER ${fmt(u.need)} ITEMS FIRST`:c==null?'FULLY DEVELOPED':ok?`BUY  ${usd(c)}`:`${usd(c)}  (${usd(c-G.S.cash)} short)`,w/2,h-52,38,c==null?B:ok?'#14110a':'#7fae83',{mw:w-80});g.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<h;q+=3)g.fillRect(0,q,w,1);lamp.material.emissiveIntensity=ok?2.2:.05});return m});
+  g.fillStyle=c==null?'#12281a':ok?'#d9a21b':'#1b2a1f';g.fillRect(22,h-84,w-44,62);text(g,lk?`DELIVER ${fmt(u.need)} ITEMS FIRST`:c==null?'FULLY DEVELOPED':ok?`BUY  ${big(c)}`:`${big(c)}  (${big(c-G.S.cash)} short)`,w/2,h-52,38,c==null?B:ok?'#14110a':'#7fae83',{mw:w-80});g.fillStyle='rgba(0,0,0,.16)';for(let q=0;q<h;q+=3)g.fillRect(0,q,w,1);lamp.material.emissiveIntensity=ok?2.2:.05});return m});
 export const drawShops=()=>shops.forEach(m=>m.draw());
 conduit([[-WT-.05,3.2,3.5],[-WT-.05,3.2,10.6],[-WT-.05,HA,10.6]]);
 
@@ -313,15 +313,19 @@ conduit([[-WT-.05,3.2,3.5],[-WT-.05,3.2,10.6],[-WT-.05,HA,10.6]]);
 stencil(BX,BZ,2.3,2.7,0,(g,w,h)=>{g.strokeStyle='#d39b12';g.lineWidth=20;const e=10,c=w*.2;for(const[a,b,p,q]of[[e,e,1,1],[w-e,e,-1,1],[e,h-e,1,-1],[w-e,h-e,-1,-1]]){g.beginPath();g.moveTo(a+p*c,b);g.lineTo(a,b);g.lineTo(a,b+q*c);g.stroke()}text(g,'CART',w/2,h*.44,h*.2,'#d39b12',{font:STEN,wt:400});text(g,'BAY',w/2,h*.62,h*.2,'#d39b12',{font:STEN,wt:400})});
 sign(-WT-.004,2.3,-8.15,1.5,.5,-HP,(g,w,h)=>{g.fillStyle='#cfc8b2';g.fillRect(0,0,w,h);text(g,'RETURN CART HERE',w/2,h*.34,h*.36,'#1d1b17',{mw:w*.9});text(g,'So far nobody has.',w/2,h*.74,h*.24,'#7c2415',{wt:600});wearSign(g,w,h)},{r:460});
 
+/* ---------- where the office telephone hangs (js/phone.js) ---------- */
+export const PHONE=[-WT-.004,1.52,-5.05];
+sign(-WT-.004,2.06,PHONE[2],.56,.24,-HP,(c,w,q)=>{c.fillStyle='#cfc8b2';c.fillRect(0,0,w,q);text(c,'OFFICE',w/2,q*.36,q*.44,'#1d1b17',{mw:w*.86});text(c,'We call you.',w/2,q*.76,q*.26,'#7c2415',{wt:600})},{r:460});
+
 /* ---------- everything that makes it look used (scanned props) ---------- */
 const put1=(n,x,z,ry,s,sx,sy,sz)=>{prop(n,x,0,z,ry,s);if(sx)solid(x,sy/2,z,sx,sy,sz,{ry})};
-put1('truck',-1.0,-10.0,.35,1,.5,1.3,.5);put1('cart',-.72,11.35,HP+.02,1,1.2,.9,.7);prop('chest',-.72,.905,11.35,-HP+.05,.8);put1('can',-6.35,-9.7,1.2,1,.5,.85,.5);prop('bag',-6.9,0,-9.25,.6,1.05);prop('bag',-5.7,0,-9.35,2.4,.95);solid(-6.3,.25,-9.3,1.6,.5,.5);
+put1('truck',-1.0,-10.0,.35,1,.5,1.3,.5);put1('cart',-.72,-4.2,HP+.02,1,1.2,.9,.7);prop('chest',-.72,.905,-4.2,-HP+.05,.8);put1('can',-6.35,-9.7,1.2,1,.5,.85,.5);prop('bag',-6.9,0,-9.25,.6,1.05);prop('bag',-5.7,0,-9.35,2.4,.95);solid(-6.3,.25,-9.3,1.6,.5,.5);
 put1('util2',-.62,-8.05,-HP,1.25,1.1,1.35,.5);put1('wet',-7.3,3.3,.5,1.05,.35,.6,.35);prop('power',-WT-.0,1.7,-3.35,-HP,1.1,{piv:'back'});conduit([[-WT-.05,1.98,-3.35],[-WT-.05,3.02,-3.35]]);prop('alarm',-WT-.001,1.55,-2.86,-HP,1.3,{piv:'back'});
 prop('ext',-WT-.17,.62,2.78,-HP,1);box(-WT-.05,.8,2.78,.06,.3,.1,M.red);prop('ext',WT+.17,.62,3.35,HP,1);box(WT+.05,.8,3.35,.06,.3,.1,M.red);
 put1('barrelR',6.7,8.3,.4,1,.56,.87,.56);put1('barrelB',6.02,8.42,1.9,1,.6,.92,.6);put1('barrelB',6.35,7.72,.2,1,.6,.92,.6);prop('barrelB',6.3,.93,8.25,2.4,1);
 put1('util1',1.15,8.62,Math.PI,1.3,.7,1.45,.6);put1('gen',13.72,7.9,-HP,1.15,.8,.75,1.0);
 put1('crate',2.35,8.55,.08,1.15,.95,.4,.5);prop('crate',2.4,.385,8.55,-.1,1.05);prop('pcrate',2.3,.75,8.5,.3,1);
-put1('pcrate',-1.05,10.6,.3,1.1,.4,.3,.5);
+put1('pcrate',-1.35,-3.2,.5,1.1,.4,.3,.5);
 export const camsM=[[-WT-.02,4.15,-2.75,-HP],[XE-.02,4.6,-6.1,-HP],[-WT-.02,5.2,10.9,-HP]].map(([x,y,z,ry])=>{const p=new THREE.Group();const n=[Math.sin(ry),Math.cos(ry)];box(x+n[0]*.01,y,z+n[1]*.01,.16,.2,.03,M.white,{ry,b:.006});rod([x,y,z],[x+n[0]*.24,y+.06,z+n[1]*.24],.02,M.white,12);put(new THREE.SphereGeometry(.034,14,10).translate(x+n[0]*.24,y+.06,z+n[1]*.24),M.white);
  for(const{g,mat}of propParts('cam','c')){const o=new THREE.Mesh(g.rotateY(0).translate(0,.13,0),mat);o.castShadow=true;p.add(o)}const led=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6).translate(.05,.09,.255),new THREE.MeshBasicMaterial({color:new THREE.Color(4,.1,.05)}));p.add(led);p.position.set(x+n[0]*.24,y+.06,z+n[1]*.24);p.rotation.order='YXZ';p.rotation.y=ry;scene.add(p);return p});
 

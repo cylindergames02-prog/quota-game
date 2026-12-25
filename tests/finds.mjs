@@ -1,4 +1,4 @@
-// the special finds and the achievements: node tests/finds.mjs fill|play|earn|look|floor
+// the special finds and the achievements: node tests/finds.mjs fill|play|earn|look|floor|scans
 import {open} from './lib.mjs';
 const part=process.argv[2]||'fill',g=await open({w:1120,h:630}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
 if(part==='look'){
@@ -7,7 +7,10 @@ if(part==='look'){
 if(part==='floor'){await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none'});
  await J(()=>{const{THREE,relics,spawnItem}=kvota;relics.forEach((t,i)=>{if(i%2)return;const k=i/2;spawnItem(t,{x:-9.4+(k%10)*.62-(k/10|0)*.0,y:.3+t.half[1],z:-1.5+(k/10|0)*.66},{x:0,y:0,z:0},new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.4*(k%3-1)),{x:0,y:0,z:0})});for(let i=0;i<90;i++)kvota.step(1/60)});
  await g.place(-6.4,2.6,0,-.5);await g.shot('f-floor',2)}
-if(part==='fill'){const r=await J(()=>{const{G,K,hide,relics,items}=kvota,o=[],all=new Set();kvota.luck=9;const D=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]];
+if(part==='scans'){await J(()=>{for(const i of['say','vig','log','tip','hud'])document.getElementById(i).style.display='none';for(let i=0;i<9;i++){}});
+ await J(()=>{const{THREE,relics,spawnItem}=kvota;relics.filter(t=>t.scan).forEach((t,k)=>{const b=spawnItem(t,{x:-8.6+(k%8)*.76,y:.04+t.half[1],z:-1.2+(k/8|0)*.92},{x:0,y:0,z:0},new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.5*(k%3-1)),{x:0,y:0,z:0});b.b.setBodyType(1,true)});for(let i=0;i<5;i++)kvota.step(1/60)});
+ await J(()=>{kvota.free=c=>{c.position.set(-5.9,2.15,3.35);c.rotation.set(-.62,0,0);c.fov=62;c.updateProjectionMatrix()}});await g.shot('f-scans',3)}
+if(part==='fill'){const r=await J(()=>{const{G,K,hide,relics,items}=kvota,o=[],all=new Set();kvota.luck=9;kvota.jack=0;const D=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]];
   for(let k=0;k<5;k++){let n=0,lost=0,outside=0,tr=60;for(let i=0;i<tr;i++){const L=G.geo.cram[k][i%G.geo.cram[k].length],H=hide(L,k),e=H.find(e=>e[0]>=400);if(!e)continue;n++;all.add(e[0]);lost+=L.length+1-H.length;const t=relics[e[0]-400];if(Math.abs(e[1])>D[k][0]/2||e[2]<0||e[2]>D[k][1]||Math.abs(e[3])>D[k][2]/2)outside++}o.push({k,n,lost:+(lost/n).toFixed(1),outside})}
   // open real crates with something in them and see whether anything shoots out
   let vmax=0,worst='';const bx=[...K.crates].filter(c=>c.ti===0).slice(0,14);for(const c of bx){for(const i of[...items])kvota.take(i);kvota.basket.clear();K.promote(c);K.prise(c);kvota.openBox(c);for(let i=0;i<50;i++){kvota.step(1/60);for(const it of items){const v=it.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s>vmax){vmax=s;worst=it.t.key||it.t.name}}}}

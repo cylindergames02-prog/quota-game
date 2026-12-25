@@ -24,7 +24,11 @@ export const UP=[
  up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.3),
  up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.1),
  up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],400,3.4,{need:500}),
- up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,2.4)];
+ up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,2.4),
+ // the books, not the hands, are what gets a team to a million: every piece is written down as several
+ up('count','CREATIVE COUNTING','items per piece, on paper',[1,2,3,5,8,12,18,28,42,65,100,150],200,3.6,{need:150})];
+/** full: extra pay for a sluice filled to the brim. shots: [metres from the rim, pay is multiplied by] */
+export const BONUS={full:.25,shots:[[3,1.5],[5,2],[7,3]]};
 /** some things only go on sale after so many items have been delivered */
 export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
@@ -42,6 +46,9 @@ export const LINES={ // recorded voice lines go here later
  crush:['A workplace accident has been recorded. Yours.','The crate is fine, thank you for asking.'],
  find:'Some of it is worth more than the rest. Do not ask how it got here. Do not keep it.',
  broom:'You have found the broom. It was here before you. It will be here after you.',
+ count:'Accounting has checked your numbers and found them too small.',
+ long:'Throwing is not in your contract. The aim was good, though.',
+ spring:['That one was packed by the intern.','Contents may have shifted.','The crate says surprise. The crate is not wrong.'],
  vanish:'Empty crates remove themselves. Please do not be inside one.',
  at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
 
@@ -54,6 +61,9 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
  for(const k of['said','stat','got','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
+/** what the player likes: kept apart from the shift itself */
+export const SET={mouse:1,vol:.8,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
+export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
 export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];
 
@@ -62,6 +72,8 @@ export const $=i=>document.getElementById(i);
 export const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const fmt=n=>Math.floor(n).toLocaleString('en-US'),usd=n=>'$'+fmt(n);
+/** short form for panels: $4.6M */
+export const big=n=>n<1e6?usd(n):'$'+(n/(n<1e9?1e6:1e9)).toFixed(n<1e7||n>=1e9&&n<1e10?2:1)+(n<1e9?'M':'B');
 export const HP=Math.PI/2,TAU=Math.PI*2;
 // the level is built from a fixed seed: the baked light only fits this exact layout
 let seed=20261224;export const sr=(a=0,b=1)=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)};
@@ -73,7 +85,7 @@ ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:1.5));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;ren.shadowMap.autoUpdate=true;
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
 export const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070a);scene.fog=new THREE.FogExp2(0x1d2a38,.0205);
-export const cam=new THREE.PerspectiveCamera(74,1,.05,95);cam.rotation.order='YXZ';scene.add(cam);
+export const cam=new THREE.PerspectiveCamera(SET.fov,1,.05,95);cam.rotation.order='YXZ';scene.add(cam);
 
 /* ============ LOADING ============ */
 const LEVEL=['conc_c.jpg','conc_n.jpg','dirty_c.jpg','dirty_n.jpg','hangar_c.jpg','hangar_n.jpg','wall_c.jpg','wall_n.jpg','green_c.jpg','green_n.jpg','steel_c.webp','steel_n.jpg','rust_c.webp','rust_n.jpg','plate_c.jpg','plate_n.jpg','corr_c.jpg','corr_n.jpg','wood_c.jpg','wood_n.jpg','plank_c.jpg','plank_n.jpg','grate_c.webp','grate_n.jpg'];
@@ -84,17 +96,19 @@ const image=async(f,srgb,rep=true)=>{const i=new Image();i.src='assets/'+f;try{a
  const t=new THREE.Texture(src);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=rep;t.needsUpdate=true;tick();return t};
 const bin=async f=>{const r=await fetch('assets/'+f.replace('.bin','.b64.json'));if(!r.ok)throw Error('Missing file: '+f);const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);tick();return b.buffer};
 export let geo,bake=null;const geoT=[];
-{const j=await(await fetch('assets/geo.json')).json();geo=j;total=LEVEL.length+j.tex.length*3+3+2;
+{const j=await(await fetch('assets/geo.json')).json();geo=j;total=LEVEL.length+j.tex.length*3+6+3;
  const jobs=LEVEL.map(async f=>{T[f.split('.')[0]]=await image(f,f.includes('_c'))});
  j.tex.forEach((_,i)=>{geoT[i]={};for(const k of['col','nor','arm'])jobs.push(image(`p${i}_${k}.webp`,k==='col',false).then(t=>{geoT[i][k]=t}))});
  for(const k of['col','nor','arm'])jobs.push(image(`items_${k}.webp`,k==='col',false).then(t=>{T['items_'+k]=t}));
+ for(const k of['col','nor','arm'])jobs.push(image(`finds_${k}.webp`,k==='col',false).then(t=>{T['finds_'+k]=t}));
+ jobs.push((async()=>{const[a,b]=await Promise.all([fetch('assets/finds.json').then(r=>r.json()),bin('finds.bin')]);geo.finds=a.items;geo.findBuf=b})());
  jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));for(const k of['bales','cram'])jobs.push(fetch(`assets/${k}.json`).then(r=>r.json()).then(b=>{geo[k]=b}));
  jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
  await Promise.all(jobs)}
 // quantised mesh -> BufferGeometry
-export const meshGeo=m=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(geo.buf,m.p,m.n*3),N=new Int16Array(geo.buf,m.nn,m.n*3),U=new Uint16Array(geo.buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
+export const meshGeo=(m,buf=geo.buf)=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(buf,m.p,m.n*3),N=new Int16Array(buf,m.nn,m.n*3),U=new Uint16Array(buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
  for(let i=0;i<m.n*3;i++){const k=i%3;p[i]=m.min[k]+P[i]/65535*(m.max[k]-m.min[k]);n[i]=N[i]/32767}for(let i=0;i<m.n*2;i++){const k=i%2;u[i]=m.umin[k]+U[i]/65535*(m.umax[k]-m.umin[k])}
- g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(geo.buf.slice(m.x,m.x+m.i*2)),1));return g};
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(m.x,m.x+m.i*2)),1));return g};
 
 /* ============ LIGHTING ============
  Bounced light is path traced ahead of time (tools/bake.cpp): a lightmap for floors, walls and ceilings,
