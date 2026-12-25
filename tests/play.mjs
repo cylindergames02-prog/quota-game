@@ -15,7 +15,7 @@ if(part==='a'){
  ok('thrown junk is in the sluice, no pay yet',await J(n=>kvota.pitN===n&&kvota.S.count===0&&kvota.S.cash===0,n),await J(()=>kvota.pitN));
  await J(()=>{for(let i=0;i<55;i++)kvota.spawnItem(kvota.types[i%200],{x:7.6+Math.sin(i)*1.4,y:1.2+i*.12,z:Math.cos(i)*1.4},{x:0,y:0,z:0})});await adv(500);
  ok('full at 40, spits out the rest',await J(()=>kvota.pitN===40&&kvota.S.count===0),await J(()=>[kvota.pitN,kvota.items.size]+''));
- await place(3.15,2.7,-Math.PI/2,-.45);await p.waitForTimeout(500);ok('button hint',(await p.textContent('#tip')).includes('Open sluice'));
+ await place(3.15,2.7,-Math.PI/2,-.45);ok('button hint',await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Open sluice'),null,{timeout:8000}).then(()=>true,()=>false));
  await p.keyboard.press('e',{delay:700});await p.waitForFunction(()=>kvota.flush.t>0,null,{timeout:8000}).catch(()=>{});ok('button starts',await J(()=>kvota.flush.t>0));await adv(300);ok('pays when released',await J(()=>kvota.pitN===0&&kvota.S.count>=40&&kvota.S.cash===Math.round(kvota.S.count*1.25)),await J(()=>[kvota.pitN,kvota.S.count,kvota.S.cash]+''));
  await J(()=>Object.assign(kvota.me,{x:7.6,y:.6,z:0,vx:0,vz:0,vy:0}));await adv(500);ok('falling in ends in the pipe',await J(()=>kvota.me.x<-1&&kvota.me.y===0),await J(()=>[kvota.me.x,kvota.me.z].map(v=>v.toFixed(1))+''))}
 if(part==='b'){

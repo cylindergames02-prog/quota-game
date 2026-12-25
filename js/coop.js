@@ -99,7 +99,7 @@ export function makeCoop(C){
  on('cl',(f,id,x,y,z,ry)=>{const b=K.ids.get(id);if(!b||b.ride||!ok(x,y,z,ry))return;if(b.fix)K.loosen(b,null,true);real(b,false);b.own=0;C.cart.ride(b,x,y,z,ry)});
  on('cx',(f,id)=>{const b=K.ids.get(id);if(b)C.cart.leave(b)});
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
- on('fl',f=>{if(C.flush.t<=0)C.startFlush()});
+ on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
  on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u,0,60),clamp(w,0,60*150*3),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));

@@ -29,7 +29,7 @@ export const UP=[
  // the books, not the hands, are what gets a team to a million: every piece is written down as several
  up('count','CREATIVE COUNTING','items per piece, on paper',[1,2,3,5,8,12,18,28,42,65,100,150],200,3.6,{need:150})];
 /** full: extra pay for a sluice filled to the brim. shots: [metres from the rim, pay is multiplied by] */
-export const BONUS={full:.25,shots:[[3,1.5],[5,2],[7,3]]};
+export const BONUS={full:.25,hero:.2,shots:[[3,1.5],[5,2],[7,3]]};
 /** some things only go on sale after so many items have been delivered */
 export const shutOff=u=>u.need&&!G.S.lv[u.key]&&G.S.count<u.need;
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
@@ -41,6 +41,9 @@ export const LINES={ // recorded voice lines go here later
  pay:'Noted. You are paid when the sluice is emptied. Not a second earlier.',
  full:'The sluice is full. Press the red button. Only that one.',
  flush:['Sluice emptied. Do not ask where.','The rumbling is perfectly normal.','Do not look down there.','The floor is warm because we care.'],
+ clog:['The sluice is clogged. Somebody has to go in. It does not have to be a volunteer.','Clogged again. The plunger resigned. You are the plunger.'],
+ unclog:['It has come loose. So have you.','Thank you for your weight.'],
+ clogLate:'It has come loose by itself. Nobody helped. This has been noted.',
  human:['Human waste detected. Flushing.','You do not count towards the quota.'],
  pipe:'Welcome back to your shift. The flushing fee has been waived.',
  stock:'The stock has been replenished. Nobody saw by whom. Neither did you.',
