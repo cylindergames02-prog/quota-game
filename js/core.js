@@ -13,7 +13,7 @@ export const TYPES=[
  {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:.8,tool:3},
  {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:.9,tool:4}];
 // upgrades, their prices and what has to come before what: js/tree.js
-import {UP,node,shown,missing,price} from './tree.js';export {UP,node,shown,missing};
+import {UP,node,shown,missing,price,CUBE,STROKE,ROWS} from './tree.js';export {UP,node,shown,missing,CUBE,STROKE,ROWS};
 /** how many share the work, and what the next level costs them */
 export const team=()=>N.on?Math.max(1,N.names.size):1,cost=u=>price(u,G.S.lv,team());
 /** hero: extra pay when somebody went in to unclog it. shots: [metres from the rim, pay is multiplied by] */
@@ -23,13 +23,13 @@ export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:4});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:5});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
- // version 4: creative counting in smaller steps
- if(o.v<4){o.lv.count=[0,1,2,4,5,7,8,10,12,14,16,18][o.lv.count]??0;o.v=4}
+ // version 5: nothing is counted several times any more; what was sold for that is gone
+ if(o.v<5){for(const k of Object.keys(o.lv))if(!UP.some(u=>u.key===k))delete o.lv[k];o.v=5}
  for(const k of['said','stat','got','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */

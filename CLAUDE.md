@@ -10,8 +10,12 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 ## Decisions that stand
 - It is a computer game. Relatively realistic look, dark and dry humour, a slightly suspicious mood. No laser. No conveyor belt that brings crates; the only belt is the upgrade that takes junk to the sluice: flat on the floor, no rim, arrows on it like in Factorio, one can walk over it anywhere, very slow at first, only for sale once the sluice holds 300. Then: wider, one in each side aisle (they turn into the main one), glued so that nothing slides off, and a robot arm that presses the red button when the sluice is full and talks on a monitor. The belts carry people along (into the sluice, if they do not step off); non-slip soles stop that, a mere convenience that must not lead to other upgrades.
 - Junk thrown in from afar pays no more than any other.
-- The warehouse holds exactly 1,000,000 things and nothing new is ever delivered: the point is to empty it. When one thing is written down several times (creative counting), the same number vanishes from crates at the far end; at the millionth the hall is empty (`js/books.js`). After changing the junk, the packs or the stacking run `node tests/books.mjs`.
-- Leaf blower after the broom, blasting charge after the big crowbar (it opens a whole pile at once), hook pole after the stronger back.
+- The warehouse holds exactly 1,000,000 things and nothing new is ever delivered: the point is to empty it. Every piece counts exactly once, no upgrade may count more than was really thrown in. What gets lost comes back (`js/books.js`); at the millionth the hall is empty. After changing the junk, the packs or the stacking run `node tests/books.mjs`.
+- "Creative counting" is a mere convenience: it shows the numbers better (they pop up, add up, roll, per minute, time left).
+- The belt takes one layer of loose junk, the rest slides off. Large amounts go only as cubes from the junk press (`js/press.js`) at the far end of the belt: bigger cubes, a wider throat that eats whole crates, and one more press at each side belt.
+- The cranes help, they do not take over: together they bring about 40% of the million. One slow crane with one crate at a time at first; a faster motor, a bigger claw and two more cranes are upgrades of their own. Each brings its load to the press with the least to do. They never touch the colossal crates and the containers, and the players have the loading fork of the cart to keep up with them.
+- The claw is a real thing: it swings on its rope, its arms close exactly around the crates it takes, it carries the crates themselves the way they stood on the pile, never through another pile, and they fall into the press when it opens.
+- Leaf blower after the broom, hook pole after the stronger back. No dynamite, no cannon.
 - The quota takes about 3 hours alone and about 2.5 hours in a team (`DEAR` and `TEAM` in `js/tree.js`). This is part 1 of 3.
 - Players are paid only when the sluice is opened. Crates may not pass the gate, only their contents.
 - A crate with other crates on top cannot be opened, it has to be freed first (`above` in `js/stock.js`); containers can. One press opens a crate; its lid vanishes after a few seconds; an empty crate burns away. At the start only small crates can be opened.
@@ -19,7 +23,6 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 - The cart has to be bought; the broom is there from the start. Names of junk are not shown. Stamina shows only while running.
 - Real recordings for all sounds, free 3D models for the most valuable finds. Note every new source in CREDITS.md and use only free licences.
 - The announcer sounds like an old loudspeaker system: he picks up a receiver, speaks, hangs up. The owner records the lines of `js/lines.js`; never renumber them.
-- Not yet: a press that bundles junk, an automatic machine.
 
 ## Things that cost time before
 - Run: `node server.mjs`, then http://localhost:8080. Check syntax with `node --input-type=module --check < js/game.js`.

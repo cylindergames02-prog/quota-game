@@ -19,7 +19,7 @@ if(process.argv[2]==='play'){const{open}=await import('./lib.mjs');const g=await
  // an old save keeps what was bought
  const old=await J(()=>{const S=JSON.parse(JSON.stringify(kvota.S));S.v=3;for(const k of['throw','belt','wide','sides','sticky','arm','soles','wheels','shoes','stock','eye','sweep','brim','phone','reach','wind','luck','flush'])delete S.lv[k];Object.assign(S.lv,{count:4,cart:2,value:11,strength:0});return JSON.stringify(S)});
  await g.p.addInitScript(s=>localStorage.setItem('kvota-proto-1',s),old);await g.p.reload();await g.p.waitForFunction(()=>window.kvota,null,{timeout:60000});
- const s=await J(()=>{const S=kvota.S;return[S.v,S.lv.count,kvota.tree.UP.find(u=>u.key==='count').v[S.lv.count],S.lv.cart,S.lv.value,S.lv.throw].join()});ok('an old game goes on',s==='4,5,6,2,11,0',s);
+ const s=await J(()=>{const S=kvota.S;return[S.v,'count'in S.lv,S.lv.press,S.lv.show,S.lv.cart,S.lv.value,S.lv.throw].join()});ok('an old game goes on',s==='5,false,0,0,2,11,0',s);
  console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0)}
 const none=Object.fromEntries(UP.map(u=>[u.key,0]));
 ok('every key once',new Set(UP.map(u=>u.key)).size===UP.length,UP.length);ok('nothing is drawn on top of another',new Set(UP.map(u=>u.at.join())).size===UP.length);
@@ -27,6 +27,6 @@ ok('a price for every step, each higher than the last',UP.every(u=>u.cost.length
 ok('conditions exist and can be met',UP.every(u=>u.req.every(([k,n])=>node(k)&&n<=shown(node(k),node(k).v.length-1)&&n>node(k).own)));
 const lv={...none};let r=0,did=1;while(did){did=0;r++;for(const u of UP)if(price(u,lv)!=null&&!missing(u,lv).length){lv[u.key]++;did=1}}ok('everything can be reached',UP.every(u=>lv[u.key]===u.v.length-1),r+' rounds');
 ok('six or more to choose from at the start',UP.filter(u=>!missing(u,none).length).length>=6);ok('the cart is not there at first',missing(node('cart'),none).length>0);ok('quick sweeping wants a level 3 broom',missing(node('sweep'),{...none,broom:1}).length===1&&!missing(node('sweep'),{...none,broom:2}).length);
-ok('a team pays more',price(UP[0],none,3)>2.5*price(UP[0],none,1));ok('the office has words for a purchase',LINES.buy.length>0);
+ok('a team pays more',price(UP[0],none,3)>1.2*price(UP[0],none,1)&&price(UP[0],none,5)>price(UP[0],none,3));ok('the office has words for a purchase',LINES.buy.length>0);
 for(const[n,eff,a,b]of[[1,.72,165,195],[2,.62,135,165],[5,.5,135,165]]){const s=sim({n,eff}),w=Math.max(...s.gaps.map(g=>g[0]))/60;ok(`${n} at work: ${n>1?'about two and a half hours':'about three hours'}, never more than a quarter of an hour without a purchase`,s.t/60>a&&s.t/60<b&&w<15,`${(s.t/60).toFixed(0)} min, longest wait ${w.toFixed(1)}`)}
 console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0);

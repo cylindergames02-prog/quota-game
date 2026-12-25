@@ -21,7 +21,7 @@ export function makeCoop(C){
  const find=id=>iid.get(id)||K.ids.get(id);
  /** what comes over the wire is only taken as numbers and plain words */
  const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>{const j=a?.[0];return[j&&{title:String(j.title).replace(/[<>&]/g,'').slice(0,80),n:num(j.n),now:num(j.now),t:num(j.t),t0:num(j.t0)||1},num(a?.[1]),num(a?.[2])]};
- const early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
+ const pack=(v,m=2000)=>clamp(num(v)|0,0,m),early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
  const o={crew,iid,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
   other:e=>N.on&&!!e.own&&e.own!==N.id,
@@ -34,7 +34,7 @@ export function makeCoop(C){
   hand(e){if(e.own===N.host)return;e.ver=(e.ver||0)+1;e.own=e.by=N.host;if(N.lead)real(e,true);else puppet(e)},
   /** something has just come into being here; the others may already have done something with it */
   arrived(it){const q=early.get(it.id);if(!q)return false;early.delete(it.id);if(q.x)return true;it.ver=q.v;it.by=q.f;if(q.r){it.own=0;it.late=q.r}else{it.own=q.f;puppet(it)}return false},
-  spawned(it,t,p,v,w){N.send('sp',it.id,t.id,...pose(it),r3(v?.x||0),r3(v?.y||0),r3(v?.z||0))},
+  spawned(it,t,p,v,w){N.send('sp',it.id,t.id,...pose(it),r3(v?.x||0),r3(v?.y||0),r3(v?.z||0),it.u||0,it.w||0)},
   /** before the physics step: what others move is led after them */
   pre(){if(!N.on)return;for(const L of[C.items,C.boxes])for(const e of L){if(!e.tp||!e.b||e.ride)continue;const p=e.b.translation(),q=e.b.rotation(),k=.30;e.b.setNextKinematicTranslation({x:p.x+(e.tp.x-p.x)*k,y:p.y+(e.tp.y-p.y)*k,z:p.z+(e.tp.z-p.z)*k});e.b.setNextKinematicRotation(TQ.set(q.x,q.y,q.z,q.w).slerp(e.tq,k))}
    if(C.cart.by&&C.cart.to){const c=C.cart,[x,z,y]=c.to;c.x+=(x-c.x)*.25;c.z+=(z-c.z)*.25;let d=((y-c.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.yaw+=d*.25}},
@@ -71,14 +71,14 @@ export function makeCoop(C){
   /** everything that is not the way it was on the first day */
   world(){const S=G.S,gone=[],cr=[],it=[];K.cols.forEach((c,i)=>c.spec.forEach((s,k)=>{const id=`s${i}.${k}.${c.gen}`,e=K.ids.get(id);if(!e){gone.push(id);return}if(e.still&&e.col||!e.still&&e.fix&&e.col&&!e.opened)return;cr.push(desc(e))}));
    const done=new Set(cr.map(c=>c[0]));for(const e of[...K.crates,...C.boxes])if(!e.cont&&!done.has(e.nid)&&!(e.col&&(e.still||e.fix&&!e.opened)))cr.push(desc(e));
-   for(const i of C.items)it.push([i.id,i.t.id,...pose(i),i.own||0,i.ver||0,i.counted?1:0,1,i.fix?1:0,i.box?i.box.nid:0,i.belt?1:0]);
+   for(const i of C.items)it.push([i.id,i.t.id,...pose(i),i.own||0,i.ver||0,i.counted?1:0,1,i.fix?1:0,i.box?i.box.nid:0,i.belt?1:0,i.u||0,i.w||0]);
    const ct=[];for(const e of C.boxes)if(e.cont)ct.push([K.cols.length?+e.nid.slice(1).split('.')[0]:0,e.gen,e.opened?1:0,e.seed||0,e.fk||'',e.cur||0,e.empty?1:0,e.full||0,e.own||0]);
-   const c=C.cart;return{S:{count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:S.stat},gen:K.cols.map(c=>c.gen),gone,cr,it,ct,belt:C.belt.why,cart:[c.x,c.z,c.yaw,c.riders.map(r=>[r.b.nid,r.x,r.y,r.z,r.ry])],ph:C.phone.state()}},
+   const c=C.cart;return{S:{count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:S.stat},gen:K.cols.map(c=>c.gen),gone,cr,it,ct,belt:C.belt.why,load:C.press.list.map(m=>m.load),cart:[c.x,c.z,c.yaw,c.riders.map(r=>[r.b.nid,r.x,r.y,r.z,r.ry])],ph:C.phone.state()}},
   apply(w){C.clear();Object.assign(G.S,tidy(w.S));K.regen(w.gen);for(const id of w.gone){const e=K.ids.get(id);if(e)K.destroy(e)}
    for(const d of w.cr){const[id,ti,v,tone,a,fl,op,ins,full,own,ver]=d;let e=K.ids.get(id);const P=a.map(v=>v/1000);Q.set(P[3],P[4],P[5],P[6]).normalize();if(e){const col=e.col;K.loosen(e,null,true);if(fl&8&&col)e.col=col}else{e=K.born(ti,P[0],P[1],P[2],Q.clone(),null,id,v)}e.ins=ins;if(fl&4){K.openQuiet(e,op);e.full=full;e.b.setEnabledRotations(true,true,true,true)}setPose(e,a);e.own=0;e.ver=ver;e.want=[fl,own]}
    for(const d of w.cr){const e=K.ids.get(d[0]);if(e.ins)e.inside=K.ids.get(e.ins)||null}
    for(const[i,gen,op,seed,fk,cur,empty,full,own]of w.ct){const e=[...C.boxes].find(b=>b.cont&&b.nid.startsWith(`k${i}.`));if(!e)continue;K.shut(e,gen);if(!op)continue;C.fillBox(e,seed,fk);e.todo=[];e.cur=cur;e.full=full;e.own=own;K.openCont(e);e.popT=9;e.awake=true;C.skipTo(e,cur);e.empty=!!empty}
-   C.belt.set(G.S.lv);for(const[id,t,...a]of w.it){const ty=C.all[t];if(!ty)continue;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,box:a[12]?K.ids.get(a[12])||null:null});if(!i)continue;i.ver=a[8];i.counted=!!a[9];if(a[11]){i.fix=true;i.b.setBodyType(FIX,false)}if(a[13]&&C.belt.ride(i))continue;if(a[7]){i.own=a[7];if(i.own!==N.id)puppet(i)}}
+   C.belt.set(G.S.lv);C.press.set(G.S.lv);C.press.list.forEach((m,i)=>m.load=m.worth=pack(w.load?.[i],1e6));for(const[id,t,...a]of w.it){const ty=C.all[t];if(!ty)continue;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,box:a[12]?K.ids.get(a[12])||null:null,u:pack(a[14]),w:num(a[15])});if(!i)continue;i.ver=a[8];i.counted=!!a[9];if(a[11]){i.fix=true;i.b.setBodyType(FIX,false)}if(a[13]&&C.belt.ride(i))continue;if(a[7]){i.own=a[7];if(i.own!==N.id)puppet(i)}}
    for(const d of w.cr){const e=K.ids.get(d[0]),[fl,own]=e.want;if(fl&2)K.settle(e);else calm(e);if(own&&own!==N.id){e.own=own;puppet(e)}}
    const[x,z,yaw,rid]=w.cart,c=C.cart;C.levels();c.x=x;C.belt.state(String(w.belt||''));c.z=z;c.yaw=yaw;for(const[id,a,b,d,ry]of rid){const e=K.ids.get(id);if(!e)continue;if(e.fix)K.loosen(e,null,true);real(e,false);c.ride(e,a,b,d,ry,true)}if(c.w)c.put(true);C.recount();C.phone.put(call(w.ph));quiet=60;ready=true},
   begin(){ready=N.lead;n=0;lastS=lastBag=lastPh='';claims.length=0;crew.clear();for(const[id,nm]of N.names)if(id!==N.id)crew.set(id,makeWorker(id,nm));if(N.lead)for(const L of[C.items,C.boxes])for(const e of L)e.own=0},
@@ -93,7 +93,7 @@ export function makeCoop(C){
  H.p=(from,...s)=>{if(ok(...s.slice(0,7)))crew.get(from)?.set(s)};
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
  on('bg',(f,b,u)=>{const w=crew.get(f);if(w){w.bag=b.map(i=>C.all[i]).filter(Boolean).slice(0,14);w.units=clamp(num(u),0,2000)}});
- on('sp',(f,id,t,...a)=>{const ty=C.all[t];if(!ty||iid.has(id)||!ok(...a))return;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true});if(!i)return;i.own=f;puppet(i);i.tp=new THREE.Vector3(a[0]/1000+a[7]/1e4,a[1]/1000+a[8]/1e4,a[2]/1000+a[9]/1e4);i.tq=Q.clone()});
+ on('sp',(f,id,t,...a)=>{const ty=C.all[t];if(!ty||iid.has(id)||!ok(...a))return;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,u:pack(a[10]),w:num(a[11])});if(!i)return;i.own=f;puppet(i);i.tp=new THREE.Vector3(a[0]/1000+a[7]/1e4,a[1]/1000+a[8]/1e4,a[2]/1000+a[9]/1e4);i.tq=Q.clone()});
  on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e){if(early.size<3000)early.set(L[i],{f,v});continue}if(v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(e===C.heldBox)C.letFall();e.ver=v;e.own=e.by=f;puppet(e)}});
  on('m',(f,L)=>{for(let i=0;i<L.length;i+=8){const e=find(L[i]);if(!e||e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;const a=L.slice(i+1,i+8);if(!ok(...a))continue;const p=new THREE.Vector3(a[0]/1000,a[1]/1000,a[2]/1000);if(e.tp){const v=p.clone().sub(e.tp).multiplyScalar(15);if(e.tv&&v.y-e.tv.y>2.2)C.hitAt(e,v.y-e.tv.y,p);e.tv=v;const c=e.b.translation();if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)>3)e.b.setTranslation(p,true)}e.tp=p;(e.tq??=new THREE.Quaternion()).set(a[3],a[4],a[5],a[6]).normalize()}});
  on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e){const q=early.get(L[i]);if(q)q.r=L.slice(i+1,i+9);continue}if(e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
@@ -109,7 +109,7 @@ export function makeCoop(C){
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
  on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
  on('bl',(f,id,...a)=>{const i=iid.get(id);if(!i||i.counted||i.belt||!ok(...a)||!C.belt.lv)return;setPose(i,a);C.belt.ride(i)});on('be',lead((_,w)=>C.belt.state(String(w))));
- on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u,0,60),clamp(w,0,60*150*6*7),t)});
+ on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u|0,0,2000),clamp(w,0,2000*150*7),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500))});
@@ -118,7 +118,9 @@ export function makeCoop(C){
  on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.phone.answer()});
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
  on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
- on('bc',(f,id,x,y,z,a,b,c)=>{if(ok(x,y,z,a,b,c))C.stuck(K.ids.get(id),V.set(x/1000,y/1000,z/1000).clone(),new THREE.Vector3(a,b,c).normalize())});on('ex',(f,x,y,z,L,fk)=>{if(ok(x,y,z)&&Array.isArray(L)){for(const[id]of L){const b=K.ids.get(id);if(b)round(b)}C.blow(V.set(x/1000,y/1000,z/1000).clone(),L.slice(0,20),String(fk),f)}});on('bw',(f,x,z)=>{if(ok(x,z))C.blown(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});on('wo',lead((_,L,all)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(b)round(b)}if(all)C.books.wipe(L);else for(const id of L){const b=K.ids.get(id);if(b)C.books.drop(b)}}));
+ const row=k=>clamp(num(k)|0,0,2),loads=L=>C.press.list.forEach((m,i)=>m.load=m.worth=pack(L?.[i],1e6));on('ps',lead((_,u,l,k)=>C.press.list[row(k)].stroke(pack(u),pack(l,1e6))));on('pl',lead((_,L)=>loads(L)));on('eb',(f,id,i)=>{const b=K.ids.get(id);if(b&&!b.cont){round(b);C.eatBox(b,clamp(num(i)|0,0,20))}});
+ on('kg',lead((_,k,x,z,y,to)=>{if(ok(x,z,y))C.press.cranes[row(k)].start(x,z,y,row(to))}));on('kt',lead((_,k,L)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(!b)continue;round(b);if(b===C.heldBox)C.letFall();if(b.auto||b.opened)C.unfill(b)}C.press.cranes[row(k)].grab(L.slice(0,20))}));on('kr',lead((_,k)=>C.press.cranes[row(k)].release()));
+ on('bw',(f,x,z)=>{if(ok(x,z))C.blown(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});on('wo',lead((_,L,all)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(b)round(b)}if(all)C.books.wipe(L);else for(const id of L){const b=K.ids.get(id);if(b)C.books.drop(b)}}));
  on('ca',(f,id)=>{const i=iid.get(id);if(i&&!i.counted)C.caught(i)});on('pt',(f,x,y,z)=>{const w=crew.get(f);if(!w||!ok(x,y,z))return;w.mark.show(V.set(x/1000,y/1000,z/1000));w.point=2;C.pointed()});on('ge',f=>{const w=crew.get(f);if(w)w.shove=1.4});on('sh',(f,x,z)=>{if(ok(x,z))C.shoved(x/1000,z/1000,f)});on('bk',(f,t,x,z)=>{if(C.all[t]&&ok(x,z))C.bonked(C.all[t],x/1000,z/1000,f)});
  K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};
  return o}

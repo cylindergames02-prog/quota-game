@@ -28,6 +28,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #cnt{font-weight:700;font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
 #cnt small{font-size:20px;font-weight:500;opacity:.75}
 #cash{position:absolute;right:24px;top:18px;font-weight:700;font-size:42px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums}
+#cnt .w,#cash .w{display:inline-block;height:1em;overflow:hidden;vertical-align:top}#cnt .w span,#cash .w span{display:block;line-height:1em;transition:transform .5s cubic-bezier(.2,.9,.3,1)}#cnt,#cash{white-space:nowrap}
+#rate span{display:block;font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums}#rate u{display:block;height:4px;margin-top:6px;background:var(--y);border-radius:2px}#rate{width:300px}
+#pops b{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;will-change:transform}#pops b.l{font-size:46px}#pops b.m{color:var(--y);font-size:42px}#pops b.s{font-size:50px;text-align:center}#pops b.s i{display:block;font-style:normal;font-size:20px;font-weight:600}
 #hands{position:absolute;right:24px;bottom:18px;display:flex;gap:22px}
 #hands p{margin:0;white-space:nowrap}#hands b{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}#hands i{font-style:normal;margin-left:6px;opacity:.85}
 #say{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(92vw,680px);text-align:center;font-size:24px;opacity:0;transition:opacity .3s}
@@ -71,7 +74,8 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
 <body>
 <canvas id="c"></canvas><div id="vig"></div><div id="soot"></div>
 <div id="hud" hidden>
-  <div id="stat"><div id="cnt">0</div><div id="job" aria-live="off"></div></div><div id="cash">$0</div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="stat"><div id="cnt">0</div><div id="rate"></div><div id="job" aria-live="off"></div></div><div id="cash">$0</div>
   <div id="dot"></div><div id="tip"></div><div id="bub"></div><div id="sta"><i></i></div>
   <div id="card"><small></small><b></b><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button></div>
@@ -79,7 +83,7 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
 <div id="menu">
   <h1>Quota</h1>
   <p id="intro">Prise the small crates open; the big ones hold more crates and need a bigger crowbar. Carry the junk through the gate and throw it into the sluice. Press the red button to let it go and get paid. Only one million to go.</p>
-  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Q</dt><dd>broom, later the leaf blower; hold the left button to use it</dd><dt>B</dt><dd>blasting charge, once you have one</dd><dt>G</dt><dd>show your colleagues something</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, press, buy; hold to take or pour out</dd><dt>Left button</dt><dd>throw (hold)</dd><dt>F</dt><dd>lift or put down a crate, if you are strong enough</dd><dt>Q</dt><dd>broom, later the leaf blower; hold the left button to use it</dd><dt>G</dt><dd>show your colleagues something</dd><dt>Shift, Space</dt><dd>run (until you are out of breath), jump</dd><dt>Esc</dt><dd>pause</dd></dl>
   <div id="set"><label for="s_mouse">Mouse speed</label><input id="s_mouse" type="range" min=".3" max="2.5" step=".05"><output></output><label for="s_vol">Volume</label><input id="s_vol" type="range" min="0" max="1" step=".05"><output></output><label for="s_fov">Field of view</label><input id="s_fov" type="range" min="60" max="100" step="1"><output></output></div></div>
   <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button></div><div id="lb"><i id="load"></i></div>
   <div id="coop"><label for="nick">Your name</label><input id="nick" type="text" maxlength="16" autocomplete="off" placeholder="Worker"><button id="host" class="q">Start a shift together</button><label for="code">Shift code</label><input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join" class="q">Join</button><p id="coopmsg" role="status"></p></div>

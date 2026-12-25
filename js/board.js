@@ -4,7 +4,7 @@ import {TEAM} from './tree.js';
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
 export const BW=4.36,BH=2.20,PPM=520;
-const TW=.76,TH=.195,GX=.36,GY=.045,X0=.12,Y0=.275,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
+const TW=.76,TH=.178,GX=.36,GY=.036,X0=.12,Y0=.262,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
 /** which upgrade is at this place? -1: none */
 export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+TW+.012&&y>=ty(u.at[1])-.012&&y<=ty(u.at[1])+TH+.012);
 /** its left edge, right edge and middle height */
@@ -22,13 +22,14 @@ const ICON=Object.fromEntries(Object.entries({
  tool:'M10 36L27 11C30 4 37 8 34 14M27 11L23 8M10 36L6 33',strength:'M3 20H37M8 12V28M12 8V32M28 8V32M32 12V28',
  legs:'M20 4V18M20 18C17 13 13 11 10 16C5 23 4 36 9 36C14 36 17 32 17 26V20M20 18C23 13 27 11 30 16C35 23 36 36 31 36C26 36 23 32 23 26V20',
  cart:'M4 8H10L14 26H33L36 13H12'+O(17,32,2.6)+O(30,32,2.6),broom:'M32 4L20 21M13 18L27 25L22 36L6 28ZM12 27L10 30M17 29L15 33',
- count:'M8 8V32M15 8V32M22 8V32M29 8V32M3 27L36 12',throw:'M5 34C7 12 20 5 30 14M30 14L23 13M30 14L30 7'+O(33,25,4),
+ presses:'M3 8H13V22H3ZM16 8H26V22H16ZM29 8H37V22H29ZM3 28H37M8 22V28M21 22V28M33 22V28M20 28V36M16 32L20 36L24 32',motor:'M8 14H28V30H8ZM28 19H34V25H28M12 14V9H24V14M8 30V34M28 30V34M13 19V25M18 19V25M23 19V25',claw:'M20 3V10M12 10H28V15H12ZM12 15L5 24L11 34M28 15L35 24L29 34M20 15V22M15 22H25V31H15Z',fork:'M10 4V32M14 4V32M14 30H36M14 26H36V30M18 15H32V25H18ZM20 5H30V15H20Z'+O(10,35,2.6)+O(26,35,2.6),
+ show:'M4 27V13L7 11V27M12 16C12 10 20 10 20 15C20 19 12 22 12 27H20M25 13C27 10 34 11 33 15C33 18 29 19 28 19C31 19 35 20 34 24C33 28 26 29 24 25M4 34H36',press:'M8 4H32V9H8ZM20 9V17M12 17H28V22H12ZM11 26H29V37H11ZM11 26L29 37M29 26L11 37',feed:'M4 6H36L27 20V32H13V20ZM17 11H23M20 11V16M17 32V36M23 32V36',crane:'M4 5H36M20 5V17M14 17H26V21H14ZM14 21L10 28L15 35M26 21L30 28L25 35M20 21V26',throw:'M5 34C7 12 20 5 30 14M30 14L23 13M30 14L30 7'+O(33,25,4),
  wide:'M10 8V32M30 8V32M14 20H26M17 16L13 20L17 24M23 16L27 20L23 24M5 8V32M35 8V32',sides:'M20 36V4M15 9L20 4L25 9M4 34V20H17M36 34V20H23M13 16L17 20L13 24M27 16L23 20L27 24',sticky:'M4 12H36M8 12V22C8 27 13 27 13 22V12M18 12V30C18 35 23 35 23 30V12M28 12V19C28 23 33 23 33 19V12',arm:'M6 35H18M12 35V22L22 9L33 17M33 17V24M29 24H37M30 24V28M36 24V28'+O(12,22,2.5)+O(22,9,2.5),soles:'M11 4H22V17C27 20 35 20 35 27V29H11ZM11 34V30M16 34V30M21 34V30M26 34V30M31 34V30M35 34V30',
  belt:O(8,27,5)+O(32,27,5)+'M8 22H32M8 32H32M12 16H20V8H12ZM26 6L34 12L26 18M20 12H33',wheels:O(20,20,15)+O(20,20,3.5)+'M20 5V16M20 24V35M5 20H16M24 20H35',
  reach:'M3 26L15 22L25 13L34 5M34 5L35 13M34 5L26 5M3 34L17 29L30 17',wind:'M4 13H24C32 13 31 4 25 5M4 21H33C40 21 38 31 32 29M4 29H20C26 29 25 37 20 36',
  luck:'M20 20C8 18 8 5 16 7C20 8 20 14 20 20C20 14 21 8 25 7C33 5 32 18 20 20C32 20 33 33 25 32C21 31 20 26 20 20C20 26 19 31 15 32C7 33 8 20 20 20M20 20L27 38',
  flush:'M4 9H15L20 15L25 9H36M20 15V28M13 22L20 29L27 22M8 36H32M8 30V36M32 30V36',
- shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',hook:'M5 36L25 13M25 13C28 9 26 4 31 4C37 4 37 12 32 13M8 33L12 37',charge:'M8 16H30V24H8ZM8 24H30V32H8ZM30 20C35 20 31 10 36 8M36 3V6M39 6L37 8M12 16V32M26 16V32',blower:'M4 14H16V28H4ZM16 18L30 16V26L16 24M8 14C8 7 16 7 16 13M33 15H38M33 21H39M33 27H38',
+ shoes:'M11 5H22V19C27 22 35 22 35 29V34H11ZM11 29H35M22 11H17M22 15H17',hook:'M5 36L25 13M25 13C28 9 26 4 31 4C37 4 37 12 32 13M8 33L12 37',blower:'M4 14H16V28H4ZM16 18L30 16V26L16 24M8 14C8 7 16 7 16 13M33 15H38M33 21H39M33 27H38',
  eye:'M3 20C11 8 29 8 37 20C29 32 11 32 3 20Z'+O(20,20,6)+O(20,20,1.5),sweep:'M3 12H17M7 20H21M3 28H15M35 5L29 19M24 18L34 23L30 35L18 28Z',
  brim:'M7 15L11 36H29L33 15M4 15H36M10 15C11 6 17 8 18 11C20 2 27 5 27 10C32 8 32 12 31 15',
  phone:'M5 13C13 3 27 3 35 13L32 19L25 17V12C21 11 19 11 15 12V17L8 19ZM12 20L7 35H33L28 20'+O(20,27,3.8)}).map(([k,p])=>[k,new Path2D(p)])),LOCK=new Path2D('M9 18H31V35H9ZM13 18V12C13 3 27 3 27 12V18'),TICK=new Path2D('M6 21L16 32L35 7');
@@ -53,10 +54,10 @@ export function drawBoard(out,w,h){base??=wood(w,h);layer??=cv(w,h,()=>{});grain
   g.setLineDash([]);if(!ok)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
  for(const u of UP){const x=tx(u.at[0]),y=ty(u.at[1]),l=L[u.key],c=cost(u),miss=missing(u,L),lk=miss.length>0,top=c==null,can=!top&&!lk&&G.S.cash>=c,col=top?GRN:lk?OFF:can?Y:W;
   if(can){g.fillStyle='rgba(255,210,74,.13)';g.fillRect(x*P,y*P,TW*P,TH*P)}if(lk)g.setLineDash([9,10]);stroke([[x,y],[x+TW,y+.002],[x+TW-.001,y+TH],[x+.002,y+TH-.001],[x,y-.002]],col,can?4:2.4);g.setLineDash([]);
-  icon(ICON[u.key],x+.022,y+.030,.142,col);t(u.name,x+.190,y+.056,.060,lk?DIM:col,{al:'left',mw:TW-.21});
-  if(lk){icon(LOCK,x+.190,y+.112,.058,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.145,.050,'#c9a04a',{al:'left',mw:TW-.29})}
-  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.098)*P,(wd/n-.005)*P,.015*P)}
-   t(lvl(u,l),x0,y+.158,.052,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.130,.056,GRN,5);t('DONE',x+TW-.095,y+.158,.050,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.158,.062,col,{al:'right',mw:.30})}}
- {const x=tx(3)+.02,y=ty(4)+.0;[['yellow: can be paid for right now',Y],['dashed: locked, follow the line back',OFF],['green: cannot get any better',GRN],['complaints: see sluice',DIM]].forEach(([s,c],i)=>t(s,x,y+i*.075,.054,c,{al:'left',mw:TW}))}
+  icon(ICON[u.key],x+.026,y+.024,.130,col);t(u.name,x+.190,y+.049,.058,lk?DIM:col,{al:'left',mw:TW-.21});
+  if(lk){icon(LOCK,x+.190,y+.100,.056,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.132,.049,'#c9a04a',{al:'left',mw:TW-.29})}
+  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.086)*P,(wd/n-.005)*P,.015*P)}
+   t(lvl(u,l),x0,y+.143,.050,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.116,.054,GRN,5);t('DONE',x+TW-.095,y+.143,.049,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.142,.060,col,{al:'right',mw:.30})}}
+ [['yellow: can be paid for now',Y],['dashed: locked, follow the line',OFF],['green: as good as it gets',GRN]].forEach(([s,c],i)=>t(s,1.72,.072+i*.058,.046,c,{al:'left',mw:.72}));
  // chalk does not reach the pores
  g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);}

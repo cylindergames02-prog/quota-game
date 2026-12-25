@@ -8,13 +8,15 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const X0=-62,XR=3.1,X1=PX-PR+.24,XF=PX-PR-.32,LOW=.05,HIGH=.27,SKIRT=.09,SL=(HIGH-LOW)/(XF-XR),ANG=Math.atan(SL),PIT=.5,EDGE=PX-PR-.42;
 /** the side aisles, where their belts turn (between the pillar and the workbench), half their width, and how wide that turn is on the inside */
 const ZS=11.1,XC=-4.82,WS=.47,IN=.30;
+/** loose junk lies in one layer: at most so many pieces on half a metre of a belt this wide. Pressed cubes do not count */
+const CELL=.5,most=w=>Math.round(18*w/.47);
 /** yellow, red and blue: the faster, the later in the alphabet */
 const TONE=['#d9a21b','#c8391f','#2f86c9'];
 /** how high the belt lies */
 const top=x=>x<XR?LOW:x>XF?HIGH:LOW+(x-XR)*SL;
 export function makeBelt(scene,C){
  const g=new THREE.Group(),riders=new Set(),fell=[],Q=new THREE.Quaternion(),QY=new THREE.Quaternion(),QI=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),V=new THREE.Vector3(),KIN=R.RigidBodyType.KinematicPositionBased;g.visible=false;scene.add(g);
- let look='',HW=.47,FW=.56,off=0,pace=0,n=0,scan=0,mov=[],frame=null,lines=[],sticky=false,map,lamps={},mat;
+ let look='',HW=.47,FW=.56,off=0,pace=0,n=0,scan=0,mov=[],frame=null,lines=[],sticky=false,map,lamps={},mat,bins=[],shed=0;
  // a line: at(s) gives the middle of the belt there, its direction and the angle it has turned by; s is the way from its beginning
  const main={sg:0,get w(){return HW},len:X1-X0,at:s=>[X0+s,0,1,0,0]};
  const side=sg=>{const r=WS+IN,a=XC-r-X0,b=r*HP,z=sg*ZS;return{sg,r,a,b,w:WS,len:a+b+(ZS-r-HW*.5),at(s){if(s<a)return[X0+s,z,1,0,0];if(s<a+b){const t=(s-a)/r;return[XC-r+Math.sin(t)*r,z-sg*r*(1-Math.cos(t)),Math.cos(t),-sg*Math.sin(t),sg*t]}return[XC,z-sg*(r+s-a-b),0,-sg,sg*HP]}}};
@@ -45,28 +47,39 @@ export function makeBelt(scene,C){
    if(lv)paint(lv<3?0:lv<6?1:2);return more},
   /** it comes to rest on a belt: from now on it belongs to nobody and rides */
   ride(it){const p=it.b.translation(),q=it.b.rotation(),f=find(p.x,p.z,.2);if(!f)return false;it.own=0;it.fix=true;it.tp=it.hp=it.w0=it.d0=null;it.pin=it.wk=0;it.c.setSensor(false);it.b.setBodyType(KIN,true);f.o=clamp(f.o,-lines[f.l].w,lines[f.l].w);f.h=Math.max(0,p.y-top(p.x));Q.set(q.x,q.y,q.z,q.w);f.q=Q.clone().premultiply(turn(f).clone().invert());f.k=1;it.belt=f;riders.add(it);return true},
+  said:it=>C.rides(it),
   leave(it){it.belt=null;riders.delete(it)},
+  /** is there room at the beginning for a cube of this size? */
+  gap(e,l=0){if(!lines[l])return false;for(const i of riders)if(i.belt&&i.belt.l===l&&i.t.cube&&i.belt.s-i.t.edge/2<e+.12)return false;return true},
   clear(){for(const it of riders)it.belt=null;riders.clear();fell.length=0},
   /** before the physics step */
   pre(dt){if(!o.lv)return;const v=val('belt')/100;pace+=((o.run?v:0)-pace)*(1-Math.exp(-dt*(o.run?2.2:7)));if(pace<.004)pace=0;const d=pace*dt;off+=d;if(!d)return;
    // the deck drags along what lies on it: it moves on by one step and is put back again afterwards
    for(const[b,x,z]of mov)b.setNextKinematicTranslation({x:x*d,y:0,z:z*d});
+   // a cube that comes from the side stops short of the main belt until there is a gap for it, and the rest of its belt waits behind it; one at a time
+   const halt=new Set();if(lines.length>1){let busy=false;const all=[...riders].filter(i=>i.belt&&i.t.cube&&C.items.has(i));for(const i of all)if(i.belt.go)busy=true;
+    for(const it of all){const r=it.belt;if(!r.l||r.go||halt.has(r.l))continue;const R=lines[r.l].len-r.s,e=it.t.edge/2;if(R+HW*.5>e+.43+d)continue;
+     if(busy||all.some(o=>{const x=o.belt.s-XC+X0,w=e+o.t.edge/2+.06;return!o.belt.l&&x>-w-R&&x<w}))halt.add(r.l);else busy=r.go=true}}
    for(const it of riders){const r=it.belt;if(!r||!C.items.has(it)||it.counted){riders.delete(it);continue}
-    const L=lines[r.l];r.s+=d;if(r.s>=L.len){if(r.l){const[x,z]=place(r);Q.copy(turn(r)).multiply(r.q);r.l=0;r.s=x-X0;r.o=z;r.q.copy(Q)}else{r.s=L.len;if(C.lead())arrive(it,v);continue}}
+    const L=lines[r.l];if(halt.has(r.l)){const p=it.b.translation();it.b.setNextKinematicTranslation(p);continue}r.s+=d;if(r.s>=L.len){if(r.l){const[x,z]=place(r);Q.copy(turn(r)).multiply(r.q);r.l=0;r.s=x-X0;r.o=z;r.q.copy(Q);if(r.go){r.go=false;r.mid=true}}else{r.s=L.len;if(C.lead())arrive(it,v);continue}}
+    if(r.mid&&!r.l)r.o-=clamp(r.o,-d*.5,d*.5);
     const[x,z]=place(r),p=it.b.translation();
     // the slope and the turns are taken smoothly, whatever else changes
     it.b.setNextKinematicTranslation({x,y:top(x)+r.h,z});if(r.l||x>XR-.1){Q.copy(turn(r)).multiply(r.q);if(!r.l){const c=it.b.rotation();QI.set(c.x,c.y,c.z,c.w);Q.copy(QI.slerp(Q,Math.min(1,dt*9)))}it.b.setNextKinematicRotation(Q)}}},
   /** after it */
   post(dt){if(!o.lv)return;if(pace)for(const[b]of mov)b.setTranslation({x:0,y:0,z:0},false);for(let i=fell.length;i--;){const f=fell[i];if((f[1]-=dt)<0||f[0].counted||!C.items.has(f[0]))fell.splice(i,1)}
-   if(++n%4===0)for(const it of C.items){if(it.belt||it.fix||it.counted||it.held||it.box||!C.auth(it))continue;const p=it.b.translation();if(p.x<X0||p.x>X1-.02||p.y>HIGH+1)continue;const f=find(p.x,p.z,sticky?SKIRT:.03);if(!f)continue;const y=p.y-top(p.x);if(y<-.05||y>.75){it.bq=0;continue}
+   if(++n%4===0){bins=lines.map(l=>new Uint8Array(Math.ceil(l.len/CELL)+1));for(const it of riders){const r=it.belt;if(r&&!it.t.cube&&bins[r.l]){const q=Math.max(0,r.s/CELL|0);if(bins[r.l][q]<250)bins[r.l][q]++}}shed=Math.max(0,shed-.35)}
+   if(n%4===0)for(const it of C.items){if(it.belt||it.fix||it.counted||it.held||it.box||!C.auth(it))continue;const p=it.b.translation();if(p.x<X0||p.x>X1-.02||p.y>HIGH+1)continue;const f=find(p.x,p.z,sticky?SKIRT:.03);if(!f)continue;const y=p.y-top(p.x);if(y<-.05||y>.75){it.bq=0;continue}
     const[,,ux,uz]=lines[f.l].at(f.s),v=it.b.linvel(),a=v.x-pace*ux,c=v.z-pace*uz,b=v.y-(!f.l&&p.x>XR&&p.x<XF?pace*SL:0);
+    // full here, or lying on top of others: it slides off to the side
+    if(a*a+c*c<1.2&&b*b<.8&&!it.t.cube&&y<.75){const q=bins[f.l],k=Math.max(0,f.s/CELL|0);if(q[k]>=most(lines[f.l].w)||y-low(it)>.12){it.bq=0;const s=f.o||it.t.id%2-.5,e=Math.sign(s)*1.7;it.b.setLinvel({x:pace*ux-uz*e,y:.75,z:pace*uz+ux*e},true);if((shed+=.12)>9){shed=-60;C.heap?.()}continue}}
     // glue: what touches it stays where it is
-    if(sticky&&v.y<1&&y<it.t.R+.05&&y-low(it)<.035){if(o.ride(it))C.rides(it);continue}
-    if(it.b.isSleeping()||a*a+b*b+c*c<.07){if((it.bq=(it.bq||0)+1)>2){it.bq=0;if(o.ride(it))C.rides(it)}}
+    if(sticky&&v.y<1&&y<it.t.R+.05&&y-low(it)<.035){if(o.ride(it)){bins[f.l][Math.max(0,f.s/CELL|0)]++;C.rides(it)}continue}
+    if(it.b.isSleeping()||a*a+b*b+c*c<.07){if((it.bq=(it.bq||0)+1)>2){it.bq=0;if(o.ride(it)){if(!it.t.cube)bins[f.l][Math.max(0,f.s/CELL|0)]++;C.rides(it)}}}
     else{it.bq=0;
      // the rubber grips: whatever touches it soon stops rolling, and is drawn a little to the middle
      if(y<it.t.R+.12&&v.y<1){const k=.72,e=-f.o*.12;it.b.setLinvel({x:pace*ux+a*k-uz*e,y:v.y,z:pace*uz+c*k+ux*e},true);const w=it.b.angvel();it.b.setAngvel({x:w.x*k,y:w.y*k,z:w.z*k},true)}}}
-   if(C.lead()&&--scan<0){scan=9;const w=C.blocked()?'crate':C.busy()?'busy':C.room()<=fell.length?'full':'';if((w==='')!==o.run||w!==o.why){o.state(w);C.tell(w)}}},
+   if(C.lead()&&--scan<0){scan=9;const w=C.blocked()?'crate':C.busy()?'busy':C.room()<=fell.reduce((n,f)=>n+(f[0].t.room||1),0)?'full':'';if((w==='')!==o.run||w!==o.why){o.state(w);C.tell(w)}}},
   state(w){const was=o.run;o.why=w;o.run=!w;if(o.lv&&was!==o.run)C.switched(o.run,w)},
   draw(dt,t){if(!o.lv)return;map.offset.y=(off/PIT)%1;
    lamps.run.emissiveIntensity=o.run?2.6:.05;lamps.stop.emissiveIntensity=o.run?.05:o.why==='crate'?(Math.sin(t*9)>0?6:.3):2.4}};

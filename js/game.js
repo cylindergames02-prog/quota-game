@@ -6,7 +6,7 @@ import {makeBales,putBale,flushBale} from './bales.js';
 import {makeBasket} from './basket.js';
 import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {makeCart} from './cart.js';
 import {makeBooks} from './books.js';
-import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makeBlast,AGAIN,MANY} from './blast.js';
+import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makePress,makeCubes,cubes,unitsOfItem as uOf,around4,roomOver,turnOf,leans,square,HX,RIM_Y,X1 as PX1} from './press.js';import {makeShow} from './show.js';
 import {makePhone,JOBS} from './phone.js';
 import {N,connect,leaveShift,newCode,way} from './net.js';
 import {makeCoop} from './coop.js';
@@ -45,8 +45,8 @@ const corners=P=>{const set=new Set();for(const d of DIRS){let b=-1e9,k=0;for(le
 const types=geo.items.map((it,id)=>{const hi=meshGeo(it.hi),lo=meshGeo(it.lo),pts=corners(lo.attributes.position.array);
  return{id,name:it.name,key:it.key,cls:it.cls,snd:it.snd,dens:it.dens,hi:im.addGeometry(hi),lo:im.addGeometry(lo),pts,half:it.size.map(v=>Math.max(v,.007)),R:Math.max(...it.size)}});
 for(let i=0;i<NI;i++){im.addInstance(types[0].lo);im.setVisibleAt(i,false)}
-let im_n=0,im_last=0;const im_g=new Int32Array(NI).fill(types[0].lo);const putItem=(t,m,far)=>{if(t.relic){putRelic(t,m,far);return}if(t.near){putBale(t,m,cam.position,far);return}if(im_n>=NI)return;const i=im_n++,g=far?t.lo:t.hi;if(im_g[i]!==g){im.setGeometryIdAt(i,g);im_g[i]=g}if(i>=im_last)im.setVisibleAt(i,true);im.setMatrixAt(i,m)};
-const bales=makeBales(itemM,scene,types.length);
+let im_n=0,im_last=0;const im_g=new Int32Array(NI).fill(types[0].lo);const putItem=(t,m,far)=>{if(t.relic){putRelic(t,m,far);return}if(t.cube){cubeIm.put(t,m);return}if(t.near){putBale(t,m,cam.position,far);return}if(im_n>=NI)return;const i=im_n++,g=far?t.lo:t.hi;if(im_g[i]!==g){im.setGeometryIdAt(i,g);im_g[i]=g}if(i>=im_last)im.setVisibleAt(i,true);im.setMatrixAt(i,m)};
+const cubeIm=makeCubes(scene),bales=makeBales(itemM,scene,types.length);
 for(const t of types)t.units=1;
 /* The special finds (relics.js): one more batch, coloured by its corners instead of by pictures. */
 const scanM=itemM({map:T.finds_col,normalMap:T.finds_nor,roughnessMap:T.finds_arm,metalnessMap:T.finds_arm}),NQ=80,SC1=FINDS.filter(f=>f.scan),qm=new THREE.BatchedMesh(NQ,SC1.reduce((s,f)=>s+f.geo.attributes.position.count+f.lo.attributes.position.count,0),SC1.reduce((s,f)=>s+f.geo.index.count+f.lo.index.count,0),scanM);qm.castShadow=qm.receiveShadow=true;qm.frustumCulled=false;qm.sortObjects=false;scene.add(qm);
@@ -61,17 +61,17 @@ const ROUND=new Set(['ball','baseball','cannonball']);
 /** the shape a piece has for the physics, at scale k */
 const shape=(t,k=1)=>{if(ROUND.has(t.key))return R.ColliderDesc.ball(t.R*k);if(!t.pts||Math.min(...t.half)<.012)return R.ColliderDesc.cuboid(...t.half.map(v=>Math.max(v*k,.004)));return R.ColliderDesc.convexHull(k===1?t.pts:t.pts.map(v=>v*k))||R.ColliderDesc.cuboid(...t.half.map(v=>v*k))};
 // there is a limit to how much can lie about; beyond it something far away that nobody is looking at disappears
-const CAP=1500,room=()=>{if(items.size<CAP||!N.lead)return true;let far=null,bd=80;for(const it of items){if(it.counted||it.box||it.t.relic)continue;const p=it.b.translation(),d=(p.x-me.x)**2+(p.z-me.z)**2;if(d>bd&&p.x<-.3&&K.unseen(p.x,p.z,.3)){bd=d;far=it}}if(far)killItem(far);return!!far};
+const CAP=1500,room=()=>{if(items.size<CAP||!N.lead)return true;let far=null,bd=80;for(const it of items){if(it.counted||it.box||it.t.relic||it.t.cube)continue;const p=it.b.translation(),d=(p.x-me.x)**2+(p.z-me.z)**2;if(d>bd&&p.x<-.3&&K.unseen(p.x,p.z,.3)){bd=d;far=it}}if(far)killItem(far);return!!far};
 /** o.box: it lies in this crate or container; o.sleep: it does not move until something disturbs it */
 function spawnItem(t,p,v,q,w,o={}){if(!room())return;const far=o.own&&o.own!==N.id;q=q||new THREE.Quaternion().random();w=w||{x:rnd(-6,6),y:rnd(-6,6),z:rnd(-6,6)};const d=(o.hold?R.RigidBodyDesc.fixed():far?R.RigidBodyDesc.kinematicPositionBased():R.RigidBodyDesc.dynamic()).setTranslation(p.x,p.y,p.z).setRotation(q).setAngularDamping(ROUND.has(t.key)?2:t.snd==='soft'?2.2:.9).setLinearDamping(ROUND.has(t.key)?.25:.05).setCcdEnabled(!o.sleep&&!o.cheap);if(o.sleep)d.setSleeping(true);else d.setLinvel(v.x,v.y,v.z).setAngvel(w);
- const b=world.createRigidBody(d),c=world.createCollider(shape(t).setMass(clamp(t.half[0]*t.half[1]*t.half[2]*4.5*t.dens,.25,6)).setRestitution(BOUNCE[t.snd]).setFriction(SLIDE[t.snd]),b),it={kind:'item',t,b,c,counted:false,py:p.y,vy:v?v.y:0,box:o.box||null,id:o.id||coop.newId(),own:o.own||0};if(far)c.setSensor(true);ents.set(c.handle,it);items.add(it);coop.iid.set(it.id,it);if(N.on&&coop.arrived(it)){killItem(it,true);return}if(N.on&&!o.id&&!o.quiet){it.own=N.id;coop.spawned(it,t,p,v,w)}return it}
+ const b=world.createRigidBody(d),c=world.createCollider(shape(t).setMass(clamp(t.half[0]*t.half[1]*t.half[2]*4.5*t.dens,.25,t.cube?60:6)).setRestitution(BOUNCE[t.snd]).setFriction(SLIDE[t.snd]),b),it={kind:'item',t,b,c,counted:false,py:p.y,vy:v?v.y:0,box:o.box||null,id:o.id||coop.newId(),own:o.own||0};if(t.cube){it.u=o.u||1;it.w=o.w||it.u}if(far)c.setSensor(true);ents.set(c.handle,it);items.add(it);coop.iid.set(it.id,it);if(N.on&&coop.arrived(it)){killItem(it,true);return}if(N.on&&!o.id&&!o.quiet){it.own=N.id;coop.spawned(it,t,p,v,w)}return it}
 const killItem=(it,quiet)=>{if(!items.has(it))return;if(!quiet)N.send('x',it.id);coop.iid.delete(it.id);ents.delete(it.c.handle);world.removeRigidBody(it.b);items.delete(it)};
 
 /* ============ CRATES (built and stacked in stock.js) ============ */
 /* What is inside was packed ahead of time with the real shapes (tools/cram.mjs), so every piece already lies where it would.
    While a crate is being prised open the pieces are put in place, asleep, a few per frame; when the lid goes they are ordinary loose junk. */
 const OUT={front:[0,0,1],back:[0,0,-1],right:[1,0,0],left:[-1,0,0],top:[0,1,0]},all=[...types,...bales],isCr=id=>id>=300&&id<400,SEC=1.445,secX=i=>-2.89+SEC*(i+.5);
-for(const t of relics)all[t.id]=t;
+for(const t of[...relics,...cubes])all[t.id]=t;
 /** Now and then something special lies among the junk: it takes the place of whatever is in its way. k: kind of crate, 4 is a quarter of a container */
 const ROOM=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]],LUCK=[.34,.5,.75,1,.7],ODDS=[10,5.5,2.4,1];let luck=1;
 const spread=(h,q)=>{const[x,y,z,w]=q;return[Math.abs(1-2*(y*y+z*z))*h[0]+Math.abs(2*(x*y-w*z))*h[1]+Math.abs(2*(x*z+w*y))*h[2],Math.abs(2*(x*y+w*z))*h[0]+Math.abs(1-2*(x*x+z*z))*h[1]+Math.abs(2*(y*z-w*x))*h[2],Math.abs(2*(x*z-w*y))*h[0]+Math.abs(2*(y*z+w*x))*h[1]+Math.abs(1-2*(x*x+y*y))*h[2]]};
@@ -145,12 +145,11 @@ function openBox(t){if(t.opened)return;t.auto=false;fillBox(t);stuff(t,9999);t.o
 function vanish(b){if(coop.auth(b))N.send('va',b.nid);if(b===heldBox){heldBox=null;useDone=true;tick('pour')}cart.leave(b);if(target===b)target=null;K.vanish(b);const v=1+b.ti*.35;{const o=b.g.position;from(o.x,o.z,()=>{play('whoof',.4*v,{r:1.1-b.ti*.1});play('fire',.5*v,{len:1.5+b.ti*.35})})}if(!G.S.said.vanish){G.S.said.vanish=1;setTimeout(()=>say(line('vanish'),2),900)}}
 
 /** it burns away without ever having been opened: written off (js/books.js) */
-let paperT=0,quietGone=0;const books=makeBooks({items,boxes,held:()=>held,auth:e=>coop.auth(e),tell:(L,all)=>{for(let i=0;i<L.length;i+=400)N.send('wo',L.slice(i,i+400),all?1:0)},
- players:()=>[me,...[...coop.crew.values()].map(w=>({x:w.tx,z:w.tz}))],bags:()=>[...coop.crew.values()].reduce((n,w)=>n+(w.units||0),0),
+let quietGone=0;const books=makeBooks({items,boxes,held:()=>held,auth:e=>coop.auth(e),tell:(L,all)=>{for(let i=0;i<L.length;i+=400)N.send('wo',L.slice(i,i+400),all?1:0)},
+ players:()=>[me,...[...coop.crew.values()].map(w=>({x:w.tx,z:w.tz}))],units:uOf,extra:()=>press?press.held():0,back:n=>giveBack(n),bags:()=>[...coop.crew.values()].reduce((n,w)=>n+(w.units||0),0),
  let(c){if(c===heldBox)heldBox=null;if(c.ride)cart.leave(c);if(c===target)target=null},
  burn(c){K.promote(c);if(!c.body){K.destroy(c);return}K.vanish(c);const n=performance.now();if(n-quietGone>140){quietGone=n;from(c.x,c.z,()=>{play('whoof',.45,{r:1.1-c.ti*.1});play('fire',.4,{len:1.4+c.ti*.3})})}},
  sweepOut(i){const p=i.b.translation();burst(p.x,p.y+.05,p.z,6,'#ffb04a',.8,.7,0);killItem(i)},
- first(){if(paperT>performance.now())return;const f=!G.S.said.paper;G.S.said.paper=1;paperT=performance.now()+rnd(260,480)*1000;setTimeout(()=>announce(line('paper'),f?2:1),f?1500:4000)},
  over(){dirty=true;save();setTimeout(()=>announce(line('empty'),2),3000)}});
 
 /* ============ SOUND ============ */
@@ -165,12 +164,18 @@ const me={...START,ground:true,bob:0,shake:0,soot:0,eye:1.62,dip:0,dv:0};
 const mBody=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(me.x,.9,me.z)),mCol=world.createCollider(R.ColliderDesc.capsule(.5,.32).setFriction(0).setCollisionGroups(0x0004ffff),mBody);
 const keys={},inp={use:false,thr:false,mx:0,my:0};let playing=false,locked=false,useT=0,thrT=0,useDone=false,target=null;
 const broom=makeBroom(scene),basket=makeBasket(scene,shape),held=basket.list,cart=makeCart(scene),
- belt=makeBelt(scene,{items,claim:e=>coop.claim(e),auth:e=>coop.auth(e),lead:()=>N.lead,room:()=>val('depth')-pitN,busy:()=>flush.t>0||growing||!hatchCol,
+ belt=makeBelt(scene,{items,heap(){log('The belt takes one layer of loose junk');if(N.lead&&(!G.S.said.heap||Math.random()<.2)){G.S.said.heap=1;announce(line('heap'))}},claim:e=>coop.claim(e),auth:e=>coop.auth(e),lead:()=>N.lead,room:()=>val('depth')-pitN,busy:()=>flush.t>0||growing||!hatchCol,
   /** a crate or an abandoned cart on it stops it */
   blocked(){if(cart.w&&!cart.on&&!cart.by&&belt.hump(cart.x,cart.z,Math.min(cart.l,cart.w)/2-.2)>.05)return true;const Z=belt.zones(-.06);let hit=false;for(const[a,b,c,d]of Z)K.around(a,b,c,d,o=>{if(o.y0<belt.top(o.x)+.5&&!o.cont)hit=true});if(hit)return true;for(const b of boxes){if(b.cont||b.fix||b.ride||b===heldBox||!b.b||b.held)continue;const p=b.b.translation(),m=Math.min(b.T.s[0],b.T.s[2])/2-.08;if(p.y-b.T.s[1]/2<belt.top(p.x)+.35&&Z.some(([a,q,c,d])=>p.x>a&&p.x<q&&p.z>c-m&&p.z<d+m))return true}return false},
   tell:w=>N.send('be',w),rides(it){const p=it.b.translation(),q=it.b.rotation();N.send('bl',it.id,...[p.x,p.y,p.z,q.x,q.y,q.z,q.w].map(v=>Math.round(v*1000)))},
   switched(on,w){from(clamp(me.x,-20,PX-PR),0,()=>{play(on?'hydra':'air',.22,{r:on?1.3:.8,len:.6});play('iron',.16,{r:on?.9:.7})});if(w==='crate'){log('The belt has stopped: something large is standing on it');if(N.lead&&beltSay<=0){beltSay=90;announce(line('beltStop'))}}else if(w==='full'&&N.lead&&!G.S.said.beltFull){G.S.said.beltFull=1;announce(line('beltFull'),2)}}});
-let beltSay=0;const pole=makePole(scene);broom.belt=belt;const arm=makeArm(scene);cart.hump=belt.hump;K.hook.deck=belt.deck;belt.set(G.S.lv);arm.set(G.S.lv.arm||0);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
+let beltSay=0;const pole=makePole(scene),show=makeShow(cam);const press=makePress(scene,{items,boxes,auth:e=>coop.auth(e),lead:()=>N.lead,rare:t=>rare(t),hand:()=>heldBox,clear:(e,k)=>belt.gap(e,k),
+  swallow(it,p){if(it.t.relic){meet(it.t);if(it.t.tier===3)tick('sunk')}tick('pieces');{const m=press.at(p.z);show.pop(HX,RIM_Y+.3,m.z,uOf(it),false,'press'+m.row)}burst(p.x,RIM_Y,p.z,2,'#5a5245',.7,.5,3);from(HX,p.z,()=>{if(performance.now()-chewT>90){chewT=performance.now();strike(it.t,.5);play('crack',.12,{r:rnd(.8,1.3)})}});if(it.box)it.box.n--;killItem(it)},
+  born(t,p,u,w){const it=spawnItem(t,p,{x:0,y:0,z:0},new THREE.Quaternion().setFromAxisAngle(UPV,HP*(Math.random()*4|0)),{x:0,y:0,z:0},{u,w});if(it&&belt.ride(it))belt.said(it);tick('cubes')},tell:(u,l,k)=>N.send('ps',u,l,k),
+  eatBox(b){N.send('eb',b.nid);eatBox(b)},spit(b,k){coop.claim(b);const z=b.b.translation().z;b.b.setLinvel(k?{x:4.6,y:7.2,z:rnd(-.3,.3)}:{x:rnd(-.5,.5),y:6.6,z:(z<0?-1:1)*3.4},true);from(HX,z,()=>{play('spring',.5);play('iron',.4,{r:.6})});if(gateSay<=0){gateSay=7;no('Too big for the throat of the press');aloud('spit')}},
+  sound(k,x,z){from(x,z,()=>{if(k==='stroke'){play('hydra',.5,{r:.7});play('crack',.45,{r:.6,at:.35});play('slam',.55,{r:.6,at:.62});play('junkfall',.4,{r:.7,at:.4});play('air',.35,{at:1.5});if(Math.hypot(me.x-HX,me.z-z)<9)me.shake=Math.max(me.shake,.03)}else if(k==='crunch'){play('break',.6,{r:.75});play('plank',.6,{r:.7,at:.12});play('crack',.5,{r:.8,at:.3});play('junkfall',.5,{r:.8,at:.35})}else if(k==='hoist')play('hydra',.35,{r:1.4});else if(k==='open'){play('iron',.45,{r:.9});play('air',.3,{at:.05})}else if(k==='grab'){play('iron',.5,{r:.7});play('creak',.4,{r:.7,at:.2});play('crate',.4,{at:.1})}})},
+  dust:(x,y,z)=>puff(x,y,z,rnd(-.8,.8),rnd(.6,2),rnd(-.8,.8),rnd(.4,.9),pick(['#b08d5a','#8a7048','#5a5245']),3),
+  lift(b){if(b===target)target=null},fell(b){if(N.lead)coop.claimBox(b)},look:pickCrates,unitsAt:id=>{const c=K.ids.get(id);return c?K.unitsOf(c):0},pick:pickCrates,target:craneTarget,tellGo:(...a)=>N.send('kg',...a),tellGrab:(i,L)=>N.send('kt',i,L),tellRelease:i=>N.send('kr',i)});let chewT=0;broom.belt=belt;const arm=makeArm(scene);cart.hump=belt.hump;K.hook.deck=belt.deck;belt.set(G.S.lv);arm.set(G.S.lv.arm||0);press.set(G.S.lv);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
 const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),ding:good=>{if(good){play('register',.6);play('bell',.35,{i:1,at:.1})}else play('deny',.35,{r:.8});dirty=true}});
 /** bare concrete, or the grating around the sluice */
 const footstep=(x,z,v)=>{const d=Math.hypot(x-PX,z);if(d>PR+.55&&d<PR+1.55)play('grate',.26*v,{r:rnd(.9,1.2),lp:5000});play('step',.32*v,{r:.92});play('grit',.10*v)};
@@ -194,6 +199,9 @@ const hits=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[4]-m&&z<o[5]+m&&o[3]>me.y+.28&&o[2
  if(me.ground&&me.y-y0>.02)me.eye-=me.y-y0; // step up smoothly
  if(onB&&me.ground&&belt.pace&&!G.S.lv.soles){const w=belt.flow(me.x,me.z);if(w){const x=me.x+w.ux*belt.pace*dt,z=me.z+w.uz*belt.pace*dt;if(free(x,z)){me.x=x;me.z=z}}}
  if(me.ground&&keys.Space){me.vy=5.4;me.ground=false}
+ // whoever jumps into the press is not junk
+ if(press.lv&&me.y<.6&&me.ground&&press.inside(me.x,me.z,.02)){{const m=press.at(me.z);me.out=m.row?2:me.z<0?-1:1}me.vy=7.6;me.y+=.05;me.ground=false;me.shake=.12;play('spring',.6);play('iron',.4,{r:.6});tick('chewed');if(gateSay<=0){gateSay=8;say(line('chewed'))}}
+ if(me.out){if(me.y>.95){me.vz=me.out===2?0:me.out*2.1;me.vx=me.out===2?4.9:0}if(me.ground&&!press.inside(me.x,me.z))me.out=0}
  if(inShaft(me.x,me.z)&&me.y<-.3&&flush.t<=0){if(!me.inPit)say(line('human'));me.inPit+=dt;if(me.inPit>2.4)doFlush(true)}
  if(me.y<-9){tick('flushed');me.inPit=0;me.x=-1.75;me.y=SP[1]-1.2;me.z=SP[2];me.vx=-9.5;me.vz=rnd(-.5,2.5);me.vy=2.5;me.yaw=HP;me.soot=1;me.shake=.3;burst(-1.5,SP[1],SP[2],60,'#2a2620',4,1);play('thud',.9);play('air',.6);play('splat',.5,{r:.7});play('junkfall',.35,{at:.1});setTimeout(()=>say(line('pipe')),900)}
  const mv=Math.hypot(me.vx,me.vz);if(me.run)tick('run',mv*dt);if(me.ground&&mv>.6){const b=me.bob;me.bob+=dt*mv*1.75;if(Math.floor(b/Math.PI)!==Math.floor(me.bob/Math.PI))footstep(me.x,me.z,me.run?1.3:1)}
@@ -219,8 +227,10 @@ const bubble=()=>{const i=target?.kind==='shop'?target.i:-1,u=UP[i];if(!u){if(bu
  x=clamp(x,12,vw-bubW-12);const y0=clamp(y-bubH*.42,12,vh-bubH-12);bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y0)}px)`;bub.style.setProperty('--t',Math.round(clamp(y-y0,20,bubH-20))+'px');bub.className='on'+(left?' left':'')};
 function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');
  if(heldBox)return heldBox.opened?k('E')+'Pour out'+sp+k('F')+'Put down':onCart(t)?cart.spot(heldBox)?k('E')+'Put on the cart':'No room on the cart':k('F')+'Put down';
- if(cart.on)return k('E')+'Let go of the cart';if(!held.length&&!broom.on&&N.on){const w=coop.facing();if(w)return(touch?'':'<b>Left button</b>')+'Shove '+w.g.userData.nm}if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept&&(broom.kind?G.S.said.blew:1)?'':(touch?'':'<b>Left button</b>')+(broom.kind?'Blow':'Sweep')+sp+k('Q')+(!broom.kind&&val('blower')?'Leaf blower':'Put away');if(!t)return hooked()?k('F')+'Pull down with the hook':'';
- if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':(strong(t)?sp+k('F')+'Lift':canHook(t)?sp+k('F')+'Pull down':'')+(!t.opened&&val('charge')&&blastT<=0&&t.T.tool<=G.S.lv.tool?sp+k('B')+'Blast':'');if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:K.above(t).length?`${w}<br>Clear the crates on top first`:k('E')+'Open '+w.toLowerCase())+lift}
+ if(cart.on)return(tipAt()?k('F')+'Tip it in'+sp:val('fork')&&forked()?k('F')+'Lift the pile'+sp:'')+k('E')+'Let go of the cart';if(!held.length&&!broom.on&&N.on){const w=coop.facing();if(w)return(touch?'':'<b>Left button</b>')+'Shove '+w.g.userData.nm}if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept&&(broom.kind?G.S.said.blew:1)?'':(touch?'':'<b>Left button</b>')+(broom.kind?'Blow':'Sweep')+sp+k('Q')+(!broom.kind&&val('blower')?'Leaf blower':'Put away');if(!t)return hooked()?k('F')+'Pull down with the hook':'';
+ if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':(strong(t)?sp+k('F')+'Lift':canHook(t)?sp+k('F')+'Pull down':'');if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:K.above(t).length?`${w}<br>Clear the crates on top first`:k('E')+'Open '+w.toLowerCase())+lift}
+ if(t.kind==='press')return`${fmt(t.m.load)} of ${fmt(val('press'))} pieces for the next cube${G.S.lv.feed?'':'<br>Only loose junk fits'}`;
+ if(t.t?.cube)return k('E')+`Push<br>${fmt(t.u)} pieces, pressed`;
  if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
  if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':phone.job?'They have hung up':'No dial tone';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
@@ -228,7 +238,7 @@ function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=he
 /** what junk of this weight brings in right now */
 /** special finds bring in more once somebody has an eye for them */
 const rare=t=>t.relic?t.worth*val('eye')/100:t.worth||1;
-const worth=w=>w*val('value')*val('count')*(phone.double>0?2:1);
+const worth=w=>w*val('value')*(phone.double>0?2:1);
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1)=>{basket.add(t,from,q,k)};
 const take=it=>{broom.on=false;if(it.counted)return;const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w));strike(it.t,.3);play('grab',.16);if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
@@ -240,7 +250,7 @@ const no=s=>{log(s);play('deny',.22)};
 /* A lifted crate is moved by hand, not by forces: that way what is in an open one can really slosh and be poured out.
    A crate with its lid off is held upright, one that is open at the side leans back against you. */
 const YQ=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),TQ=new THREE.Quaternion(),RX=new THREE.Vector3(1,0,0);
-const grabBox=b=>{if(b.auto||mate(b))return;broom.on=false;if(!strong(b)){const n=Math.ceil(weigh(b)/val('strength'));no(`${fmt(weigh(b))} kg. You can lift ${fmt(val('strength'))}.${N.on&&n<=5?` It takes ${n} of you, close together.`:''}`);return}if(held.length){no('Empty your basket first');return}
+const grabBox=b=>{if(b.auto||b.hung||mate(b))return;broom.on=false;if(!strong(b)){const n=Math.ceil(weigh(b)/val('strength'));no(`${fmt(weigh(b))} kg. You can lift ${fmt(val('strength'))}.${N.on&&n<=5?` It takes ${n} of you, close together.`:''}`);return}if(held.length){no('Empty your basket first');return}
  if(b.ride){cart.leave(b);N.send('cx',b.nid)}K.loosen(b);coop.claimBox(b);heldBox=b;b.falling=false;b.inside=null;const p=b.b.translation(),e=new THREE.Euler().setFromQuaternion(Q.copy(b.b.rotation()),'YXZ');b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);b.b.setEnabledRotations(true,true,true,true);
  b.hy=Math.round((e.y-me.yaw)/HP)*HP;b.hr=new THREE.Quaternion();b.side=b.opened&&b.op!=='top';if(b.side)b.hy=-Math.atan2(OUT[b.op][0],OUT[b.op][2]);b.hp=new THREE.Vector3(p.x,p.y,p.z);b.hq=Q.clone();b.hv=new THREE.Vector3();b.pour=0;if(b.ws)K.thick(b,true);if(b.opened&&b.op!=='top')K.cover(b,true);wake(b);play('crate',.4);play('grab',.3)};
 /** what lies in the crate in your hands must not catch on the crates next to it */
@@ -279,14 +289,15 @@ function use(dt){
   if(t.kind==='box'){
    if(!t.opened){if(t.T.tool>tier){if(!useDone){useDone=true;creak(3);no('Your crowbar is too small for this one')}}
     else if(!t.auto&&K.above(t).length){if(!useDone){useDone=true;creak(t.ti);const n=K.above(t).length;no(n>1?`${n} crates are standing on this one. Clear them first`:'A crate is standing on this one. Clear it first')}}
-    else if(!useDone&&!t.auto){useDone=true;beginOpen(t,undefined,undefined,undefined,N.on?N.id:0);N.send('op',t.nid,t.seed,t.fk,t.op||0);me.dip-=.02}}
+    else if(!useDone&&!t.auto&&!t.hung){useDone=true;beginOpen(t,undefined,undefined,undefined,N.on?N.id:0);N.send('op',t.nid,t.seed,t.fk,t.op||0);me.dip-=.02}}
    else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){take(it);useT=1/val('hands')}}}
+  else if(t.kind==='item'&&t.t.cube){if(!useDone){useDone=true;coop.claim(t);if(t.belt)belt.leave(t);if(t.fix){t.fix=false;t.b.setBodyType(R.RigidBodyType.Dynamic,true)}cam.getWorldDirection(fwd);t.b.setLinvel({x:fwd.x*2.6,y:1.7,z:fwd.z*2.6},true);play('grab',.3);play('thud',.4,{r:.8});me.dip-=.03}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&!full){take(t);useT=1/val('hands')}}
   else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0)doFlush()}else if(t.kind==='shop')buy(t.i);else if(t.kind==='phone'){if(N.lead?phone.answer():phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
  }else if(!inp.use){useDone=false;useT=0}
  thrT-=dt;if(inp.thr&&thrT<=0&&N.on&&!broom.on&&!heldBox&&!held.length&&!cart.on){const w=coop.facing();if(w){coop.shove(w);thrT=.7;play('punch',.5);play('throw',.4)}}if(inp.thr&&thrT<=0&&!broom.on){if(heldBox){dropBox(6.5);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3),F=7.6*val('throw')/100;const it=spawnItem(h.t,V,{x:fwd.x*F+me.vx*.6+rnd(-.25,.25),y:fwd.y*F+1.5,z:fwd.z*F+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});if(it&&me.y>-.5){it.far=Math.hypot(me.x-PX,me.z)-PR;it.air=fr}play('throw',.2);thrT=clamp(.75/val('hands'),.045,.13)}}}
 function buy(i,by){const u=UP[i];if(!u)return;const c=cost(u),shut=missing(u,G.S.lv).length>0;if(shut||c==null||G.S.cash<c){if(!by){play('deny',.25);if(c!=null&&!shut&&Math.random()<.25)say(line('broke'))}return}if(!N.lead){N.tell(N.host,'by',i);return}G.S.cash-=c;if(++G.S.lv[u.key]===u.v.length-1)tick('maxed');N.send('bt',i,{cash:G.S.cash,lv:G.S.lv});bought(i)}
-function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='eye')recount();if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(belt.set(G.S.lv))beltIn();arm.set(G.S.lv.arm||0);if(N.lead)thank(u);if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
+function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='eye')recount();if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(belt.set(G.S.lv))beltIn();arm.set(G.S.lv.arm||0);pressIn(press.set(G.S.lv));cart.arm(val('fork'));if(N.lead)thank(u);if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
 let growing=false;const deepen=()=>{growing=true;if(N.on)for(const it of items)if(it.counted)coop.hand(it);thaw()};
 /** what the arm has to say: what is wrong first, then what could be bought, then whatever goes through its head */
 const watch=()=>{const S=G.S,C=val('depth'),L=[];if(flush.jam>0)L.push('CLOGGED|SOMEBODY HAS TO JUMP IN.|I HAVE NO LEGS.');if(belt.lv&&belt.why==='crate')L.push('BELT STOPPED|A CRATE IS STANDING ON IT.|I SAW WHO IT WAS.');if(phone.ringing>0)L.push('TELEPHONE|NOT IN MY JOB DESCRIPTION.');if(L.length)return L;
@@ -294,7 +305,7 @@ const watch=()=>{const S=G.S,C=val('depth'),L=[];if(flush.jam>0)L.push('CLOGGED|
 /** the belt has just been put down: what was in its way is lifted onto it */
 const beltIn=()=>{if(belt.on(me.x,me.z,.3))me.y=Math.max(me.y,belt.top(me.x));if(!begun)return;for(const it of items){if(it.counted||it.box||!coop.auth(it))continue;const p=it.b.translation();if(belt.on(p.x,p.z,.05)&&p.y<belt.top(p.x)+.3){it.b.setTranslation({x:p.x,y:belt.top(p.x)+it.t.R+.06,z:p.z},true)}}const L=new Set();for(const z of belt.zones())K.around(...z,c=>{if(!c.cont)L.add(c)});for(const c of L){K.loosen(c);const p=c.b.translation();c.b.setTranslation({x:p.x,y:p.y+.22,z:p.z},true)}play('slam',.5,{r:.8});play('hydra',.5);me.shake=.08};
 /** make everything here fit the upgrades the team has */
-const levels=()=>{const L=G.S.lv;if(L.carry!==shown.carry)basket.size(shown.carry=L.carry);if(L.broom!==shown.broom)broom.build(shown.broom=L.broom);if(belt.set(L))beltIn();arm.set(L.arm||0);if(L.cart!==cart.lv){if(!cart.lv)cart.home();cart.build(L.cart)}if(DEPTHS[L.depth]!==depth&&!growing){if(begun&&coop.ready&&pitN)deepen();else{depth=DEPTHS[L.depth];setHatch()}}dirty=true},shown={...G.S.lv};
+const levels=()=>{const L=G.S.lv;if(L.carry!==shown.carry)basket.size(shown.carry=L.carry);if(L.broom!==shown.broom)broom.build(shown.broom=L.broom);if(belt.set(L))beltIn();arm.set(L.arm||0);pressIn(press.set(L));if(L.cart!==cart.lv){if(!cart.lv)cart.home();cart.build(L.cart)}cart.arm(val('fork'));if(DEPTHS[L.depth]!==depth&&!growing){if(begun&&coop.ready&&pitN)deepen();else{depth=DEPTHS[L.depth];setHatch()}}dirty=true},shown={...G.S.lv};
 /** Q: take the broom or put it away */
 const doQ=()=>{if(heldBox){no('Put the crate down first');return}if(cart.on)letGo();broom.toggle();play('grab',.3);play('wood',.25);if(broom.on&&!G.S.said.broom){G.S.said.broom=1;say(line('broom'),2)}};
 let sweepT=0,sweptT=0,sweptAll=20;
@@ -311,19 +322,6 @@ function hookIt(c){if(pole.busy)return;const p=new THREE.Vector3(c.x,c.y+c.T.s[1
   const y=c.y0,D=Math.hypot(c.x-me.x,c.z-me.z),r=Math.min(c.T.s[0],c.T.s[2])/2;let top=y;for(let s=.2;s<D-.5;s+=.3){const x=c.x-d.x*s,z=c.z-d.z*s;K.around(x-r,x+r,z-r,z+r,o=>{if(o!==c&&!o.cont&&o.y1>top)top=o.y1})}
   // what stands in front of it is in the way: it has to come over that, and clear of its own pile
   const vy=clamp(Math.sqrt(28*(top-y+.12)),2.7,7.5),T=(vy+Math.sqrt(vy*vy+28*y))/14,v=clamp((D-1.35-c.T.s[0]/2)/T,(r*2+.2)*7/vy,7);K.loosen(c,{x:-d.x*v,y:vy,z:-d.z*v});c.falling=true;tick('hook');creak(c.ti);crash(c.ti,.35);if(!G.S.said.hook){G.S.said.hook=1;setTimeout(()=>say(line('hook')),1800)}},v=>{if(!c.b)return;const q=c.b.translation();v.set(q.x-d.x*c.T.s[0]/2,q.y+c.T.s[1]*.3,q.z-d.z*c.T.s[2]/2)})}
-/* ---- the blasting charge ---- */
-let blastT=0;const blast=makeBlast(scene,{tick:(p,r)=>from(p.x,p.z,()=>play('button',.35,{r:1.2*r})),bang:(p,c)=>{const L=[];let n=0;for(const b of blast.pile(p,c,G.S.lv.tool)){if(n>=MANY)break;n+=geo.cram[b.ti][K.packOf(b.nid,b.ti)].length;L.push([b.nid,Math.random()*2**31|0])}const fk=known(),a=[p.x,p.y,p.z].map(v=>Math.round(v*1000));N.send('ex',...a,L,fk);blowUp(p,L,fk,N.on?N.id:0)}});
-function doB(){const m=val('charge');if(!m){no('You have no blasting charge yet');return}if(blastT>0){no(`The next charge is ready in ${Math.ceil(blastT)} s`);return}const t=target;if(t?.kind!=='box'||t.cont||t.opened||t.auto||t.ride){no('Put it on a closed crate');return}if(t.T.tool>G.S.lv.tool){no('This one needs a bigger crowbar as well');return}
- blastT=AGAIN;const p=hitP.clone(),c=t.g?t.g.position:t,n=new THREE.Vector3(p.x-c.x,p.y-c.y,p.z-c.z),s=t.T.s,k=[Math.abs(n.x)/s[0],Math.abs(n.y)/s[1],Math.abs(n.z)/s[2]],i=k.indexOf(Math.max(...k)),o=[0,0,0];o[i]=Math.sign(n.getComponent(i))||1;stuck(t,p,n.set(...o),true);N.send('bc',t.nid,...p.toArray().map(v=>Math.round(v*1000)),...o);me.dip-=.03}
-const stuck=(c,p,n,mine)=>{blast.stick(p,n,mine,c);from(p.x,p.z,()=>play('iron',.35,{r:1.3}))};
-/** everywhere at once. L: names and seeds of the crates, own: whose charge it was */
-function blowUp(p,L,fk,own){const mine=!own||own===N.id,D=Math.hypot(me.x-p.x,me.z-p.z);blast.flare(p);from(p.x,p.z,()=>{play('boom',1);play('slam',.9,{r:.7});play('break',.8,{r:.8});play('break',.6,{at:.07});play('fire',.5,{len:1.6});play('junkfall',.8,{at:.45});play('junkfall',.6,{at:.8,r:.85})},.3);
- burst(p.x,p.y,p.z,70,'#ffb04a',5,.7,3);burst(p.x,p.y,p.z,50,'#6a5d48',4,1.2,2);for(let i=0;i<40;i++)puff(p.x+rnd(-1,1),p.y+rnd(-.5,.8),p.z+rnd(-1,1),rnd(-1.4,1.4),rnd(.3,1.8),rnd(-1.4,1.4),rnd(1.2,2.4),pick(['#3a3b3b','#5a5245','#2e2c29']),0);
- me.shake=Math.max(me.shake,.42/(1+D*.18));if(D<4.6){const k=(1-D/5.2)*9,x=(me.x-p.x)/(D||1),z=(me.z-p.z)/(D||1);me.vx+=x*k;me.vz+=z*k;me.vy=Math.max(me.vy,1.2+k*.32);me.ground=false;me.dv-=2;if(D<3.2)me.soot=1;if(heldBox)dropBox()}
- const go=[];for(const[id,seed]of L){const b=K.ids.get(id);if(!b||b.cont||b.opened)continue;if(b===target)target=null;b.own=own;K.promote(b);fillBox(b,seed,fk);if(mine){tick('open');tick('open'+b.ti);tick('blown')}const E=b.todo;b.todo=[];b.op??='top';E.forEach((e,i)=>{at(b,e);const x=V.x-p.x,y=V.y-p.y,z=V.z-p.z,r=Math.hypot(x,y,z)||1,s=clamp(6.4-r*1.1,1.8,5.6)*rnd(.7,1.15),v={x:x/r*s+rnd(-.8,.8),y:Math.max(.6,y/r*s*.6)+rnd(.8,3),z:z/r*s+rnd(-.8,.8)};go.push([e,V.clone(),Q.clone(),v,`${id}/0t${i}`])});K.vanish(b)}
- for(const[e,P,q,v,id]of go){if(isCr(e[0])){const c=K.born(e[0]-300,P.x,P.y,P.z,q,null,`${id}p${e[8]||0}`);c.own=own;if(coop.other(c))coop.puppet(c);else{c.b.setBodyType(R.RigidBodyType.Dynamic,true);c.b.setLinvel({x:v.x*.55,y:v.y*.7,z:v.z*.55},true)}}else spawnItem(all[e[0]],P,v,q,null,{id,own,cheap:true})}
- if(mine&&!G.S.said.blast||mine&&Math.random()<.3){G.S.said.blast=1;setTimeout(()=>announce(line('blast')),1900)}}
-
 /* ============ SLUICE, GATE, BALER ============ */
 let pitN=0,pitU=0,pitW=0,gateT=0,gateSay=0,fullSay=0,redT=0,tallyN=0;
 const thaw=()=>{for(const it of items){if(coop.other(it)||it.belt)continue;if(it.fix){it.fix=false;it.q=0;it.b.setBodyType(R.RigidBodyType.Dynamic,true)}it.b.wakeUp()}};
@@ -334,26 +332,66 @@ function startFlush(jam){flush.jam=jam?32:0;flush.hero=false;if(jam)sinceJam=0;i
 // junk that lands in the sluice only fills it up; the money and the quota come when it is let out below
 /** thrown straight in from afar: no more pay for it, but it is remembered. Whatever touched the floor first is no throw any more */
 function longShot(it){if(!(it.far>=3)||it.lost)return;tick('long');if(it.far>=7)tick('long7');if(!G.S.said.long){G.S.said.long=1;setTimeout(()=>say(line('long'),2),900)}else if(Math.random()<.12)setTimeout(()=>say(line('streak')),700)}
+/** the cranes: what they go for next. Always from the top of a pile, one after the other from the far end, but what stands near the presses is left
+    to the people, and so are the colossal crates and the containers. Never next to somebody, and each crane in a part of the hall of its own */
+const NEAR=-50,quietAt=(x,z)=>![me,...[...coop.crew.values()].map(w=>({x:w.tx,z:w.tz}))].some(w=>Math.hypot(w.x-x,w.z-z)<3.2),fits=c=>c&&!c.cont&&!c.opened&&!c.auto&&!leans(c)&&!c.hung&&(c.still||c.fix)&&c.ti<Math.min(3,G.S.lv.feed)&&quietAt(c.x,c.z);
+/** the highest thing under the way from a pile to a press: along the pile's own row, then across behind the presses. Pillars cannot be passed at all */
+const wayTop=(x,z,b,r,L)=>{let h=0;const f=c=>{if(!L.includes(c)&&c.y1>h)h=c.y1},go=(a,b,c,d)=>{K.around(a,b,c,d,f);for(const o of obst)if(o[3]>7&&o[1]>a&&o[0]<b&&o[5]>c&&o[4]<d)h=99};go(HX,x,z-r,z+r);go(HX-r,HX+r,Math.min(z,b)-r,Math.max(z,b)+r);return h};
+/** does everything in here stand on the toes of the claw, or on something that does? */
+const level=L=>{const lo=Math.min(...L.map(c=>c.y0));return L.every(c=>{if(c.y0<lo+.07)return true;let ok=true;K.around(c.x0,c.x1,c.z0,c.z1,o=>{if(o!==c&&Math.abs(o.y1-c.y0)<.09&&!L.includes(o)&&Math.min(o.x1,c.x1)-Math.max(o.x0,c.x0)>.06&&Math.min(o.z1,c.z1)-Math.max(o.z0,c.z0)>.06)ok=false});return ok})};
+/** what one trip takes, beginning with crate c: it and what stands under or right next to it, as it stands. Never more than fits into the hopper, and never so high
+    that it would hit something on its way */
+function bundle(c,n,b){let good=1;const L=[c],yaw=square(turnOf(c)),over=wayTop(c.x,c.z,b,Math.max(c.T.s[0],c.T.s[2])/2+.06,[c]),lim=roomOver(over);if(c.T.s[1]>lim)return[];const near=[];K.around(c.x-1.5,c.x+1.5,c.z-1.5,c.z+1.5,o=>{if(o!==c&&fits(o))near.push(o)});near.sort((p,q)=>q.y1-p.y1);
+ for(let go=true;go&&L.length<n;){go=false;for(const o of near){if(L.includes(o)||K.above(o).some(q=>!L.includes(q)))continue;const under=K.above(o).length>0,beside=L.some(l=>Math.abs(l.y0-o.y0)<.12&&Math.max(o.x0-l.x1,l.x0-o.x1)<.2&&Math.max(o.z0-l.z1,l.z0-o.z1)<.2);if(!under&&!beside)continue;const B=around4([...L,o],c.x,c.z,yaw);if(B.w>2.1||B.d>2.1||B.H>Math.min(3.4,lim))continue;L.push(o);go=true;break}if(go&&level(L))good=L.length}return L.slice(0,good)}
+function craneTarget(no,all,b=0){const n=val('crane'),busy=all.filter(c=>c.no!==no&&c.trip&&!c.trip.got).map(c=>c.trip),mine=c=>n<2||(n<3?(c.z<0)===(no===0):no===0?Math.abs(c.z)<7:no===1?c.z<=-7:c.z>=7),L=[null,null,null],V=val('motor'),N1=val('claw');let tries=0;
+ // of the first few that it could reach the one that is worth the trip most
+ for(const e of books.order()){const c=K.ids.get(e.id);if(!fits(c)||K.above(c).length||busy.some(t=>Math.hypot(t.x-c.x,t.z-c.z)<4.5))continue;const k=c.x<NEAR&&c.y0<2.2?2:mine(c)?0:1;if(L[k]?.n>=(k?1:14)||tries>60)continue;tries++;const S=bundle(c,N1,b);if(!S.length)continue;const v=S.reduce((s,o)=>s+K.unitsOf(o),0)/(9+2*(c.x-HX+Math.abs(c.z-b)*.8)/V),l=L[k]||={n:0,v:0};l.n++;if(v>l.v){l.v=v;l.t=[c,S]}if(!k&&l.n>13)break}
+ const t=(L[0]||L[1]||L[2])?.t;if(!t)return null;const B=around4(t[1],t[0].x,t[0].z,square(turnOf(t[0])));return{x:B.x,z:B.z,y:B.up,id:t[0].nid}}
+/** what the claw finds when it gets there */
+function pickCrates(n,T){let c=T.id&&K.ids.get(T.id);if(!c||!fits(c)||K.above(c).length){c=null;let d=.7;K.around(T.x-1,T.x+1,T.z-1,T.z+1,o=>{const q=Math.hypot(o.x-T.x,o.z-T.z)+Math.abs(o.y1-T.y);if(q<d&&fits(o)&&!K.above(o).length){d=q;c=o}})}return c?bundle(c,n,T.b||0).map(c=>c.nid):[]}
+/* ---- the loading fork of the cart ---- */
+/** how many crates' worth of room a crate takes on it: a colossal one is as much as four */
+const slots=b=>b.ti>2?4:1,topOf=()=>cart.riders.reduce((t,r)=>Math.max(t,r.y+r.b.T.s[1]/2),0),LANE=[1.2,1.0,.8];let forkC=null,forkN=0;
+/** the pile in front of the cart: what of it would come along, the lowest first */
+function forked(now){const n=val('fork');if(!n||!cart.on)return null;if(!now&&fr-forkN<7)return forkC;forkN=fr;forkC=null;const have=cart.riders.reduce((s,r)=>s+slots(r.b),0);if(have>=n)return null;
+ const fx=-Math.sin(cart.yaw),fz=-Math.cos(cart.yaw),x=cart.x+fx*(cart.l/2+.75),z=cart.z+fz*(cart.l/2+.75),ok=c=>!c.cont&&!c.opened&&!c.auto&&!c.ride&&(c.still||c.fix)&&!mate(c);let best=null,bd=9;K.around(x-1.3,x+1.3,z-1.3,z+1.3,c=>{if(!ok(c)||c.y0>.12)return;const dx=c.x-cart.x,dz=c.z-cart.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a<0||b>1.2)return;const d=Math.max(0,a-cart.l/2-Math.min(c.T.s[0],c.T.s[2])/2)+b*.8;if(d<bd){bd=d;best=c}});if(!best||bd>1.5)return null;
+ // from the top of the pile downwards, as many as the fork takes
+ const L=[];let left=n-have;const pile=[best],seen=new Set(pile);for(let i=0;i<pile.length;i++)for(const o of K.above(pile[i]))if(!seen.has(o)&&Math.hypot(o.x-best.x,o.z-best.z)<1.5){seen.add(o);pile.push(o)}pile.sort((a,b)=>b.y1-a.y1);
+ for(const c of pile){if(left<slots(c)||!ok(c)||K.above(c).some(o=>!L.includes(o)))continue;L.push(c);left-=slots(c)}return forkC=L.length?L:null}
+function lift(){const L=forked(true);if(!L){no(cart.riders.reduce((s,r)=>s+slots(r.b),0)>=val('fork')?'The fork is full':'Push the fork up to a pile first');return}
+ cart.slow=1/40;for(const[i,x,y,z,ry]of cart.stackUp(L.map(c=>c.ti))){const b=L[i];K.loosen(b);coop.claimBox(b);b.falling=false;b.inside=null;cart.ride(b,x,y,z,ry);b.own=0;N.send('cl',b.nid,x,y,z,ry)}cart.slow=0;forkC=null;play('hydra',.5,{r:1.3});play('iron',.4,{r:.7});creak(L[0].ti);tick('lifted',L.length)}
+/** is a press within reach of the loaded cart, and which one? It has to point at it */
+const tipAt=()=>{if(!cart.on||!cart.riders.length||!press.lv||!G.S.lv.feed)return null;const m=press.at(cart.z),dx=HX-cart.x,dz=m.z-cart.z,d=Math.hypot(dx,dz);return m.lv&&d<6&&(dx*-Math.sin(cart.yaw)+dz*-Math.cos(cart.yaw))/d>.72?m:null};
+function tipIn(){const L=cart.riders.map(r=>r).sort((a,b)=>b.y-a.y).map(r=>r.b).filter(b=>!b.opened&&b.ti<G.S.lv.feed);if(!L.length){no('Too big for the throat of the press');return}
+ L.forEach((b,i)=>{N.send('eb',b.nid,i);eatBox(b,i)});play('spring',.5);play('iron',.6,{r:.6});play('hydra',.5,{r:1.1});me.shake=.05;tick('tipped')}
+/** whole crates in the press */
+function eatBox(b,i=0){const u=K.unitsOf(b),h=b.T.s[1],p=b.b?b.b.translation():b,m0=press.at(p.z);if(N.lead){press.eat(u,u,m0);tick('eaten')}show.pop(HX,RIM_Y+.3,m0.z,u,false,'press'+m0.row);if(b===target)target=null;const m=K.single(K.models[b.ti][b.v].hi,K.matHi,b.tone);m.rotation.y=b.b?new THREE.Euler().setFromQuaternion(Q.copy(b.b.rotation()),'YXZ').y:0;m0.gulp(m,p.x,p.y,p.z,h,i*.14);if(b.ride)cart.riders.splice(cart.riders.findIndex(r=>r.b===b),1);b.ride=false;K.destroy(b)}
+/** what got lost turns up again: in the press, or out of the pipe above the gate. How many could be given back */
+function giveBack(n){if(press.lv){press.eat(n,n);return n}if(items.size>CAP-60)return 0;let g=0;for(let i=0;i<8&&n>0;i++){const t=n>=10?baleOf(10):randType(),it=spawnItem(t,{x:-1.7-(i%3)*.12,y:SP[1]-.12+(i%2)*.16,z:SP[2]+rnd(-.16,.16)},{x:rnd(-7,-4),y:rnd(0,1.5),z:rnd(-.8,1.6)});if(!it)break;n-=t.units;g+=t.units}if(g)from(-1.5,SP[2],()=>{play('air',.45);play('junkfall',.35,{at:.1})});if(g&&(!G.S.said.returns||Math.random()<.12)){G.S.said.returns=1;announce(line('returns'))}return g}
+/** the press has just been put up: whatever was in its place moves over */
+function pressIn(news){for(const m of news)oneIn(m)}
+function oneIn(m){cubeIm.get();const Z=m.z;if(m.inside(me.x,me.z,-.7)||m.near(me.x,me.z,.5)){me.x=-59.8;me.z=Z+1.2;me.y=0}if(!begun)return;const L=new Set();K.around(HX-1.6,-60.7,Z-1.6,Z+1.6,c=>{if(!c.cont)L.add(c)});for(const b of boxes)if(!b.cont&&!b.fix&&b.b&&b!==heldBox){const p=b.b.translation();if(m.near(p.x,p.z,.5))L.add(b)}let i=0;for(const c of L){if(c.fix||c.still)K.loosen(c);c.b.setTranslation({x:-58.6+(i%3)*1.4,y:.8+(i/3|0)*1.4,z:Z+(i%2?1:-1)*1.2},true);i++}if(cart.w&&m.near(cart.x,cart.z,1.2))cart.home();for(const it of items){const p=it.b.translation();if(!it.box&&!it.counted&&m.near(p.x,p.z,.1)&&!m.inside(p.x,p.z)&&coop.auth(it)&&!it.belt)it.b.setTranslation({x:-60.4,y:.4,z:p.z},true)}from(HX,Z,()=>{play('slam',.7,{r:.7});play('hydra',.5)});me.shake=.08}
 function drop(it){longShot(it);N.send('dr',it.id);if(it.t.relic)meet(it.t);dropped(it);const S=G.S;if(!S.said.pay){S.said.pay=1;setTimeout(()=>say(line('pay'),2),500)}}
-function dropped(it){it.counted=true;pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t);play('tally',.22,{r:.8+Math.min(pitN,60)*.006});
- if(pitN===val('depth')){redT=.4;if(fullSay<=0){if(say(line('full')))fullSay=25}}}
+const wOf=it=>it.w??it.t.units*rare(it.t);
+function dropped(it){const was=pitN,p=it.b.translation();it.counted=true;pitN+=it.t.room||1;pitU+=uOf(it);pitW+=wOf(it);show.pop(p.x,RIM+.25,p.z,uOf(it));play('tally',.22,{r:.8+Math.min(pitN,60)*.006});
+ if(was<val('depth')&&pitN>=val('depth')){redT=.4;if(fullSay<=0){if(say(line('full')))fullSay=25}}}
 let paid=0,paidU=0,paidSum=0,payT=0;
-function pay(it){if(it.paid)return;it.paid=true;const w=it.t.units*rare(it.t);if(N.lead)credit(it.t.units,w,it.t.tier??-1);else N.tell(N.host,'pi',it.t.units,w,it.t.tier??-1)}
-function credit(units,w,tier){const S=G.S,n0=units*val('count'),v=worth(w)*(1+(flush.brim?val('brim')/100:0)+(flush.hero?BONUS.hero:0)),was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count=Math.min(QUOTA,S.count+n0);S.cash=Math.round((S.cash+v)*100)/100;paid++;paidU+=n0;paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
+function pay(it){if(it.paid)return;it.paid=true;const w=wOf(it),u=uOf(it);if(N.lead)credit(u,w,it.t.tier??-1);else N.tell(N.host,'pi',u,w,it.t.tier??-1)}
+function credit(units,w,tier){const S=G.S,v=worth(w)*(1+(flush.brim?val('brim')/100:0)+(flush.hero?BONUS.hero:0)),was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count=Math.min(QUOTA,S.count+units);S.cash=Math.round((S.cash+v)*100)/100;paid++;paidU+=units;show.pop(PX,RIM+1.1,0,v,true,'pay');paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
  for(const[n,g]of AT)if(was<n&&S.count>=n&&!S.said[n]){S.said[n]=1;flush.line=line(g)}}
-const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t)}};
+const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN+=it.t.room||1;pitU+=uOf(it);pitW+=wOf(it)}};
 const paidOut=(u,s,b)=>{log(`${fmt(u)} items delivered: +${usd(s)}${b?` (full sluice, +${val('brim')}%)`:''}${flush.hero?' (somebody went in, +20%)':''}`);play('register',.6);dirty=true};
 /** a voice that everybody hears */
 const announce=(s,k=1)=>{N.send('sy',s,k);return say(s,k)};
 /** for everybody if this is the host's machine, else only here */
 const aloud=g=>N.lead?announce(line(g)):say(line(g));
 /** a word about a purchase: the first of each kind always, later ones now and then */
-const thank=u=>{const S=G.S,l=S.lv[u.key],top=l===u.v.length-1,first=!S.said['b-'+u.key],own='buy'+u.key[0].toUpperCase()+u.key.slice(1),g=u.key==='count'&&!S.said.count?'count':top?'maxed':first||Math.random()<.12?(LINES[own]?own:'buy'):Math.random()<.2?'buy':'';S.said['b-'+u.key]=1;if(g==='count')S.said.count=1;if(g)setTimeout(()=>announce(line(g),g==='count'?2:1),600)};let weak=0;
+const thank=u=>{const S=G.S,l=S.lv[u.key],top=l===u.v.length-1,first=!S.said['b-'+u.key],own='buy'+u.key[0].toUpperCase()+u.key.slice(1),g=top?'maxed':first||Math.random()<.12?(LINES[own]?own:'buy'):Math.random()<.2?'buy':'';S.said['b-'+u.key]=1;if(g)setTimeout(()=>announce(line(g)),600)};let weak=0;
 function gateKick(seen){gateT=1.3;if(!seen){tick('gate');N.send('gk')}from(-.5,0,()=>{play('gate',.55)});if(gateSay<=0){say(line('gate'));gateSay=9}}
-function step(dt){ // 60 Hz
+let loadWas='';function step(dt){ // 60 Hz
  movePlayer(dt);
- if(heldBox){carry(dt);if(N.on){weak=strong(heldBox)?0:weak+dt;if(weak>.6){weak=0;no('Too heavy for you alone');dropBox()}}}if(broom.on)sweep(dt);coop.pre();if(cart.w&&(cart.on||cart.by||cart.riders.length||tallyN%30===0))cart.put();belt.pre(dt);
- world.step();coop.post();belt.post(dt);beltSay-=dt;arm.step(dt,pitN>=val('depth')&&flush.t<=0&&!growing,flush.t>0,val('arm'),()=>{if(N.lead){doFlush();tick('arm')}});
+ if(heldBox){carry(dt);if(N.on){weak=strong(heldBox)?0:weak+dt;if(weak>.6){weak=0;no('Too heavy for you alone');dropBox()}}}if(broom.on)sweep(dt);coop.pre();if(cart.w&&(cart.on||cart.by||cart.riders.length||tallyN%30===0))cart.put();belt.pre(dt);press.pre(dt);
+ world.step();coop.post();belt.post(dt);beltSay-=dt;press.step(dt);if(press.lv&&N.lead&&tallyN%30===0){const s=press.list.map(m=>m.load);if(s.join()!==loadWas){loadWas=s.join();N.send('pl',s)}}arm.step(dt,pitN>=val('depth')&&flush.t<=0&&!growing,flush.t>0,val('arm'),()=>{if(N.lead){doFlush();tick('arm')}});
  if(++tallyN%8===0){tally();for(const b of[...boxes]){if(!b.opened||b.todo.length||b.moving)continue;if(b.cont){if(b.cur<3){if(b.n<=b.full*.10&&b.popT>1.5&&coop.auth(b))advance(b)}else if(!b.n)b.empty=true}else if(!b.n&&b.popT>.5&&coop.auth(b))vanish(b)}}
  for(const b of[...boxes]){if(b.opened)b.popT+=dt;if(b.cont){if(b.moving)advance(b);if(b.opened&&!b.awake&&b.popT>.42){b.awake=true;wake(b)}continue}if(b.d0&&(--b.d0[2]<0||b.b.isSleeping()))rouse(b);if(b.fix||b.ride||b.held||!coop.auth(b))continue;const p=b.b.translation(),v=b.b.linvel(),hw=b.T.s[0]/2;
   if(b!==heldBox){const dv=v.y-(b.vyp||0);if(dv>1.6){from(p.x,p.z,()=>{crash(b.ti,clamp(dv/6,.15,1.2))});if(b.ti>1){me.shake=Math.max(me.shake,clamp(dv*.02*b.ti,0,.14)*clamp(6/Math.hypot(p.x-me.x,p.z-me.z),0,1))}if(dv>3)burst(p.x,p.y-b.T.s[1]/2+.05,p.z,10+b.ti*8,'#6a5d48',1.4,.7,1)}b.vyp=v.y;
@@ -364,7 +402,7 @@ function step(dt){ // 60 Hz
   }
  for(const s of[...springs])if((s[1]-=dt)<=0){springs.splice(springs.indexOf(s),1);if(boxes.has(s[0])&&s[0].b)unspring(s[0])}
  if(N.lead){phone.step(dt,Math.hypot(me.vx,me.vz)>.25||!me.ground||[...coop.crew.values()].some(w=>Math.hypot(w.vx,w.vz)>.3));G.S.stat.time=(G.S.stat.time||0)+dt}else phone.follow(dt);
- K.stepPanels(dt,spark);blastT-=dt;blast.step(dt);if(N.lead&&begun&&flush.t<=0)books.step(dt);
+ K.stepPanels(dt,spark);if(N.lead&&begun&&flush.t<=0)books.step(dt);
  const cap=val('depth');
  for(const it of[...items]){if(it.belt){if(belt.pace){const x=it.b.translation().x;if(x<.3){if(Math.abs(x-me.x)<11)stirA=Math.max(stirA,2)}else stirB=Math.max(stirB,2)}continue}if(it.d0&&(--it.d0[2]<0||it.box&&it.box===heldBox||it.b.isSleeping()))rouse(it);const p=it.b.translation();if(!coop.auth(it)){it.py=p.y;if(p.x<.3)stirA=Math.max(stirA,it.tp?9:0);else stirB=Math.max(stirB,it.tp?9:0);continue}const v=it.b.linvel(),sp2=v.x*v.x+v.y*v.y+v.z*v.z;if(sp2>150){const k=11/Math.sqrt(sp2);it.b.setLinvel({x:v.x*k,y:v.y*k,z:v.z*k},true)}
   if(!it.b.isSleeping()){if(p.x<.3)stirA=9;if(p.x>-.3)stirB=9;const dv=v.y-it.vy;if(dv>2.2)hit(it.t,dv/9,p);if(dv>1.2&&it.far!=null&&!inShaft(p.x,p.z,-.35))it.lost=true;it.vy=v.y}
@@ -390,7 +428,7 @@ function step(dt){ // 60 Hz
 
 /* ============ FRAME ============ */
 const col=new THREE.Color();let dirty=true,begun=false,fr=0;
-const hud=()=>{$('cnt').innerHTML=`${fmt(G.S.count)} <small>/ ${fmt(QUOTA)}</small>`;$('cash').textContent=usd(G.S.cash);drawLed();drawAwards()};
+const hud=()=>{show.write($('cnt'),fmt(G.S.count),` <small>/ ${fmt(QUOTA)}</small>`);show.write($('cash'),usd(G.S.cash));drawLed();drawAwards()};
 const shad=[...W.nearL,W.pitLamp.l.l];for(const l of shad){l.shadow.autoUpdate=false;l.shadow.needsUpdate=true}
 let lastTip='',lastHand='',acc=0,prev=performance.now(),time=0,saveT=0,hudT=0;
 function drawBoxes(dt){for(const b of boxes){
@@ -425,7 +463,7 @@ const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function notes(dt){const j=phone.job,q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(j?`<b>${j.title}</b><span>${j.n>1?`${fmt(j.now)} of ${fmt(j.n)}, `:''}${mmss(Math.ceil(j.t))} left</span><u style="width:${j.t/j.t0*100|0}%"></u>`:phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':'')+(phone.double>0?`<b class="dbl">Double pay ${mmss(Math.ceil(phone.double))}</b>`:'');if(q!==jobS)$('job').innerHTML=jobS=q}
 /** the quota is met: the time card */
 const wasOn=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
-function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Pieces actually thrown',n('pieces')],['Items according to accounting',fmt(G.S.count)],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Jobs for the office',n('jobs')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
+function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Items delivered',fmt(G.S.count)],['Cubes pressed',n('cubes')],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Jobs for the office',n('jobs')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
  $('card2').innerHTML=R.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');pause();$('menu').hidden=true;$('end').hidden=false}
 let stirA=9,stirB=9,staOn=false,awardT=1;
 function draw(dt){
@@ -433,7 +471,7 @@ function draw(dt){
  me.eye+=(1.62-me.eye)*(1-Math.exp(-dt*13));{const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const h=dt/n;me.dv+=(-me.dip*190-me.dv*17)*h;me.dip+=me.dv*h}me.dip=clamp(me.dip,-.22,.1)}
  const by=Math.sin(me.bob)*.032;cam.position.set(me.x+Math.cos(me.yaw)*Math.cos(me.bob)*.012+rnd(-1,1)*me.shake*.4,me.y+me.eye+me.dip-Math.abs(by)+rnd(-1,1)*me.shake*.4,me.z);if(!begun){cam.position.set(-7.4,2.5,.5);cam.rotation.set(-.05,HP-.02+Math.sin(time*.12)*.09,0)}else cam.rotation.set(me.pitch+rnd(-1,1)*me.shake*.1,me.yaw,Math.sin(me.bob)*.0035);if(window.kvota?.free)window.kvota.free(cam);cam.updateMatrixWorld();
  im_n=fm_n=qm_n=0;for(const t of bales)t.nn=t.nf=0;for(const it of items){const p=it.b.translation(),q=it.b.rotation();MX.compose(V.set(p.x,p.y,p.z),Q.set(q.x,q.y,q.z,q.w),ONE);putItem(it.t,MX,V.distanceToSquared(cam.position)>(it.box?5:12))}
- drawBoxes(dt);belt.draw(dt,time);arm.draw(dt,time,cam.position,watch);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on||broom.on);basket.draw(putItem);coop.draw(dt,cam,putItem);pole.draw(dt,cam);broom.draw(dt,cam,me,!!prying);drawCrow(dt)}else broom.head.visible=basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;for(let i=fm_n;i<fm_last;i++)fm.setVisibleAt(i,false);fm_last=fm_n;for(let i=qm_n;i<qm_last;i++)qm.setVisibleAt(i,false);qm_last=qm_n;
+ drawBoxes(dt);belt.draw(dt,time);arm.draw(dt,time,cam.position,watch);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on||broom.on);basket.draw(putItem);coop.draw(dt,cam,putItem);pole.draw(dt,cam);broom.draw(dt,cam,me,!!prying);drawCrow(dt)}else broom.head.visible=basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);cubeIm.flush();press.draw(dt,time);show.sum('pit',PX,RIM+1.75,0,pitU,'in the sluice');for(const m of press.list)if(m.lv)show.sum('press'+m.row,HX,RIM_Y+1.25,m.z,m.load,'in the press');show.draw(dt);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;for(let i=fm_n;i<fm_last;i++)fm.setVisibleAt(i,false);fm_last=fm_n;for(let i=qm_n;i<qm_last;i++)qm.setVisibleAt(i,false);qm_last=qm_n;
  {const e=leafA*leafA*(3-2*leafA);for(const b of W.blades)b.position.x=e*(PR+.25);W.iris.rotation.y=e*.6}
  for(const a of W.amber)a.material.emissiveIntensity=flush.t>0?7*(.5+.5*Math.sin(time*16)):.12;
  {const f=pitN/val('depth')*W.GN,fu=pitN>=val('depth');if(f!==W.gauge.f||fu){W.gauge.f=f;for(let i=0;i<W.GN;i++)W.gauge.setColorAt(i,i<f?(fu?(Math.sin(time*9)>0?col.setRGB(3,.25,.08):col.setRGB(.2,.02,.01)):f>W.GN*.75?col.setRGB(1.5,.62,.05):col.setRGB(.15,1.3,.35)):col.setRGB(.035,.045,.04));W.gauge.instanceColor.needsUpdate=true}}
@@ -469,20 +507,20 @@ function frame(n){if(playing)adapt(n-prev);const dt=clamp((n-prev)/1000,0,.05)*(
 
 /* ============ INPUT ============ */
 /** what is in the basket and in the sluice is still there after a break */
-const keep=()=>{if(N.guest)return;const S=G.S;S.bag=held.map(h=>h.t.id);S.pit=flush.t>0&&!flush.jam?[]:[...items].filter(i=>i.counted).map(i=>[i.t.id]);save()};
-const restore=()=>{const S=G.S,C=val('depth');for(const id of(S.bag||[]).slice(0,val('carry')))if(all[id])basket.add(all[id],V.copy(cam.position),Q.random());(S.pit||[]).slice(0,C).forEach(([id],i)=>{const t=all[id];if(!t||isCr(id))return;const a=i*2.4,r=Math.min(PR-.12-t.R,.25+(i*.618%1)*(PR-.65)),it=spawnItem(t,{x:PX+Math.cos(a)*r,y:-depth+Math.max(.25,t.R+.08)+(i/15|0)*Math.min(.16,(depth-.5)/Math.ceil(C/15)),z:Math.sin(a)*r},{x:0,y:0,z:0});if(!it)return;it.counted=true;pitN++;pitU+=t.units;pitW+=t.units*(t.worth||1)});dirty=true};
+const keep=()=>{if(N.guest)return;const S=G.S;S.bag=held.map(h=>h.t.id);S.pit=flush.t>0&&!flush.jam?[]:[...items].filter(i=>i.counted).map(i=>i.t.cube?[i.t.id,i.u,i.w]:[i.t.id]);save()};
+const restore=()=>{const S=G.S,C=val('depth');for(const id of(S.bag||[]).slice(0,val('carry')))if(all[id])basket.add(all[id],V.copy(cam.position),Q.random());(S.pit||[]).slice(0,C).forEach(([id,cu,cw],i)=>{if(pitN>=C)return;const t=all[id];if(!t||isCr(id))return;const a=i*2.4,r=Math.min(PR-.12-t.R,.25+(i*.618%1)*(PR-.65)),it=spawnItem(t,{x:PX+Math.cos(a)*r,y:-depth+Math.max(.25,t.R+.08)+(i/15|0)*Math.min(.16,(depth-.5)/Math.ceil(C/15)),z:Math.sin(a)*r},{x:0,y:0,z:0},undefined,undefined,{u:cu,w:cw});if(!it)return;it.counted=true;pitN+=t.room||1;pitU+=uOf(it);pitW+=wOf(it)});dirty=true};
 let wasBack=false;const start=()=>{if(playing)return;audio();if(!begun){restore();books.settle()}$('end').hidden=true;playing=begun=true;$('menu').hidden=true;$('hud').hidden=false;prev=performance.now();if(!touch){try{const p=$('c').requestPointerLock();p?.catch?.(()=>{})}catch{}}if(!G.S.said.start){G.S.said.start=1;setTimeout(()=>say(line('start'),2),900)}else if(!wasBack&&!N.guest){wasBack=true;setTimeout(()=>say(line('back')),900)}wasBack=true};
 /* ============ PLAYING TOGETHER ============ */
 const point=()=>{cam.getWorldDirection(fwd);Object.assign(ray.origin,cam.position);Object.assign(ray.dir,fwd);const h=world.castRay(ray,60,true,undefined,0x00010001,mCol,heldBox?.b),d=h?h.timeOfImpact:25;if(coop.point(V.copy(fwd).multiplyScalar(d).add(cam.position)))play('snap',.5)};
 const joinFrom=()=>{const a=rnd(0,TAU);Object.assign(me,START,{x:START.x+Math.cos(a)*1.1,z:START.z+Math.sin(a)*1.1})};
 const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
  spawnItem,killItem,fillBox,vanish,advance,beginOpen,dropped,recount,startFlush,unjam,credit,paidOut,buy,bought,levels,gateKick,springShow,letGo,announce,
- books,stuck,blow:blowUp,blown(x,z,by){me.vx+=x*3.4;me.vz+=z*3.4;if(bonkT<=0){bonkT=8;log(`${N.names.get(by)} is blowing you away`);if(Math.random()<.4)aloud('blown')}},dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0}},
+ books,press,eatBox,wOf,blown(x,z,by){me.vx+=x*3.4;me.vz+=z*3.4;if(bonkT<=0){bonkT=8;log(`${N.names.get(by)} is blowing you away`);if(Math.random()<.4)aloud('blown')}},dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0}},
  unfill(b){for(const it of[...items])if(it.box===b)killItem(it,true);for(const o of[...boxes])if(o.inside===b)K.destroy(o);b.todo=null},
  /** the blocks of a container that are already gone, or loose, are not drawn any more */
  skipTo(b,i){K.contFront(b,secX(i)+SEC/2);behind(b,i+1)},
  /** an empty hall, to be filled with what the host has */
- clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();books.reset();flush.t=flush.jam=0;growing=false;belt.clear()},
+ clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();books.reset();flush.t=flush.jam=0;growing=false;belt.clear();press.drop()},
  joined(){dirty=true;joinFrom();if(!playing)start();$('go').textContent='Back to work';$('reset').hidden=true},
  lost(why){log(why||'The connection was lost');$('coopmsg').textContent=(why||'The connection was lost')+'. Reload the page to go back to your own shift.';pause()},
  theEnd(){endT=9},hitAt:(e,v,p)=>{if(e.t)hit(e.t,v/9,p)},foot:w=>from(w.x,w.z,()=>footstep(w.x,w.z,1.2)),
@@ -501,15 +539,15 @@ way().then(w=>{if(!w){$('coop').classList.add('off');$('coopmsg').textContent='U
 {let bg=null;document.addEventListener('visibilitychange',()=>{if(document.hidden&&N.on&&!bg){bg=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));let p=performance.now();bg.onmessage=()=>{if(!N.on)return;const n=performance.now();let d=Math.min(.25,(n-p)/1000);p=n;opening(d);while(d>0){step(1/60);d-=1/60}}}else if(!document.hidden&&bg){bg.terminate();bg=null;prev=performance.now()}})}
 const pause=()=>{if(!playing)return;playing=false;hush();inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;$('go').textContent='Back to work';keep();if(document.pointerLockElement)document.exitPointerLock()};
 $('go').onclick=start;
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();books.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();endT=0;belt.set(G.S.lv);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();books.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();endT=0;belt.set(G.S.lv);press.set({});press.drop();cart.arm(0);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
 document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l)pause();locked=l;lockAt=performance.now()});
 addEventListener('pagehide',()=>{if(begun)keep()});
 for(const k of['mouse','vol','fov']){const e=$('s_'+k),show=()=>{e.nextElementSibling.textContent=k==='fov'?SET.fov+'\u00b0':Math.round(SET[k]*100)+'%'};e.value=SET[k];show();e.oninput=()=>{SET[k]=+e.value;show();if(k==='vol')volume();if(k==='fov'){cam.fov=SET.fov;cam.updateProjectionMatrix()}saveSet()}}
 $('more').onclick=()=>{G.S.said.done=1;start()};
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;inp.use=inp.thr=false});
-addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(e.code==='Escape'){pause();return}if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE')inp.use=true;if(e.code==='KeyF')doF();if(e.code==='KeyQ')doQ();if(e.code==='KeyG')point();if(e.code==='KeyB')doB()});
+addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(e.code==='Escape'){pause();return}if(e.repeat)return;keys[e.code]=true;if(e.code==='KeyE')inp.use=true;if(e.code==='KeyF')doF();if(e.code==='KeyQ')doQ();if(e.code==='KeyG')point()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')inp.use=false});
-const doF=()=>{if(heldBox)dropBox();else if(cart.on)letGo();else if(target?.kind==='box'&&!target.cont){if(!strong(target)&&canHook(target))hookIt(target);else grabBox(target)}else{const c=hooked(true);if(c)hookIt(c)}};
+const doF=()=>{if(heldBox)dropBox();else if(cart.on){if(tipAt())tipIn();else if(val('fork'))lift();else letGo()}else if(target?.kind==='box'&&!target.cont){if(!strong(target)&&canHook(target))hookIt(target);else grabBox(target)}else{const c=hooked(true);if(c)hookIt(c)}};
 const look=(dx,dy,k)=>{me.yaw-=dx*k;me.pitch=clamp(me.pitch-dy*k,-1.5,1.5)};
 let lockAt=0;const cEl=$('c');
 cEl.addEventListener('mousedown',e=>{if(!playing||touch)return;if(!locked){try{cEl.requestPointerLock()?.catch?.(()=>{})}catch{}}if(e.button===0)inp.thr=true});
@@ -526,5 +564,5 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 drawShops(cam.position);for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
-window.kvota={books,blast,pole,doB,doF,hooked,blowUp,get blastT(){return blastT},set blastT(v){blastT=v},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,JOBS,phone,unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW,dbl:phone.double}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,JOBS,phone,unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW,dbl:phone.double}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);
