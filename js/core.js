@@ -53,6 +53,7 @@ export const LINES={ // recorded voice lines go here later
  count:'Accounting has checked your numbers and found them too small.',
  long:'Throwing is not in your contract. The aim was good, though.',
  spring:['That one was packed by the intern.','Contents may have shifted.','The crate says surprise. The crate is not wrong.'],
+ bulk:['This order was correct. Nobody knows why.','Somebody pressed the button twice. Then a few more times.','Purchasing would like to apologise. Purchasing no longer works here.'],
  vanish:'Empty crates remove themselves. Please do not be inside one.',
  at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
 
