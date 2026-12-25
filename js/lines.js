@@ -55,6 +55,7 @@ export const LINES={
  buyPress:['A press. It stands at the far end of the belt. Whatever goes in comes out square.','The press has arrived. It makes small things out of many things. It does not ask which things.'],
  buyFeed:['The press has a bigger mouth now. Please keep your sleeves out of it.','It eats the crates as well now. It did not ask us either.'],
  buyCrane:['There is something under the roof that fetches crates now. Please do not wave. It is not good with faces.','The crane works by itself. That does not mean that you do not.'],
+ remote:['You have the remote control. The crane has been told. It took it well.','Somebody is driving the crane. Everybody else, please look up.'],
  buyPresses:['Two more presses. The hall now has three mouths. We only feed one of them, and it is not yours.'],
  buyFork:['Your cart has a fork now. It lifts whole piles. It does not ask what is in them, and we would prefer that you do the same.','A loading fork. You may push more than before. We call that progress.'],
  buyMotor:['The crane has a bigger motor. It still will not lift the colossal ones. That is what you are for.'],
