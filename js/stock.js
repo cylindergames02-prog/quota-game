@@ -116,7 +116,7 @@ const embody=(c,q,dyn)=>{const[w,h,d]=c.T.s,md=c.md=models[c.ti][c.v],g=c.g=new 
 /** touched: no longer part of the bulk (still fixed until it is lifted or loses its support) */
 export const promote=c=>{if(!c.still||c.cont)return c;crates.delete(c);ents.delete(c.c.handle);world.removeCollider(c.c,false);lodDirty=true;return embody(c,qa.setFromEuler(eu.set(0,c.ry,0)).clone(),false)};
 /** a crate that was packed inside another one */
-export const born=(ti,x,y,z,q,inside,nid)=>{const r=toss(nid),old=r();const c=name(newCrate({ti,v:r()<.55?0:1,x,y,z,ry:0,tone:[old,(.8+.32*r())*(1-old*.1),(r()*10|0)/16]},null),nid);c.inside=inside;return embody(c,q,true)};
+export const born=(ti,x,y,z,q,inside,nid='x'+Math.random())=>{const r=toss(nid),old=r();const c=name(newCrate({ti,v:r()<.55?0:1,x,y,z,ry:0,tone:[old,(.8+.32*r())*(1-old*.1),(r()*10|0)/16]},null),nid);c.inside=inside;return embody(c,q,true)};
 const uncol=c=>{if(c.hand){ents.delete(c.hand.handle);c.hand=null}for(const o of c.cs||[c.c]){ents.delete(o.handle);if(!c.b)world.removeCollider(o,false)}};
 /** the solid block becomes six walls, so that the junk inside is real and can fall out */
 export const hollow=c=>{if(c.ws)return;const[w,h,d]=c.T.s,[iw,,id]=c.md.in,b0=c.md.y0,t1=h/2-.04,W={},add=(k,x,y,z,a,b,e)=>{const o=W[k]=world.createCollider(R.ColliderDesc.cuboid(a/2,b/2,e/2).setTranslation(x,y,z).setDensity(150).setFriction(.55),c.b);ents.set(o.handle,c)};uncol(c);world.removeCollider(c.c,false);

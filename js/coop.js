@@ -4,41 +4,45 @@ import {N} from './net.js';
 import {THREE,G,UP,clamp,rnd,fmt,usd,HP} from './core.js';
 import {R,PX,PR} from './world.js';
 import * as K from './stock.js';
-import {makeWorker} from './crew.js';
+import {makeWorker,makeMark} from './crew.js';
 import {todo} from './awards.js';
 const r3=v=>Math.round(v*1000),ok=(...L)=>L.every(Number.isFinite),V=new THREE.Vector3(),Q=new THREE.Quaternion(),TQ=new THREE.Quaternion(),DYN=R.RigidBodyType.Dynamic,KIN=R.RigidBodyType.KinematicPositionBased,FIX=R.RigidBodyType.Fixed;
 export function makeCoop(C){
- const iid=new Map(),crew=new Map(),me=C.me;let seq=0,n=0,quiet=0,ready=true,rot=0,lastS='',lastBag='',lastPh='',wait=[];
+ const iid=new Map(),crew=new Map(),me=C.me;let seq=0,n=0,quiet=0,ready=true,rot=0,mine=null,lastS='',lastBag='',lastPh='',wait=[];
  const isBox=e=>e.kind==='box',cols=e=>isBox(e)?[...(e.cs||[e.c]),...(e.hand?[e.hand]:[])]:[e.c],sensor=(e,on)=>{for(const c of cols(e))c.setSensor(on)};
  const pose=e=>{const p=e.b.translation(),q=e.b.rotation();return[r3(p.x),r3(p.y),r3(p.z),r3(q.x),r3(q.y),r3(q.z),r3(q.w)]};
  /** somebody else moves it: no weight, no contact, it only follows */
- const puppet=e=>{e.hp=null;if(isBox(e)&&(e.fix||!e.b)||e.held)return;if(e.fix){e.fix=false}e.b.setBodyType(KIN,true);sensor(e,true);e.tp=null;e.tv=null};
+ const puppet=e=>{e.hp=e.w0=null;e.pin=0;if(isBox(e)&&(e.fix||!e.b)||e.held)return;if(e.fix){e.fix=false}e.b.setBodyType(KIN,true);sensor(e,true);e.tp=null;e.tv=null};
  const real=(e,awake)=>{if(isBox(e)&&(e.fix||!e.b)||e.held)return;sensor(e,false);e.b.setBodyType(DYN,awake);if(awake&&e.tv)e.b.setLinvel(e.tv,true);e.tp=e.tv=null};
  const setPose=(e,a)=>{Q.set(a[3],a[4],a[5],a[6]).normalize();e.b.setTranslation({x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},true);e.b.setRotation(Q,true)};
- const calm=(e,a,fix)=>{e.own=0;e.wk=0;sensor(e,false);if(a)setPose(e,a);if(fix&&!isBox(e)){e.fix=true;e.b.setBodyType(FIX,false);e.tp=null;return}e.b.setBodyType(DYN,false);e.b.setLinvel({x:0,y:0,z:0},false);e.b.setAngvel({x:0,y:0,z:0},false);e.b.sleep();e.tp=null};
+ const calm=(e,a,fix)=>{e.own=0;e.wk=0;sensor(e,false);if(a)setPose(e,a);if(fix&&!isBox(e)){e.fix=true;e.b.setBodyType(FIX,false);e.tp=null;return}e.b.setBodyType(DYN,false);e.b.setLinvel({x:0,y:0,z:0},false);e.b.setAngvel({x:0,y:0,z:0},false);e.tp=null;
+  // Rapier lets a body that is put to sleep by force drop through the floor: hold it still until it falls asleep by itself
+  e.pin=45;e.hp=e.b.translation()};
  const find=id=>iid.get(id)||K.ids.get(id);
  /** what comes over the wire is only taken as numbers and plain words */
  const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>{const j=a?.[0];return[j&&{title:String(j.title).replace(/[<>&]/g,'').slice(0,80),n:num(j.n),now:num(j.now),t:num(j.t),t0:num(j.t0)||1},num(a?.[1]),num(a?.[2])]};
- const claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
+ const early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
  const o={crew,iid,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
   other:e=>N.on&&!!e.own&&e.own!==N.id,
   /** may I decide what becomes of it? */
   auth:e=>!N.on||e.own===N.id||!e.own&&N.lead,
-  claim(e){if(!N.on||e.own===N.id)return;const was=e.own;e.ver=(e.ver||0)+1;e.own=e.by=N.id;e.hp=null;if(was)real(e,true);if(!isBox(e)&&e.fix){e.fix=false;e.q=0;e.b.setBodyType(DYN,true)}claims.push(isBox(e)?e.nid:e.id,e.ver)},
+  claim(e){if(!N.on||e.own===N.id)return;const was=e.own;e.ver=(e.ver||0)+1;e.own=e.by=N.id;e.hp=e.w0=null;e.pin=0;if(was)real(e,true);if(!isBox(e)&&e.fix){e.fix=false;e.q=0;e.b.setBodyType(DYN,true)}claims.push(isBox(e)?e.nid:e.id,e.ver)},
   claimBox(b){o.claim(b);for(const it of C.items)if(it.box===b)o.claim(it);for(const c of C.boxes)if(c.inside===b)o.claim(c)},
   puppet,real,
   /** what lies in the sluice when it opens is the host's business */
   hand(e){if(e.own===N.host)return;e.ver=(e.ver||0)+1;e.own=e.by=N.host;if(N.lead)real(e,true);else puppet(e)},
+  /** something has just come into being here; the others may already have done something with it */
+  arrived(it){const q=early.get(it.id);if(!q)return false;early.delete(it.id);if(q.x)return true;it.ver=q.v;it.by=q.f;if(q.r){it.own=0;it.late=q.r}else{it.own=q.f;puppet(it)}return false},
   spawned(it,t,p,v,w){N.send('sp',it.id,t.id,...pose(it),r3(v?.x||0),r3(v?.y||0),r3(v?.z||0))},
   /** before the physics step: what others move is led after them */
   pre(){if(!N.on)return;for(const L of[C.items,C.boxes])for(const e of L){if(!e.tp||!e.b||e.ride)continue;const p=e.b.translation(),q=e.b.rotation(),k=.30;e.b.setNextKinematicTranslation({x:p.x+(e.tp.x-p.x)*k,y:p.y+(e.tp.y-p.y)*k,z:p.z+(e.tp.z-p.z)*k});e.b.setNextKinematicRotation(TQ.set(q.x,q.y,q.z,q.w).slerp(e.tq,k))}
    if(C.cart.by&&C.cart.to){const c=C.cart,[x,z,y]=c.to;c.x+=(x-c.x)*.25;c.z+=(z-c.z)*.25;let d=((y-c.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.yaw+=d*.25}},
   /** after the physics step: take what I have set in motion, let go of what lies still, tell the others */
   post(){if(!N.on)return;n++;if(N.lead)K.hook.eyes=[...crew.values()].map(w=>({x:w.tx,z:w.tz}));if(quiet>0)quiet--;const turn=n%4===0,mv=[],rel=[],awake=[];
-   for(const L of[C.items,C.boxes])for(const e of L){if(!e.b||e.held||e.ride||isBox(e)&&(e.fix||e.cont))continue;const id=isBox(e)?e.nid:e.id;
+   for(const L of[C.items,C.boxes])for(const e of L){if(!e.b||e.held||e.ride||isBox(e)&&(e.fix||e.cont))continue;const id=isBox(e)?e.nid:e.id;if(e.late){const a=e.late;e.late=null;if(!e.own)calm(e,a.slice(0,7),a[7])}
     if(e.own===N.id){if(!turn||e===C.heldBox)continue;if(e.fix||e.b.isSleeping()){rel.push(id,...pose(e),e.fix?1:0);e.own=0;e.wk=0}else awake.push(e)}
-    else if(!e.own&&!e.fix){if(e.b.isSleeping()){e.wk=0;if(!quiet&&e.hp&&!hushed(e.hp))e.hp=null;continue}const p=e.b.translation();if(quiet>0||hushed(p)){e.hp??=p;e.b.setTranslation(e.hp,false);e.b.setLinvel(ZERO,false);e.b.setAngvel(ZERO,false);e.b.sleep();e.wk=0;continue}e.hp=null;if(!e.wk){e.wk=1;e.w0=p;continue}e.wk++;const d=Math.hypot(p.x-e.w0.x,p.y-e.w0.y,p.z-e.w0.z);if(d>.02)o.claim(e);else if(e.wk>50){e.b.sleep();e.wk=0}}}
+    else if(!e.own&&!e.fix){if(e.b.isSleeping()){e.wk=e.pin=0;if(!quiet&&e.hp&&!hushed(e.hp))e.hp=null;continue}const p=e.b.translation();if(quiet>0||e.pin>0||hushed(p)){if(e.pin>0)e.pin--;e.hp??=p;e.b.setTranslation(e.hp,false);e.b.setLinvel(ZERO,false);e.b.setAngvel(ZERO,false);e.wk=0;continue}e.hp=null;if(!e.wk){e.wk=1;e.w0??=p;continue}e.wk++;const d=Math.hypot(p.x-e.w0.x,p.y-e.w0.y,p.z-e.w0.z);if(d>.02)o.claim(e)}}
    while(spots.length&&spots[0][4]<n)spots.shift();
    if(claims.length)N.send('c',claims.splice(0));
    if(turn){if(C.heldBox)awake.unshift(C.heldBox);const M=170;if(awake.length>M){rot=(rot+M)%awake.length;awake.push(...awake.splice(0,rot));awake.length=M}for(const e of awake)mv.push(isBox(e)?e.nid:e.id,...pose(e));if(mv.length)N.send('m',mv);if(rel.length)N.send('r',rel)}
@@ -59,7 +63,9 @@ export function makeCoop(C){
   /** the colleague right in front of me */
   facing(){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let best=null,bd=1.75;for(const w of crew.values()){const dx=w.tx-me.x,dz=w.tz-me.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(w.ty-me.y)<1.2&&(dx*fx+dz*fz)/(d||1)>.82){bd=d;best=w}}return best},
   shove(w){N.tell(w.id,'sh',r3(-Math.sin(me.yaw)),r3(-Math.cos(me.yaw)));N.send('ge');w.hit=.35;C.tick('shove')},
-  draw(dt,cam,put){if(!crew.size)return;for(const w of crew.values())w.draw(dt,cam,put,C.foot);},
+  /** show the others something */
+  point(p){if(!N.on)return false;mine??=makeMark(N.id,N.names.get(N.id));mine.show(p);N.send('pt',r3(p.x),r3(p.y),r3(p.z));return true},
+  draw(dt,cam,put){mine?.draw(dt,cam);if(!crew.size)return;for(const w of crew.values())w.draw(dt,cam,put,C.foot);},
   /** everything that is not the way it was on the first day */
   world(){const S=G.S,gone=[],cr=[],it=[];K.cols.forEach((c,i)=>c.spec.forEach((s,k)=>{const id=`s${i}.${k}.${c.gen}`,e=K.ids.get(id);if(!e){gone.push(id);return}if(e.still&&e.col||!e.still&&e.fix&&e.col&&!e.opened)return;cr.push(desc(e))}));
    const done=new Set(cr.map(c=>c[0]));for(const e of[...K.crates,...C.boxes])if(!e.cont&&!done.has(e.nid)&&!(e.col&&(e.still||e.fix&&!e.opened)))cr.push(desc(e));
@@ -86,10 +92,10 @@ export function makeCoop(C){
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
  on('bg',(f,b)=>{const w=crew.get(f);if(w)w.bag=b.map(i=>C.all[i]).filter(Boolean).slice(0,14)});
  on('sp',(f,id,t,...a)=>{const ty=C.all[t];if(!ty||iid.has(id)||!ok(...a))return;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true});if(!i)return;i.own=f;puppet(i);i.tp=new THREE.Vector3(a[0]/1000+a[7]/1e4,a[1]/1000+a[8]/1e4,a[2]/1000+a[9]/1e4);i.tq=Q.clone()});
- on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e||v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(e===C.heldBox)C.letFall();e.ver=v;e.own=e.by=f;puppet(e)}});
+ on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e){if(early.size<3000)early.set(L[i],{f,v});continue}if(v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(e===C.heldBox)C.letFall();e.ver=v;e.own=e.by=f;puppet(e)}});
  on('m',(f,L)=>{for(let i=0;i<L.length;i+=8){const e=find(L[i]);if(!e||e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;const a=L.slice(i+1,i+8);if(!ok(...a))continue;const p=new THREE.Vector3(a[0]/1000,a[1]/1000,a[2]/1000);if(e.tp){const v=p.clone().sub(e.tp).multiplyScalar(15);if(e.tv&&v.y-e.tv.y>2.2)C.hitAt(e,v.y-e.tv.y,p);e.tv=v;const c=e.b.translation();if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)>3)e.b.setTranslation(p,true)}e.tp=p;(e.tq??=new THREE.Quaternion()).set(a[3],a[4],a[5],a[6]).normalize()}});
- on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e||e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
- on('x',(f,id)=>{const i=iid.get(id);if(!i)return;hush(i.b.translation(),.5);if(i.box)i.box.n--;C.killItem(i,true);if(i.counted)C.recount()});
+ on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e){const q=early.get(L[i]);if(q)q.r=L.slice(i+1,i+9);continue}if(e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
+ on('x',(f,id)=>{const i=iid.get(id);if(!i){if(early.size<3000)early.set(id,{x:true});return}hush(i.b.translation(),.5);if(i.box)i.box.n--;C.killItem(i,true);if(i.counted)C.recount()});
  on('dr',(f,id,k)=>{const i=iid.get(id);if(i&&!i.counted)C.dropped(i,k)});
  on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}C.beginOpen(b,seed,fk,op,f)});
  on('ad',(f,id)=>{const b=K.ids.get(id);if(b&&b.opened&&!b.moving&&b.cur<3)C.advance(b)});
@@ -110,6 +116,6 @@ export function makeCoop(C){
  on('sy',lead((_,s)=>C.say(String(s).slice(0,300))));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
  on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
  on('fi',lead((_,i,g)=>{quiet=30;K.refillCol(i,g)}));on('sc',lead((_,i,g)=>{const e=[...C.boxes].find(b=>b.cont&&b.nid.startsWith(`k${i}.`));if(e)K.shut(e,g)}));
- on('ca',(f,id)=>{const i=iid.get(id);if(i&&!i.counted)C.caught(i)});on('ge',f=>{const w=crew.get(f);if(w)w.shove=1.4});on('sh',(f,x,z)=>{if(ok(x,z))C.shoved(x/1000,z/1000,f)});on('bk',(f,t,x,z)=>{if(C.all[t]&&ok(x,z))C.bonked(C.all[t],x/1000,z/1000,f)});
+ on('ca',(f,id)=>{const i=iid.get(id);if(i&&!i.counted)C.caught(i)});on('pt',(f,x,y,z)=>{const w=crew.get(f);if(!w||!ok(x,y,z))return;w.mark.show(V.set(x/1000,y/1000,z/1000));w.point=2;C.pointed()});on('ge',f=>{const w=crew.get(f);if(w)w.shove=1.4});on('sh',(f,x,z)=>{if(ok(x,z))C.shoved(x/1000,z/1000,f)});on('bk',(f,t,x,z)=>{if(C.all[t]&&ok(x,z))C.bonked(C.all[t],x/1000,z/1000,f)});
  K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};K.hook.filled=(i,g)=>N.send('fi',i,g);K.hook.shut=(i,g)=>N.send('sc',i,g);
  return o}
