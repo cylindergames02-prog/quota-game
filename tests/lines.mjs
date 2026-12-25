@@ -55,7 +55,7 @@ if(part==='throw'){
  await S('backIn',()=>{const c=free(1);let_(c,-20,.6,3);at(-20,6);run(1);open_(c);run(1);for(let i=0;i<6;i++){const p=c.b.translation(),it=kvota.spawnItem(kvota.types[5],{x:p.x,y:p.y+.75,z:p.z},{x:0,y:0,z:0});kvota.eyes.on('thrown',it);run(2)}});
  await S('pipeIn',()=>{at(-1.6,-4.6,3);kvota.me.ground=false;run(.4)});
  await S('lucky',()=>{const it=junk(1,7.6,1,0,0)[0];it.far=12;run(2)});await S('pickAgain',()=>{for(let i=0;i<4;i++){at(-10,3);kvota.basket.clear();const it=kvota.spawnItem(kvota.types[9],{x:-10,y:1,z:2},{x:0,y:0,z:0});kvota.eyes.on('thrown',it);run(1);kvota.take(it)}});
- await S('littered',()=>{fresh();for(let k=0;k<5;k++){junk(100,-12-k*3,1,0,1.3);run(1.2)}});await S('tidy',()=>{run(2);for(const i of[...kvota.items])if(!i.box&&!i.counted){kvota.take(i);kvota.basket.clear()}run(3)})}
+ await S('littered',()=>{fresh();for(let k=0;k<5;k++){junk(100,-12-k*3,1,0,1.3);run(1.2)}});await S('tidy',()=>{run(2);const all=()=>{for(const i of[...kvota.items])if(!i.box&&!i.counted){kvota.take(i);kvota.basket.clear()}};run(5,i=>{if(i%10===0)all()})})}
 if(part==='crates'){
  await S('firstOpen',()=>{const c=free(0);open_(c);run(.5)});await S('firstMid',()=>{open_(free(1));run(.3)});await S('firstHeavy',()=>{open_(free(2));run(.3)});
  await S('locked covered',()=>{kvota.eyes.on('locked');kvota.eyes.on('covered')});await S('tooHeavy',()=>{kvota.S.lv.strength=0;const c=free(2);kvota.K.loosen(c);kvota.grabBox(c)});
