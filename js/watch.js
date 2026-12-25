@@ -107,10 +107,10 @@ export function makeWatch(C){
  function fast(dt){const m=me;if(m.climb||m.hang||m.sl||C.flush.t>0&&m.y<-.1){peak=m.y;air=false}
   if(m.climb&&m.climb.y>.5)first('firstClimb',{q:1});
   if(!m.ground){peak=air?Math.max(peak,m.y):m.y;air=true}else{if(air){const h=peak-m.y;if(noFall)noFall=false;else if(h>1.15&&!(inPit(m.x,m.y,m.z)))fall(h)}air=false}
-  for(let i=thrown.length;i--;){const e=thrown[i],b=e.it;e.t+=dt;if(!C.items.has(b)||e.in||e.t>2.4){thrown.splice(i,1);continue}const p=b.b.translation();
+  for(let i=thrown.length;i--;){const e=thrown[i],b=e.it;e.t+=dt;if(C.pitN>=val('depth')||C.flush.t>0)e.full=true;if(!C.items.has(b)||e.in||e.t>2.4){thrown.splice(i,1);continue}const p=b.b.translation();
    if(e.t<1.6){for(const c of camsM)if(Math.hypot(p.x-c.position.x,p.y-c.position.y-.13,p.z-c.position.z)<.42)o.tell('cameraHit',{q:0});if(C.arm.lv&&Math.abs(p.x-BTN[0]-.6)<.5&&Math.abs(p.z-BTN[1])<.35&&p.y>1&&p.y<2.3)o.tell('armHit',{q:0});
     if(e.up&&e.t>.45&&Math.hypot(p.x-m.x,p.z-m.z)<.4&&p.y<m.y+2.1&&p.y>m.y+1.3){e.up=false;o.tell('headHit',{q:0})}}
-   if(e.t>1.4&&!e.seen&&b.b.linvel){e.seen=true;if(b.belt||b.counted)continue;if(e.aim&&p.y<.5&&C.pitN<val('depth')&&C.flush.t<=0&&Math.hypot(p.x-PX,p.z)>PR+.25&&p.x>0)o.tell('missed',{q:.3,cool:14});
+   if(e.t>1.4&&!e.seen&&b.b.linvel){e.seen=true;if(b.belt||b.counted)continue;if(e.aim&&p.y<.5&&!e.full&&Math.hypot(p.x-PX,p.z)>PR+.25&&p.x>0)o.tell('missed',{q:.3,cool:14});
     if(e.hall&&p.x<-.4){for(const c of C.boxes)if(c.opened&&!c.cont&&c!==C.heldBox&&c.b){const q=c.b.translation();if(Math.abs(p.x-q.x)<c.T.s[0]*.45&&Math.abs(p.z-q.z)<c.T.s[2]*.45&&p.y>q.y-c.T.s[1]*.5&&p.y<q.y+c.T.s[1]*.5+.3){o.tell('backIn',{q:.6,cool:90});e.box=1;break}}
      if(!e.box&&p.y<.45&&!C.belt.on(p.x,p.z,.5)&&Math.abs(p.x-HX)>3){spill.push(T);while(spill.length&&T-spill[0]>7)spill.shift();if(spill.length>=8&&o.tell('spill',{q:.8,cool:240}))spill.length=0}}}}
   if(K.panels.length)for(const q of K.panels){if(q.end||q.t<.08||q.hit||!q.b)continue;const p=q.b.translation();if(Math.hypot(p.x-m.x,p.z-m.z)<.55&&p.y>m.y+1.2&&p.y<m.y+2.05&&q.b.linvel().y<-.8){q.hit=1;o.tell('lidHead',{q:0})}}}
