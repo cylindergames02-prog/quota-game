@@ -23,7 +23,7 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 - Upgrades are a tech tree on one compact chalkboard: some open only after another has reached a level (quick sweeping needs a level 3 broom). What an upgrade does and costs stands in a bubble that floats next to the box one looks at (`bubble` in `js/game.js`), never in a fixed corner. The basket holds 12 to 100. Every player in the team raises the prices. Up to a quarter of an hour between two purchases is fine, the whole quota should take about 3 hours alone, 2.5 in a team: check with `node tools/balance.mjs`.
 - The cart has to be bought; the broom is there from the start. Names of junk are not shown. Stamina shows only while running.
 - Real recordings for all sounds, free 3D models for the most valuable finds. Note every new source in CREDITS.md and use only free licences.
-- The announcer sounds like an old loudspeaker system: he picks up a receiver, speaks, hangs up. The owner records the lines of `js/lines.js`; never renumber them.
+- The announcer sounds like an old loudspeaker system: he picks up a receiver, speaks, hangs up. The owner records the lines of `js/lines.js` and `js/small.js`; never renumber them, only add at the end of a group, then add the group to `tools/when.json` and run `node tools/lines.mjs`. He comments on every small thing the players do, in the spirit of The Stanley Parable: `js/watch.js` watches for them.
 
 ## Things that cost time before
 - Run: `node server.mjs`, then http://localhost:8080. Check syntax with `node --input-type=module --check < js/game.js`.

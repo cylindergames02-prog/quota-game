@@ -4,7 +4,7 @@ A file named after a group (gate.m4a) holds all lines of that group in order, wi
 import sys,os,re,json,base64,subprocess
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
-SR=32000;src,out=sys.argv[1],sys.argv[2];here=os.path.dirname(os.path.abspath(__file__));js=open(here+'/../js/lines.js',encoding='utf8').read()
+SR=32000;src,out=sys.argv[1],sys.argv[2];here=os.path.dirname(os.path.abspath(__file__));js='\n'.join(open(here+'/../js/'+f,encoding='utf8').read() for f in('lines.js','small.js'))
 want={m[1]:len(re.findall(r"'(?:[^'\\]|\\.)*'",m[2])) for m in re.finditer(r"^ (\w+):\[(.*?)\],?$",js,re.M|re.S)}
 def read(f):return np.frombuffer(subprocess.run(['ffmpeg','-nostdin','-v','error','-i',f,'-ac','1','-ar',str(SR),'-af','highpass=f=80','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
 def speech(x,gap):

@@ -1,5 +1,6 @@
 // Everything the announcer says. Each group is one situation; a line's id is its group and number (gate-03), and so is the name of its recording.
 // Only add at the end of a group: the numbers belong to recordings.
+import {SMALL} from './small.js';
 export const LINES={
  start:['Welcome to your first day. The quota is one million items. Please keep your questions to yourself.'],
  back:['Welcome back. You were gone for a while. It has been deducted.','You have returned. Most people do.','Good. You are here. We had already filled in the other form.','Your shift continues exactly where you stopped caring.','Welcome back. Nothing has changed. That is a promise.','You again. Splendid. Expectations have been adjusted.'],
@@ -152,7 +153,7 @@ export const LINES={
  callLate:['You took too long. This has been noted.','Never mind. Somebody else did it. There is nobody else.','Too late. The moment has passed. So has the money.','Forget it. We have lowered our expectations of you. Again.'],
  callMissed:['The telephone rang. You let it ring. It remembers.','Nobody answered. We have answered for you. It was not flattering.','That was an important call. We will never know how important.']
 };
-const ID=new Map();for(const g in LINES)LINES[g].forEach((s,i)=>ID.set(s,`${g}-${String(i+1).padStart(2,'0')}`));
+Object.assign(LINES,SMALL);const ID=new Map();for(const g in LINES)LINES[g].forEach((s,i)=>ID.set(s,`${g}-${String(i+1).padStart(2,'0')}`));
 /** the name of the recording of a line */
 export const idOf=s=>ID.get(s);
 const bag={};

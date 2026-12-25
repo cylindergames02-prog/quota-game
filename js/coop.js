@@ -62,7 +62,7 @@ export function makeCoop(C){
    for(const it of C.items){if(it.own!==N.id||it.bonk||it.far==null)continue;const p=it.b.translation(),v=it.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s<2.5)continue;for(const w of crew.values()){const d=Math.hypot(p.x-w.tx,p.z-w.tz);if(p.y<w.ty+.2||p.y>w.ty+2.1||d>.8)continue;
     // somebody who looks at you with room in the basket catches it
     if(!(w.fl&60)&&!w.hold&&w.n<C.cap()&&-(v.x*-Math.sin(w.tyaw)+v.z*-Math.cos(w.tyaw))/s>.45){it.bonk=true;N.tell(w.id,'ca',it.id);C.tick('catch');break}
-    if(p.y<w.ty+1.85&&d<.34+it.t.R*.5){it.bonk=true;it.lost=true;it.b.setLinvel({x:v.x*-.25,y:Math.abs(v.y)*.3+.6,z:v.z*-.25},true);w.hit=.5;C.bonk(it.t,p);N.tell(w.id,'bk',it.t.id,r3(v.x/s),r3(v.z/s));C.tick('bonk');break}}}},
+    if(p.y<w.ty+1.85&&d<.34+it.t.R*.5){it.bonk=true;it.lost=true;it.b.setLinvel({x:v.x*-.25,y:Math.abs(v.y)*.3+.6,z:v.z*-.25},true);w.hit=.5;C.bonk(it.t,p,w.id);N.tell(w.id,'bk',it.t.id,r3(v.x/s),r3(v.z/s));C.tick('bonk');break}}}},
   /** who stands close enough to lend a hand with this crate */
   hands(b){if(!N.on||!b)return 0;const p=b.b?b.b.translation():b;let k=0;for(const w of crew.values())if(!w.hold&&!(w.fl&16)&&Math.abs(w.ty-me.y)<1&&Math.hypot(w.tx-p.x,w.tz-p.z)<1.5+b.T.s[0]/2)k++;return k},
   /** the leaf blower pushes colleagues along */
@@ -92,8 +92,8 @@ export function makeCoop(C){
   end(){document.body.classList.remove('team');for(const w of crew.values())w.gone();crew.clear();K.hook.eyes=[]}};
  const desc=e=>[e.nid,e.ti,e.v,e.tone,e.b?pose(e):(()=>{Q.setFromAxisAngle(V.set(0,1,0),e.ry);return[r3(e.x),r3(e.y),r3(e.z),r3(Q.x),r3(Q.y),r3(Q.z),r3(Q.w)]})(),(e.still?1:0)|(e.fix?2:0)|(e.opened?4:0)|(e.col?8:0),e.op||'',e.inside?.nid||0,e.full||0,e.fix||e.ride?0:e.own||0,e.ver||0];
  const H=N.handlers,on=(k,f)=>H[k]=(from,...a)=>{if(ready)f(from,...a)},lead=f=>(from,...a)=>{if(from===N.host)f(from,...a)};
- H.in=id=>{crew.set(id,makeWorker(id,N.names.get(id)));lastS=lastBag='';if(N.lead){wait.push(id);setTimeout(()=>C.aloud('join'),4000)}C.log(`${N.names.get(id)} has clocked in`);C.dirty()};
- H.out=(id,name,moved)=>{setTimeout(()=>C.dirty(),50);const w=crew.get(id);w?.gone();crew.delete(id);if(w&&N.lead)setTimeout(()=>C.aloud('leave'),2500);if(w&&N.lead)w.bag.forEach((t,i)=>C.spawnItem(t,{x:w.tx+Math.sin(i*2.4)*.2,y:w.ty+.8+i*.12,z:w.tz+Math.cos(i*2.4)*.2},{x:0,y:0,z:0}));if(!crew.size)K.hook.eyes=[];for(const L of[C.items,C.boxes])for(const e of L)if(e.own===id){if(N.lead){if(isBox(e)&&e.b&&!e.fix&&!e.cont)e.b.setEnabledRotations(e.opened,true,e.opened,true);e.own=id;o.claim(e)}else{e.own=N.host}}if(C.cart.by===id)C.cart.by=0;C.log(`${name} has gone home`);if(moved&&N.lead)C.log('You are in charge of the shift now')};
+ H.in=id=>{crew.set(id,makeWorker(id,N.names.get(id)));lastS=lastBag='';if(N.lead){wait.push(id);setTimeout(()=>{if(!C.seen('joined',N.names.get(id)))C.aloud('join')},4000)}C.log(`${N.names.get(id)} has clocked in`);C.dirty()};
+ H.out=(id,name,moved)=>{setTimeout(()=>C.dirty(),50);const w=crew.get(id);w?.gone();crew.delete(id);if(w&&N.lead)setTimeout(()=>{if(!C.seen('left',name))C.aloud('leave')},2500);if(w&&N.lead)w.bag.forEach((t,i)=>C.spawnItem(t,{x:w.tx+Math.sin(i*2.4)*.2,y:w.ty+.8+i*.12,z:w.tz+Math.cos(i*2.4)*.2},{x:0,y:0,z:0}));if(!crew.size)K.hook.eyes=[];for(const L of[C.items,C.boxes])for(const e of L)if(e.own===id){if(N.lead){if(isBox(e)&&e.b&&!e.fix&&!e.cont)e.b.setEnabledRotations(e.opened,true,e.opened,true);e.own=id;o.claim(e)}else{e.own=N.host}}if(C.cart.by===id)C.cart.by=0;C.log(`${name} has gone home`);if(moved&&N.lead)C.log('You are in charge of the shift now')};
  H.lost=why=>C.lost(why);
  H.p=(from,...s)=>{if(ok(...s.slice(0,7)))crew.get(from)?.set(s)};
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
@@ -103,7 +103,7 @@ export function makeCoop(C){
  on('m',(f,L)=>{for(let i=0;i<L.length;i+=8){const e=find(L[i]);if(!e||e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;const a=L.slice(i+1,i+8);if(!ok(...a))continue;const p=new THREE.Vector3(a[0]/1000,a[1]/1000,a[2]/1000);if(e.tp){const v=p.clone().sub(e.tp).multiplyScalar(15);if(e.tv&&v.y-e.tv.y>2.2)C.hitAt(e,v.y-e.tv.y,p);e.tv=v;const c=e.b.translation();if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)>3)e.b.setTranslation(p,true)}e.tp=p;(e.tq??=new THREE.Quaternion()).set(a[3],a[4],a[5],a[6]).normalize()}});
  on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e){const q=early.get(L[i]);if(q)q.r=L.slice(i+1,i+9);continue}if(e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
  on('x',(f,id)=>{const i=iid.get(id);if(!i){if(early.size<3000)early.set(id,{x:true});return}hush(i.b.translation(),.5);if(i.box)i.box.n--;C.killItem(i,true);if(i.counted)C.recount()});
- on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted)C.dropped(i)});
+ on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted){C.dropped(i);C.seen('in',f,i.u??i.t.units)}});
  on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}C.beginOpen(b,seed,fk,op,f)});
  on('ad',(f,id)=>{const b=K.ids.get(id);if(b&&b.opened&&!b.moving&&b.cur<3)C.advance(b)});
  on('va',(f,id)=>{const b=K.ids.get(id);if(b){round(b);C.vanish(b)}});
@@ -117,12 +117,12 @@ export function makeCoop(C){
  on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u|0,0,2000),clamp(w,0,2000*150*7),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
- on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500))});
+ on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
  on('fd',(f,k)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;if(!G.S.found[k])C.log(`${N.names.get(f)} found: ${t.name}`);G.S.found[k]=1;C.dirty()});
  on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));
  on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.phone.answer()});
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
- on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
+ on('ey',(f,g,i)=>{if(N.lead)C.asked(String(g),i)});on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));
  const row=k=>clamp(num(k)|0,0,2),loads=L=>C.press.list.forEach((m,i)=>m.load=m.worth=pack(L?.[i],1e6));on('ps',lead((_,u,l,k)=>C.press.list[row(k)].stroke(pack(u),pack(l,1e6))));on('pl',lead((_,L)=>loads(L)));on('eb',(f,id,i)=>{const b=K.ids.get(id);if(b&&!b.cont){round(b);C.eatBox(b,clamp(num(i)|0,0,20))}});
  on('kg',lead((_,k,x,z,y,to)=>{if(ok(x,z,y))C.press.cranes[row(k)].start(x,z,y,row(to))}));on('kt',lead((_,k,L)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(!b)continue;round(b);if(b===C.heldBox)C.letFall();if(b.auto||b.opened)C.unfill(b)}C.press.cranes[row(k)].grab(L.slice(0,20))}));on('kr',lead((_,k)=>C.press.cranes[row(k)].release()));
  on('bw',(f,x,z)=>{if(ok(x,z))C.blown(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});on('wo',lead((_,L,all)=>{if(!Array.isArray(L))return;for(const id of L){const b=K.ids.get(id);if(b)round(b)}if(all)C.books.wipe(L);else for(const id of L){const b=K.ids.get(id);if(b)C.books.drop(b)}}));
@@ -132,6 +132,6 @@ export function makeCoop(C){
  const crane=k=>C.press.cranes[clamp(num(k)|0,0,2)],mineTo=(f,k)=>N.lead&&crane(k).by===f;
  on('kw',(f,k,want)=>{if(!N.lead)return;const c=crane(k);if(want)C.giveCrane(c,f);else if(c.by===f)C.letCrane(c)});on('kd',(f,k,x,z,y)=>{if(mineTo(f,k)&&ok(x,z,y))crane(k).steer(x,z,y)});on('ka',(f,k)=>{if(mineTo(f,k))crane(k).act()});
  on('kx',lead((_,k,id,to)=>{const c=crane(k);if(id)c.take(id);else{c.leave(clamp(num(to)|0,0,2));C.remoteOff(c)}}));on('km',lead((_,k,id,x,z,y)=>{if(!ok(x,z,y))return;const c=crane(k);if(!c.man)c.take(id);c.put(x,z,y)}));
- on('gv',(f,t)=>{const ty=C.all[t],w=crew.get(f);if(ty&&!ty.cube&&w)C.given(ty,w.tx,w.ty,w.tz)});on('lf',(f,p)=>C.lifted(p));on('cu',(f,x,z)=>{if(ok(x,z))C.crushed(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});
+ on('gv',(f,t)=>{const ty=C.all[t],w=crew.get(f);if(ty&&!ty.cube&&w)C.given(ty,w.tx,w.ty,w.tz,f)});on('lf',(f,p)=>C.lifted(p));on('cu',(f,x,z)=>{if(ok(x,z))C.crushed(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});
  K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};
  return o}
