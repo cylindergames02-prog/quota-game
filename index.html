@@ -17,7 +17,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #hud[hidden],#menu[hidden]{display:none}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
 #tip{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);text-align:center;font-size:21px;font-weight:600;width:min(90vw,460px)}
-#tip.low{top:auto;bottom:70px}
+#bub{position:absolute;left:0;top:0;width:300px;padding:14px 18px 15px;background:#f1ece0;color:#1c1a15;border-radius:6px;box-shadow:0 6px 26px #000a;text-shadow:none;font-size:20px;line-height:1.2;visibility:hidden}#bub.on{visibility:visible}
+#bub::before{content:"";position:absolute;left:-13px;top:var(--t,40px);margin-top:-12px;border:solid transparent;border-width:12px 14px 12px 0;border-right-color:#f1ece0}#bub.left::before{left:auto;right:-13px;border-width:12px 0 12px 14px;border-left-color:#f1ece0}
+#bub small{font-size:16px;font-weight:600;color:#5f5745}#bub h3{margin:0 0 8px;font-size:27px;line-height:1.05;font-weight:700}#bub p{margin:0}#bub .v{font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}#bub .v i{font-style:normal;color:#5f5745}#bub b{font-weight:700}
+#bub ul{list-style:none;margin:10px 0 0;padding:0;font-weight:600}#bub .no{color:#97180f}#bub .ok{color:#235c1e}#bub p.ok:not(.c){margin-top:10px;font-weight:600}
+#bub .c{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:11px;padding-top:9px;border-top:1px solid #1c1a1533;font-weight:600}#bub .c b{font-size:26px;font-variant-numeric:tabular-nums}#bub kbd{font:inherit;font-weight:700;padding:0 8px;border-radius:3px;background:#235c1e;color:#fff}
 #tip b{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:3px;background:var(--ink);color:#14130f;text-shadow:none;font-weight:700}
 #sta{position:absolute;left:50%;bottom:34px;width:240px;height:7px;margin-left:-120px;background:#000a;border-radius:4px;overflow:hidden;opacity:0;transition:opacity .35s}#sta i{display:block;height:100%;width:100%;background:var(--ink)}#sta.out i{background:#c8412c}
 #stat{position:absolute;left:24px;top:18px}
@@ -44,8 +48,7 @@ button:disabled{background:#3a3528;color:var(--ink);cursor:default}
 button.q{background:transparent;color:var(--ink);font-weight:500;font-size:19px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #lb{width:min(100%,300px);height:4px;margin-top:14px;background:#0008}#lb i{display:block;height:100%;width:0;background:var(--y)}.ready #lb{visibility:hidden}
-#job,#shot{font-size:21px;line-height:1.2;margin-top:10px;max-width:340px}#job b,#job span{display:block}#job b{font-size:23px;font-weight:700}#job u{display:block;height:4px;margin-top:5px;background:var(--y);border-radius:2px}#job .dbl{color:var(--y);margin-top:6px}
-#shot{position:absolute;left:50%;top:calc(50% - 92px);transform:translateX(-50%);text-align:center;font-weight:700;color:var(--y);margin:0;white-space:nowrap}#shot i{font-style:normal;color:var(--ink);font-weight:600;margin-left:8px}
+#job{font-size:21px;line-height:1.2;margin-top:10px;max-width:340px}#job b,#job span{display:block}#job b{font-size:23px;font-weight:700}#job u{display:block;height:4px;margin-top:5px;background:var(--y);border-radius:2px}#job .dbl{color:var(--y);margin-top:6px}
 #set{display:grid;grid-template-columns:auto minmax(90px,170px) 3.2em;gap:4px 14px;align-items:center;align-content:start;margin:0;flex:0 1 19em}#set output{font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #end{position:fixed;inset:0;display:grid;place-items:safe center;padding:20px;background:#0b0a08e6;overflow:auto}#end[hidden]{display:none}
@@ -68,8 +71,8 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
 <body>
 <canvas id="c"></canvas><div id="vig"></div><div id="soot"></div>
 <div id="hud" hidden>
-  <div id="stat"><div id="cnt">0</div><div id="job" aria-live="off"></div></div><div id="shot"></div><div id="cash">$0</div>
-  <div id="dot"></div><div id="tip"></div><div id="sta"><i></i></div>
+  <div id="stat"><div id="cnt">0</div><div id="job" aria-live="off"></div></div><div id="cash">$0</div>
+  <div id="dot"></div><div id="tip"></div><div id="bub"></div><div id="sta"><i></i></div>
   <div id="card"><small></small><b></b><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button></div>
 </div>

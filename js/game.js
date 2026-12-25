@@ -4,7 +4,7 @@ import * as W from './world.js';
 import * as K from './stock.js';
 import {makeBales,putBale,flushBale} from './bales.js';
 import {makeBasket} from './basket.js';
-import {makeCart} from './cart.js';
+import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {makeCart} from './cart.js';
 import {makeBroom} from './broom.js';
 import {makePhone,JOBS} from './phone.js';
 import {N,connect,leaveShift,newCode,way} from './net.js';
@@ -19,6 +19,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {N8AOPass} from 'n8ao';
+import {lvl} from './board.js'; // after world.js: the two need each other
 const{R,world,ents,obst,M,PX,PR,RIM,RA,RR,XW,XE,GW,GH,BTN,SP,LY,cv,tex,text,STEN,cbox,muv,leds,fx,drawLed,drawShops,lookShop}=W,{boxes}=K;
 let comp=null,ao=null;const size=()=>{ren.setSize(innerWidth,innerHeight,false);comp?.setPixelRatio(ren.getPixelRatio());comp?.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 
@@ -153,7 +154,13 @@ const START={x:-5.6,y:0,z:.9,vx:0,vy:0,vz:0,yaw:HP-.12,pitch:-.03,inPit:0,sta:1,
 const me={...START,ground:true,bob:0,shake:0,soot:0,eye:1.62,dip:0,dv:0};
 const mBody=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(me.x,.9,me.z)),mCol=world.createCollider(R.ColliderDesc.capsule(.5,.32).setFriction(0).setCollisionGroups(0x0004ffff),mBody);
 const keys={},inp={use:false,thr:false,mx:0,my:0};let playing=false,locked=false,useT=0,thrT=0,useDone=false,target=null;
-const broom=makeBroom(scene),basket=makeBasket(scene,shape),held=basket.list,cart=makeCart(scene);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
+const broom=makeBroom(scene),basket=makeBasket(scene,shape),held=basket.list,cart=makeCart(scene),
+ belt=makeBelt(scene,{items,claim:e=>coop.claim(e),auth:e=>coop.auth(e),lead:()=>N.lead,room:()=>val('depth')-pitN,busy:()=>flush.t>0||growing||!hatchCol,
+  /** a crate or an abandoned cart on it stops it */
+  blocked(){if(cart.w&&!cart.on&&!cart.by&&belt.hump(cart.x,cart.z,Math.min(cart.l,cart.w)/2-.2)>.05)return true;const Z=belt.zones(-.06);let hit=false;for(const[a,b,c,d]of Z)K.around(a,b,c,d,o=>{if(o.y0<belt.top(o.x)+.5&&!o.cont)hit=true});if(hit)return true;for(const b of boxes){if(b.cont||b.fix||b.ride||b===heldBox||!b.b||b.held)continue;const p=b.b.translation(),m=Math.min(b.T.s[0],b.T.s[2])/2-.08;if(p.y-b.T.s[1]/2<belt.top(p.x)+.35&&Z.some(([a,q,c,d])=>p.x>a&&p.x<q&&p.z>c-m&&p.z<d+m))return true}return false},
+  tell:w=>N.send('be',w),rides(it){const p=it.b.translation(),q=it.b.rotation();N.send('bl',it.id,...[p.x,p.y,p.z,q.x,q.y,q.z,q.w].map(v=>Math.round(v*1000)))},
+  switched(on,w){from(clamp(me.x,-20,PX-PR),0,()=>{play(on?'hydra':'air',.22,{r:on?1.3:.8,len:.6});play('iron',.16,{r:on?.9:.7})});if(w==='crate'){log('The belt has stopped: something large is standing on it');if(N.lead&&beltSay<=0){beltSay=90;announce(line('beltStop'))}}else if(w==='full'&&N.lead&&!G.S.said.beltFull){G.S.said.beltFull=1;announce(line('beltFull'),2)}}});
+let beltSay=0;broom.belt=belt;const arm=makeArm(scene);cart.hump=belt.hump;K.hook.deck=belt.deck;belt.set(G.S.lv);arm.set(G.S.lv.arm||0);basket.size(G.S.lv.carry);cart.build(G.S.lv.cart);broom.build(G.S.lv.broom);
 const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),ding:good=>{if(good){play('register',.6);play('bell',.35,{i:1,at:.1})}else play('deny',.35,{r:.8});dirty=true}});
 /** bare concrete, or the grating around the sluice */
 const footstep=(x,z,v)=>{const d=Math.hypot(x-PX,z);if(d>PR+.55&&d<PR+1.55)play('grate',.26*v,{r:rnd(.9,1.2),lp:5000});play('step',.32*v,{r:.92});play('grit',.10*v)};
@@ -172,9 +179,10 @@ const hits=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[4]-m&&z<o[5]+m&&o[3]>me.y+.28&&o[2
  if(cart.on){if(!cart.free(x-Math.sin(cart.yaw)*cart.reach(),z-Math.cos(cart.yaw)*cart.reach(),cart.yaw,cartHit)&&cart.free(cart.x,cart.z,cart.yaw,cartHit))return false}else if(cart.w&&me.y<.2&&cart.inside(x,z,.27)&&!cart.inside(me.x,me.z,.265))return false;const dr=Math.hypot(x-PX,z);if(Math.abs(dr-RR)<.33&&me.y<.85&&Math.abs(Math.atan2(z,x-PX))<RA+.08)return false;return !(me.y<-.05&&!inShaft(x,z,.28))};
  const cartHit=(x,z)=>{if(x>-.45||x<XW+.3||Math.abs(z)>21.7)return true;for(const o of obst)if(x>o[0]-.03&&x<o[1]+.03&&z>o[4]-.03&&z<o[5]+.03&&o[3]>.06&&o[2]<1.2)return true;let h=false;K.around(x-.03,x+.03,z-.03,z+.03,c=>{if(!c.cont&&c.y0<1.2)h=true});return h};
  const nx=me.x+me.vx*dt;if(free(nx,me.z))me.x=nx;else me.vx=0;const nz=me.z+me.vz*dt;if(free(me.x,nz))me.z=nz;else me.vz=0;
- const dr0=Math.hypot(me.x-PX,me.z);let fl=dr0<PR-.1?-depth:dr0<PR+.44&&me.y>-.4?RIM:0;if(flush.t>0&&flush.drop&&fl<0)fl=-40;for(const o of obst)if(me.x>o[0]-.2&&me.x<o[1]+.2&&me.z>o[4]-.2&&me.z<o[5]+.2&&o[3]<=me.y+.3)fl=Math.max(fl,o[3]);K.around(me.x-.2,me.x+.2,me.z-.2,me.z+.2,c=>{if(!c.cont&&c.y1<=me.y+.3)fl=Math.max(fl,c.y1)});if(cart.w&&!cart.on&&me.y>.05&&cart.inside(me.x,me.z))fl=Math.max(fl,.24);
+ const dr0=Math.hypot(me.x-PX,me.z);let fl=dr0<PR-.1?-depth:dr0<PR+.44&&me.y>-.4?RIM:0;if(flush.t>0&&flush.drop&&fl<0)fl=-40;for(const o of obst)if(me.x>o[0]-.2&&me.x<o[1]+.2&&me.z>o[4]-.2&&me.z<o[5]+.2&&o[3]<=me.y+.3)fl=Math.max(fl,o[3]);K.around(me.x-.2,me.x+.2,me.z-.2,me.z+.2,c=>{if(!c.cont&&c.y1<=me.y+.3)fl=Math.max(fl,c.y1)});if(cart.w&&!cart.on&&me.y>.05&&cart.inside(me.x,me.z))fl=Math.max(fl,.24);const onB=belt.on(me.x,me.z,.12)&&belt.top(me.x)<=me.y+.3;if(onB)fl=Math.max(fl,belt.top(me.x));
  const y0=me.y;me.vy-=15*dt;me.y+=me.vy*dt;me.ground=false;if(me.y<=fl){me.y=fl;if(me.vy<-3)me.dv+=me.vy*.16;if(me.vy<-6){me.shake=.12;play('thud',.6);play('step',.6)}else if(me.vy<-2.5){play('step',.45,{r:.85});play('grit',.2)}me.vy=0;me.ground=true}
  if(me.ground&&me.y-y0>.02)me.eye-=me.y-y0; // step up smoothly
+ if(onB&&me.ground&&belt.pace&&!G.S.lv.soles){const w=belt.flow(me.x,me.z);if(w){const x=me.x+w.ux*belt.pace*dt,z=me.z+w.uz*belt.pace*dt;if(free(x,z)){me.x=x;me.z=z}}}
  if(me.ground&&keys.Space){me.vy=5.4;me.ground=false}
  if(inShaft(me.x,me.z)&&me.y<-.3&&flush.t<=0){if(!me.inPit)say(line('human'));me.inPit+=dt;if(me.inPit>2.4)doFlush(true)}
  if(me.y<-9){tick('flushed');me.inPit=0;me.x=-1.75;me.y=SP[1]-1.2;me.z=SP[2];me.vx=-9.5;me.vz=rnd(-.5,2.5);me.vy=2.5;me.yaw=HP;me.soot=1;me.shake=.3;burst(-1.5,SP[1],SP[2],60,'#2a2620',4,1);play('thud',.9);play('air',.6);play('splat',.5,{r:.7});play('junkfall',.35,{at:.1});setTimeout(()=>say(line('pipe')),900)}
@@ -189,6 +197,16 @@ function aim(){
 const weigh=b=>b.opened?b.T.kg*(.25+.75*Math.min(1,b.n/(b.full||1))):b.T.kg,/** crates can be too heavy for one: whoever stands next to it lends a hand */
 power=b=>val('strength')*(1+coop.hands(b)),strong=b=>weigh(b)<=power(b),mate=b=>coop.other(b)&&[...coop.crew.values()].find(w=>w.hold===b.nid);
 const onCart=t=>t&&(t.kind==='cart'||t.ride);
+/** the bubble next to the upgrade somebody looks at */
+const bub=$('bub');let bubT='',bubW=0,bubH=0;
+const bubble=()=>{const i=target?.kind==='shop'?target.i:-1,u=UP[i];if(!u){if(bubT){bubT='';bub.className=''}return}
+ const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.unit}</p>`
+  +(m.length?`<ul>${u.req.map(([q,n])=>{const ok=levelOf(node(q),L[q])>=n;return`<li class="${ok?'ok':'no'}">${ok?'\u2713':'\u2717'} ${ok?'':'Needs '}${node(q).name.toLowerCase()} level ${n}</li>`}).join('')}</ul>`:'')
+  +(c==null?'<p class="ok">As good as it gets</p>':`<p class="c${can?' ok':''}"><b>${usd(c)}</b>${m.length?'':can?`<span>${touch?'Use to buy':'<kbd>E</kbd> Buy'}</span>`:`<span>${usd(Math.ceil(c-G.S.cash))} short</span>`}</p>`);
+ if(h!==bubT){bub.innerHTML=bubT=h;bubW=bub.offsetWidth;bubH=bub.offsetHeight}
+ // to the right of the box, or to the left where there is no room; never outside the picture
+ const vw=innerWidth,vh=innerHeight,on=s=>{W.shopEdge(i,s,V).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};let[x,y]=on(1),left=false;x+=20;if(x+bubW>vw-12){const q=on(-1)[0]-20-bubW;if(q>12||q>vw-12-bubW-x+12){left=true;x=q}}
+ x=clamp(x,12,vw-bubW-12);const y0=clamp(y-bubH*.42,12,vh-bubH-12);bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y0)}px)`;bub.style.setProperty('--t',Math.round(clamp(y-y0,20,bubH-20))+'px');bub.className='on'+(left?' left':'')};
 function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');
  if(heldBox)return heldBox.opened?k('E')+'Pour out'+sp+k('F')+'Put down':onCart(t)?cart.spot(heldBox)?k('E')+'Put on the cart':'No room on the cart':k('F')+'Put down';
  if(cart.on)return k('E')+'Let go of the cart';if(!held.length&&!broom.on&&N.on){const w=coop.facing();if(w)return(touch?'':'<b>Left button</b>')+'Shove '+w.g.userData.nm}if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept?'':(touch?'':'<b>Left button</b>')+'Sweep'+sp+k('Q')+'Put away';if(!t)return'';
@@ -196,7 +214,7 @@ function hint(){const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=he
  if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
  if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':phone.job?'They have hung up':'No dial tone';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
- if(t.kind==='shop'){const u=UP[t.i];if(!u)return'';const c=cost(u),m=missing(u,G.S.lv);return m.length?`Needs ${m.map(([q,n])=>`${node(q).name.toLowerCase()} level ${n}`).join(' and ')}`:c==null?'Fully developed':G.S.cash<c?`${usd(Math.ceil(c-G.S.cash))} short`:k('E')+`Buy for ${usd(c)}`}return''}
+ return''}
 /** what junk of this weight brings in right now */
 /** special finds bring in more once somebody has an eye for them */
 const rare=t=>t.relic?t.worth*val('eye')/100:t.worth||1;
@@ -258,10 +276,15 @@ function use(dt){
  }else if(!inp.use){useDone=false;useT=0}
  thrT-=dt;if(inp.thr&&thrT<=0&&N.on&&!broom.on&&!heldBox&&!held.length&&!cart.on){const w=coop.facing();if(w){coop.shove(w);thrT=.7;play('punch',.5);play('throw',.4)}}if(inp.thr&&thrT<=0&&!broom.on){if(heldBox){dropBox(6.5);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3),F=7.6*val('throw')/100;const it=spawnItem(h.t,V,{x:fwd.x*F+me.vx*.6+rnd(-.25,.25),y:fwd.y*F+1.5,z:fwd.z*F+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});if(it&&me.y>-.5){it.far=Math.hypot(me.x-PX,me.z)-PR;it.air=fr}play('throw',.2);thrT=clamp(.75/val('hands'),.045,.13)}}}
 function buy(i,by){const u=UP[i];if(!u)return;const c=cost(u),shut=missing(u,G.S.lv).length>0;if(shut||c==null||G.S.cash<c){if(!by){play('deny',.25);if(c!=null&&!shut&&Math.random()<.25)say(line('broke'))}return}if(!N.lead){N.tell(N.host,'by',i);return}G.S.cash-=c;if(++G.S.lv[u.key]===u.v.length-1)tick('maxed');N.send('bt',i,{cash:G.S.cash,lv:G.S.lv});bought(i)}
-function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='eye')recount();if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(N.lead)thank(u);if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
+function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='eye')recount();if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(belt.set(G.S.lv))beltIn();arm.set(G.S.lv.arm||0);if(N.lead)thank(u);if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
 let growing=false;const deepen=()=>{growing=true;if(N.on)for(const it of items)if(it.counted)coop.hand(it);thaw()};
+/** what the arm has to say: what is wrong first, then what could be bought, then whatever goes through its head */
+const watch=()=>{const S=G.S,C=val('depth'),L=[];if(flush.jam>0)L.push('CLOGGED|SOMEBODY HAS TO JUMP IN.|I HAVE NO LEGS.');if(belt.lv&&belt.why==='crate')L.push('BELT STOPPED|A CRATE IS STANDING ON IT.|I SAW WHO IT WAS.');if(phone.ringing>0)L.push('TELEPHONE|NOT IN MY JOB DESCRIPTION.');if(L.length)return L;
+ let n=0;for(const i of items)if(!i.counted&&!i.box&&!i.belt&&!i.held)n++;if(n>60)L.push(`${fmt(n)} ITEMS|ARE LYING ON THE FLOOR.|I CANNOT BEND THAT FAR.`);const b=UP.filter(u=>{const c=cost(u);return c!=null&&!missing(u,S.lv).length&&S.cash>=c}).sort((a,b)=>cost(b)-cost(a))[0];if(b)L.push(`TIP|YOU CAN PAY FOR|${b.name}.`);L.push(`SLUICE ${Math.floor(pitN/C*100)}%|I PRESS WHEN IT IS FULL.|NOBODY ELSE HAS TO.`);return L};
+/** the belt has just been put down: what was in its way is lifted onto it */
+const beltIn=()=>{if(belt.on(me.x,me.z,.3))me.y=Math.max(me.y,belt.top(me.x));if(!begun)return;for(const it of items){if(it.counted||it.box||!coop.auth(it))continue;const p=it.b.translation();if(belt.on(p.x,p.z,.05)&&p.y<belt.top(p.x)+.3){it.b.setTranslation({x:p.x,y:belt.top(p.x)+it.t.R+.06,z:p.z},true)}}const L=new Set();for(const z of belt.zones())K.around(...z,c=>{if(!c.cont)L.add(c)});for(const c of L){K.loosen(c);const p=c.b.translation();c.b.setTranslation({x:p.x,y:p.y+.22,z:p.z},true)}play('slam',.5,{r:.8});play('hydra',.5);me.shake=.08};
 /** make everything here fit the upgrades the team has */
-const levels=()=>{const L=G.S.lv;if(L.carry!==shown.carry)basket.size(shown.carry=L.carry);if(L.broom!==shown.broom)broom.build(shown.broom=L.broom);if(L.cart!==cart.lv){if(!cart.lv)cart.home();cart.build(L.cart)}if(DEPTHS[L.depth]!==depth&&!growing){if(begun&&coop.ready&&pitN)deepen();else{depth=DEPTHS[L.depth];setHatch()}}dirty=true},shown={...G.S.lv};
+const levels=()=>{const L=G.S.lv;if(L.carry!==shown.carry)basket.size(shown.carry=L.carry);if(L.broom!==shown.broom)broom.build(shown.broom=L.broom);if(belt.set(L))beltIn();arm.set(L.arm||0);if(L.cart!==cart.lv){if(!cart.lv)cart.home();cart.build(L.cart)}if(DEPTHS[L.depth]!==depth&&!growing){if(begun&&coop.ready&&pitN)deepen();else{depth=DEPTHS[L.depth];setHatch()}}dirty=true},shown={...G.S.lv};
 /** Q: take the broom or put it away */
 const doQ=()=>{if(heldBox){no('Put the crate down first');return}if(cart.on)letGo();broom.toggle();play('grab',.3);play('wood',.25);if(broom.on&&!G.S.said.broom){G.S.said.broom=1;say(line('broom'),2)}};
 let sweepT=0,sweptT=0,sweptAll=20;
@@ -270,23 +293,22 @@ function sweep(dt){const n=broom.step(dt,me,inp.thr,items,coop.claim);sweepT-=dt
 
 /* ============ SLUICE, GATE, BALER ============ */
 let pitN=0,pitU=0,pitW=0,gateT=0,gateSay=0,fullSay=0,redT=0,tallyN=0;
-const thaw=()=>{for(const it of items){if(coop.other(it))continue;if(it.fix){it.fix=false;it.q=0;it.b.setBodyType(R.RigidBodyType.Dynamic,true)}it.b.wakeUp()}};
+const thaw=()=>{for(const it of items){if(coop.other(it)||it.belt)continue;if(it.fix){it.fix=false;it.q=0;it.b.setBodyType(R.RigidBodyType.Dynamic,true)}it.b.wakeUp()}};
 function doFlush(){const jam=++sinceJam>5&&pitN>=20&&pitN>=val('depth')*.4&&Math.random()<clog;N.send('fl',jam?1:0);startFlush(jam)}
 /** now and then it gets stuck half open, until somebody jumps in or half a minute has gone by */
 const unjam=(who,quiet)=>{if(!flush.jam)return;flush.jam=0;flush.hero=who;if(!quiet)N.send('uj',who?1:0);if(who&&!quiet)tick('unclog');from(PX,0,()=>{play('slam',1,{r:.7});play('boom',.8);play('groan',.4,{r:.5})});me.shake=.2;if(N.lead)announce(line(who?'unclog':'clogLate'))};
 function startFlush(jam){flush.jam=jam?32:0;flush.hero=false;if(jam)sinceJam=0;if(N.on)for(const it of items)if(it.counted)coop.hand(it);flush.brim=pitN>=val('depth');flush.t=4;flush.closed=false;flush.drop=false;from(BTN[0],BTN[1],()=>play('button',.8,{r:.8}));from(PX,0,()=>{play('alarm',.38,{at:.1});play('hydra',.55,{at:.3,r:.8});play('air',.4,{at:.4});play('slam',.7,{at:.55,r:.7});play('rumble',.8,{at:.7,len:3.2});const n=Math.min(9,2+pitN/9|0);if(!jam)for(let i=0;i<n;i++)play('junkfall',.35+pitN*.002,{at:1+i*.17+rnd(0,.1),r:.85,wet:.6});play('hydra',.5,{at:3,r:.7})});me.shake=.05}
 // junk that lands in the sluice only fills it up; the money and the quota come when it is let out below
-let shotN=0,shotT=0,shotK=1;
-/** thrown straight in from afar: it pays more. Whatever touched the floor first is no throw any more */
-function longShot(it){let k=1;for(const[d,m]of BONUS.shots)if(it.far>=d)k=m;if(k===1||it.lost)return 1;shotN=shotT>0?shotN+1:1;shotT=2.6;tick('long');if(k===BONUS.shots.at(-1)[1])tick('long7');shotK=k=1+(k-1)*val('trick')/100;play('bell',.4,{r:.9+Math.min(shotN,14)*.05,i:0});if(!G.S.said.long){G.S.said.long=1;setTimeout(()=>say(line('long'),2),900)}else if(shotN%4===3)setTimeout(()=>say(line('streak')),700);return k}
-function drop(it){const k=longShot(it);N.send('dr',it.id,k);if(it.t.relic)meet(it.t);dropped(it,k);const S=G.S;if(!S.said.pay){S.said.pay=1;setTimeout(()=>say(line('pay'),2),500)}}
-function dropped(it,k){it.counted=true;it.bonus=k;pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t)*it.bonus;play('tally',.22,{r:.8+Math.min(pitN,60)*.006});
+/** thrown straight in from afar: no more pay for it, but it is remembered. Whatever touched the floor first is no throw any more */
+function longShot(it){if(!(it.far>=3)||it.lost)return;tick('long');if(it.far>=7)tick('long7');if(!G.S.said.long){G.S.said.long=1;setTimeout(()=>say(line('long'),2),900)}else if(Math.random()<.12)setTimeout(()=>say(line('streak')),700)}
+function drop(it){longShot(it);N.send('dr',it.id);if(it.t.relic)meet(it.t);dropped(it);const S=G.S;if(!S.said.pay){S.said.pay=1;setTimeout(()=>say(line('pay'),2),500)}}
+function dropped(it){it.counted=true;pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t);play('tally',.22,{r:.8+Math.min(pitN,60)*.006});
  if(pitN===val('depth')){redT=.4;if(fullSay<=0){if(say(line('full')))fullSay=25}}}
 let paid=0,paidU=0,paidSum=0,payT=0;
-function pay(it){if(it.paid)return;it.paid=true;const w=it.t.units*rare(it.t)*(it.bonus||1);if(N.lead)credit(it.t.units,w,it.t.tier??-1);else N.tell(N.host,'pi',it.t.units,w,it.t.tier??-1)}
+function pay(it){if(it.paid)return;it.paid=true;const w=it.t.units*rare(it.t);if(N.lead)credit(it.t.units,w,it.t.tier??-1);else N.tell(N.host,'pi',it.t.units,w,it.t.tier??-1)}
 function credit(units,w,tier){const S=G.S,n0=units*val('count'),v=worth(w)*(1+(flush.brim?val('brim')/100:0)+(flush.hero?BONUS.hero:0)),was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count+=n0;S.cash=Math.round((S.cash+v)*100)/100;paid++;paidU+=n0;paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
  for(const[n,g]of AT)if(was<n&&S.count>=n&&!S.said[n]){S.said[n]=1;flush.line=line(g)}}
-const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t)*(it.bonus||1)}};
+const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN++;pitU+=it.t.units;pitW+=it.t.units*rare(it.t)}};
 const paidOut=(u,s,b)=>{log(`${fmt(u)} items delivered: +${usd(s)}${b?` (full sluice, +${val('brim')}%)`:''}${flush.hero?' (somebody went in, +20%)':''}`);play('register',.6);dirty=true};
 /** a voice that everybody hears */
 const announce=(s,k=1)=>{N.send('sy',s,k);return say(s,k)};
@@ -297,8 +319,8 @@ const thank=u=>{const S=G.S,l=S.lv[u.key],top=l===u.v.length-1,first=!S.said['b-
 function gateKick(seen){gateT=1.3;if(!seen){tick('gate');N.send('gk')}from(-.5,0,()=>{play('gate',.55)});if(gateSay<=0){say(line('gate'));gateSay=9}}
 function step(dt){ // 60 Hz
  movePlayer(dt);
- if(heldBox){carry(dt);if(N.on){weak=strong(heldBox)?0:weak+dt;if(weak>.6){weak=0;no('Too heavy for you alone');dropBox()}}}if(broom.on)sweep(dt);coop.pre();if(cart.w&&(cart.on||cart.by||cart.riders.length||tallyN%30===0))cart.put();
- world.step();coop.post();
+ if(heldBox){carry(dt);if(N.on){weak=strong(heldBox)?0:weak+dt;if(weak>.6){weak=0;no('Too heavy for you alone');dropBox()}}}if(broom.on)sweep(dt);coop.pre();if(cart.w&&(cart.on||cart.by||cart.riders.length||tallyN%30===0))cart.put();belt.pre(dt);
+ world.step();coop.post();belt.post(dt);beltSay-=dt;arm.step(dt,pitN>=val('depth')&&flush.t<=0&&!growing,flush.t>0,val('arm'),()=>{if(N.lead){doFlush();tick('arm')}});
  if(++tallyN%8===0){tally();for(const b of[...boxes]){if(!b.opened||b.todo.length||b.moving)continue;if(b.cont){if(b.cur<3){if(b.n<=b.full*.10&&b.popT>1.5&&coop.auth(b))advance(b)}else if(!b.n)b.empty=true}else if(!b.n&&b.popT>.5&&coop.auth(b))vanish(b)}}
  for(const b of[...boxes]){if(b.opened)b.popT+=dt;if(b.cont){if(b.moving)advance(b);if(b.opened&&!b.awake&&b.popT>.42){b.awake=true;wake(b)}continue}if(b.d0&&(--b.d0[2]<0||b.b.isSleeping()))rouse(b);if(b.fix||b.ride||b.held||!coop.auth(b))continue;const p=b.b.translation(),v=b.b.linvel(),hw=b.T.s[0]/2;
   if(b!==heldBox){const dv=v.y-(b.vyp||0);if(dv>1.6){from(p.x,p.z,()=>{crash(b.ti,clamp(dv/6,.15,1.2))});if(b.ti>1){me.shake=Math.max(me.shake,clamp(dv*.02*b.ti,0,.14)*clamp(6/Math.hypot(p.x-me.x,p.z-me.z),0,1))}if(dv>3)burst(p.x,p.y-b.T.s[1]/2+.05,p.z,10+b.ti*8,'#6a5d48',1.4,.7,1)}b.vyp=v.y;
@@ -311,7 +333,7 @@ function step(dt){ // 60 Hz
  if(N.lead){phone.step(dt,Math.hypot(me.vx,me.vz)>.25||!me.ground||[...coop.crew.values()].some(w=>Math.hypot(w.vx,w.vz)>.3));G.S.stat.time=(G.S.stat.time||0)+dt}else phone.follow(dt);
  K.stepPanels(dt,spark);if(N.lead&&K.restock(dt,items)&&!G.S.said.stock){G.S.said.stock=1;announce(line('stock'),2)}
  const cap=val('depth');
- for(const it of[...items]){if(it.d0&&(--it.d0[2]<0||it.box&&it.box===heldBox||it.b.isSleeping()))rouse(it);const p=it.b.translation();if(!coop.auth(it)){it.py=p.y;if(p.x<.3)stirA=Math.max(stirA,it.tp?9:0);else stirB=Math.max(stirB,it.tp?9:0);continue}const v=it.b.linvel(),sp2=v.x*v.x+v.y*v.y+v.z*v.z;if(sp2>150){const k=11/Math.sqrt(sp2);it.b.setLinvel({x:v.x*k,y:v.y*k,z:v.z*k},true)}
+ for(const it of[...items]){if(it.belt){if(belt.pace){const x=it.b.translation().x;if(x<.3){if(Math.abs(x-me.x)<11)stirA=Math.max(stirA,2)}else stirB=Math.max(stirB,2)}continue}if(it.d0&&(--it.d0[2]<0||it.box&&it.box===heldBox||it.b.isSleeping()))rouse(it);const p=it.b.translation();if(!coop.auth(it)){it.py=p.y;if(p.x<.3)stirA=Math.max(stirA,it.tp?9:0);else stirB=Math.max(stirB,it.tp?9:0);continue}const v=it.b.linvel(),sp2=v.x*v.x+v.y*v.y+v.z*v.z;if(sp2>150){const k=11/Math.sqrt(sp2);it.b.setLinvel({x:v.x*k,y:v.y*k,z:v.z*k},true)}
   if(!it.b.isSleeping()){if(p.x<.3)stirA=9;if(p.x>-.3)stirB=9;const dv=v.y-it.vy;if(dv>2.2)hit(it.t,dv/9,p);if(dv>1.2&&it.far!=null&&!inShaft(p.x,p.z,-.35))it.lost=true;it.vy=v.y}
   if(inShaft(p.x,p.z)){if(!it.counted&&p.y<LY&&it.py>=LY-.6){if(pitN<cap&&flush.t<=0)drop(it);else if(flush.t<=0){it.b.setLinvel({x:rnd(-5,-3.4),y:rnd(5.5,7),z:rnd(-1.5,1.5)},true);redT=.5;play('spring',.2,{len:.4});play('deny',.12);if(fullSay<=0&&say(line('full')))fullSay=25}}
    if(flush.drop&&flush.t>.6&&p.y<.3){const m=it.b.mass()*dt;it.b.applyImpulse({x:-(p.x-PX)*3*m,y:-9*m,z:-p.z*3*m},true)}}
@@ -361,13 +383,12 @@ const badLamp=LAMPS.find(l=>l.bad),cartWas={x:0,z:0,v:0};
 /** the sounds that never stop: air in the ducts, wind on the roof, the pump of the sluice, a dying lamp, the cart */
 const ambience=dt=>{const side=ss(-2.5,1.5,me.x);hum('hall',.075*(1-side*.6),1,{soft:.5});hum('wind',.03*(1-side*.8)*(.6+.4*Math.sin(time*.11)),1,{soft:.8});hum('room',.012+.055*side,1,{soft:.5});from(PX,0,()=>hum('pump',.10,flush.t>0?1.25:1,{wet:.2}));if(badLamp)from(badLamp.x,badLamp.z,k=>hum('lamp',k>.35?.5*(k-.35)*(lampF[LAMPS.indexOf(badLamp)]<1?2:1):0));
  const v=Math.min(6,Math.hypot(cart.x-cartWas.x,cart.z-cartWas.z)/Math.max(dt,1e-3));cartWas.x=cart.x;cartWas.z=cart.z;cartWas.v+=((v||0)-cartWas.v)*(1-Math.exp(-dt*9));const c=cartWas.v<.08?0:Math.min(1,cartWas.v/3.5);from(cart.x,cart.z,()=>{hum('roll',c*.9,.7+c*.6,{wet:.1});hum('rattle',c*(.10+.03*cart.riders.length),.75+c*.4)});
- from(PX,0,()=>hum('grind',flush.t>0&&(flush.t<3.55&&flush.t>2.9||flush.t<.75)||flush.jam>0||growing?.5:0,flush.jam>0?.55:.8,{wet:.3}));smallTalk(dt);
+ from(PX,0,()=>hum('grind',flush.t>0&&(flush.t<3.55&&flush.t>2.9||flush.t<.75)||flush.jam>0||growing?.5:0,flush.jam>0?.55:.8,{wet:.3}));{let x=clamp(me.x,-62,5),z=0;if(belt.lines>1&&me.x<-3&&me.z*(belt.lines>2?Math.sign(me.z):-1)>5.5)z=Math.sign(me.z)*11.1;from(x,z,()=>{hum('belt',belt.pace?.10+.05*Math.min(2,belt.pace):0,.55+.25*belt.pace,{of:'roll',wet:.15});hum('beltm',belt.pace?.05:0,1.25,{of:'pump',wet:.15})})}smallTalk(dt);
  if((ambT-=dt)>0)return;ambT=rnd(13,38);const a=rnd(0,TAU),r=rnd(9,16);from(me.x<0?Math.min(-1,me.x+Math.cos(a)*r):me.x+Math.cos(a)*r,me.z+Math.sin(a)*r,()=>pick(ODD)(),.24)};
-let shotS='',jobS='',endT=0;
+let jobS='',endT=0;
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-/** the lines under the counter: the job from the office, double pay, throws that landed */
-function notes(dt){shotT-=dt;const s=shotT>0?`Long shot, pay x${+shotK.toFixed(2)}${shotN>1?` <i>${shotN} in a row</i>`:''}`:'';if(s!==shotS)$('shot').innerHTML=shotS=s;
- const j=phone.job,q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(j?`<b>${j.title}</b><span>${j.n>1?`${fmt(j.now)} of ${fmt(j.n)}, `:''}${mmss(Math.ceil(j.t))} left</span><u style="width:${j.t/j.t0*100|0}%"></u>`:phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':'')+(phone.double>0?`<b class="dbl">Double pay ${mmss(Math.ceil(phone.double))}</b>`:'');if(q!==jobS)$('job').innerHTML=jobS=q}
+/** the lines under the counter: the job from the office, double pay */
+function notes(dt){const j=phone.job,q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(j?`<b>${j.title}</b><span>${j.n>1?`${fmt(j.now)} of ${fmt(j.n)}, `:''}${mmss(Math.ceil(j.t))} left</span><u style="width:${j.t/j.t0*100|0}%"></u>`:phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':'')+(phone.double>0?`<b class="dbl">Double pay ${mmss(Math.ceil(phone.double))}</b>`:'');if(q!==jobS)$('job').innerHTML=jobS=q}
 /** the quota is met: the time card */
 const wasOn=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Pieces actually thrown',n('pieces')],['Items according to accounting',fmt(G.S.count)],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Jobs for the office',n('jobs')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
@@ -378,7 +399,7 @@ function draw(dt){
  me.eye+=(1.62-me.eye)*(1-Math.exp(-dt*13));{const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const h=dt/n;me.dv+=(-me.dip*190-me.dv*17)*h;me.dip+=me.dv*h}me.dip=clamp(me.dip,-.22,.1)}
  const by=Math.sin(me.bob)*.032;cam.position.set(me.x+Math.cos(me.yaw)*Math.cos(me.bob)*.012+rnd(-1,1)*me.shake*.4,me.y+me.eye+me.dip-Math.abs(by)+rnd(-1,1)*me.shake*.4,me.z);if(!begun){cam.position.set(-7.4,2.5,.5);cam.rotation.set(-.05,HP-.02+Math.sin(time*.12)*.09,0)}else cam.rotation.set(me.pitch+rnd(-1,1)*me.shake*.1,me.yaw,Math.sin(me.bob)*.0035);if(window.kvota?.free)window.kvota.free(cam);cam.updateMatrixWorld();
  im_n=fm_n=qm_n=0;for(const t of bales)t.nn=t.nf=0;for(const it of items){const p=it.b.translation(),q=it.b.rotation();MX.compose(V.set(p.x,p.y,p.z),Q.set(q.x,q.y,q.z,q.w),ONE);putItem(it.t,MX,V.distanceToSquared(cam.position)>(it.box?5:12))}
- drawBoxes(dt);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on||broom.on);basket.draw(putItem);coop.draw(dt,cam,putItem);broom.draw(dt,cam,me,!!prying);drawCrow(dt)}else broom.head.visible=basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;for(let i=fm_n;i<fm_last;i++)fm.setVisibleAt(i,false);fm_last=fm_n;for(let i=qm_n;i<qm_last;i++)qm.setVisibleAt(i,false);qm_last=qm_n;
+ drawBoxes(dt);belt.draw(dt,time);arm.draw(dt,time,cam.position,watch);if(begun){basket.step(dt,cam,me.yaw,me.pitch,!!heldBox||cart.on||broom.on);basket.draw(putItem);coop.draw(dt,cam,putItem);broom.draw(dt,cam,me,!!prying);drawCrow(dt)}else broom.head.visible=basket.g.visible=crow.visible=false;for(const t of bales)flushBale(t);for(let i=im_n;i<im_last;i++)im.setVisibleAt(i,false);im_last=im_n;for(let i=fm_n;i<fm_last;i++)fm.setVisibleAt(i,false);fm_last=fm_n;for(let i=qm_n;i<qm_last;i++)qm.setVisibleAt(i,false);qm_last=qm_n;
  {const e=leafA*leafA*(3-2*leafA);for(const b of W.blades)b.position.x=e*(PR+.25);W.iris.rotation.y=e*.6}
  for(const a of W.amber)a.material.emissiveIntensity=flush.t>0?7*(.5+.5*Math.sin(time*16)):.12;
  {const f=pitN/val('depth')*W.GN,fu=pitN>=val('depth');if(f!==W.gauge.f||fu){W.gauge.f=f;for(let i=0;i<W.GN;i++)W.gauge.setColorAt(i,i<f?(fu?(Math.sin(time*9)>0?col.setRGB(3,.25,.08):col.setRGB(.2,.02,.01)):f>W.GN*.75?col.setRGB(1.5,.62,.05):col.setRGB(.15,1.3,.35)):col.setRGB(.035,.045,.04));W.gauge.instanceColor.needsUpdate=true}}
@@ -400,7 +421,7 @@ function draw(dt){
  if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){card('Achievement',a[1],a[2],2);N.send('cd','Achievement',a[1],a[2],2);if(Math.random()<.35)announce(line('award'))}drawAwards()}
   // special things catch the light, so that they can be spotted in a heap
   for(const it of items)if(it.t.relic&&!it.counted&&(!it.box||it.box.opened)&&Math.random()<dt*2.2){const p=it.b.translation();if((p.x-cam.position.x)**2+(p.z-cam.position.z)**2<64)puff(p.x+rnd(-1,1)*it.t.half[0]*.8,p.y+it.t.R*rnd(.2,.8),p.z+rnd(-1,1)*it.t.half[2]*.8,0,.10,0,.55,['#ffffff','#9fd4ff','#dcb0ff','#ffd060'][it.t.tier],0)}
-  aim();drawShops(cam.position);const t=hint();if(t!==lastTip){$('tip').innerHTML=lastTip=t;$('tip').className=target?.kind==='shop'?'low':''}const hd=`<p><b>${heldBox?'1':held.length}</b><i>/ ${heldBox?'1 crate':val('carry')+' in basket'+(held.some(h=>h.t.units>1)?` (${fmt(held.reduce((n,h)=>n+h.t.units,0))} items)`:'')}</i></p><p><b>${Math.min(pitN,val('depth'))}</b><i>/ ${val('depth')} in sluice${pitU>pitN?` (${fmt(pitU)} items)`:''}</i></p>`;if(hd!==lastHand)$('hands').innerHTML=lastHand=hd}
+  aim();drawShops(cam.position);const t=hint();if(t!==lastTip){$('tip').innerHTML=lastTip=t}bubble();const hd=`<p><b>${heldBox?'1':held.length}</b><i>/ ${heldBox?'1 crate':val('carry')+' in basket'+(held.some(h=>h.t.units>1)?` (${fmt(held.reduce((n,h)=>n+h.t.units,0))} items)`:'')}</i></p><p><b>${Math.min(pitN,val('depth'))}</b><i>/ ${val('depth')} in sluice${pitU>pitN?` (${fmt(pitU)} items)`:''}</i></p>`;if(hd!==lastHand)$('hands').innerHTML=lastHand=hd}
  // shadow maps are redrawn often only while something in their light moves
  fr++;if(heldBox||prying||K.going.length||cart.on&&Math.abs(me.vx)+Math.abs(me.vz)>.1||K.panels.some(p=>p.end||p.t<4))stirA=9;for(const b of boxes)if(b.cont?b.opened&&b.popT<4:!b.fix&&!b.ride&&!b.b.isSleeping())stirA=9;if(flush.t>0||flush.after>0)stirB=9;stirA--;stirB--;
  shad.forEach((l,i)=>{const hot=(i<2?stirA:stirB)>0,n=hot?3:held.length?9:45;if((fr+i*(hot?1:held.length?3:15))%n===0)l.shadow.needsUpdate=true});
@@ -414,20 +435,20 @@ function frame(n){if(playing)adapt(n-prev);const dt=clamp((n-prev)/1000,0,.05)*(
 
 /* ============ INPUT ============ */
 /** what is in the basket and in the sluice is still there after a break */
-const keep=()=>{if(N.guest)return;const S=G.S;S.bag=held.map(h=>h.t.id);S.pit=flush.t>0&&!flush.jam?[]:[...items].filter(i=>i.counted).map(i=>[i.t.id,i.bonus||1]);save()};
-const restore=()=>{const S=G.S,C=val('depth');for(const id of(S.bag||[]).slice(0,val('carry')))if(all[id])basket.add(all[id],V.copy(cam.position),Q.random());(S.pit||[]).slice(0,C).forEach(([id,k],i)=>{const t=all[id];if(!t||isCr(id))return;const a=i*2.4,r=Math.min(PR-.12-t.R,.25+(i*.618%1)*(PR-.65)),it=spawnItem(t,{x:PX+Math.cos(a)*r,y:-depth+Math.max(.25,t.R+.08)+(i/15|0)*Math.min(.16,(depth-.5)/Math.ceil(C/15)),z:Math.sin(a)*r},{x:0,y:0,z:0});if(!it)return;it.counted=true;it.bonus=k;pitN++;pitU+=t.units;pitW+=t.units*(t.worth||1)*k});dirty=true};
+const keep=()=>{if(N.guest)return;const S=G.S;S.bag=held.map(h=>h.t.id);S.pit=flush.t>0&&!flush.jam?[]:[...items].filter(i=>i.counted).map(i=>[i.t.id]);save()};
+const restore=()=>{const S=G.S,C=val('depth');for(const id of(S.bag||[]).slice(0,val('carry')))if(all[id])basket.add(all[id],V.copy(cam.position),Q.random());(S.pit||[]).slice(0,C).forEach(([id],i)=>{const t=all[id];if(!t||isCr(id))return;const a=i*2.4,r=Math.min(PR-.12-t.R,.25+(i*.618%1)*(PR-.65)),it=spawnItem(t,{x:PX+Math.cos(a)*r,y:-depth+Math.max(.25,t.R+.08)+(i/15|0)*Math.min(.16,(depth-.5)/Math.ceil(C/15)),z:Math.sin(a)*r},{x:0,y:0,z:0});if(!it)return;it.counted=true;pitN++;pitU+=t.units;pitW+=t.units*(t.worth||1)});dirty=true};
 let wasBack=false;const start=()=>{if(playing)return;audio();if(!begun)restore();$('end').hidden=true;playing=begun=true;$('menu').hidden=true;$('hud').hidden=false;prev=performance.now();if(!touch){try{const p=$('c').requestPointerLock();p?.catch?.(()=>{})}catch{}}if(!G.S.said.start){G.S.said.start=1;setTimeout(()=>say(line('start'),2),900)}else if(!wasBack&&!N.guest){wasBack=true;setTimeout(()=>say(line('back')),900)}wasBack=true};
 /* ============ PLAYING TOGETHER ============ */
 const point=()=>{cam.getWorldDirection(fwd);Object.assign(ray.origin,cam.position);Object.assign(ray.dir,fwd);const h=world.castRay(ray,60,true,undefined,0x00010001,mCol,heldBox?.b),d=h?h.timeOfImpact:25;if(coop.point(V.copy(fwd).multiplyScalar(d).add(cam.position)))play('snap',.5)};
 const joinFrom=()=>{const a=rnd(0,TAU);Object.assign(me,START,{x:START.x+Math.cos(a)*1.1,z:START.z+Math.sin(a)*1.1})};
-const coop=makeCoop({me,items,boxes,held,cart,broom,phone,inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
+const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
  spawnItem,killItem,fillBox,vanish,advance,beginOpen,dropped,recount,startFlush,unjam,credit,paidOut,buy,bought,levels,gateKick,springShow,letGo,announce,
  dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0}},
  unfill(b){for(const it of[...items])if(it.box===b)killItem(it,true);for(const o of[...boxes])if(o.inside===b)K.destroy(o);b.todo=null},
  /** the blocks of a container that are already gone, or loose, are not drawn any more */
  skipTo(b,i){K.contFront(b,secX(i)+SEC/2);behind(b,i+1)},
  /** an empty hall, to be filled with what the host has */
- clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();flush.t=flush.jam=0;growing=false},
+ clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();flush.t=flush.jam=0;growing=false;belt.clear()},
  joined(){dirty=true;joinFrom();if(!playing)start();$('go').textContent='Back to work';$('reset').hidden=true},
  lost(why){log(why||'The connection was lost');$('coopmsg').textContent=(why||'The connection was lost')+'. Reload the page to go back to your own shift.';pause()},
  theEnd(){endT=9},hitAt:(e,v,p)=>{if(e.t)hit(e.t,v/9,p)},foot:w=>from(w.x,w.z,()=>footstep(w.x,w.z,1.2)),
@@ -446,7 +467,7 @@ way().then(w=>{if(!w){$('coop').classList.add('off');$('coopmsg').textContent='U
 {let bg=null;document.addEventListener('visibilitychange',()=>{if(document.hidden&&N.on&&!bg){bg=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));let p=performance.now();bg.onmessage=()=>{if(!N.on)return;const n=performance.now();let d=Math.min(.25,(n-p)/1000);p=n;opening(d);while(d>0){step(1/60);d-=1/60}}}else if(!document.hidden&&bg){bg.terminate();bg=null;prev=performance.now()}})}
 const pause=()=>{if(!playing)return;playing=false;hush();inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;$('go').textContent='Back to work';keep();if(document.pointerLockElement)document.exitPointerLock()};
 $('go').onclick=start;
-let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();endT=shotT=0;me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
+let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();endT=0;belt.set(G.S.lv);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);save();hud();sure=0;$('reset').textContent='Start over';start()};
 document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l)pause();locked=l;lockAt=performance.now()});
 addEventListener('pagehide',()=>{if(begun)keep()});
 for(const k of['mouse','vol','fov']){const e=$('s_'+k),show=()=>{e.nextElementSibling.textContent=k==='fov'?SET.fov+'\u00b0':Math.round(SET[k]*100)+'%'};e.value=SET[k];show();e.oninput=()=>{SET[k]=+e.value;show();if(k==='vol')volume();if(k==='fov'){cam.fov=SET.fov;cam.updateProjectionMatrix()}saveSet()}}
@@ -471,5 +492,5 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 drawShops(cam.position);for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
-window.kvota={hands:use,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,JOBS,phone,unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW,shotN,shotK,dbl:phone.double}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,LAMPS,U,openBox,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,JOBS,phone,unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW,dbl:phone.double}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);

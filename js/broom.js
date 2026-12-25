@@ -33,6 +33,8 @@ export function makeBroom(scene){
     n++;claim?.(it);const u=it.b.linvel(),ix=(PX-p.x)/(cr||1),iz=-p.z/(cr||1);
     // at the foot of the rim: a flick, and it is over
     if(rim&&ix*fx+iz*fz>.35){const s=2.3+.4*r;if(u.y<1.2)it.b.setLinvel({x:ix*s,y:Math.max(u.y,2.75+r*1.2),z:iz*s},true);continue}
+    // at the foot of a conveyor belt: a flick up onto it
+    const w=p.x<3.2&&o.belt?.flow(p.x,p.z,r+.05);if(w&&Math.abs(w.o)>w.w-.02){const s=-Math.sign(w.o);if((fx*w.nx+fz*w.nz)*s>.35){const k=s*clamp((Math.abs(w.o)-w.w*.3)/.21,.8,3.4);if(u.y<1)it.b.setLinvel({x:w.nx*k+w.ux*.3,y:1.45+r*1.5,z:w.nz*k+w.uz*.3},true);continue}}
     const k=v*1.04+clamp(r*.85+.05-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
    o.n=n;return n},
   /** hand: where the upper hand is, seen from the eyes */

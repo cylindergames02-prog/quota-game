@@ -9,7 +9,6 @@ export const JOBS=[
  {key:'pieces',pay:60,mk:()=>{const n=Math.round(val('depth')*.9/5)*5;return[n,85+n*.2]},title:n=>`Release ${fmt(n)} pieces of junk`},
  {key:'open',pay:60,mk:()=>[4,70],title:n=>`Open ${n} crates`},
  {key:'full',pay:75,mk:()=>[1,80+val('depth')*.35],title:()=>'Release a sluice filled to the brim'},
- {key:'long',pay:60,mk:()=>[6,80],title:n=>`Land ${n} throws from at least 3 metres`},
  {key:'flushed',pay:60,if:()=>G.S.count>=150,mk:()=>[1,60],title:()=>'Send somebody down the sluice'},
  {key:'pour',pay:60,if:()=>G.S.count>=150,mk:()=>[2,80],title:n=>`Pour ${n} crates empty`},
  {key:'sweep',pay:60,mk:()=>[12,55],title:n=>`Sweep the floor for ${n} seconds`},

@@ -2,10 +2,12 @@
    Everything is in metres from the top left corner of the board; the picture is redrawn only when something on it changes. */
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
-export const BW=4.36,BH=2.06,PPM=520;
-const TW=.76,TH=.205,GX=.36,GY=.050,X0=.12,Y0=.275,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY),CARD=[tx(3)-.16,ty(3)+.03,TW+.24,TH*3.1+GY*2];
+export const BW=4.36,BH=2.20,PPM=520;
+const TW=.76,TH=.195,GX=.36,GY=.045,X0=.12,Y0=.275,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
 /** which upgrade is at this place? -1: none */
 export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+TW+.012&&y>=ty(u.at[1])-.012&&y<=ty(u.at[1])+TH+.012);
+/** its left edge, right edge and middle height */
+export const nodeBox=i=>[tx(UP[i].at[0]),tx(UP[i].at[0])+TW,ty(UP[i].at[1])+TH/2];
 export const nodeSpot=i=>[tx(UP[i].at[0])+TW/2,ty(UP[i].at[1])+TH/2];
 /** a level as it is written: $4, 125%, 12, HEAVY */
 export const lvl=(u,l)=>u.usd?'$'+u.v[l]:u.pct?u.v[l]+'%':typeof u.v[l]==='number'?fmt(u.v[l]):u.v[l];
@@ -20,7 +22,8 @@ const ICON=Object.fromEntries(Object.entries({
  legs:'M20 4V18M20 18C17 13 13 11 10 16C5 23 4 36 9 36C14 36 17 32 17 26V20M20 18C23 13 27 11 30 16C35 23 36 36 31 36C26 36 23 32 23 26V20',
  cart:'M4 8H10L14 26H33L36 13H12'+O(17,32,2.6)+O(30,32,2.6),broom:'M32 4L20 21M13 18L27 25L22 36L6 28ZM12 27L10 30M17 29L15 33',
  count:'M8 8V32M15 8V32M22 8V32M29 8V32M3 27L36 12',throw:'M5 34C7 12 20 5 30 14M30 14L23 13M30 14L30 7'+O(33,25,4),
- trick:O(20,20,15)+O(20,20,8.5)+O(20,20,2),wheels:O(20,20,15)+O(20,20,3.5)+'M20 5V16M20 24V35M5 20H16M24 20H35',
+ wide:'M10 8V32M30 8V32M14 20H26M17 16L13 20L17 24M23 16L27 20L23 24M5 8V32M35 8V32',sides:'M20 36V4M15 9L20 4L25 9M4 34V20H17M36 34V20H23M13 16L17 20L13 24M27 16L23 20L27 24',sticky:'M4 12H36M8 12V22C8 27 13 27 13 22V12M18 12V30C18 35 23 35 23 30V12M28 12V19C28 23 33 23 33 19V12',arm:'M6 35H18M12 35V22L22 9L33 17M33 17V24M29 24H37M30 24V28M36 24V28'+O(12,22,2.5)+O(22,9,2.5),soles:'M11 4H22V17C27 20 35 20 35 27V29H11ZM11 34V30M16 34V30M21 34V30M26 34V30M31 34V30M35 34V30',
+ belt:O(8,27,5)+O(32,27,5)+'M8 22H32M8 32H32M12 16H20V8H12ZM26 6L34 12L26 18M20 12H33',wheels:O(20,20,15)+O(20,20,3.5)+'M20 5V16M20 24V35M5 20H16M24 20H35',
  reach:'M3 26L15 22L25 13L34 5M34 5L35 13M34 5L26 5M3 34L17 29L30 17',wind:'M4 13H24C32 13 31 4 25 5M4 21H33C40 21 38 31 32 29M4 29H20C26 29 25 37 20 36',
  luck:'M20 20C8 18 8 5 16 7C20 8 20 14 20 20C20 14 21 8 25 7C33 5 32 18 20 20C32 20 33 33 25 32C21 31 20 26 20 20C20 26 19 31 15 32C7 33 8 20 20 20M20 20L27 38',
  flush:'M4 9H15L20 15L25 9H36M20 15V28M13 22L20 29L27 22M8 36H32M8 30V36M32 30V36',
@@ -43,7 +46,7 @@ export function drawBoard(out,w,h,hover){base??=wood(w,h);layer??=cv(w,h,()=>{})
   t=(s,x,y,sz,c,o={})=>text(g,s,x*P,y*P,sz*P,c,{font:MARK,wt:400,...o,mw:o.mw&&o.mw*P}),icon=(p,x,y,s,c,lw=2.6)=>{g.save();g.translate(x*P,y*P);g.scale(s*P/40,s*P/40);pen(c,lw);g.stroke(p);g.restore()};
  t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`everything costs ${team()} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
  // what comes first: solid once it is reached
- for(const u of UP)for(const[k,n]of u.req){const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
+ for(const u of UP)for(const[k,n,no]of u.req){if(no)continue;const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
   if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2}
   else{const x0=tx(c0)+TW+.004,x1=tx(c1)-.006,y0=ty(r0)+TH/2,y1=ty(r1)+TH/2,far=c1-c0>1,yy=far?y1+.05:y1,yb=ty(r0)-GY/2;stroke(far?[[x0,y0-.045],[x0+m,y0-.045],[x0+m,yb],[x1-m*1.2,yb],[x1-m*1.2,yy],[x1,yy]]:[[x0,y0],[x1,y1]],c,ok?4:3);g.setLineDash([]);stroke([[x1-.02,yy-.014],[x1,yy],[x1-.02,yy+.014]],c,ok?4:3);lx=far?x1-.105:(x0+x1)/2-.006;ly=far?yb-.024:UP.some(o=>o.req.some(q=>q[0]===k)&&o.at[0]-c0>1)?y0+.034:y0-.028}
   g.setLineDash([]);if(!ok||UP[hover]===u)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
@@ -53,14 +56,6 @@ export function drawBoard(out,w,h,hover){base??=wood(w,h);layer??=cv(w,h,()=>{})
   if(lk){icon(LOCK,x+.190,y+.112,.058,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.145,.050,'#c9a04a',{al:'left',mw:TW-.29})}
   else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.098)*P,(wd/n-.005)*P,.015*P)}
    t(lvl(u,l),x0,y+.158,.052,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.130,.056,GRN,5);t('DONE',x+TW-.095,y+.158,.050,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.158,.062,col,{al:'right',mw:.30})}}
+ {const x=tx(3)+.02,y=ty(3)+.05;[['yellow: can be paid for right now',Y],['dashed: locked, follow the line back',OFF],['green: cannot get any better',GRN],['complaints: see sluice',DIM]].forEach(([s,c],i)=>t(s,x,y+i*.075,.054,c,{al:'left',mw:TW}))}
  // chalk does not reach the pores
- g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);
- // the note with the details
- {const[cx,cy,cw,ch]=CARD,u=UP[hover],T=(s,x,y,sz,c,o={})=>text(out,s,x*P,y*P,sz*P,c,{...o,mw:(o.mw||cw-.12)*P});out.save();out.translate((cx+cw/2)*P,(cy+ch/2)*P);out.rotate(-.012);out.translate(-cw/2*P,-ch/2*P);out.fillStyle='rgba(0,0,0,.35)';out.fillRect(6,8,cw*P,ch*P);out.fillStyle='#d8d0b6';out.fillRect(0,0,cw*P,ch*P);
-  out.fillStyle='rgba(70,90,120,.13)';for(let y=.15;y<ch-.02;y+=.062)out.fillRect(.03*P,y*P,(cw-.06)*P,1.4);out.fillStyle='rgba(226,220,190,.72)';for(const x of[.10,cw-.10]){out.save();out.translate(x*P,0);out.rotate(x<.5?-.5:.5);out.fillRect(-.055*P,-.016*P,.11*P,.034*P);out.restore()}
-  const I='#23201a',R='#8e1a10';if(!u){T('HOW THIS WORKS',cw/2,.10,.075,R,{});['Look at a box to read about it.','A dashed box is locked. Its line shows','what has to be good enough first.','A yellow box can be paid for right now.'].forEach((s,i)=>T(s,cw/2,.215+i*.075,.058,I,{wt:600}));T('Complaints: see sluice.',cw/2,ch-.06,.045,'#6c6350',{wt:500})}
-  else{const l=L[u.key],c=cost(u),miss=missing(u,L),n=u.v.length-1+u.own;T(u.name,.06,.095,.085,R,{al:'left',mw:cw-.42});T(`level ${shown(u,l)} of ${n}`,cw-.06,.10,.052,'#6c6350',{al:'right',wt:600,mw:.34});
-   const m=cw/2;if(c==null)T(lvl(u,l),m,.24,.12,I);else{T(lvl(u,l),m-.13,.24,.11,'#6c6350',{al:'right',mw:.42});T(lvl(u,l+1),m+.13,.24,.125,I,{al:'left',mw:.45});out.strokeStyle=I;out.lineWidth=6;out.beginPath();out.moveTo((m-.07)*P,.24*P);out.lineTo((m+.06)*P,.24*P);out.moveTo((m+.025)*P,.21*P);out.lineTo((m+.06)*P,.24*P);out.lineTo((m+.025)*P,.27*P);out.stroke()}
-   T(u.unit,m,.345,.058,I,{wt:600});
-   if(c==null)T('As good as it gets.',m,.50,.075,'#2e6b28');else if(miss.length)u.req.forEach(([k,q],i)=>{const ok=shown(node(k),L[k])>=q;T(`${ok?'\u2713':'\u2717'}  ${node(k).name.toLowerCase()}, level ${q}`,m,(u.req.length>1?.445:.48)+i*.08,.062,ok?'#2e6b28':R,{wt:600})});else{T(usd(c),m,.47,.105,G.S.cash>=c?'#2e6b28':I);T(G.S.cash>=c?'Press E to buy':`${usd(Math.ceil(c-G.S.cash))} short`,m,.56,.05,G.S.cash>=c?'#2e6b28':R,{wt:600})}}
-  out.restore()}}
+ g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);}

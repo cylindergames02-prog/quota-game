@@ -17,7 +17,7 @@ import {UP,node,shown,missing,price} from './tree.js';export {UP,node,shown,miss
 /** how many share the work, and what the next level costs them */
 export const team=()=>N.on?Math.max(1,N.names.size):1,cost=u=>price(u,G.S.lv,team());
 /** hero: extra pay when somebody went in to unclog it. shots: [metres from the rim, pay is multiplied by] */
-export const BONUS={hero:.2,shots:[[3,1.5],[5,2],[7,3]]};
+export const BONUS={hero:.2};
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 /** the cart for every level: width, length and height of the load in metres */
 export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];

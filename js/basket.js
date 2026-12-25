@@ -10,8 +10,8 @@ export function makeBasket(scene,shape){
  const o={list,g,dim,get grow(){return grow},w,
   /** a bigger basket for every step of the upgrade */
   size(level){grow=1+.032*level;for(const c of walls.splice(0))w.removeCollider(c,true);const[a,b,d]=[dim[0]*grow/2-.022*grow,dim[1]*(1+.02*level),dim[2]*grow/2-.022*grow],add=(x,y,z,i,j,k)=>walls.push(w.createCollider(R.ColliderDesc.cuboid(i,j,k).setTranslation(x,y,z).setFriction(.7)));o.in=[a,b,d];add(0,-b/2-.19+.012,0,1,.2,1);for(const s of[-1,1]){add(s*(a+.2),.7,0,.2,1.3,1);add(0,.7,s*(d+.2),1,1.3,.2)}},
-  /** how big a piece looks in there: small ones true to size, large ones less so */
-  scale:t=>Math.min(1.12,(.074+.10*t.R)/t.R)*mix(1.12,.92,clamp((grow-1)/.35,0,1)),
+  /** how big a piece looks in there: small ones true to size, large ones less so; all of them smaller in a big basket, or 100 would not fit */
+  scale:t=>Math.min(1.12,(.074+.10*t.R)/t.R)*mix(1.12,.78,clamp((grow-1)/.35,0,1)),
   add(t,from,q,k=1){list.push({t,f:0,from:from.clone(),q:q.clone(),k0:k,k:o.scale(t),x:rnd(-.6,.6)*o.in[0],z:rnd(-.6,.6)*o.in[2],p:new THREE.Vector3(),cq:q.clone(),b:null});dipV-=.35},
   /** the piece on top, taken out */
   top(){if(!list.length)return null;let bi=-1,by=-9;list.forEach((h,i)=>{const y=h.b?h.b.translation().y:9;if(y>by){by=y;bi=i}});const h=list.splice(bi,1)[0];if(h.b){w.removeRigidBody(h.b);for(const e of list)e.b?.wakeUp()}dipV+=.4;return h},

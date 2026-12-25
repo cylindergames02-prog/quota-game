@@ -1,5 +1,5 @@
 // The level: warehouse A (x -66..0, z -22..22), sluice room B (x 0..15, z -9..9). All sizes in metres.
-import {BW,BH,PPM,nodeAt,nodeSpot,drawBoard,sign_} from './board.js';
+import {BW,BH,PPM,nodeAt,nodeSpot,nodeBox,drawBoard,sign_} from './board.js';
 import {aside,THREE,U,T,G,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from 'rapier';
@@ -24,8 +24,8 @@ export const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE
 export const SANS='"Barlow Condensed","Arial Narrow",sans-serif',STEN='"Saira Stencil One",Impact,sans-serif',MARK='"Permanent Marker",cursive';
 await Promise.race([Promise.all(['700 40px "Barlow Condensed"','500 40px "Barlow Condensed"','600 40px "Barlow Condensed"','40px "Saira Stencil One"','40px "Permanent Marker"'].map(f=>document.fonts.load(f,'A$0').catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
 export const text=(g,s,x,y,px,col,{al='center',wt=700,mw,font=SANS,ls=0}={})=>{g.font=`${wt} ${px}px ${font}`;g.letterSpacing=ls+'px';g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';if(mw){const w=g.measureText(s).width;if(w>mw)g.font=`${wt} ${px*mw/w}px ${font}`}g.fillText(s,x,y);g.letterSpacing='0px'};
-const blots=(g,w,h,n,col,r0,r1)=>{for(let i=0;i<n;i++){const x=sr(0,w),y=sr(0,h),r=sr(r0,r1),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}};
-const scuff=(g,w,h,n,col)=>{g.strokeStyle=col;for(let i=0;i<n;i++){g.lineWidth=sr(.4,1.8);g.globalAlpha=sr(.1,.6);const x=sr(0,w),y=sr(0,h),a=sr(0,TAU),l=sr(4,w*.12);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1};
+export const blots=(g,w,h,n,col,r0,r1)=>{for(let i=0;i<n;i++){const x=sr(0,w),y=sr(0,h),r=sr(r0,r1),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}};
+export const scuff=(g,w,h,n,col)=>{g.strokeStyle=col;for(let i=0;i<n;i++){g.lineWidth=sr(.4,1.8);g.globalAlpha=sr(.1,.6);const x=sr(0,w),y=sr(0,h),a=sr(0,TAU),l=sr(4,w*.12);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1};
 const SEG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
 /** seven-segment digits, unlit segments stay faintly visible */
 export const seg7=(g,s,x,y,h,on,off,right)=>{const w=h*.52,t=h*.105,gap=h*.2,adv=w+gap;const W=[...s].reduce((a,c)=>a+(c===','?h*.13:adv),0);if(right)x-=W-gap;const k=h*.06;
@@ -318,6 +318,8 @@ let shopWas='',shopT=0;const redrawShop=()=>{const s=sign_(shopEnt.i);if(s===sho
 export const drawShops=p=>{if(p.x<.5&&Math.hypot(p.x,p.z-SZ)<16&&performance.now()-shopT>250||!shopWas)redrawShop()};
 /** the player looks from here in this direction (null: elsewhere): which upgrade is there? */
 export const lookShop=(p,d)=>{const t=p&&(-WT-.0305-p.x)/d.x,i=p?nodeAt(p.z+d.z*t-SZ+BW/2,SY+BH/2-p.y-d.y*t):-1;if(i!==shopEnt.i){shopEnt.i=i;redrawShop()}};
+/** a corner of its box in the room (side -1 left, 1 right), for the bubble next to it */
+export const shopEdge=(i,side,v)=>{const[a,b,y]=nodeBox(i);return v.set(-WT-.03,SY+BH/2-y,SZ-BW/2+(side<0?a:b))};
 /** where upgrade i is drawn: height and place along the wall */
 export const shopSpot=i=>{const[x,y]=nodeSpot(i);return[SY+BH/2-y,SZ-BW/2+x]};
 sign(-WT-.004,SY+BH/2+.25,SZ,3.0,.27,-HP,(g,w,h)=>{g.fillStyle='#14130f';g.fillRect(0,0,w,h);g.fillStyle='#d39b12';g.fillRect(0,0,h*.16,h);g.fillRect(w-h*.16,0,h*.16,h);text(g,'EMPLOYEE DEVELOPMENT',w/2,h*.54,h*.66,'#e0a81c',{mw:w*.88,ls:4});wearSign(g,w,h,2)},{r:420});

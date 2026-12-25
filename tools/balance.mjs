@@ -1,15 +1,16 @@
 // Plays the whole quota on paper and says how long it takes: node tools/balance.mjs
 // A worker who goes back and forth at a steady pace and always buys what pays for itself soonest. eff: how much of the time is really spent working.
 import {UP,price,missing,node} from '../js/tree.js';
-export function sim({n=1,eff=.72,jobs=.12,full=.6,find=.10,long=.12}={}){
+export function sim({n=1,eff=.72,jobs=.12,full=.6,find=.10}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[];
  const rate=L=>{const v=k=>at(L,k),carry=v('carry'),hands=v('hands'),cart=L.cart>0,shoe=v('shoes')/100;
   const per=[35,64,64,120,250][L.tool],open=[2.6,3,3.6,5,8][L.tool];                       // pieces in a crate, seconds to get at them
   const far=(13-(cart?3.5*(1+(v('wheels')/100-1)*.4):0)-(L.tool>3?1:0))*(1+.10*(v('stock')-14)/36*(n>1?1.5:1)); // nearby stock runs out when deliveries are slow
   const run=Math.min(.88,v('legs')/12*(1+.12*(v('wind')/100-1))),speed=(4.4+2.9*run)*shoe,walk=2*far/speed+1.2-.25*(v('throw')/100-1)-.35*(v('reach')/100-1);
-  const T=walk+carry/(hands*.8)+carry*Math.min(.13,Math.max(.045,.75/hands))*1.15+.5+open*carry/per*(cart?1.12:1);
-  const r=n*carry/T*eff*(1+.015*L.broom+.02*L.sweep),cap=v('depth')/(400/v('flush')+1.6+(n>1?0:1.5));return 1/(1/r+1/(cap*(n>1?2.2:1.25)))};
- const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*v('count')*(1+v('brim')/100*full)*(1+jobs*v('phone')/100)*(1+find*v('eye')/100*(.4+.6*v('luck')/100))*(1+long*(.6*v('trick')/100)*(v('throw')/100))};
+  const work=w=>n*carry/(w+carry/(hands*.8)+carry*Math.min(.13,Math.max(.045,.75/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep);
+  // the belt: only a few steps to the middle aisle, but it takes no more than fits on it in one layer (about 35 pieces on a metre)
+  let r=work(walk);if(L.belt){const b=work(2*4.5/speed+.8),q=v('belt')/100*35;r=Math.max(r,Math.min(b,q)+Math.max(0,1-q/b)*r)}const cap=v('depth')/(400/v('flush')+1.6+(n>1?0:1.5));return 1/(1/r+1/(cap*(n>1?2.2:1.25)))};
+ const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*v('count')*(1+v('brim')/100*full)*(1+jobs*v('phone')/100)*(1+find*v('eye')/100*(.4+.6*v('luck')/100))};
  while(count<1e6&&t<4e4){const r=rate(lv),m=pay(lv);cash+=m;count+=r*at(lv,'count');t++;for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
   for(;;){let best=null;for(const u of UP){const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others

@@ -1,6 +1,6 @@
 // Gameplay checks: node tests/play.mjs a|b|c|d|e|f|g|phone  (independent parts, can run in parallel)
 import {open} from './lib.mjs';
-const part=process.argv[2]||'a',g=await open({w:480,h:270,phone:part==='phone'}),{J,adv,p,place}=g;let bad=0;await J(()=>{kvota.blind=1});
+const part=process.argv[2]||'a',g=await open({...(part==='bub'?{w:1024,h:576}:{w:480,h:270}),phone:part==='phone',blind:part==='bub'}),{J,adv,p,place}=g;let bad=0;await J(()=>{kvota.blind=1});
 const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok ':'FAIL ',n,x)};
 await J(()=>{const{K,me,S}=kvota;
  // a crate of a type that can be reached from an aisle; the player is put in front of it
@@ -26,7 +26,7 @@ if(part==='b'){
  const m=await J(()=>[...kvota.boxes].filter(b=>!b.cont&&!b.fix&&b.b&&b!==c0).length);ok('fallen crates settle',m<f+1,m+' moving');
  // the gate
  await J(()=>{window.reach(1);kvota.K.promote(c0);kvota.K.loosen(c0);c0.b.setTranslation({x:-2,y:.6,z:0},true);c0.b.setLinvel({x:9,y:1,z:0},true)});await adv(90);ok('gate throws a crate back',await J(()=>c0.b.translation().x<-.3),await J(()=>c0.b.translation().x.toFixed(1)));
- await adv(120);await J(()=>{kvota.S.lv.strength=9;const q=c0.b?c0.b.translation():c0;Object.assign(kvota.me,{x:q.x-1.5,z:q.z,y:0,yaw:-Math.PI/2,pitch:-.7})});await p.waitForTimeout(300);await p.keyboard.press('f',{delay:300});await p.waitForTimeout(300);ok('F lifts it',await J(()=>/crate/.test(document.body.innerText)&&/1 crate/.test(document.body.innerText)));
+ await adv(120);await J(()=>{kvota.S.lv.strength=9;const q=c0.b?c0.b.translation():c0;Object.assign(kvota.me,{x:q.x-1.5,z:q.z,y:0,yaw:-Math.PI/2,pitch:-.7})});await p.waitForFunction(()=>kvota.target?.kind==='box',null,{timeout:12000}).catch(()=>{});await p.keyboard.press('f',{delay:300});ok('F lifts it',await p.waitForFunction(()=>/1 crate/.test(document.body.innerText),null,{timeout:12000}).then(()=>true,()=>false));
 }
 if(part==='g'){
  // one crate from closed to gone, lifted and poured out; too heavy at first; the cart
@@ -40,6 +40,12 @@ if(part==='g'){
  const st=await J(()=>{const{me,keys}=kvota,run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)};kvota.cart.on=false;Object.assign(me,{x:-9,z:0,y:0,yaw:Math.PI/2,vx:0,vz:0,sta:1,spent:false});keys.KeyW=keys.ShiftLeft=true;run(60);const x0=me.x;run(60);const v=x0-me.x;run(180);const spent=me.spent;const x1=me.x;run(30);const w=(x1-me.x)*2;keys.KeyW=keys.ShiftLeft=false;run(400);return{v,w,spent,back:me.sta}});ok('running is faster, then you run out of breath',st.v>6&&st.w<6&&st.spent&&st.back===1,JSON.stringify(st));
  // smaller crates inside the big ones, all with junk
  const n=await J(()=>{const G=kvota.G.geo.cram;return G.map(k=>k.map(p=>[p.filter(e=>e[0]<300).length,p.filter(e=>e[0]>=300).length]))});ok('crates are filled by volume',n[0].every(p=>p[0]>=25)&&n[1].every(p=>p[0]>=55),JSON.stringify(n));ok('heavy ones and up hold smaller crates',n.slice(2).every(k=>k.every(p=>p[1]>=4)))}
+if(part==='bub'){
+ const bub=await J(()=>{const bad=[],n=kvota.tree.UP.length,el=document.getElementById('bub'),{W,cam,me}=kvota;kvota.speed=0;
+  // from two metres and from further off to one side, with little money and with much
+  for(const[dx,dz,cash]of[[-1.7,0,9e9],[-2.3,-1,50]]){kvota.S.cash=cash;for(let i=0;i<n;i++){const u=kvota.tree.UP[i],[y,z]=W.shopSpot(i);Object.assign(me,{x:dx,z:z+dz,y:0,vx:0,vz:0,vy:0});cam.position.set(dx,1.62,me.z);const c=W.shopEdge(i,1,new kvota.THREE.Vector3());cam.lookAt(c.x,y,z);kvota.look();
+   const r=el.getBoundingClientRect(),T=el.textContent,e=[-1,1].map(s=>(W.shopEdge(i,s,new kvota.THREE.Vector3()).project(cam).x+1)/2*innerWidth);
+   if(kvota.target?.i!==i||!el.className.startsWith('on')||!T.includes(u.name)||!T.includes(u.unit)||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||r.left<e[1]-1&&r.right>e[0]+1)bad.push(u.key+' '+T+' target '+kvota.target?.i+' of '+i+' '+[r.left,r.right,e[0],e[1],r.top,r.bottom].map(Math.round))}}return bad});ok('every upgrade has a bubble beside it, inside the picture',!bub.length,bub.join(' '));}
 if(part==='c'){
  ok('200 different pieces of junk',await J(()=>kvota.types.length===200&&new Set(kvota.types.map(t=>t.name)).size===200));
  ok('only small crates open at first',await J(()=>[...kvota.K.crates].every(c=>(c.ti===0)===(c.T.tool===0))));
@@ -50,7 +56,7 @@ if(part==='c'){
  // the board: every upgrade is where it is drawn, and opens only after what it is joined to
  await J(()=>{kvota.S.cash=9e9;kvota.hud();window.see=k=>{const i=kvota.UPi(k),[y,z]=kvota.W.shopSpot(i),m=kvota.me;Object.assign(m,{x:-1.7,z,y:0,vx:0,vz:0,vy:0,yaw:-Math.PI/2,pitch:0});return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=kvota.cam.position;m.pitch=Math.atan2(y-c.y,-.03-c.x);r(i)})))}});
  const seen=async k=>{const i=await J(k=>see(k),k);return p.waitForFunction(i=>kvota.target?.kind==='shop'&&kvota.target.i===i,i,{timeout:15000}).then(()=>true,()=>false)};
- ok('aimed at the cart',await seen('cart'),await J(()=>kvota.target?.i));await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Needs'),null,{timeout:7000}).catch(()=>{});ok('the cart is locked at first',/Needs stronger back level 3 and better lungs level 2/.test(await p.textContent('#tip')),await p.textContent('#tip'));await J(()=>hold(8));ok('  and cannot be bought',await J(()=>kvota.S.lv.cart===0&&!kvota.cart.w));
+ ok('aimed at the cart',await seen('cart'),await J(()=>kvota.target?.i));await p.waitForFunction(()=>document.getElementById('bub').textContent.includes('Needs'),null,{timeout:7000}).catch(()=>{});ok('the cart is locked at first',/Needs stronger back level 3.*Needs better lungs level 2/.test(await p.textContent('#bub')),await p.textContent('#bub'));await J(()=>hold(8));ok('  and cannot be bought',await J(()=>kvota.S.lv.cart===0&&!kvota.cart.w));
  ok('aimed at the hands',await seen('hands'),await J(()=>kvota.target?.i+' '+kvota.me.pitch));await J(()=>kvota.inp.use=true);ok('one press buys one level',await p.waitForFunction(()=>kvota.S.lv.hands>0,null,{timeout:15000}).then(()=>true,()=>false)&&await J(()=>kvota.S.lv.hands===1),await J(()=>[kvota.S.lv.hands,kvota.target?.i,kvota.inp.use].join()));await J(()=>kvota.inp.use=false);
  const tree=await J(()=>{const{UP,missing}=kvota.tree,S=kvota.S,bad=[];let seen=0;for(let r=0;r<40;r++)UP.forEach((u,i)=>{const m=missing(u,S.lv).length,l=S.lv[u.key];kvota.buy(i);if(m&&S.lv[u.key]!==l)bad.push(u.key);if(m)seen++});return{bad,seen,all:UP.every(u=>S.lv[u.key]===u.v.length-1),n:UP.length}});ok('locked ones stay locked, and everything can be reached',!tree.bad.length&&tree.seen>5&&tree.all,JSON.stringify(tree));
  for(const t of[1,2,3]){await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear()});ok('type '+t+' can be reached',await J(t=>!!reach(t),t));await p.waitForFunction(()=>kvota.target===c0,null,{timeout:9000}).catch(()=>{});await J(()=>kvota.inp.use=true);await p.waitForFunction(()=>c0.opened,null,{timeout:15000}).catch(()=>{});await J(()=>kvota.inp.use=false);ok('type '+t+' opens',await J(()=>c0.opened),await J(()=>c0.n+' pieces'))}}
