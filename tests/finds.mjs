@@ -1,0 +1,26 @@
+// the special finds and the achievements: node tests/finds.mjs fill|play|earn|look|floor
+import {open} from './lib.mjs';
+const part=process.argv[2]||'fill',g=await open({w:1120,h:630}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
+if(part==='look'){
+ await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.relics.forEach((r,i)=>{if(i%5<2)kvota.S.found[r.key]=1});for(const k of['first','hundred','find1','find10','open25','pour'])kvota.S.got[k]=1;kvota.S.count=640;kvota.S.stat.open=31;kvota.S.stat.run=2100;kvota.hud()});
+ await g.place(3.6,5.4,Math.PI/2,.05);await g.shot('f-wall',3);await g.place(1.9,6.4,Math.PI/2,.10);await g.shot('f-aw',2)}
+if(part==='floor'){await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none'});
+ await J(()=>{const{THREE,relics,spawnItem}=kvota;relics.forEach((t,i)=>{if(i%2)return;const k=i/2;spawnItem(t,{x:-9.4+(k%10)*.62-(k/10|0)*.0,y:.3+t.half[1],z:-1.5+(k/10|0)*.66},{x:0,y:0,z:0},new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.4*(k%3-1)),{x:0,y:0,z:0})});for(let i=0;i<90;i++)kvota.step(1/60)});
+ await g.place(-6.4,2.6,0,-.5);await g.shot('f-floor',2)}
+if(part==='fill'){const r=await J(()=>{const{G,K,hide,relics,items}=kvota,o=[],all=new Set();kvota.luck=9;const D=[[.54,.372,.38],[.90,.712,.68],[1.38,1.129,1.08],[2.18,2.129,1.78],[1.445,2.24,2.17]];
+  for(let k=0;k<5;k++){let n=0,lost=0,outside=0,tr=60;for(let i=0;i<tr;i++){const L=G.geo.cram[k][i%G.geo.cram[k].length],H=hide(L,k),e=H.find(e=>e[0]>=400);if(!e)continue;n++;all.add(e[0]);lost+=L.length+1-H.length;const t=relics[e[0]-400];if(Math.abs(e[1])>D[k][0]/2||e[2]<0||e[2]>D[k][1]||Math.abs(e[3])>D[k][2]/2)outside++}o.push({k,n,lost:+(lost/n).toFixed(1),outside})}
+  // open real crates with something in them and see whether anything shoots out
+  let vmax=0,worst='';const bx=[...K.crates].filter(c=>c.ti===0).slice(0,14);for(const c of bx){for(const i of[...items])kvota.take(i);kvota.basket.clear();K.promote(c);K.prise(c);kvota.openBox(c);for(let i=0;i<50;i++){kvota.step(1/60);for(const it of items){const v=it.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s>vmax){vmax=s;worst=it.t.key||it.t.name}}}}
+  return{o,all:all.size,vmax,worst}});for(const e of r.o)ok('crate kind '+e.k+' takes a find',e.n>=54&&!e.outside,JSON.stringify(e));ok('many different ones',r.all>70,r.all);ok('nothing is thrown out',r.vmax<4.5,r.vmax.toFixed(1)+' '+r.worst)}
+if(part==='play'){await J(()=>{const{relics,spawnItem,me}=kvota;Object.assign(me,{x:-6,z:0,y:0,yaw:Math.PI/2,pitch:-.9});window.t0=relics.find(t=>t.key==='pixelpick');const h=spawnItem(t0,{x:-6.9,y:.3,z:0},{x:0,y:0,z:0},undefined,{x:0,y:0,z:0});for(let i=0;i<60;i++)kvota.step(1/60);const q=h.b.translation(),e=kvota.cam.position;me.yaw=Math.atan2(me.x-q.x,me.z-q.z);me.pitch=-Math.atan2(1.6-q.y,Math.hypot(me.x-q.x,me.z-q.z))});
+ await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Worth'),null,{timeout:15000}).catch(()=>{});ok('tells what it is worth',(await p.textContent('#tip')).includes('Worth $150'),await p.textContent('#tip'));await p.keyboard.press('e',{delay:600});
+ await p.waitForFunction(()=>document.getElementById('card').className.includes('on'),null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(700);ok('a card with its name',(await p.textContent('#card')).includes('Pickaxe'),await p.textContent('#card'));await p.screenshot({path:process.env.OUT+'/f-card.png'});
+ await J(()=>kvota.blind=1);ok('kept as found',await J(()=>kvota.S.found.pixelpick===1&&kvota.held.length===1));
+ await p.waitForFunction(()=>kvota.S.got.find1,null,{timeout:15000}).catch(()=>{});ok('achievement',await J(()=>kvota.S.got.find1===1));
+ const r=await J(()=>{const{S,relics,spawnItem,step}=kvota,run=n=>{for(let i=0;i<n;i++)step(1/60)};for(const i of[...kvota.items])kvota.take(i);const L=relics.find(t=>t.tier===3&&t.R<.2);spawnItem(L,{x:7.6,y:1.2,z:0},{x:0,y:0,z:0});spawnItem(kvota.types[0],{x:7.2,y:1.2,z:.6},{x:0,y:0,z:0});run(120);const n=kvota.pitN;kvota.doFlush();run(300);return{n,cash:S.cash,count:S.count,sunk:S.stat.sunk}});ok('pays 150 times as much, counts as one',r.n===2&&r.cash===151&&r.count===2&&r.sunk===1,JSON.stringify(r));
+ await p.waitForFunction(()=>kvota.S.got.sunk&&kvota.S.got.first,null,{timeout:15000}).catch(()=>{});ok('more achievements',await J(()=>!!(kvota.S.got.sunk&&kvota.S.got.first&&kvota.S.got.legend)),await J(()=>Object.keys(kvota.S.got)+''));
+}
+if(part==='earn'){await J(()=>{kvota.blind=1;kvota.S.found.pixelpick=1;kvota.S.stat.sunk=1});
+ await J(()=>{for(const b of[...kvota.K.crates].filter(c=>c.ti===0).slice(0,25)){kvota.K.promote(b);kvota.K.prise(b);kvota.openBox(b)}});await p.waitForFunction(()=>kvota.S.got.open25,null,{timeout:20000}).catch(()=>{});ok('25 crates opened',await J(()=>kvota.S.got.open25===1));
+ await p.waitForFunction(()=>kvota.S.got.sunk,null,{timeout:20000}).catch(()=>{});await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('all of it is saved',await J(()=>kvota.S.found.pixelpick===1&&kvota.S.got.sunk===1))}
+console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0);

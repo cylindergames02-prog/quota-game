@@ -40,17 +40,19 @@ export const LINES={ // recorded voice lines go here later
  pipe:'Welcome back to your shift. The flushing fee has been waived.',
  stock:'The stock has been replenished. Nobody saw by whom. Neither did you.',
  crush:['A workplace accident has been recorded. Yours.','The crate is fine, thank you for asking.'],
+ find:'Some of it is worth more than the rest. Do not ask how it got here. Do not keep it.',
  broom:'You have found the broom. It was here before you. It will be here after you.',
  vanish:'Empty crates remove themselves. Please do not be inside one.',
  at:{10:'Ten items. You are employee of the month. You are the only candidate.',100:'One hundred. The large ones need a larger crowbar. Everything here does.',1000:'One thousand items. A break is the part of the shift that does not exist.',10000:'Ten thousand. Your family says hello. Or would.',100000:'One hundred thousand. The containers have been waiting for you.',1000000:'One million items! That was the quota. The prototype ends here. The work does not.'}};
 
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},v:3});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:3});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
+ for(const k of['said','stat','got','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 export const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>UP.find(u=>u.key===k).v[G.S.lv[k]];

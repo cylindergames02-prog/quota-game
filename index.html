@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quota prototype</title>
-<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with nine upgrades, a crate cart, a broom, dollars and a one million item quota, built with Three.js and Rapier physics.">
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Single-player prototype with nine upgrades, a crate cart, a broom, a hundred rare finds, achievements, dollars and a one million item quota, built with Three.js and Rapier physics.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
 <style>
 :root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -29,6 +29,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #say span{background:#000a;padding:3px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #log{position:absolute;left:24px;bottom:20px;font-size:20px}
 #log div{animation:f 3s forwards}@keyframes f{70%{opacity:1}to{opacity:0}}
+#tip em{font-style:normal;color:var(--y)}
+#card{position:absolute;left:50%;top:18px;width:min(88vw,460px);transform:translate(-50%,-150%);opacity:0;transition:transform .3s,opacity .3s;padding:12px 20px 14px;text-align:center;background:#16150ff0;border-bottom:4px solid var(--k,#c3c9bd);border-radius:3px;text-shadow:none}
+#card.on{transform:translate(-50%,0);opacity:1}#card small,#card b,#card span{display:block}#card small{font-size:17px;color:var(--k,#c3c9bd)}#card b{font-size:30px;line-height:1.1;font-weight:700;margin:2px 0 4px;text-wrap:balance}#card span{font-size:18px}
+#card.q1{--k:#6fb7e8}#card.q2{--k:#c58bf0}#card.q3{--k:#f0b93a}
 #menu{position:fixed;inset:0;display:grid;align-content:center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
 h1{margin:0;font:400 clamp(64px,12vw,138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
 #menu p{max-width:32em;margin:16px 0;font-size:21px}
@@ -57,7 +61,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="hud" hidden>
   <div id="stat"><div id="cnt">0</div></div><div id="cash">$0</div>
   <div id="dot"></div><div id="tip"></div><div id="sta"><i></i></div>
-  <div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
+  <div id="card"><small></small><b></b><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button></div>
 </div>
 <div id="menu">

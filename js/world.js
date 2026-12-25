@@ -2,6 +2,8 @@
 import {THREE,U,T,G,shutOff,ren,scene,touch,geo,meshGeo,propMat,lit,paint,one,plain,floorMat,wallMat,sr,rnd,mix,clamp,ss,HP,TAU,fmt,usd,QUOTA,UP,DEPTHS,TYPES,LAMPS,LAMP} from './core.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import R from 'rapier';
+import {cbox} from './shape.js';
+export {cbox};
 await R.init();
 export {R};
 export const world=new R.World({x:0,y:-14,z:0});world.timestep=1/60;
@@ -51,14 +53,6 @@ const group=f=>{const b0=bucket,x0=XF;bucket=new Map();XF=null;f();const o=new T
 const buildStatics=()=>{for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}bucket.clear()};
 /** texture coordinates in metres, taken from position; offset so neighbouring parts never line up */
 export const muv=(g,o=0)=>{const p=g.attributes.position,n=g.attributes.normal;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.count*2),2));const u=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));if(ay>=ax&&ay>=az)u.setXY(i,p.getX(i)+o,p.getZ(i)+o);else if(ax>=az)u.setXY(i,p.getZ(i)+o,p.getY(i));else u.setXY(i,p.getX(i)+o,p.getY(i))}return g};
-/** box with bevelled, softly shaded edges */
-export const cbox=(sx,sy,sz,b=.008)=>{b=Math.min(b,sx*.3,sy*.3,sz*.3);const H=[sx/2,sy/2,sz/2],P=[],N=[],I=[],id={};
- for(let a=0;a<3;a++)for(const s of[-1,1])for(const u of[-1,1])for(const v of[-1,1]){const p=[0,0,0],n=[0,0,0],b1=(a+1)%3,c1=(a+2)%3;p[a]=s*H[a];p[b1]=u*(H[b1]-b);p[c1]=v*(H[c1]-b);n[a]=s;id[[a,s,u,v]]=P.length/3;P.push(...p);N.push(...n)}
- const V=i=>new THREE.Vector3(P[i*3],P[i*3+1],P[i*3+2]),tri=(a,b,c)=>{const A=V(a),n=V(b).sub(A).cross(V(c).sub(A));if(n.dot(A.add(V(b)).add(V(c)))<0)I.push(a,c,b);else I.push(a,b,c)},quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
- for(let a=0;a<3;a++)for(const s of[-1,1])quad(id[[a,s,-1,-1]],id[[a,s,1,-1]],id[[a,s,1,1]],id[[a,s,-1,1]]);
- for(let a=0;a<3;a++){const b1=(a+1)%3;for(const s of[-1,1])for(const t of[-1,1])quad(id[[a,s,t,-1]],id[[a,s,t,1]],id[[b1,t,1,s]],id[[b1,t,-1,s]])}
- for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])tri(id[[0,x,y,z]],id[[1,y,z,x]],id[[2,z,x,y]]);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g};
 export const solid=(x,y,z,sx,sy,sz,{walk=true,ent,ry=0}={})=>{const d=R.ColliderDesc.cuboid(sx/2,sy/2,sz/2).setTranslation(x,y,z).setFriction(.8);if(ry)d.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)));const c=world.createCollider(d);if(ent)ents.set(c.handle,ent);if(walk){const c1=Math.abs(Math.cos(ry)),s1=Math.abs(Math.sin(ry)),hx=(sx*c1+sz*s1)/2,hz=(sx*s1+sz*c1)/2;obst.push([x-hx,x+hx,y-sy/2,y+sy/2,z-hz,z+hz])}return c};
 let uo=0;const nuo=()=>uo=(uo+.377)%1.7;
 const box=(x,y,z,sx,sy,sz,mat,{b=.008,ry=0,rx=0,rz=0,phys,ent,cast=true}={})=>{const g=muv(cbox(sx,sy,sz,b),nuo());if(rx||ry||rz)g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')));put(g.translate(x,y,z),mat,cast);if(phys)solid(x,y,z,sx,sy,sz,{ent,ry})};
@@ -168,7 +162,7 @@ const zero=(g,W,H,c)=>text(g,'0',W/2,H*.27,300,c);
 const fall=(g,W,H,c)=>{g.strokeStyle=g.fillStyle=c;g.lineWidth=13;g.lineCap='round';g.beginPath();g.moveTo(W*.14,H*.38);g.lineTo(W*.42,H*.38);g.moveTo(W*.68,H*.38);g.lineTo(W*.86,H*.38);g.stroke();for(const[x,y,r]of[[.55,.15,.3],[.5,.27,-.5],[.6,.42,.9]]){g.save();g.translate(W*x,H*y);g.rotate(r);g.fillRect(-26,-26,52,52);g.restore()}};
 const cup=(g,W,H,c)=>{g.strokeStyle=g.fillStyle=c;g.fillRect(W*.34,H*.2,W*.27,H*.17);g.lineWidth=14;g.beginPath();g.arc(W*.62,H*.28,34,-1.3,1.3);g.stroke();g.lineWidth=8;for(const x of[.4,.475,.55]){g.beginPath();g.moveTo(W*x,H*.175);g.quadraticCurveTo(W*(x+.04),H*.145,W*x,H*.115);g.stroke()}g.strokeStyle='#a3190f';g.lineWidth=18;g.beginPath();g.arc(W*.48,H*.25,W*.24,0,TAU);g.moveTo(W*.31,H*.37);g.lineTo(W*.65,H*.13);g.stroke()};
 poster(-WT-.002,1.98,-5.9,-HP,'SMILE!|THE POSTER|IS WATCHING','Human Resources',undefined,undefined,eye);
-poster(WT+.002,1.98,4.4,HP,'DAYS SINCE|ANYONE ASKED|A QUESTION','Workplace safety board','#c8961f','#201c14',zero);
+poster(WT+.002,1.98,-4.35,HP,'DAYS SINCE|ANYONE ASKED|A QUESTION','Workplace safety board','#c8961f','#201c14',zero);
 poster(XE-.002,1.98,-4.4,-HP,'IF IT FALLS,|IT WAS NEVER|YOURS','Sluice Operations','#35525f','#e9e2cf',fall);
 poster(3.4,1.98,ZW-.002,Math.PI,'BREAKS ARE|SMOKING FOR|THE WEAK','Workers\' Union (dissolved)','#cfc6ad','#3a1d12',cup);
 sign(-WT-.001,1.62,2.78,.3,.42,-HP,(g,w,h)=>{g.fillStyle='#a3190f';g.fillRect(0,0,w,h);text(g,'FIRE',w/2,h*.24,w*.34,'#efe9dc');text(g,'EXTINGUISHER',w/2,h*.46,w*.15,'#efe9dc',{mw:w*.86});text(g,'Ask your supervisor',w/2,h*.68,w*.085,'#efe9dc',{wt:500});text(g,'before any fire.',w/2,h*.79,w*.085,'#efe9dc',{wt:500});wearSign(g,w,h)},{r:700});
@@ -350,6 +344,9 @@ export const pitLamp=lampAt(PX-1.3,HB-.1,.55,{rt:true,I:74,tx:PX-.3,tz:0});lampA
 const aisle=(x,z,a,b)=>{const w=2.3,h=.72,y=5.15;for(const r of[HP,-HP])sign(x+(r>0?.006:-.006),y,z,w,h,r,(g,W,H)=>{g.fillStyle='#1d3f2c';g.fillRect(0,0,W,H);g.strokeStyle='#d8d2bf';g.lineWidth=H*.03;g.strokeRect(H*.07,H*.07,W-H*.14,H*.86);text(g,a,H*.62,H*.54,H*.8,'#e0a81c',{font:STEN,wt:400});text(g,b,(W+H*1.1)/2,H*.54,H*.44,'#e9e2cf',{mw:W-H*1.5});wearSign(g,W,H,2)},{r:300,back:null,screws:false,t:.006,self:.16});box(x,y,z,.01,h+.02,w+.02,M.gun,{b:.003});for(const e of[-.95,.95])rod([x,y+h/2,z+e],[x,HA,z+e],.007,M.bolt,6,false)};
 for(const[x,a,b]of[[-8.6,'A','THINGS'],[-23.6,'B','OTHER THINGS'],[-38.8,'C','MORE THINGS'],[-54,'D','DO NOT']]){aisle(x,0,a,b);if(x<-9){aisle(x,11.1,a+'2',b);aisle(x,-11.1,a+'1',b)}}
 sign(XW+.004,3.1,0,5.2,1.5,HP,(g,w,h)=>{g.fillStyle='#a3190f';g.fillRect(0,0,w,h);g.strokeStyle='#efe9dc';g.lineWidth=h*.025;g.strokeRect(h*.06,h*.06,w-h*.12,h*.88);text(g,'THERE IS NOTHING BEHIND THIS WALL',w/2,h*.38,h*.3,'#efe9dc',{mw:w*.9});text(g,'Please stop knocking. It only encourages them.',w/2,h*.7,h*.15,'#efe9dc',{wt:500,mw:w*.86});wearSign(g,w,h,3)},{r:220,self:.05});
+/* the achievement boards on the sluice room side of the dividing wall; what is on them is drawn in awards.js */
+export const BOARD={y:1.98,h:1.62,w:2.34,z:[6.64,4.16],x:WT+.045};
+for(const z of BOARD.z){const{y,h,w}=BOARD;for(const s of[-1,1]){box(WT+.03,y+s*(h/2+.03),z,.06,.06,w+.12,M.gun);box(WT+.03,y,z+s*(w/2+.03),.06,h,.06,M.gun);rod([WT,y+h/2+.10,z+s*.75],[WT+.20,y+h/2+.17,z+s*.75],.012,M.gun,8);for(const t of[-1,1])bolt([WT+.06,y+t*(h/2+.03),z+s*(w/2+.03)],[1,0,0],.012)}box(WT+.02,y,z,.03,h,w,M.gun);rod([WT+.20,y+h/2+.17,z-.95],[WT+.20,y+h/2+.17,z+.95],.026,M.gun,12)}
 buildStatics();
 export const glow=new THREE.PointLight(0xff5a18,0,9);glow.position.set(PX,-1,0);scene.add(glow);
 export const pitFill=new THREE.PointLight(0xffb060,3,5);pitFill.position.set(PX,-.3,0);scene.add(pitFill);
