@@ -1,4 +1,4 @@
-// The cameras, the monitoring room and its microphone:  node tests/cctv.mjs cams|room
+// The cameras, the monitoring room and its microphone:  node tests/cctv.mjs cams|room|mic   (two players: node tests/net.mjs mic)
 import {open} from './lib.mjs';
 const part=process.argv[2]||'cams';let bad=0;const ok=(n,c,...x)=>{console.log(c?'  ok ':'FAIL ',n,x.length?JSON.stringify(x):'');if(!c)bad++};
 {
@@ -24,6 +24,11 @@ const part=process.argv[2]||'cams';let bad=0;const ok=(n,c,...x)=>{console.log(c
   const m=await J(()=>{const x=kvota.me.x;key('KeyR');key('KeyQ');key('KeyX');run(.3);for(const k of['KeyR','KeyQ','KeyX'])key(k,false);return[kvota.me.sit>0,x-kvota.me.x]});ok('sitting, nothing else happens',m[0]&&Math.abs(m[1])<.05,...m);
   const u=await J(()=>{key('Space');run(.1);key('Space',false);run(.5);const p=[kvota.me.x,kvota.me.z];key('KeyW');run(.4);key('KeyW',false);return[kvota.me.sit,...p,Math.hypot(kvota.me.x-p[0],kvota.me.z-p[1]),kvota.me.y]});ok('Space gets up, and one can walk away',!u[0]&&u[3]>.2,...u);
   const o=await J(()=>{at(10.98,6.6,0);key('KeyW');run(1.2);key('KeyW',false);return kvota.me.z});ok('and out again',o<5,o);
+ }
+ if(part==='mic'){
+  const r=await J(async()=>{const m=await import('/js/mic.js').catch(()=>import('./js/mic.js')),f=Float32Array.from({length:680},(_,i)=>Math.sin(i/9)*.4),b=m.unpack(m.pack(f));let e=0;for(let i=0;i<f.length;i++)e=Math.max(e,Math.abs(b[i]-f[i]));return[b.length,e,m.pack(f).length]});ok('a voice survives the packing',r[0]===680&&r[1]<.02&&r[2]<1000,...r);
+  const s=await J(async()=>{Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw Error('no')}}});at(12.6,7.45,Math.atan2(-.23,-.6)+0,-.95);run(.3);const k=kvota.target?.kind;key('KeyE');run(.2);await new Promise(r=>setTimeout(r,50));key('KeyE',false);run(.2);return[k,document.getElementById('say').textContent,kvota.mic.on,!!kvota.mic.stream]});ok('without a microphone something is read out',s[0]==='mic'&&s[1].length>20&&!s[3],...s);
+  const t=await J(async()=>{let stopped=0;const ac=new AudioContext(),d=ac.createMediaStreamDestination();Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{const s=d.stream;for(const t of s.getTracks()){const q=t.stop.bind(t);t.stop=()=>{stopped++;q()}}return s}}});kvota.mic.reset();kvota.inp.use=true;kvota.mic.press();await new Promise(r=>setTimeout(r,400));const on=kvota.mic.mine;kvota.inp.use=false;kvota.mic.release();const off=kvota.mic.mine;const kept=!!kvota.mic.stream;at(2,0);run(.3);return[on,off,kept,!!kvota.mic.stream,stopped]});ok('it is on only while E is held, and switched off when one leaves',t[0]&&!t[1]&&t[2]&&!t[3]&&t[4]===1,...t);
  }
  await g.b.close();
 }

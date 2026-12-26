@@ -32,7 +32,7 @@ if(part==='look'){
  await S('door*',()=>{for(let i=0;i<7;i++){at(2,0);run(1);see(12.6,0,[15,1.7,0]);run(28)}});await S('farEnd nothingWall*',()=>{kvota.S.stat.time=0;see(-62.4,0,[-66,2.6,0]);run(110)});
  await S('gapDoor',()=>{see(4.15,0,[7.6,1.4,0]);run(9)});await S('poster ducks smile question postersAll',()=>{for(const[x,y,z,r]of kvota.W.POSTERS){see(x+Math.sin(r)*1.6,z+Math.cos(r)*1.6,[x,y,z]);run(5)}});
  await S('extinguisher',()=>{see(-1.5,2.78,[-.37,.7,2.78]);run(5)});await S('wetSign',()=>{see(-8.8,3.3,[-7.3,.35,3.3]);run(5)});await S('counterLook',()=>{see(-9,0,[-.2,7,0]);run(12)});await S('awardsLook',()=>{const z=kvota.W.BOARD.z[0];see(2.4,z,[.245,1.98,z]);run(10)});
- await S('sitDown*',()=>{for(let i=0;i<3;i++)later(90),kvota.eyes.on('sit'),later(30)});await S('screens*',()=>{kvota.sit();later(700);kvota.rise()});
+ await S('sitDown*',()=>{for(let i=0;i<3;i++)later(90),kvota.eyes.on('sit'),later(30)});await S('micUse*',()=>{for(let i=0;i<4;i++)kvota.eyes.on('mic'),later(170)});await S('screens*',()=>{kvota.sit();later(700);kvota.rise()});
  await S('generator',()=>{see(12.2,7.4,[13.7,.5,7.9]);run(5)});await S('pipeLook',()=>{see(-6,-4.6,[-1.2,4.3,-4.6]);run(5)});await S('halfAlone',()=>{kvota.S.stat.time=300;at(-55,2,0,1);run(1);later(80)});
  }
 if(part==='walk'){

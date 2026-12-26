@@ -65,6 +65,11 @@ export function speak(id,text,atEar,slam){const r=recs[id],len=r?r[2]:1.1+text.l
  if(r)voices.then(v=>ctx.decodeAudioData(v.d.slice(r[0],r[0]+r[1]).buffer)).then(a=>{if(talk!==me)return;const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(Math.max(ctx.currentTime,t+T0));on.push(s)}).catch(()=>{});
  me.id=setTimeout(()=>{if(talk===me){talk=null;down(bus,0);if(slam){play('handset',1,{bus,i:1});play('thud',.7,{bus,at:.02});play('bell',.3,{bus,i:1,at:.05})}}},all*1000);return all+.4}
 
+/** somebody else at the microphone: the same horns, but their own voice, piece by piece */
+let hornT=0;export const horn={ctx:()=>ctx,begin(){hornT=0;if(!ctx||!bank)return;play('pickup',.36,{bus:pa});play('squelch',.26,{bus:pa,at:.08,len:.2});log?.push(['horn',1])},
+ piece(f,rate){log?.push(['voice',f.length]);if(!ctx||!pa||!f.length)return;const now=ctx.currentTime;if(hornT<now+.02)hornT=now+.24;if(hornT>now+3)return;const b=ctx.createBuffer(1,f.length,rate);b.copyToChannel(f,0);const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=1.5;s.buffer=b;s.connect(g).connect(pa);s.start(hornT);hornT+=f.length/rate},
+ end(late){if(ctx&&bank)down(pa,late?Math.max(0,hornT-ctx.currentTime)+.05:0)}};
+
 /** something falls, hits or is picked up: the harder, the louder and the brighter. Big things sound lower */
 export const strike=(t,v)=>{const m=of[t.key]||KIND[t.snd]||'plastic',R=clamp(t.R||.1,.04,.45),r=clamp(Math.pow(.13/R,.28),.68,1.3);play(m,v*(.5+R*1.3),{r,lp:900+v*15000});if(v>.35&&R>.16&&m!=='soft'&&m!=='fruit')play('thud',v*R*1.1,{r:r*1.05})};
 /** a crate lands: k = size 0..3, v = how hard */

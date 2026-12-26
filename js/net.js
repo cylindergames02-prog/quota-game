@@ -30,7 +30,7 @@ const NOBODY='Nobody works under this code',WALL='The two networks do not let ea
 const ME=Math.random().toString(36).slice(2,12);
 const PIECE=12000,BUSY=48<<10,SILENT=20000;
 /** where everybody is comes again a moment later: on a line that cannot keep up it is left out, so that the rest arrives in time */
-const thin=d=>{let L;try{L=JSON.parse(d)}catch{return d}L=L.filter(m=>m[0]!=='m'&&m[0]!=='p');return L.length?JSON.stringify(L):''};
+const thin=d=>{let L;try{L=JSON.parse(d)}catch{return d}L=L.filter(m=>m[0]!=='m'&&m[0]!=='p'&&m[0]!=='vo');return L.length?JSON.stringify(L):''};
 /** one line between two browsers. A single message may only be some 16 KB there, so long ones travel in pieces, each but the last marked with ~ */
 const line=(c,heard,gone)=>{let part='',last=performance.now(),tick=last,dead=false;const put=s=>{if(c.open)try{c.send(s)}catch{}},end=why=>{if(dead)return;dead=true;clearInterval(beat);try{c.close()}catch{}gone(why)};
  const beat=setInterval(()=>{const t=performance.now();if(t-tick>6000)last=t;tick=t;if(t-last>SILENT)end('The connection was lost');else put('!')},2000);

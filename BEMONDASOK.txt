@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 971 mondat 376 helyzetben (ebből új: 598 mondat 246 helyzetben). Felvéve: 0, hiányzik: 971.
+Összesen 975 mondat 377 helyzetben (ebből új: 602 mondat 247 helyzetben). Felvéve: 0, hiányzik: 975.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -978,6 +978,12 @@ Sokáig nézi a kamerák képét  (screens; ÚJ, bármelyik)
    [ ] screens-01  You are watching the cameras. The cameras are watching the boxes. Nobody is watching the quota. I am only mentioning it.
    [ ] screens-02  Look closely at the screen with this room on it. The chair is empty. Do not wave. It has upset people.
    [ ] screens-03  Camera nine used to have somebody on it. We do not talk about camera nine. We just pay its electricity.
+
+Beszél a hangosbemondó mikrofonjába  (micUse; ÚJ, bármelyik)
+   [ ] micUse-01  That was my microphone. You have breathed into my microphone.
+   [ ] micUse-02  Thank you for that announcement. Rarely has anybody said so little to so many.
+   [ ] micUse-03  Everybody has heard you. That is a punishment, and the wrong people have received it.
+   [ ] micUse-04  One voice is enough for this building. It is mine, and even I would like it to stop.
 
 Először emel fel berendezést (hordót, széket, bármit)  (propFirst; ÚJ, bármelyik)
    [ ] propFirst-01  That is not junk. That is furniture. The difference is that somebody has signed for it.

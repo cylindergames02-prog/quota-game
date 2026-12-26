@@ -1,4 +1,4 @@
-// two or three workers on one shift, through the real server: node tests/net.mjs join|belt|crate|sluice|carry|cart|late|leave|play|tools|press|busy|save|direct|toss|help|guide|talk|phone|back|invite|race|once|claim|dug|look1-4
+// two or three workers on one shift, through the real server: node tests/net.mjs join|belt|crate|sluice|carry|cart|late|leave|play|tools|press|busy|save|direct|toss|help|guide|talk|phone|back|invite|race|once|claim|dug|mic|look1-4
 // WEB=1: without the server, straight between the browsers as on the internet. LAG=6: every message arrives that many steps (of 1/60 s) late
 import {spawn} from 'child_process';import {open,launch} from './lib.mjs';
 const part=process.argv[2]||'join',look=part.startsWith('look'),PORT=9000+(process.pid%900);let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
@@ -41,6 +41,17 @@ if(part==='phone'){ // a guest does something wrong, the office calls, and only 
  await a.J(()=>{kvota.phone.wait=0});await run(1);ok('the office calls about what the guest does',await a.J(()=>kvota.phone.tip==='Covered'),await a.J(()=>kvota.phone.tip));ok('it rings for both',await b.J(()=>kvota.phone.ringing>0));
  await b.J(()=>kvota.N.tell(kvota.N.host,'an'));await run(1);ok('the guest gets the advice',/crates on top/.test(await show(b)),await show(b));ok('the host does not',!await show(a));ok('but reads who is on the line',await a.J(()=>/Bela is on the telephone/.test(document.getElementById('log').textContent)),await a.J(()=>document.getElementById('log').textContent));ok('it is quiet again for both',await a.J(()=>!kvota.phone.ringing)&&await b.J(()=>!kvota.phone.ringing));
  await a.J(()=>{for(const id of kvota.N.names.keys())if(id!==kvota.N.id){kvota.N.tell(id,'tp','constructor',0,'x');kvota.N.tell(id,'tp','start',0,'no');kvota.N.tell(id,'tp','tipAny',99,'x');kvota.N.tell(id,'tp','tipAny',0,'<img src=x>')}});await run(.5);ok('nothing but text gets through',await b.J(()=>!/[<>]/.test(kvota.memo)),await show(b))}
+if(part==='mic'){ // the monitoring room for two: one chair, one microphone, the cameras follow both
+ for(const g of all)await g.J(()=>{window.hears=[];const h=kvota.N.handlers,vo=h.vo;h.vo=(f,s)=>{hears.push([f,s.length]);vo(f,s)};kvota.eyes.say=0});
+ await b.J(()=>{Object.assign(kvota.me,{x:12.05,z:6.98,y:0,yaw:Math.atan2(-.95,-.3),pitch:-.7});kvota.sit()});await run(1.2);ok('the other one sits down',await b.J(()=>kvota.me.sit>0)&&await a.J(()=>{const w=[...kvota.coop.crew.values()][0];return!!(w.fl&1024)&&Math.abs(w.tx-13)<.2}));
+ ok('the chair is taken',await a.J(()=>{Object.assign(kvota.me,{x:12.05,z:6.9,y:0});kvota.sit();return!kvota.me.sit}));
+ ok('the camera follows a colleague too',await a.J(()=>{Object.assign(kvota.me,{x:-30,z:0});for(let i=0;i<200;i++)kvota.draw(1/60);const c=kvota.cctv.list[17];return c.who?.name==='Bela'}));
+ await b.J(async()=>{const c=new AudioContext(),d=c.createMediaStreamDestination();Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>d.stream}});kvota.inp.use=true;await kvota.mic.press()});await run(.3);
+ for(let k=0;k<6;k++){await b.J(k=>kvota.mic.piece(Float32Array.from({length:4096},(_,i)=>Math.sin(i/20+k)*.4),48000),k);await run(.1)}
+ const h=await a.J(()=>[hears.length,hears[0]?.[1],kvota.mic.on,kvota.mic.mine]);ok('the voice arrives',h[0]>=6&&h[1]<1200&&h[2]&&!h[3],h.join());
+ ok('one voice at a time',await a.J(()=>{kvota.mic.press();return!kvota.mic.mine}));await b.J(()=>{kvota.inp.use=false;kvota.mic.release()});await run(.4);ok('and it ends',await a.J(()=>!kvota.mic.on));
+ await a.J(()=>{for(const h of[kvota.N.handlers])h.vo(99,'x'.repeat(9)),h.vo(2,{}),h.vt(2,999),h.vt(2,'constructor')});ok('nonsense does no harm',await a.J(()=>!kvota.mic.on));
+ await b.J(()=>{Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:undefined});kvota.mic.reset();return kvota.mic.press()});await run(.4);const s=await Promise.all(all.map(g=>g.J(()=>document.getElementById('say').textContent)));ok('without a microphone both hear the same page',await a.J(async t=>(await import('/js/mic.js')).PAGES.includes(t),s[0])&&s[0]===s[1],s.join(' | '))}
 if(part==='talk'){ // what the announcer says about the team is decided by the host and heard by both
  const said=(g,w)=>g.J(w=>kvota.eyes.log.some(l=>l.startsWith(w+'-')),w),show=g=>g.J(()=>document.getElementById('say').textContent);for(const g of all)await g.J(()=>{kvota.eyes.test=true;kvota.eyes.log.length=0});
  await a.place(-6,0,0);await b.place(-7.2,0,0);await run(.4);await b.J(()=>kvota.eyes.tick('boost',1));await run(1);ok('a guest reports, the host speaks',await said(a,'firstHand')&&!await said(b,'firstHand'));
