@@ -127,6 +127,7 @@ export function makePress(scene,C){
  const list=ROWS.map((_,i)=>machine(scene,C,i)),on=()=>list.filter(m=>m.lv),least=()=>on().reduce((a,b)=>b.load+b.due<a.load+a.due?b:a,list[0]);for(const m of list)m.due=0;
  /** the rails under the roof, as soon as there is a crane: dark beams along the hall, hung from the trusses */
  let rails=null;const lay=()=>{const bx=(x,y,z,a,b,c,r=.004)=>muv(cbox(a,b,c,r)).translate(x,y,z),L=[[],[],[]],len=63.6,mx=-33;rails=new THREE.Group();for(const z of RAILS){L[0].push(bx(mx,8.655,z,len,.05,.20),bx(mx,8.61,z,len,.10,.09),bx(mx,8.565,z,len,.03,.20));for(const q of[-1,1])L[1].push(bx(mx,8.655,z+q*.102,len,.022,.008,.002));
+   if(z===RAILS[0])for(const x of CROSS){L[0].push(bx(x,8.655,0,.20,.05,42),bx(x,8.61,0,.09,.10,42),bx(x,8.565,0,.20,.03,42));for(const q of[-1,1])L[1].push(bx(x+q*.102,8.655,0,.008,.022,42,.002))}
    for(const x of[-4,-12,-20,-28,-36,-44,-52,-60]){L[0].push(bx(x,9.06,z,.05,.78,.05),bx(x,8.70,z,.20,.05,.16),bx(x,9.42,z,.24,.03,.14))}for(let x=-62;x<-2;x+=4)L[2].push(bx(x,8.61,z,.10,.075,.12))}
   [M.gun,M.yellow,M.dirtySteel].forEach((m,i)=>{const e=new THREE.Mesh(mergeGeometries(L[i].map(q=>q.index?q.toNonIndexed():q)),m);e.receiveShadow=true;e.matrixAutoUpdate=false;rails.add(e)});scene.add(rails)};
  const o={lv:0,list,cubes,get n(){return on().length},get load(){return list.reduce((n,m)=>n+m.load,0)},least,
@@ -145,12 +146,12 @@ export function makePress(scene,C){
  return o}
 
 const NAME=['CRANE A','NOT CRANE A','TRAINEE'];
-/* ---- the cranes: yellow robot arms that hang from dark rails under the roof, after the owner's pictures. The carriage runs along the rails (RAILS), a crossbeam under it always
-   reaches at least one of them. The arm has a shoulder, an elbow and a wrist; both halves can be pushed out like a telescope, because it is a long way down to the floor.
+/* ---- the cranes: yellow robot arms that hang from dark rails under the roof, after the owner's pictures. A trolley runs along the rails (RAILS)
+   and changes over on the cross rails (CROSS); it never leaves them, the arm reaches for what is beside them. The arm has a shoulder, an elbow and a wrist; both halves can be pushed out like a telescope, because it is a long way down to the floor.
    Up under the roof it lies folded flat, on the way down it straightens (bend). Under the wrist hangs the claw: a flat steel frame with two jaws of two hooks each.
    The arm gives: the claw swings a little when the carriage starts or stops. What it carries are the crates themselves, just as they stood on the pile (b.hung), so they push away
    what is in their way, and over the press they are let go and fall. The jaws close exactly around them. ---- */
-const RAILS=[1.6,5,8.6,11.6,14.9,18.2,21].flatMap(z=>[-z,z]),OFF=1.12,SHY=8.10,LINK=1.42,GIVE=1.5,LZ=-1.55,TOP=7.92,HEAD=.36,GAP=.30,V0=new THREE.Vector3(),V1=new THREE.Vector3(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion(),E0=new THREE.Euler();
+export const RAILS=[1.6,5,8.6,11.6,14.9,18.2,21].flatMap(z=>[-z,z]).sort((a,b)=>a-b),CROSS=[-62.6,-58.4,-54.4,-50.4,-46.4,-42.6,-38.6,-34.4,-30.4,-26.4,-22.4,-18.6,-14.4,-10.4,-6.4,-2.4],OFF=1.12,SHY=8.10,LINK=1.42,GIVE=1.5,TOP=7.92,HEAD=.36,GAP=.30,V0=new THREE.Vector3(),V1=new THREE.Vector3(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion(),E0=new THREE.Euler();
 /** the box around some crates, seen from a claw at (x, z) that has turned by yaw: how far they reach to its four sides (+z, +x, -z, -x), those at the bottom, their middle, top and height */
 export const around4=(L,x,z,yaw)=>{const lo=Math.min(...L.map(c=>c.y0)),up=Math.max(...L.map(c=>c.y1)),e=[-9,-9,-9,-9],f=[-9,-9,-9,-9],s=Math.sin(yaw),k=Math.cos(yaw);
  for(const c of L){const dx=c.x-x,dz=c.z-z,a=dx*k-dz*s,b=dx*s+dz*k,t=turnOf(c)-yaw,S=Math.abs(Math.sin(t)),C=Math.abs(Math.cos(t)),w=(c.T.s[0]*C+c.T.s[2]*S)/2,d=(c.T.s[0]*S+c.T.s[2]*C)/2;[b+d,a+w,d-b,w-a].forEach((v,i)=>{e[i]=Math.max(e[i],v);if(c.y0<lo+.1)f[i]=Math.max(f[i],v)})}
@@ -161,18 +162,17 @@ export const turnOf=c=>c.tip?2*Math.atan2(c.tip.y,c.tip.w):c.ry,leans=c=>!!c.tip
 export const roomOver=y=>TOP-HEAD-.10-y;
 /** the turn that fits a crate, never more than an eighth */
 export const square=r=>r-Math.round(r/HP)*HP;
-/** its lamp sits beside the arm, on the side of the middle of the hall, so that it does not blind the claw */
-const side0=z=>z<-18.5?-1:1;
+const near=(L,v)=>L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
 function makeCrane(scene,C,P,no){
- const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),jaws=[],rods=[],clamps=[],beams=[],upper=[],fore=[];let cone,arm1,arm2,tur,lampG;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
- // the platform, the claw (where it is, how it hangs) and how fast it swings
- const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0};let yaw=0,splay=.5,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
+ const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),jaws=[],rods=[],beams=[],upper=[],fore=[];let cone,arm1,arm2,tur;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
+ // where the claw should be, the claw (where it is, how it hangs) and how fast it swings
+ const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0},base={x:CROSS[0],z:near(RAILS,home),v:0,on:0,a:0,side:1};let yaw=0,splay=.5,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
  /** a trip: across at the end of the hall, along the piles, and back to a press. Returns the times at which things happen */
  const plan=(x,z,y,a,b)=>{const v=val('motor'),k=Math.sqrt(4/v),go=.7+(Math.abs(x-HX)+Math.abs(z-a)*.8)/v,dn=(.9+Math.max(0,6.6-y)*.28)*k,at=go+dn,up=at+dn+.35,back=up+.7+(Math.abs(x-HX)+Math.abs(z-b)*.8)/v;return{go,at,up,back,end:back+2.35}};
  /** the claw opens: whatever is in it falls */
  const drop=()=>{const L=load;load=[];for(const{b}of L){if(K.ids.get(b.nid)!==b||!b.hung)continue;b.ride=b.hung=false;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setLinvel({x:sw.vx*.6,y:-.2,z:sw.vz*.6},true);b.idle=0;C.fell(b)}return L.length};
- const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},/** the lamp under its platform: it lights whatever it is after */
-  get lamp(){return g.visible?[top.x+.62,ROOF-.16,top.z+LZ*side0(top.z),trip||man?96:34]:null},get swing(){return Math.hypot(sw.x,sw.z)},get arms(){return{ext,foot,deep,yaw,grip}},
+ const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},/** the lamp under its trolley: it lights whatever it is after */
+  get lamp(){return g.visible?[base.x-Math.sin(base.a)*.92,ROOF-.16,base.z-Math.cos(base.a)*.92,trip||man?96:34]:null},get swing(){return Math.hypot(sw.x,sw.z)},get base(){return base},get arms(){return{ext,foot,deep,yaw,grip}},
   /** somebody has the remote control: from now on it goes where they want */
   get by(){return by},get man(){return man},get vel(){return[top.vx+sw.vx,top.vz+sw.vz]},
   take(id){if(!built){built=true;make()}by=id;if(man)return;const y=pos.y;man={x:top.x,z:top.z,y,ix:0,iz:0,iy:0,n:0,shut:0,seen:0,idle:0};trip=null;C.sound('hoist',top.x,top.z)},
@@ -195,12 +195,14 @@ function makeCrane(scene,C,P,no){
    for(const b of S){C.lift(b);K.loosen(b,null,true);b.own=0;b.ride=b.hung=true;b.falling=false;b.inside=null;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);const p=b.b.translation(),q=b.b.rotation();load.push({b,p:new THREE.Vector3(p.x,p.y,p.z).sub(pos).applyQuaternion(Q0),q:Q0.clone().multiply(Q1.set(q.x,q.y,q.z,q.w))})}{let a=9e9,b=-9e9,c=9e9,d=-9e9;for(const s of S){a=Math.min(a,s.x0);b=Math.max(b,s.x1);c=Math.min(c,s.z0);d=Math.max(d,s.z1)}if(b>a)T.off=[(a+b)/2-pos.x,(c+d)/2-pos.z]}C.sound('grab',top.x,top.z)},
   /** it lets go over the hopper */
   release(){if(man){const L=load.map(l=>l.b);if(drop()){C.sound('open',top.x,top.z);for(const b of L){b.tossed=1;b.vyp=0}}man.H=0;return}if(!trip)return;if(drop())C.sound('open',HX,trip.b);trip.done=true;home=trip.b},
-  /** before the physics step: the platform is pulled along, the claw swings after it and the crates hang in the claw */
+  /** before the physics step: everything is pulled along, the claw swings after it and the crates hang in the claw */
   pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=home,y=pos.y+(6.9-pos.y)*Math.min(1,dt*2.5),calm=1.4,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
    if(man){const m=man,sp=val('motor')*1.5;m.shut-=dt;
     if(C.lead()){const[lo,r]=c.low(),gap=pos.y-lo,ok=(X,Z)=>X>-64.6&&X<-1.6&&Math.abs(Z)<20.4&&c.under(X,Z,r)<=m.y-gap+.03,e=1-Math.exp(-dt*3.5);m.vx=(m.vx||0)+(m.ix*sp-(m.vx||0))*e;m.vz=(m.vz||0)+(m.iz*sp-(m.vz||0))*e;
      // left alone above a crate it settles right over its middle
      if(m.B&&!load.length&&!m.ix&&!m.iz){const q=1-Math.exp(-dt*2.5);m.vx+=(clamp((m.B.x-m.x)*2,-.8,.8)-m.vx)*q;m.vz+=(clamp((m.B.z-m.z)*2,-.8,.8)-m.vz)*q}
+     // the arm is only so long: far from its trolley the claw waits until that has come round over the rails
+     {const a=m.x+OFF-base.x,c=m.z-base.z,L=Math.hypot(a,c),w=(m.vx*a+m.vz*c)/(L||1),lim=Math.max(0,sp*(3.6-L)/1.5);if(L>1.8&&w>lim){m.vx-=a/L*(w-lim);m.vz-=c/L*(w-lim)}}
      const X=m.x+m.vx*dt,Z=m.z+m.vz*dt;if(ok(X,m.z))m.x=X;else m.vx=0;if(ok(m.x,Z))m.z=Z;else m.vz=0;m.y=clamp(m.y+m.iy*2.6*dt,Math.min(m.y,Math.max(.8,c.under(pos.x,pos.z,r*.9)+gap+.015)),TOP)}
     else if(m.to){const k=1-Math.exp(-dt*10);m.x+=(m.to[0]-m.x)*k;m.z+=(m.to[1]-m.z)*k;m.y+=(m.to[2]-m.y)*k}
     x=m.x;z=m.z;y=m.y;hold=load.length>0||m.shut>0;calm=load.length?1.1:2;
@@ -223,41 +225,51 @@ function makeCrane(scene,C,P,no){
    const l=GIVE,vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
    const m=l*.62,far=(sw.x*sw.x+sw.z*sw.z)/(m*m),pull=9.81/l*(1+far*far*5);sw.vx+=(-pull*sw.x-ax-sw.vx*calm)*dt;sw.vz+=(-pull*sw.z-az-sw.vz*calm)*dt;sw.x+=sw.vx*dt;sw.z+=sw.vz*dt;const r=Math.hypot(sw.x,sw.z);if(r>m){sw.x*=m/r;sw.z*=m/r;sw.vx*=.8;sw.vz*=.8}
    pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));
+   c.roll(dt);
    for(let i=load.length;i--;){const{b,p,q}=load[i];if(K.ids.get(b.nid)!==b||!b.b){load.splice(i,1);continue}b.b.setNextKinematicTranslation(V0.copy(p).applyQuaternion(rot).add(pos));b.b.setNextKinematicRotation(Q1.copy(rot).multiply(q))}},
+  /** the shoulder never leaves the rails: it runs along one (on 0) or over a cross rail to another one (on 1), and the arm reaches for what is beside it.
+      At the end of a trip it is on its way to the rail that it will need */
+  roll(dt){const b=base,wx=clamp(pos.x-sw.x+OFF,-64.4,-1.6),z=clamp(top.z,-21,21),goal=trip?trip.t<trip.P.up?trip.z:trip.b:man?z:home,c=near(CROSS,b.x),vm=val('motor')*3+3;
+   if(Math.hypot(wx-b.x,z-b.z)>12){b.on=0;b.z=near(RAILS,z);b.x=wx;b.v=0;b.c=null;return}
+   const there=Math.abs(b.x-c)<.02,far=Math.abs(b.z-z)>1.95;if(!b.on&&there&&(far||Math.abs(b.z-z)>.3&&Math.abs(wx-c)<1.5)){b.on=1;b.x=c;b.c=null}let to;
+   if(b.on){if(Math.abs(wx-c)<1.4&&(man||Math.abs(goal-z)>2.4))to=z;// it goes along with the claw
+     else{const g=Math.abs(goal-z)<2.4?goal:z;to=near(RAILS.filter(r=>Math.abs(r-g)<1.8),man?b.z:g);if(Math.abs(b.z-to)<.03){b.z=to;b.on=0;return}}}
+   // the cross rail on the shortest way there; it stays with its choice
+   else if(far)to=b.c??=!man?CROSS[0]:CROSS.reduce((p,q)=>Math.abs(q-b.x)+Math.abs(q-wx)*.6<Math.abs(p-b.x)+Math.abs(p-wx)*.6?q:p);else{b.c=null;to=wx}
+   const k=b.on?'z':'x',e=to-b[k],want=Math.sign(e)*Math.min(vm,Math.sqrt(50*Math.abs(e)),Math.abs(e)*14);if(b.k!==k){b.k=k;b.v=0}b.v+=clamp(want-b.v,-45*dt,45*dt);const n=b.v*dt;if(Math.abs(e)<.03&&Math.abs(b.v)<2||e*n>0&&Math.abs(n)>Math.abs(e)&&Math.abs(b.v)<2){b[k]=to;b.v*=.8}else b[k]+=n},
   step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
      const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].load<Math.max(val('press')*3,2500)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
     else if(!T.done&&T.t>=T.P.back+1.75&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.back+1.76);
     if(T.done&&T.t>=T.P.end)trip=null;else if(T.t>90){drop();trip=null}return}
    if(!n||!C.lead()||(wait-=dt)>0)return;const lim=Math.max(val('press')*3,2500),own=P.list[no],m=own.lv&&own.load+own.due<lim*.5?own:P.least();if(m.load+m.due>lim){wait=1;return}
    const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
-  draw(dt,t){const on=no<val('crane')&&P.lv>0||!!trip||!!man;if(on&&!built){built=true;make()}g.visible=on;if(!on)return;const{x,z}=top;
-   const Z=clamp(z,-19.6,19.6);plat.position.set(x,ROOF,Z);tur.position.z=z-Z;lampG.position.z=z-Z+LZ*side0(z);claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
-   bend(x,z);const o=(1-grip)*.035,n=deep-.26,q=Math.min(1,n/.52);
+  draw(dt,t){const vis=no<val('crane')&&P.lv>0||!!trip||!!man;if(vis&&!built){built=true;make()}g.visible=vis;if(!vis)return;
+   turn2(dt);plat.position.set(base.x,ROOF,base.z);plat.rotation.y=0;tur.rotation.y=base.a;claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
+   bend();const o=(1-grip)*.035,n=deep-.26,q=Math.min(1,n/.52);
    jaws.forEach((j,e)=>{const i=e*2,r=ext[i]+o,R=[e?ext[3]:ext[1],e?ext[1]:ext[3]],xs=[Math.max(.10,R[0]-.10),-Math.max(.10,R[1]-.10)];j.g.position.z=r;beams[e].scale.z=Math.max(.05,r-.10);j.bar.scale.x=xs[0]-xs[1]+.20;j.bar.position.x=(xs[0]+xs[1])/2;
     j.hooks.forEach((h,k)=>{h.g.position.set(xs[k],-.215+.215*Math.cos(splay)-.055*Math.sin(splay),.055-.055*Math.cos(splay)-.215*Math.sin(splay));h.g.rotation.x=-splay;h.leg.scale.y=Math.max(.05,n);h.tube.scale.y=Math.max(.05,Math.min(n-.02,.10+n*.45));h.foot.position.y=-deep;h.foot.scale.y=q;h.lip.rotation.x=(1-grip)*HP;h.lip.scale.z=Math.max(.12,Math.min(.6,r-foot[i]+.13))})})}};
- /** where the joints are: the elbow always lies on the +z side, in the plane through the shoulder and the wrist */
+ /** where the elbow points: across the direction of the arm, away from the walls. It turns softly */
+ const turn2=dt=>{const dx=pos.x-base.x,dz=pos.z-base.z;if(base.z>16)base.side=-1;else if(base.z<11)base.side=1;if(dx*dx+dz*dz>.09)base.w=Math.atan2(dz*base.side,-dx*base.side);if(base.w==null)base.w=0;let d=base.w-base.a;d=Math.atan2(Math.sin(d),Math.cos(d));base.a+=d*(1-Math.exp(-Math.min(dt,.1)*5))};
+ /** where the joints are: the elbow lies in the plane through the shoulder and the wrist, to the side that turn2 says */
  const S=new THREE.Vector3(),W=new THREE.Vector3(),E=new THREE.Vector3(),D=new THREE.Vector3(),N=new THREE.Vector3(),X=new THREE.Vector3(),F=new THREE.Vector3(),MB=new THREE.Matrix4();
  const aim=(g,at,to)=>{D.copy(to).sub(at).normalize();F.crossVectors(N,D);g.position.copy(at);g.quaternion.setFromRotationMatrix(MB.makeBasis(N,D,F))},on=(g,x,y,z,v)=>v.set(x,y,z).applyQuaternion(g.quaternion).add(g.position);
- const bend=(x,z)=>{S.set(x+OFF,SHY,z);W.set(0,.08,0).applyQuaternion(rot).add(pos);D.copy(W).sub(S);const d=D.length(),l=Math.max(LINK,d*.525),h=Math.sqrt(Math.max(.01,l*l-d*d/4));D.divideScalar(d);X.set(0,0,1).addScaledVector(D,-D.z).normalize();E.copy(S).add(W).multiplyScalar(.5).addScaledVector(X,h);N.crossVectors(D,X).normalize();
+ const bend=()=>{S.set(base.x,SHY,base.z);const ex=Math.sin(base.a),ez=Math.cos(base.a);W.set(0,.08,0).applyQuaternion(rot).add(pos);D.copy(W).sub(S);const d=D.length(),l=Math.max(LINK,d*.525),h=Math.sqrt(Math.max(.01,l*l-d*d/4));D.divideScalar(d);X.set(ex,-.12,ez);X.addScaledVector(D,-X.dot(D)).normalize();E.copy(S).add(W).multiplyScalar(.5).addScaledVector(X,h);N.crossVectors(D,X).normalize();
   aim(arm1,S,E);aim(arm2,W,E);for(const L of[upper,fore]){const k=(l-LINK)/2;L[0].position.y=k;L[1].position.y=k*2}
-  // the pistons: from the crossbeam to the upper half, and across the elbow
-  rods.forEach(([rod,barrel],i)=>{const s=i%2?-1:1;if(i<2){A.set(x+OFF+s*.23,SHY+.13,z+.62);on(arm1,s*.21,.84,0,B)}else{on(arm1,s*.21,.98,-.02,A);on(arm2,s*.19,.92,0,B)}line(rod,A,B);line(barrel,A,B);barrel.scale.y=Math.min(barrel.scale.y*.62,.62)});
-  // it holds on to the rails that its crossbeam can reach
-  const Z=plat.position.z,R=RAILS.filter(v=>Math.abs(v-Z)<2.08);clamps.forEach((c,i)=>{c.visible=i<R.length;if(c.visible)c.position.z=R[i]-Z})};
+  // the pistons: from the turret to the upper half, and across the elbow
+  rods.forEach(([rod,barrel],i)=>{const s=i%2?-1:1;if(i<2){A.set(base.x+ex*.62+s*.23*ez,SHY+.13,base.z+ez*.62-s*.23*ex);on(arm1,s*.21,.84,0,B)}else{on(arm1,s*.21,.98,-.02,A);on(arm2,s*.19,.92,0,B)}line(rod,A,B);line(barrel,A,B);barrel.scale.y=Math.min(barrel.scale.y*.62,.62)});
+  };
  const shape=(B,k)=>{for(let i=0;i<4;i++){ext[i]+=(B.e[i]-ext[i])*k;foot[i]+=(B.f[i]-foot[i])*k}deep+=(pos.y-B.lo+.02-deep)*k};
  const line=(m,a,b)=>{const d=b.clone().sub(a),l=d.length()||1e-3;m.position.copy(a);m.quaternion.setFromUnitVectors(UPV,d.divideScalar(l));m.scale.set(1,l,1)};
  function make(){const Y=M.yellow,bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),mesh=(L,m,p)=>{const e=new THREE.Mesh(mergeGeometries(L.map(q=>q.index?q.toNonIndexed():q)),m);e.castShadow=e.receiveShadow=true;p.add(e);return e},pin=(r,l,x,y,z,n=28)=>cylG(r,r,l,n).rotateZ(HP).translate(x,y,z),ring=(r,y,x=0,z=0)=>[0,1,2,3,4,5,6,7].map(i=>cylG(.011,.011,.02,6).translate(x+Math.cos(i*TAU/8)*r,y,z+Math.sin(i*TAU/8)*r)),
    side=(r,x,y=0,z=0)=>[0,1,2,3,4,5,6,7].map(i=>cylG(.011,.011,.02,6).rotateZ(HP).translate(x,y+Math.cos(i*TAU/8)*r,z+Math.sin(i*TAU/8)*r)),plateG=(P,t,x,holes=[])=>{const h=new THREE.Shape(P.map(p=>new THREE.Vector2(...p)));for(const[u,v,r]of holes){const q=new THREE.Path();q.absarc(u,v,r,0,TAU,true);h.holes.push(q)}return muv(new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:14}).translate(0,0,-t/2).rotateY(-HP).translate(x,0,0))},hose=(P,r,m,p)=>mesh([muv(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(v=>new THREE.Vector3(...v))),28,r,8))],m,p);
-  // ---- the carriage: a crossbeam that hangs from the rails, a turret for the shoulder, a lamp straight above the claw
-  mesh([bx(OFF,.03,0,.34,.13,4.5,.01),bx(OFF,-.045,0,.24,.03,4.4,.004)],M.gun,plat);mesh([-1,1].flatMap(q=>[bx(OFF+q*.135,.10,0,.05,.03,4.5,.004),bx(OFF+q*.172,.03,0,.012,.03,4.46,.003)]),Y,plat);mesh(Array.from({length:21},(_,i)=>bx(OFF,.10,(i-10)*.21,.20,.022,.09,.004)),M.black,plat);
-  for(let i=0;i<3;i++){const c=new THREE.Group();mesh([bx(OFF,.085,0,.46,.05,.40,.01),...[-1,1].map(q=>bx(OFF,.19,q*.155,.30,.22,.035,.006))],Y,c);mesh([-1,1].flatMap(a=>[-1,1].map(b=>cylG(.045,.045,.05,16).rotateX(HP).translate(OFF+a*.09,.27,b*.115))),M.chrome,c);plat.add(c);clamps.push(c)}
-  tur=new THREE.Group();lampG=new THREE.Group();plat.add(tur,lampG);
-  mesh([cylG(.27,.30,.10,36).translate(OFF,-.10,0),bx(OFF,-.10,.34,.36,.12,.62,.02),bx(OFF,-.10,-.36,.34,.14,.30,.02)],Y,tur);mesh([cylG(.235,.235,.12,36).translate(OFF,-.19,0),...ring(.265,-.155,OFF),...[-1,1].map(q=>pin(.05,.07,OFF+q*.23,-.19,.62))],M.gun,tur);mesh([bx(OFF-.02,-.12,-.60,.30,.20,.24,.02),...Array.from({length:6},(_,i)=>bx(OFF-.02,-.12,-.50-i*.036,.32,.17,.012,.003))],M.black,tur);
-  mesh([bx(.80,-.05,0,.50,.05,.09,.006),cylG(.115,.115,.05,24).translate(.62,-.075,0)],M.gun,lampG);mesh([cylG(.125,.18,.09,28).translate(.62,-.135,0)],Y,lampG);
-  {const nm=tex(cv(512,96,q=>{q.fillStyle='#14130f';q.fillRect(0,0,512,96);text(q,NAME[no],256,52,64,'#e8b02a',{font:STEN,wt:400,mw:480})}),true),mt=new THREE.MeshStandardMaterial({map:nm,roughness:.6});for(const z of[-1.25,1.25])for(const q of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.80,.115),mt);p.position.set(OFF+q*.181,.03,z);p.rotation.y=q*HP;plat.add(p)}
-   const big=tex(cv(1024,192,q=>{text(q,NAME[no],512,100,150,'#1a1812',{font:STEN,wt:400,mw:1000})}),true);for(const q of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.52,.0975),new THREE.MeshStandardMaterial({map:big,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));p.userData.q=q;beams.push(p)}}
-  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.06,16,10).translate(OFF,-.10,-2.12)],beacon,plat);mesh([cylG(.05,.05,.03,16).translate(OFF,-.07,-2.12)],M.gun,plat);mesh([cylG(.15,.15,.012,24).translate(.62,-.182,0)],eye,lampG);
-  cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,3.1,6,40,1,true).translate(0,-3.20,0),coneMat(0xffe2b8,.10));cone.position.x=.62;lampG.add(cone);g.add(plat);
+  // ---- the carriage: a small trolley with wheels at its corners, so that it fits on the rails both ways; under it a turret for the shoulder, with a lamp on its back
+  tur=new THREE.Group();plat.add(tur);const four=f=>[-1,1].flatMap(p=>[-1,1].flatMap(q=>f(p,q)));
+  mesh([bx(0,.055,0,.52,.05,.52,.012),...four((p,q)=>[bx(p*.205,.15,q*.205,.075,.17,.075,.008)])],Y,plat);mesh([cylG(.17,.17,.09,28).translate(0,.0,0),...four((p,q)=>[cylG(.035,.035,.05,14).rotateX(HP).translate(p*.19,.195,q*.095),cylG(.035,.035,.05,14).rotateZ(HP).translate(p*.095,.195,q*.19)])],M.gun,plat);
+  mesh([cylG(.27,.30,.10,36).translate(0,-.10,0),bx(0,-.10,.34,.36,.12,.62,.02),bx(0,-.10,-.36,.34,.14,.30,.02)],Y,tur);mesh([cylG(.235,.235,.12,36).translate(0,-.19,0),...ring(.265,-.155),...[-1,1].map(q=>pin(.05,.07,q*.23,-.19,.62))],M.gun,tur);mesh([bx(-.02,-.12,-.60,.30,.20,.24,.02),...Array.from({length:6},(_,i)=>bx(-.02,-.12,-.50-i*.036,.32,.17,.012,.003))],M.black,tur);
+  mesh([bx(0,-.055,-.78,.10,.05,.30,.006),cylG(.115,.115,.05,24).translate(0,-.075,-.92)],M.gun,tur);mesh([cylG(.125,.18,.09,28).translate(0,-.135,-.92)],Y,tur);
+  {const big=tex(cv(1024,192,q=>{text(q,NAME[no],512,100,150,'#1a1812',{font:STEN,wt:400,mw:1000})}),true);for(const q of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.52,.0975),new THREE.MeshStandardMaterial({map:big,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));p.userData.q=q;beams.push(p)}}
+  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.045,16,10).translate(.24,-.06,-.42)],beacon,tur);mesh([cylG(.15,.15,.012,24).translate(0,-.182,-.92)],eye,tur);
+  cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,3.1,6,40,1,true).translate(0,-3.20,-.92),coneMat(0xffe2b8,.10));tur.add(cone);g.add(plat);
   // ---- the upper half: two cheeks with webs between them, black motors at the shoulder and the elbow
   arm1=new THREE.Group();arm2=new THREE.Group();g.add(arm1,arm2);const cheek=[[-.17,-.10],[-.10,-.18],[.10,-.18],[.17,-.10],[.175,.20],[.135,.50],[.135,.95],[.165,1.18],[.13,1.28],[-.13,1.28],[-.165,1.18],[-.135,.95],[-.135,.50],[-.175,.20]].map(p=>[p[0],p[1]]);
   mesh([plateG(cheek,.035,.145,[[0,.40,.062],[0,.66,.062],[0,.92,.05]]),plateG(cheek,.035,-.145,[[0,.40,.062],[0,.66,.062],[0,.92,.05]]),bx(0,.24,.12,.26,.16,.03),bx(0,.24,-.12,.26,.16,.03),bx(0,1.14,.125,.26,.18,.03),bx(0,1.14,-.125,.26,.18,.03),pin(.20,.25,0,0,0,32)],Y,arm1);
