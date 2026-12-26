@@ -21,25 +21,25 @@ export const GOALS={
  container:['SPECIAL DELIVERY','Containers emptied: #',[1,4,10],[1000,6000,25e3]],
  pour:['NOT MY MESS','Pour # crates empty',[5,20,60],[15,60,200]],
  sweep:['EMPLOYEE OF THE BROOM','Sweep junk for # minutes',[2,10,30],[15,80,800]],
- flushed:['HUMAN WASTE','Times you got flushed: #',[1,5,20],[5,15,50]],
+ flushed:['HUMAN WASTE','Get flushed down the sluice',[1],[10]],
  full:['PLEASE DO NOT OVERFILL','Release # full sluices',[3,15,60],[20,100,800]],
  gate:['YOU KNOW WHY','Take a crate to the gate # times',[5],[5]],
  run:['CARDIO','Kilometres you ran: #',[1,5,20],[10,60,1000]],
- long:['NATURAL TALENT','Throws landed from 7 metres: #',[1,10,50],[5,15,50]],
+ long:['NATURAL TALENT','Land a throw from 7 metres away',[1],[10]],
  jobs:['YES, OFFICE','Calls from the office answered: #',[1,5,12],[10,50,500]],
  plumber:['PLUMBER\'S MATE','Times you jumped in to unclog it: #',[1,4,12],[15,60,500]],
- spring:['BOING','Crates opened that were packed wrong: #',[1,5,15],[10,30,100]],
- slid:['PLAYGROUND','Rides down the slide: #',[1,8,25],[5,20,60]],
+ spring:['BOING','Open a crate that was packed wrong',[1],[10]],
+ slid:['PLAYGROUND','Ride down the slide',[1],[10]],
  cart:['OWN VEHICLE','Crate cart at level #',[1,3,6],[50,1000,15e3]],
  press:['FEEDING TIME','Put # crates into the press',[10,100,600],[100,2000,2e4]],
  cubes:['GEOMETRY','Cubes pressed: #',[5,100,1000],[50,1000,12e3]],
  maxed:['NOTHING LEFT TO BUY','Upgrades finished: #',[1,8,25],[500,2e4,6e4]],
- props:['INTERIOR DESIGNER','Different furniture down the sluice: #',[1,5,15],[5,10,40]],
+ props:['INTERIOR DESIGNER','Throw a piece of furniture into the sluice',[1],[10]],
  // these take two
- catch:['SAFE HANDS','Throw # things into a colleague\'s basket',[10,50,250],[10,30,100]],
- bonk:['WORKPLACE ACCIDENT','Colleagues hit with junk: #',[1,10,50],[5,15,50]],
- shove:['TEAM BUILDING','Shove a colleague # times',[10,50],[5,20]],
- boost:['HUMAN LADDER','Legs up given to a colleague: #',[1,10],[5,25]]};
+ catch:['SAFE HANDS','Throw something into a colleague\'s basket',[1],[10]],
+ bonk:['WORKPLACE ACCIDENT','Hit a colleague with junk',[1],[10]],
+ shove:['TEAM BUILDING','Shove a colleague # times',[10],[10]],
+ boost:['HUMAN LADDER','Give a colleague a leg up',[1],[10]]};
 /** how fast somebody can do each of them who does nothing else: seconds for one, and how many things have been delivered before it is possible at all.
     Only for tools/balance.mjs, which shows whether one of them is a way round the work */
 export const FARM={open25:[4,0],open250:[4,0],pour:[14,100],sweep:[60,0],flushed:[14,0],full:[45,0],gate:[8,0],run:[190,0],long:[3,0],jobs:[90,0],plumber:[60,0],spring:[60,0],slid:[9,0],props:[15,0],colossal:[240,1400],container:[1500,5000],press:[12,5000],cubes:[4,5000],catch:[1.6,0],bonk:[1.6,0],shove:[.9,0],boost:[6,0]};
