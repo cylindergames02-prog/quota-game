@@ -39,7 +39,7 @@ export function makeCoop(C){
   pre(){if(!N.on)return;for(const L of[C.items,C.boxes])for(const e of L){if(!e.tp||!e.b||e.ride)continue;const p=e.b.translation(),q=e.b.rotation(),k=.30;e.b.setNextKinematicTranslation({x:p.x+(e.tp.x-p.x)*k,y:p.y+(e.tp.y-p.y)*k,z:p.z+(e.tp.z-p.z)*k});e.b.setNextKinematicRotation(TQ.set(q.x,q.y,q.z,q.w).slerp(e.tq,k))}
    if(C.cart.by&&C.cart.to){const c=C.cart,[x,z,y]=c.to;c.x+=(x-c.x)*.25;c.z+=(z-c.z)*.25;let d=((y-c.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.yaw+=d*.25}},
   /** after the physics step: take what I have set in motion, let go of what lies still, tell the others */
-  post(){if(!N.on)return;n++;if(N.lead)K.hook.eyes=[...crew.values()].map(w=>({x:w.tx,z:w.tz}));if(quiet>0)quiet--;const turn=n%4===0,mv=[],rel=[],awake=[];
+  post(){if(!N.on)return;n++;if(C.heldBox&&C.heldBox.own!==N.id)C.letFall();if(N.lead)K.hook.eyes=[...crew.values()].map(w=>({x:w.tx,z:w.tz}));if(quiet>0)quiet--;const turn=n%4===0,mv=[],rel=[],awake=[];
    for(const L of[C.items,C.boxes])for(const e of L){if(!e.b||e.held||e.ride||isBox(e)&&(e.fix||e.cont))continue;const id=isBox(e)?e.nid:e.id;if(e.late){const a=e.late;e.late=null;if(!e.own)calm(e,a.slice(0,7),a[7])}
     if(e.own===N.id){if(!turn||e===C.heldBox)continue;if(e.fix||e.b.isSleeping()){rel.push(id,...pose(e),e.fix?1:0);e.own=0;e.wk=0}else awake.push(e)}
     else if(!e.own&&!e.fix){if(e.b.isSleeping()){e.wk=e.pin=0;if(!quiet&&e.hp&&!hushed(e.hp))e.hp=null;continue}const p=e.b.translation();if(quiet>0||e.pin>0||hushed(p)){if(e.pin>0)e.pin--;e.hp??=p;e.b.setTranslation(e.hp,false);e.b.setLinvel(ZERO,false);e.b.setAngvel(ZERO,false);e.wk=0;continue}e.hp=null;if(!e.wk){e.wk=1;e.w0??=p;continue}e.wk++;const d=Math.hypot(p.x-e.w0.x,p.y-e.w0.y,p.z-e.w0.z);if(d>.02)o.claim(e)}}
@@ -97,21 +97,25 @@ export function makeCoop(C){
  H.in=id=>{crew.set(id,makeWorker(id,N.names.get(id)));lastS=lastBag='';if(N.lead){wait.push(id);setTimeout(()=>{if(!C.seen('joined',N.names.get(id)))C.aloud('join')},4000)}C.log(`${N.names.get(id)} has clocked in`);C.crewed();C.dirty()};
  H.out=(id,name,moved)=>{setTimeout(()=>{C.dirty();C.crewed()},50);const w=crew.get(id);w?.gone();crew.delete(id);if(w&&N.lead)setTimeout(()=>{if(!C.seen('left',name))C.aloud('leave')},2500);if(w&&N.lead)w.bag.forEach((t,i)=>C.spawnItem(t,{x:w.tx+Math.sin(i*2.4)*.2,y:w.ty+.8+i*.12,z:w.tz+Math.cos(i*2.4)*.2},{x:0,y:0,z:0}));if(!crew.size)K.hook.eyes=[];for(const L of[C.items,C.boxes])for(const e of L)if(e.own===id){if(N.lead){if(isBox(e)&&e.b&&!e.fix&&!e.cont)e.b.setEnabledRotations(e.opened,true,e.opened,true);e.own=id;o.claim(e)}else{e.own=N.host}}if(C.cart.by===id)C.cart.by=0;C.log(`${name} has gone home`);if(moved&&N.lead)C.log('You are in charge of the shift now')};
  H.lost=why=>C.lost(why);
+ /** two people took hold of the same crate before either could see it: on every computer the same one of them gets it. On the cart, in a crane or half open it stays what it is */
+ const yields=(b,f,v)=>{const w=b.ver||0;b.ver=Math.max(w,v);if(b.auto&&b.fix&&b.own===N.id)N.send('ho',b.nid,...pose(b));if(b.ride||b.auto||v<w||v===w&&b.by&&b.by<f)return false;if(b===C.heldBox){C.letFall();C.log(`${N.names.get(f)} was quicker`)}return true};
  H.p=(from,...s)=>{if(ok(...s.slice(0,7)))crew.get(from)?.set(s)};
  H.w=lead((_,w)=>{ready=true;o.apply(w);C.joined()});
  on('bg',(f,b,u)=>{const w=crew.get(f);if(w){w.bag=b.map(i=>C.all[i]).filter(Boolean).slice(0,14);w.units=clamp(num(u),0,2000)}});
  on('sp',(f,id,t,...a)=>{const ty=C.all[t];if(!ty||iid.has(id)||!ok(...a))return;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,u:pack(a[10]),w:num(a[11])});if(!i)return;i.own=f;puppet(i);i.tp=new THREE.Vector3(a[0]/1000+a[7]/1e4,a[1]/1000+a[8]/1e4,a[2]/1000+a[9]/1e4);i.tq=Q.clone()});
- on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e){if(early.size<3000)early.set(L[i],{f,v});continue}if(v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(e===C.heldBox)C.letFall();e.ver=v;e.own=e.by=f;puppet(e)}});
+ on('c',(f,L)=>{for(let i=0;i<L.length;i+=2){const e=find(L[i]),v=L[i+1];if(!e){if(early.size<3000)early.set(L[i],{f,v});continue}if(isBox(e)?!yields(e,f,v):v<(e.ver||0)||v===e.ver&&e.by&&e.by<f)continue;if(isBox(e)&&e.fix)K.loosen(e,null,true);e.own=e.by=f;puppet(e)}});
  on('m',(f,L)=>{for(let i=0;i<L.length;i+=8){const e=find(L[i]);if(!e||e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;const a=L.slice(i+1,i+8);if(!ok(...a))continue;const p=new THREE.Vector3(a[0]/1000,a[1]/1000,a[2]/1000);if(e.tp){const v=p.clone().sub(e.tp).multiplyScalar(15);if(e.tv&&v.y-e.tv.y>2.2)C.hitAt(e,v.y-e.tv.y,p);e.tv=v;const c=e.b.translation();if(Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z)>3)e.b.setTranslation(p,true)}e.tp=p;(e.tq??=new THREE.Quaternion()).set(a[3],a[4],a[5],a[6]).normalize()}});
  on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e){const q=early.get(L[i]);if(q)q.r=L.slice(i+1,i+9);continue}if(e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
  on('x',(f,id)=>{const i=iid.get(id);if(!i){if(early.size<3000)early.set(id,{x:true});return}hush(i.b.translation(),.5);if(i.box)i.box.n--;C.killItem(i,true);if(i.counted)C.recount()});
  on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted){C.dropped(i);C.seen('in',f,i.u??i.t.units)}});
- on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}C.beginOpen(b,seed,fk,op,f)});
+ on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}const h=b===C.heldBox;if(h)C.letFall();C.beginOpen(b,seed,fk,op,f);if(h)puppet(b)});
  on('ad',(f,id)=>{const b=K.ids.get(id);if(b&&b.opened&&!b.moving&&b.cur<3)C.advance(b)});
  on('va',(f,id)=>{const b=K.ids.get(id);if(b){round(b);C.vanish(b)}});
- on('lo',(f,id)=>{const b=K.ids.get(id);if(!b||b.cont)return;K.loosen(b,null,true);b.own=b.by=f;b.ver=(b.ver||0)+1;puppet(b);round(b)});
- on('se',(f,id,...a)=>{const b=K.ids.get(id);if(!b||b.cont||b.fix||!b.b||!ok(...a))return;real(b,false);setPose(b,a);b.own=0;K.settle(b)});
- on('cl',(f,id,x,y,z,ry)=>{const b=K.ids.get(id);if(!b||b.ride||!ok(x,y,z,ry))return;if(b.fix)K.loosen(b,null,true);real(b,false);b.own=0;C.cart.ride(b,x,y,z,ry)});
+ on('lo',(f,id,v)=>{const b=K.ids.get(id);if(!b||b.cont||!yields(b,f,Number.isInteger(v)?v:(b.ver||0)+1))return;K.loosen(b,null,true);b.own=b.by=f;puppet(b);round(b)});
+ /** it was being opened there while I lifted it: back it goes */
+ on('ho',(f,id,...a)=>{const b=K.ids.get(id);if(!b||b.cont||b.fix||b.ride||!b.b||b.own!==f||!ok(...a))return;real(b,false);setPose(b,a);K.plant(b)});
+ on('se',(f,id,...a)=>{const b=K.ids.get(id);if(!b||b.cont||b.fix||!b.b||b.own===N.id||!ok(...a))return;real(b,false);setPose(b,a);b.own=0;K.settle(b)});
+ on('cl',(f,id,x,y,z,ry)=>{const b=K.ids.get(id);if(!b||b.ride||!ok(x,y,z,ry))return;if(b===C.heldBox)C.letFall();if(b.fix)K.loosen(b,null,true);real(b,false);b.own=0;C.cart.ride(b,x,y,z,ry)});
  on('cx',(f,id)=>{const b=K.ids.get(id);if(b)C.cart.leave(b)});
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
  on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
@@ -136,5 +140,5 @@ export function makeCoop(C){
  on('kw',(f,k,want)=>{if(!N.lead)return;const c=crane(k);if(want)C.giveCrane(c,f);else if(c.by===f)C.letCrane(c)});on('kd',(f,k,x,z,y)=>{if(mineTo(f,k)&&ok(x,z,y))crane(k).steer(x,z,y)});on('ka',(f,k)=>{if(mineTo(f,k))crane(k).act()});
  on('kx',lead((_,k,id,to)=>{const c=crane(k);if(id)c.take(id);else{c.leave(clamp(num(to)|0,0,2));C.remoteOff(c)}}));on('km',lead((_,k,id,x,z,y)=>{if(!ok(x,z,y))return;const c=crane(k);if(!c.man)c.take(id);c.put(x,z,y)}));
  on('gv',(f,t)=>{const ty=C.all[t],w=crew.get(f);if(ty&&!ty.cube&&w)C.given(ty,w.tx,w.ty,w.tz,f)});on('lf',(f,p)=>C.lifted(p));on('cu',(f,x,z)=>{if(ok(x,z))C.crushed(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f)});
- K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid)};
+ K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid,c.ver)};
  return o}

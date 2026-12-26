@@ -274,7 +274,7 @@ const no=s=>{log(s);play('deny',.22)};
 const YQ=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),TQ=new THREE.Quaternion(),RX=new THREE.Vector3(1,0,0);
 const grabBox=b=>{if(b.auto||b.hung||mate(b))return;broom.on=false;if(!strong(b)){eyes.on('heavy');const n=Math.ceil(weigh(b)/val('strength'));no(`${fmt(weigh(b))} kg. You can lift ${fmt(val('strength'))}.${N.on&&n<=5?` It takes ${n} of you, close together.`:''}`);return}if(held.length){no('Empty your basket first');return}
  if(b.ride){cart.leave(b);N.send('cx',b.nid)}K.loosen(b);coop.claimBox(b);heldBox=b;b.falling=false;b.inside=null;const p=b.b.translation(),e=new THREE.Euler().setFromQuaternion(Q.copy(b.b.rotation()),'YXZ');b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);b.b.setEnabledRotations(true,true,true,true);
- b.hy=Math.round((e.y-me.yaw)/HP)*HP;b.hr=new THREE.Quaternion();b.side=b.opened&&b.op!=='top';if(b.side)b.hy=-Math.atan2(OUT[b.op][0],OUT[b.op][2]);b.hp=new THREE.Vector3(p.x,p.y,p.z);b.hq=Q.clone();b.hv=new THREE.Vector3();b.pour=0;if(b.ws)K.thick(b,true);if(b.opened&&b.op!=='top')K.cover(b,true);wake(b);play('crate',.4);play('grab',.3);eyes.on('lift',b)};
+ b.hy=Math.round((e.y-me.yaw)/HP)*HP;b.hr=new THREE.Quaternion();b.side=b.opened&&b.op!=='top';if(b.side)b.hy=-Math.atan2(OUT[b.op][0],OUT[b.op][2]);b.at=new THREE.Vector3(p.x,p.y,p.z);b.hq=Q.clone();b.hv=new THREE.Vector3();b.pour=0;if(b.ws)K.thick(b,true);if(b.opened&&b.op!=='top')K.cover(b,true);wake(b);play('crate',.4);play('grab',.3);eyes.on('lift',b)};
 /** what lies in the crate in your hands must not catch on the crates next to it */
 const groups=(b,g)=>{for(let i=0;i<b.numColliders();i++)b.collider(i).setCollisionGroups(g)};
 const sealIn=(b,on)=>{b.sealed=on;groups(b.b,on?0xffffffff:W.FREE);const g=on?W.HELDIN:W.FREE,into=c=>{for(const it of items)if(it.box===c)groups(it.b,g);for(const o of boxes)if(o.inside===c&&o.b){groups(o.b,g);into(o)}};into(b)};
@@ -293,10 +293,10 @@ function carry(dt){const b=heldBox,sz=b.T.s,flat=b.side,hw=Math.max(sz[0],sz[2],
   // a wall of crates right behind it: take a step back
   let near=9;for(const y of[1,1.5])for(const r of[-.3,.3]){Object.assign(ray.origin,{x:me.x-fz*r,y:me.y+y,z:me.z+fx*r});Object.assign(ray.dir,{x:fx,y:0,z:fz});const h=world.castRay(ray,3,true,undefined,0x00010001,mCol,b.b,o=>{const k=ents.get(o.handle)?.kind;return k!=='item'&&k!=='panel'});if(h)near=Math.min(near,h.timeOfImpact)}
   const lack=.60+hw*1.15+.5+hw+.35-near;if(lack>0){const k=Math.min(lack*4,2.2)*dt*14;me.vx-=fx*k;me.vz-=fz*k}}
- V.sub(b.hp);
+ V.sub(b.at);
  // the hands follow the eyes, but not faster than arms can
- const m=b.opened?3.4:8;V2.copy(V).multiplyScalar(b.opened?7:11);if(V2.length()>m)V2.setLength(m);V2.x+=me.vx*.85;V2.z+=me.vz*.85;if(b.opened){V2.sub(b.hv);const a=11*dt;V2.y=clamp(V2.y,-a,a*1.6);const h=Math.hypot(V2.x,V2.z);if(h>a*2.2){V2.x*=a*2.2/h;V2.z*=a*2.2/h}b.hv.add(V2)}else b.hv.lerp(V2,1-Math.exp(-dt*26));b.hp.addScaledVector(b.hv,dt);
- TQ.setFromAxisAngle(UPV,me.yaw).multiply(YQ.setFromAxisAngle(RX,lean)).multiply(YQ.setFromAxisAngle(UPV,b.hy)).multiply(b.hr);b.hq.rotateTowards(TQ,dt*(b.pour?2.5:b.opened?3.6:7));b.b.setNextKinematicTranslation(b.hp);b.b.setNextKinematicRotation(b.hq);
+ const m=b.opened?3.4:8;V2.copy(V).multiplyScalar(b.opened?7:11);if(V2.length()>m)V2.setLength(m);V2.x+=me.vx*.85;V2.z+=me.vz*.85;if(b.opened){V2.sub(b.hv);const a=11*dt;V2.y=clamp(V2.y,-a,a*1.6);const h=Math.hypot(V2.x,V2.z);if(h>a*2.2){V2.x*=a*2.2/h;V2.z*=a*2.2/h}b.hv.add(V2)}else b.hv.lerp(V2,1-Math.exp(-dt*26));b.at.addScaledVector(b.hv,dt);
+ TQ.setFromAxisAngle(UPV,me.yaw).multiply(YQ.setFromAxisAngle(RX,lean)).multiply(YQ.setFromAxisAngle(UPV,b.hy)).multiply(b.hr);b.hq.rotateTowards(TQ,dt*(b.pour?2.5:b.opened?3.6:7));b.b.setNextKinematicTranslation(b.at);b.b.setNextKinematicRotation(b.hq);
  if(b.side)K.cover(b,b.pour<.45);if(b.ws&&b.sealed!==(b.pour===0))sealIn(b,b.pour===0);
  // the last bits are shaken out
  if(b.pour===1&&tallyN%18===0&&b.n<16){V.set(...OUT[b.op]).applyQuaternion(b.hq);for(const it of items)if(it.box===b){const v=it.b.linvel();it.b.setLinvel({x:v.x+V.x*2.2+rnd(-.4,.4),y:v.y+V.y*2.2,z:v.z+V.z*2.2+rnd(-.4,.4)},true)}}}
@@ -567,7 +567,7 @@ const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,advise:id=>advise
  given(t,x,y,z,by){eyes.on('got',by);if(held.length<val('carry')&&!heldBox&&!cart.on){broom.on=false;grab(t,V.set(x,y+1.1,z),Q.random());play('grab',.14);if(t.relic)meet(t)}else spawnItem(t,{x:me.x,y:me.y+1.1,z:me.z},{x:0,y:0,z:0})},
  lifted(pull){me.dip-=.10;me.shake=Math.max(me.shake,.03);play('grab',.4);play('breath',.25)},
  crushed(x,z,by){me.vx+=x*7;me.vz+=z*7;me.shake=.3;me.dv-=3;play('punch',.8);play('thud',.8);log(`${N.names.get(by)} dropped a crate on you`);eyes.on('crush');if(gateSay<=0){say(line('crush'));gateSay=12}},advance,beginOpen,dropped,recount,startFlush,unjam,credit,paidOut,buy,bought,levels,gateKick,springShow,letGo,announce,
- books,press,eatBox,wOf,blown(x,z,by){me.vx+=x*3.4;me.vz+=z*3.4;if(bonkT<=0){bonkT=8;log(`${N.names.get(by)} is blowing you away`);if(Math.random()<.4)aloud('blown')}},dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0}},
+ books,press,eatBox,wOf,blown(x,z,by){me.vx+=x*3.4;me.vz+=z*3.4;if(bonkT<=0){bonkT=8;log(`${N.names.get(by)} is blowing you away`);if(Math.random()<.4)aloud('blown')}},dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setEnabledRotations(b.opened,true,b.opened,true)}},
  unfill(b){for(const it of[...items])if(it.box===b)killItem(it,true);for(const o of[...boxes])if(o.inside===b)K.destroy(o);b.todo=null},
  /** the blocks of a container that are already gone, or loose, are not drawn any more */
  skipTo(b,i){K.contFront(b,secX(i)+SEC/2);behind(b,i+1)},
