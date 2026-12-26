@@ -11,7 +11,7 @@ const N_=[0,0,-1],S_=[0,0,1],E_=[1,0,0],W_=[-1,0,0],D_=[0,-1,0],ZS=11.1;
 /** name, where its plate is screwed on, which way the plate faces, what it looks at when nobody is there; lim: how far it turns; when: what has to be bought first, on: what it follows then */
 const LIST=[
  ['GATE',[-8.6,4.79,.62],D_,[0,1.5,0]],['SLUICE',[XE-.02,4.6,-6.1],W_,[PX,0,0]],['GATE, OTHER SIDE',[2.9,5.26,1.6],D_,[-.2,1.0,0],{lim:.9}],
- ['IMPROVEMENTS',[-3.86,4.0,9.25],E_,[-.24,1.7,5.87]],['TELEPHONE',[-3.86,4.0,-9.25],E_,[-.2,1.5,-5.05]],['ACHIEVEMENTS',[3.6,3.45,8.98],N_,[.2,1.8,5.4]],['RED BUTTON',[12.08,4.42,5.95],W_,[5.4,.4,1.0]],
+ ['IMPROVEMENTS',[-3.86,4.0,9.25],E_,[-.24,1.7,5.87]],['TELEPHONE',[-3.86,4.0,-9.25],E_,[-.2,1.5,-5.05]],['ACHIEVEMENTS',[3.6,3.45,8.98],N_,[.2,1.8,5.4]],['RED BUTTON',[12.4,5.26,2.6],D_,[5.4,.4,1.0]],
  ['MIDDLE AISLE, FRONT',[-8.6,4.79,-.62],D_,[-20,.4,0]],['MIDDLE AISLE, MIDDLE',[-38.8,4.79,.62],D_,[-28,.4,0]],['MIDDLE AISLE, BACK',[XW+.02,4.45,0],E_,[-52,.4,0]],
  ['LEFT AISLE, FRONT',[-.22,4.3,ZS],W_,[-13,.4,ZS]],['LEFT AISLE, MIDDLE',[-38.8,4.79,ZS],D_,[-28,.4,ZS]],['LEFT AISLE, BACK',[XW+.02,4.45,ZS],E_,[-52,.4,ZS]],
  ['RIGHT AISLE, FRONT',[-.22,4.3,-ZS],W_,[-13,.4,-ZS]],['RIGHT AISLE, MIDDLE',[-38.8,4.79,-ZS],D_,[-28,.4,-ZS]],['RIGHT AISLE, BACK',[XW+.02,4.45,-ZS],E_,[-52,.4,-ZS]],
