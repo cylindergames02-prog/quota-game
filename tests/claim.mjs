@@ -15,6 +15,10 @@ ok('collect it',/COLLECT|Collect/.test(await see(1)),await see(1));await key();o
 await J(()=>{kvota.S.count=500});await tick();ok('the next step pays the next sum',await wait()===60,await wait());
 // the pipe gives furniture back: the same chair over and over is one chair
 const sofa=await J(()=>{const a=kvota.awards.AWARDS.find(q=>q.key==='props'),was=JSON.stringify(kvota.S.stat);kvota.S.stat.prop20=9;const o=a.now();kvota.S.stat.prop30=1;const t=a.now();kvota.S.stat=JSON.parse(was);return[o,t].join()});ok('every piece of furniture counts once',sofa==='1,2',sofa);
+// containers and colossal crates: emptied, not only opened
+{const far=()=>J(()=>[kvota.S.stat.gone4||0,kvota.S.stat.gone3||0,[...kvota.boxes].filter(b=>b.cont&&b.empty).length]),a=await far();await J(()=>{const c=window.c0=[...kvota.boxes].find(b=>b.cont&&!b.empty&&!b.opened);kvota.openBox(c);const{K}=kvota;K.settle(K.born(3,-15,1.16,0,new kvota.THREE.Quaternion(),null));const c3=window.c3=[...K.crates].at(-1);K.promote(c3);K.prise(c3);kvota.openBox(c3)});await adv(200);const b=await far();
+ await J(()=>{for(const c of[c0,c3]){c.todo.length=0;c.moving=false;if(c.cont)c.cur=3;for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear();for(const k of[...kvota.boxes])if(k!==c0&&k!==c3&&!k.cont&&Math.abs(k.x-c.x)<3.3&&Math.abs(k.z-c.z)<3.3)kvota.K.vanish(k);c.n=0;c.popT=9}});await adv(120);const c=await far();await adv(120);const d=await far();
+ ok('nothing is emptied at the start',a[0]===0&&a[1]===0,a.join());ok('opening one is not enough',b[0]===0&&b[1]===0,b.join());ok('emptied ones count once',c[0]===1&&c[1]===1&&d[0]===1&&d[1]===1,c.join()+' '+d.join())}
 // the saved game, and an old one
 await J(()=>kvota.keep());const s=await J(()=>{const S=JSON.parse(JSON.stringify(kvota.S));S.v=6;S.lv.value=9;S.lv.eye=2;S.lv.brim=3;S.cash=9e5;S.count=5200;S.got={first:1,hundred:1};delete S.clm;return JSON.stringify(S)});
 await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('it is saved',await J(()=>kvota.S.clm.hundred===2&&kvota.S.got.hundred===3&&kvota.S.cash===60),await J(()=>JSON.stringify([kvota.S.clm,kvota.S.got])));

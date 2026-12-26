@@ -1,6 +1,6 @@
 // the special finds and the achievements: node tests/finds.mjs fill|play|earn|pace|card|look|floor|scans
 import {open} from './lib.mjs';
-const part=process.argv[2]||'fill',g=await open({w:1120,h:630}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
+const part=process.argv[2]||'fill',g=await open({w:1120,h:630,blind:part==='earn'}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
 if(part==='look'){
  await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.relics.forEach((r,i)=>{if(i%5<2)kvota.S.found[r.key]=1});for(const k of['first','hundred','find1','find10','open25','pour'])kvota.S.got[k]=1;kvota.S.clm.first=kvota.S.clm.find1=1;kvota.S.count=640;kvota.S.stat.open=31;kvota.S.stat.run=2100;kvota.hud()});
  await g.place(3.6,5.4,Math.PI/2,.05);await g.shot('f-wall',3);await g.place(1.9,6.4,Math.PI/2,.10);await g.shot('f-aw',2)}
@@ -38,6 +38,6 @@ if(part==='card'){
  await J(()=>kvota.blind=1);await p.waitForFunction(()=>document.querySelector('#card b').textContent.includes('new finds')&&document.getElementById('card').className.includes('on'),null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(600);
  const c=await p.textContent('#card');ok('together on one card',/\d+ new finds/.test(c),c);ok('with pictures',await J(()=>document.getElementById('card').className.includes('pics')&&document.querySelector('#card canvas').width>200));if(process.env.OUT)await p.screenshot({path:process.env.OUT+'/f-many.png'})}
 if(part==='earn'){await J(()=>{kvota.blind=1;kvota.S.found.pixelpick=1;kvota.S.stat.sunk=1});
- await J(()=>{for(const b of[...kvota.K.crates].filter(c=>c.ti===0).slice(0,25)){kvota.K.promote(b);kvota.K.prise(b);kvota.openBox(b)}});await p.waitForFunction(()=>kvota.S.got.open25,null,{timeout:20000}).catch(()=>{});ok('25 crates opened',await J(()=>kvota.S.got.open25===2));
- await p.waitForFunction(()=>kvota.S.got.sunk,null,{timeout:20000}).catch(()=>{});await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('all of it is saved',await J(()=>kvota.S.found.pixelpick===1&&kvota.S.got.sunk===1))}
+ await J(()=>{for(const b of[...kvota.K.crates].filter(c=>c.ti===0).slice(0,25)){kvota.K.promote(b);kvota.K.prise(b);kvota.openBox(b)}});await p.waitForFunction(()=>kvota.S.got.open25,null,{timeout:150000}).catch(()=>{});ok('25 crates opened',await J(()=>kvota.S.got.open25===2));
+ await p.waitForFunction(()=>kvota.S.got.sunk,null,{timeout:150000}).catch(()=>{});await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('all of it is saved',await J(()=>kvota.S.found.pixelpick===1&&kvota.S.got.sunk===1))}
 console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0);

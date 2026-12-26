@@ -1,7 +1,7 @@
 // What a new worker is told to do next: node tests/first.mjs
 import {open} from './lib.mjs';
 const g=await open({w:480,h:270,blind:true,start:false}),{J,p,adv,place}=g;let bad=0;
-const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok ':'FAIL ',n,x)},now=async()=>{await adv(30);await p.waitForTimeout(250);return J(()=>({now:kvota.guide.now,on:kvota.guide.on,mark:kvota.guide.mark.on,at:kvota.guide.mark.at.toArray(),kind:kvota.guide.mark.kind,text:document.getElementById('job').textContent}))};
+const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok ':'FAIL ',n,x)},now=async()=>{await adv(30);await p.waitForTimeout(250);/* on a slow computer the page has to get round to it */await J(async()=>{for(let i=0;i<20;i++)await new Promise(requestAnimationFrame)});return J(()=>({now:kvota.guide.now,on:kvota.guide.on,mark:kvota.guide.mark.on,at:kvota.guide.mark.at.toArray(),kind:kvota.guide.mark.kind,text:document.getElementById('job').textContent}))};
 ok('short list of keys',await J(()=>[...document.querySelectorAll('#keys dt')].filter(e=>e.offsetParent).length)===7);
 await J(()=>kvota.start());let s=await now();
 ok('first: open a crate',s.now==='open'&&/small crate/.test(s.text)&&s.mark,s.text);
