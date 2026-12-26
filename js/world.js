@@ -181,6 +181,8 @@ const duckIcon=bg=>icon(1.0,(g,c,p,q)=>{g.lineWidth=9;g.beginPath();g.arc(-6,-8,
 const pitIcon=bg=>icon(1.05,(g,c,p,q)=>{for(let i=0;i<16;i++){g.save();g.rotate(i*TAU/16);g.fillRect(-5,-52,10,14);g.restore()}g.beginPath();g.arc(0,0,44,0,TAU);g.fill();g.strokeStyle=bg;for(const[r,w]of[[36,3],[28,2.5],[21,2],[15,1.6]]){g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}});
 const noTime=bg=>icon(1.05,(g,c,p,q)=>{g.lineWidth=9;g.beginPath();g.arc(0,0,44,0,TAU);g.stroke();for(let i=0;i<12;i++){g.save();g.rotate(i*TAU/12);g.fillRect(i%3?-1.6:-3,-36,i%3?3.2:6,i%3?6:11);g.restore()}g.beginPath();g.arc(0,0,4,0,TAU);g.fill();p('M-16 46L-22 54M16 46L22 54',6)});
 const broomIcon=bg=>icon(1.05,(g,c,p,q)=>{g.fillRect(-3.5,-54,7,72);g.beginPath();g.roundRect(-34,16,68,11,3);g.fill();p('M-32 29H32L37 52H-37Z');q('M-22 32L-25 50M-11 32L-13 50M0 32V50M11 32L13 50M22 32L25 50',2.4,bg);p('M-52 54H-44M44 54H54M-50 40H-46M47 42H51',5)});
+const greybeard=bg=>icon(1.05,(g,c,p,q)=>{p('M-34 -14C-22 -20 -16 -22 -13 -28L6 -56L3 -46L14 -27C18 -21 24 -18 33 -14C16 -8 -16 -8 -34 -14Z');p('M-15 -8C-6 -5 6 -5 15 -8L16 4C26 10 30 28 32 54H-32C-30 28 -26 10 -16 4Z');q('M-12 -4C-4 -2 4 -2 12 -4L11 4C10 20 5 32 0 40C-5 32 -10 20 -11 4Z',0,bg);p('M-8 2H-3M3 2H8M0 4V10',2.6);p('M46 54V-34',6);p('M46 -34C36 -40 38 -54 47 -55C56 -54 57 -44 50 -42',5);p('M18 18L44 6',9)});
+const cat=bg=>icon(1.05,(g,c,p,q)=>{p('M-20 -22L-24 -50L-8 -40H8L24 -50L20 -22C22 -10 14 -4 10 -2C24 10 28 30 26 52H-26C-28 30 -24 10 -10 -2C-14 -4 -22 -10 -20 -22Z');p('M24 48C46 50 52 32 42 22C36 16 32 24 37 28',7);q('M-12 -24C-9 -28 -6 -28 -3 -24C-6 -21 -9 -21 -12 -24ZM12 -24C9 -28 6 -28 3 -24C6 -21 9 -21 12 -24Z',0,bg);q('M-3 -16H3L0 -12Z',0,bg);q('M-8 -15L-30 -19M-8 -13L-30 -11M8 -15L30 -19M8 -13L30 -11',1.6,bg);q('M0 30V52M-9 40V52M9 40V52',2.4,bg)});
 const chain=bg=>icon(1.05,(g,c,p)=>{for(const[x,y,r]of[[-36,20,-.55],[-12,6,-.55],[12,-8,-.55],[36,-22,-.55]]){g.save();g.translate(x,y);g.rotate(r+(x===12?.5:0));g.lineWidth=x===12?7.5:9;g.beginPath();if(x===12){g.arc(-6,0,9.5,Math.PI*.35,Math.PI*1.65);g.moveTo(12,-9.5);g.arc(8,0,9.5,-Math.PI/2+.2,Math.PI/2-.9)}else g.roundRect(-19,-9.5,38,19,9.5);g.stroke();g.restore()}});
 aside(4242,()=>{const C=['#d8d2bf','#23211c'],Y=['#c8961f','#201c14'],B=['#35525f','#e9e2cf'],S=['#cfc6ad','#3a1d12'],R=['#64190f','#eadfca'],G2=['#4c5a41','#e6dfc6'];
  poster(-WT-.002,2.02,9.15,-HP,'HARD HATS|ARE FOR|MORALE','Workplace safety board',...Y,hat(Y[0]));
@@ -190,6 +192,9 @@ aside(4242,()=>{const C=['#d8d2bf','#23211c'],Y=['#c8961f','#201c14'],B=['#35525
  poster(XE-.002,1.95,-3.44,-HP,'IT IS|ONLY|A HOLE','Sluice Operations',...R,pitIcon(R[0]));
  poster(XE-.002,2.0,4.0,-HP,'LIFT WITH|YOUR BACK.|WE HAVE MORE','Human Resources',...C,load);
  poster(4.6,2.03,ZW-.002,Math.PI,'TEAMWORK|IS|MANDATORY','Department of Voluntary Work',...B,chain(B[0]));
+ // two for those who go to the pictures
+ poster(-WT-.002,2.13,-3.95,-HP,'YOU SHALL|NOT PASS|WITH A CRATE','Gate Operations (one old man)',...C,greybeard(C[0]));
+ poster(-WT-.002,1.97,-12.2,-HP,'MISSING:|ONE CAT,|GINGER','Last seen on a very quiet ship',...S,cat(S[0]));
  // finished pictures from the folder own/ (tools/own.mjs) hang where there is still room
  [[-WT-.002,2.0,11.55,-HP],[XE-.002,2.0,5.3,-HP],[-WT-.002,1.97,12.7,-HP],[XE-.002,1.97,6.5,-HP]].forEach((p,i)=>{const t=T.posters?.[i];if(t)poster(...p,t.image,'')})});
 sign(-WT-.001,1.62,2.78,.3,.42,-HP,(g,w,h)=>{g.fillStyle='#a3190f';g.fillRect(0,0,w,h);text(g,'FIRE',w/2,h*.24,w*.34,'#efe9dc');text(g,'EXTINGUISHER',w/2,h*.46,w*.15,'#efe9dc',{mw:w*.86});text(g,'Ask your supervisor',w/2,h*.68,w*.085,'#efe9dc',{wt:500});text(g,'before any fire.',w/2,h*.79,w*.085,'#efe9dc',{wt:500});wearSign(g,w,h)},{r:700});
