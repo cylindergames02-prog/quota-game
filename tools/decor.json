@@ -18,10 +18,6 @@
  "cat": ["concrete_cat_statue", 0, 2600, 512],
  "suit1": ["vintage_suitcase", "01", 2400, 512],
  "suit2": ["vintage_suitcase", "02", 2400, 512],
- "chandelier": ["Chandelier_02", 0, 9000, 512],
- "chandelier3": ["Chandelier_03", 0, 9000, 512],
  "frame": ["fancy_picture_frame_01", 0, 900, 512],
- "frame2": ["fancy_picture_frame_02", 0, 3000, 512],
- "sconce": ["industrial_wall_sconce", 0, 2600, 512],
  "wclock": ["wall_clock", 0, 2400, 512]
 }

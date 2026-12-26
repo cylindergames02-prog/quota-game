@@ -17,7 +17,7 @@ export function makeProps(C){
   const q=new THREE.Quaternion().setFromEuler(E.set(o.rx||0,ry,o.rz||0)),[hx,hy,hz]=size.map(v=>v/2),rz=o.round==='z',pts=o.hull?hull(G):new Float32Array([-1,1].flatMap(a=>[-1,1].flatMap(b=>[-1,1].flatMap(c=>[a*hx*.97,b*hy,c*hz*.97])))),wide=k=>{let m=0;for(let i=k;i<pts.length;i+=3)m=Math.max(m,Math.abs(pts[i]));return m*2},low=()=>{let l=0;for(let i=0;i<pts.length;i+=3)l=Math.min(l,V.set(pts[i],pts[i+1],pts[i+2]).applyQuaternion(q).y);return l},Y=o.hang?y:y-low()+.004;
   const b=world.createRigidBody((o.hang?R.RigidBodyDesc.fixed():R.RigidBodyDesc.dynamic()).setTranslation(x,Y,z).setRotation(q).setAngularDamping(o.round?.5:1.1).setLinearDamping(.12).setCcdEnabled(true));
   const MS=clamp(kg*.6,1.5,50),c=world.createCollider((rz?R.ColliderDesc.cylinder(hz,hx*.98).setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2}):o.round?R.ColliderDesc.cylinder(hy,hx*.96):o.hull&&R.ColliderDesc.convexHull(pts)||R.ColliderDesc.cuboid(hx*.97,hy,hz*.97)).setMassProperties(MS,{x:0,y:rz?0:-size[1]*.16,z:0},{x:MS*(size[1]**2+size[2]**2)/11,y:MS*(size[0]**2+size[2]**2)/11,z:MS*(size[0]**2+size[1]**2)/11},{x:0,y:0,z:0,w:1}).setFriction(.75).setRestitution(.12),b);
-  const e={kind:'prop',id:'q'+id,name,word,kg,snd,b,c,g,size,wide:[wide(0),wide(2)],calm:0,roll:o.round?.5:1.1,T:{s:size,kg},home:[x,Y,z,q.x,q.y,q.z,q.w],hang:!!o.hang,fix:!!o.hang,own:0,ver:0,vy:0,back:0,rest:null};if(!o.hang)b.sleep();ents.set(c.handle,e);list.push(e)}
+  const e={kind:'prop',num:id,id:'q'+id,name,word,kg,snd,b,c,g,size,wide:[wide(0),wide(2)],calm:0,roll:o.round?.5:1.1,T:{s:size,kg},home:[x,Y,z,q.x,q.y,q.z,q.w],hang:!!o.hang,fix:!!o.hang,own:0,ver:0,vy:0,back:0,rest:null};if(!o.hang)b.sleep();ents.set(c.handle,e);list.push(e)}
  /** half extents of the space it takes up right now */
  const ext=(e,q=e.b.rotation())=>{const{x,y,z,w}=q,[a,b,c]=e.size;return[(Math.abs(1-2*(y*y+z*z))*a+Math.abs(2*(x*y-w*z))*b+Math.abs(2*(x*z+w*y))*c)/2,(Math.abs(2*(x*y+w*z))*a+Math.abs(1-2*(x*x+z*z))*b+Math.abs(2*(y*z-w*x))*c)/2,(Math.abs(2*(x*z-w*y))*a+Math.abs(2*(y*z+w*x))*b+Math.abs(1-2*(x*x+y*y))*c)/2]};
  /** is this point of the floor under it, m around it? Upright things are taken as they are turned */
@@ -61,6 +61,6 @@ export function makeProps(C){
   wake(){for(const e of list)if(!e.fix&&!C.coop.other(e)&&Math.hypot(e.b.translation().x-PX,e.b.translation().z)<PR+1)e.b.wakeUp()},
   draw(){for(const e of list){const p=e.b.translation(),q=e.b.rotation();e.g.position.set(p.x,p.y,p.z);e.g.quaternion.set(q.x,q.y,q.z,q.w)}},
   /** what has been moved: number and place */
-  state:()=>list.flatMap((e,i)=>atHome(e)?[]:[[i,...pose(e)]]),
-  load(L){held=null;const m=new Map((Array.isArray(L)?L:[]).filter(a=>Array.isArray(a)&&a.length>7&&a.every(Number.isFinite)).map(a=>[a[0],a.slice(1,8)]));list.forEach((e,i)=>{const a=m.get(i);place(e,a||e.home,true);if(a&&e.hang){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}if(!e.fix&&a)e.b.wakeUp()})}};
+  state:()=>list.flatMap(e=>atHome(e)?[]:[[e.num,...pose(e)]]),
+  load(L){held=null;const m=new Map((Array.isArray(L)?L:[]).filter(a=>Array.isArray(a)&&a.length>7&&a.every(Number.isFinite)).map(a=>[a[0],a.slice(1,8)]));list.forEach(e=>{const a=m.get(e.num);place(e,a||e.home,true);if(a&&e.hang){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}if(!e.fix&&a)e.b.wakeUp()})}};
  return o}
