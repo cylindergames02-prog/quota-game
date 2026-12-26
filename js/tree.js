@@ -6,7 +6,7 @@
      pct: how the number is written })
    Nothing here makes a piece of junk worth more: money comes from the pieces, one dollar each, and from what is achieved (js/goals.js) */
 /** how dear everything is: raises all prices, the high ones more. This sets how long the whole game takes (tools/balance.mjs) */
-export const DEAR=[1.72,.826];
+export const DEAR=[1.3,.8];
 const steps=(n,first,grow)=>Array.from({length:n-1},(_,i)=>{const p=DEAR[0]*(first*grow**i)**DEAR[1],k=10**Math.max(0,Math.floor(Math.log10(p))-1);return Math.round(p/k)*k});
 const up=(key,name,unit,v,first,grow,o)=>({key,name,unit,v,cost:steps(v.length,first,grow),req:[],own:1,...o});
 export const UP=[

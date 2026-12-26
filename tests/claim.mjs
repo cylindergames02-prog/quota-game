@@ -8,13 +8,15 @@ const N=await J(()=>kvota.awards.AWARDS.length),all=[];for(let i=0;i<N;i++){cons
 await see(1);await p.keyboard.press('e',{delay:300});ok('nothing for nothing',await cash()===0);
 // 260 pieces: the first one, and two steps of the second
 await J(()=>{kvota.S.count=260});await tick();ok('three steps are reached at once',await J(()=>[kvota.S.got.first,kvota.S.got.hundred].join())==='1,2',await J(()=>JSON.stringify(kvota.S.got)));
-ok('nobody pays by himself',await cash()===0&&await wait()===200,await wait());ok('it says how much is waiting',/\$200 to collect/.test(await J(()=>document.getElementById('due').textContent)),await J(()=>document.getElementById('due').textContent));
+ok('nobody pays by himself',await cash()===0&&await wait()===60,await wait());ok('it says how much is waiting',/\$60 to collect/.test(await J(()=>document.getElementById('due').textContent)),await J(()=>document.getElementById('due').textContent));
 const key=async()=>{const c=await cash();await p.keyboard.down('e');for(let i=0;i<60&&await cash()===c;i++)await p.waitForTimeout(60);await p.keyboard.up('e');await p.waitForTimeout(150)};
-ok('collect it',/COLLECT|Collect/.test(await see(1)),await see(1));await key();ok('both steps of the one looked at',await cash()===180,await cash());await key();ok('and then what else is waiting',await cash()===200&&await wait()===0,await cash());await J(()=>kvota.claim(1));ok('never twice',await cash()===200);
+ok('collect it',/COLLECT|Collect/.test(await see(1)),await see(1));await key();ok('both steps of the one looked at',await cash()===50,await cash());await key();ok('and then what else is waiting',await cash()===60&&await wait()===0,await cash());await J(()=>kvota.claim(1));ok('never twice',await cash()===60);
 // what was not multiplied stays that way
-await J(()=>{kvota.S.count=500});await tick();ok('the next step pays the next sum',await wait()===200,await wait());
+await J(()=>{kvota.S.count=500});await tick();ok('the next step pays the next sum',await wait()===60,await wait());
+// the pipe gives furniture back: the same chair over and over is one chair
+const sofa=await J(()=>{const a=kvota.awards.AWARDS.find(q=>q.key==='props'),was=JSON.stringify(kvota.S.stat);kvota.S.stat.prop20=9;const o=a.now();kvota.S.stat.prop30=1;const t=a.now();kvota.S.stat=JSON.parse(was);return[o,t].join()});ok('every piece of furniture counts once',sofa==='1,2',sofa);
 // the saved game, and an old one
 await J(()=>kvota.keep());const s=await J(()=>{const S=JSON.parse(JSON.stringify(kvota.S));S.v=6;S.lv.value=9;S.lv.eye=2;S.lv.brim=3;S.cash=9e5;S.count=5200;S.got={first:1,hundred:1};delete S.clm;return JSON.stringify(S)});
-await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('it is saved',await J(()=>kvota.S.clm.hundred===2&&kvota.S.got.hundred===3&&kvota.S.cash===200),await J(()=>JSON.stringify([kvota.S.clm,kvota.S.got])));
+await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('it is saved',await J(()=>kvota.S.clm.hundred===2&&kvota.S.got.hundred===3&&kvota.S.cash===60),await J(()=>JSON.stringify([kvota.S.clm,kvota.S.got])));
 await p.addInitScript(s=>localStorage.setItem('kvota-proto-1',s),s);await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});const o=await J(()=>[kvota.S.v,kvota.S.cash,'value'in kvota.S.lv,'eye'in kvota.S.lv,JSON.stringify(kvota.S.clm)].join());ok('an old game: no wages any more, no money from them, nothing collected yet',o==='7,5200,false,false,{}',o);
 console.log(bad?bad+' failed':'all fine');await g.b.close();process.exit(bad?1:0);

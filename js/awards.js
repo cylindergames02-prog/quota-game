@@ -2,7 +2,7 @@
    S.got: how many steps are reached, S.clm: how many of them are paid. Next to it hangs a board with every special find so far. */
 import {N} from './net.js';
 import {THREE,G,T,HP,TAU,touch,ren,geo,meshGeo,scene,usd} from './core.js';
-import {text,sign,BOARD,awardEnt} from './world.js';import {GOALS} from './goals.js';
+import {text,sign,BOARD,awardEnt,LOOSE} from './world.js';import {GOALS} from './goals.js';
 import {relics,relicFrag,TIER} from './relics.js';
 const scans=new Map(geo.finds.filter(Boolean).map(f=>{const g=meshGeo(f.hi,geo.findBuf);return[f.key,{geo:g,lo:meshGeo(f.lo,geo.findBuf),scan:true,snd:f.snd,dens:f.dens,size:f.size}]}));
 export const FINDS=relics(scans),KEYS=new Set(FINDS.map(f=>f.key));
@@ -10,7 +10,7 @@ const st=k=>G.S.stat[k]||0,found=()=>Object.keys(G.S.found).filter(k=>KEYS.has(k
 const items=()=>G.S.count,legends=()=>FINDS.filter(f=>f.tier===3&&G.S.found[f.key]).length,of=(k,by=1)=>()=>st(k)/by;
 /* how far it is; everything else about them is in goals.js */
 const NOW={first:items,hundred:items,thousand:items,tenk:items,hundredk:items,million:items,find1:found,find10:found,find50:found,find100:found,legend:legends,sunk:of('sunk'),open25:of('open'),open250:of('open'),colossal:of('open3'),container:of('open4'),pour:of('pour'),sweep:of('sweep',60),flushed:of('flushed'),full:of('full'),gate:of('gate'),run:of('run',1000),long:of('long7'),jobs:of('calls'),
- plumber:of('unclog'),spring:of('spring'),slid:of('slid'),cart:()=>G.S.lv.cart,press:of('eaten'),cubes:of('cubes'),maxed:of('maxed'),props:of('props'),catch:of('catch'),bonk:of('bonk'),shove:of('shove'),boost:of('boost')};
+ plumber:of('unclog'),spring:of('spring'),slid:of('slid'),cart:()=>G.S.lv.cart,press:of('eaten'),cubes:of('cubes'),maxed:of('maxed'),/* every piece counts once: the pipe gives them all back */props:()=>LOOSE.filter(l=>st('prop'+l[0])).length,catch:of('catch'),bonk:of('bonk'),shove:of('shove'),boost:of('boost')};
 export const AWARDS=Object.entries(GOALS).map(([key,[title,what,goals,pay]])=>({key,title,what,goals:key==='find100'?[FINDS.length]:goals,pay,now:NOW[key]}));
 export const reached=a=>Math.min(a.goals.length,G.S.got[a.key]||0),paidFor=a=>Math.min(a.goals.length,G.S.clm[a.key]||0);
 /** the money that waits at the board: for one of them, for all */

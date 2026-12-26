@@ -3,7 +3,7 @@
 // (the robot players of tests/shift.mjs and crew.mjs came nowhere near .7, so .55 alone and .5 in a pair).
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {goal} from '../js/lot.js';
-import {UP,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS} from '../js/goals.js';
+import {UP,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
 export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
@@ -32,8 +32,8 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  /** what has been done by now, roughly: how far everybody is with each goal. Not everybody bothers with everything */
  const done=()=>{const h=from.hand,o=h/60,k=Math.max(0,kinds(lv)-1),m=t/60,F=183*goal(count*at(lv,'luck')/100);return{first:count,hundred:count,thousand:count,tenk:count,hundredk:count,million:count,find1:F,find10:F,find50:F,find100:F,legend:F*.1,sunk:F*.1,open25:o,open250:o,colossal:lv.tool>2?(m-60)/9:0,container:lv.tool>3?(m-90)/8:0,
   pour:lv.strength>1?o*.12:0,sweep:m*.06,flushed:m/25,full:Math.min(m*.5,count/at(lv,'depth')),run:m*.09,long:m*.2,jobs:m/15,plumber:m/30,cart:lv.cart,press:from.throat/UNITS[Math.min(1,k)],maxed:UP.filter(u=>lv[u.key]===u.v.length-1).length,props:m/20}};
- const got={};let earned=0;const claim=()=>{const D=done();for(const k in D){const[,,G,P]=GOALS[k];got[k]??=0;while(got[k]<G.length&&D[k]>=G[got[k]]){cash+=P[got[k]];earned+=P[got[k]++]}}};
- while(count<1e6&&t<until){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;if(t%60===0)claim();for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
+ const got={},curve=[];let earned=0;const claim=()=>{const D=done();for(const k in D){const[,,G,P]=GOALS[k];got[k]??=0;while(got[k]<G.length&&D[k]>=G[got[k]]){cash+=P[got[k]];earned+=P[got[k]++]}}};
+ while(count<1e6&&t<until){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;if(t%60===0){claim();curve.push([t,count])}for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
   for(;;){let best=null;for(const u of UP){const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others
     if(UP.some(o=>!lv[o.key]&&o.req.some(([k,q])=>k===u.key&&lv[k]+u.own<q)))g=Math.max(g,m*.05);
@@ -42,8 +42,12 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
    // whoever saves up for something big takes a small thing on the way, if it hardly delays it
    if(best&&cash<best.c){let sm=null;for(const u of UP){const c=price(u,lv,n);if(c!=null&&c<=cash&&c<best.c*.12&&!missing(u,lv).length&&(!sm||c<sm.c))sm={u,c}}if(sm)best=sm}
    if(!best||cash<best.c)break;cash-=best.c;lv[best.u.key]++;gaps.push([t-last,t,best.u.key]);last=t;log.push([t,best.u.key,lv[best.u.key]])}}
- gaps.push([t-last,t,'the end']);return{t,cash,count,from,earned,got,miles,gaps,log,lv,rate:rate(lv),max:UP.reduce((s,u)=>s+u.v.length-1,0)}}
-if(process.argv[1]?.endsWith('balance.mjs')){const m=s=>(s/60).toFixed(0);
+ gaps.push([t-last,t,'the end']);return{t,cash,count,from,earned,got,curve,miles,gaps,log,lv,rate:rate(lv),max:UP.reduce((s,u)=>s+u.v.length-1,0)}}
+/** is there a way round the work? What an achievement pays for a minute to somebody who does nothing else, against what honest work brings when it first can be done */
+export function farm(G0=GOALS){const c=sim({n:1,eff:.55}).curve,pace=n=>{const i=Math.max(0,c.findIndex(q=>q[1]>=n)),a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+4)];return(b[1]-a[1])/(b[0]-a[0])*60};
+ return Object.entries(FARM).map(([k,[s,need]])=>{const[,,G,P]=G0[k],work=pace(need);let got=0,pay=0,step=0;G.forEach((g,i)=>{got+=P[i];const v=got/Math.max(1,g*s/60);if(v>pay){pay=v;step=g}});return{k,step,pay,work,share:pay/work,total:got}}).sort((a,b)=>b.share-a.share)}
+if(process.argv[1]?.endsWith('balance.mjs')&&process.argv[2]==='farm')for(const f of farm())console.log(`${f.k.padEnd(10)} up to ${String(f.step).padStart(4)}: $${f.pay.toFixed(0).padStart(5)} a minute, work brings $${f.work.toFixed(0).padStart(5)} (${Math.round(f.share*100)}%), all steps $${f.total}`);
+else if(process.argv[1]?.endsWith('balance.mjs')){const m=s=>(s/60).toFixed(0);
  for(const[name,n,eff]of[['alone',1,.55],['alone, slow',1,.42],['alone, fast',1,.75],['two',2,.5],['three',3,.45],['four',4,.42],['five',5,.38]]){const r=sim({n,eff}),g=[...r.gaps].sort((a,b)=>b[0]-a[0]),per=[];for(let q=0;q<r.t;q+=600)per.push(r.log.filter(l=>l[0]>=q&&l[0]<q+600).length);
   console.log(`${name}: ${m(r.t)} min, ${r.log.length} of ${r.max} bought, every 10 min ${per.join(' ')}\n   longest waits (min) ${g.slice(0,4).map(x=>`${(x[0]/60).toFixed(1)} before ${m(x[1])} ${x[2]}`).join(', ')}; by hand ${Math.round(r.from.hand)}, crates into the press ${Math.round(r.from.throat)}, crane ${Math.round(r.from.crane)}; for achievements $${Math.round(r.earned)}, left over $${Math.round(r.cash)}; reached ${Object.entries(r.miles).map(([k,t])=>k+' at '+m(t)).join(', ')}`);
   if(process.argv[2]===name)console.log(r.log.map(l=>`${m(l[0])}:${l[1]}${l[2]}`).join(' '),JSON.stringify(r.lv))}}

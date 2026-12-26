@@ -1,5 +1,5 @@
 // the upgrades: node tests/tree.mjs (only the data, no browser), node tests/tree.mjs play (what the new ones do)
-import {UP,node,missing,price,shown} from '../js/tree.js';import {LINES} from '../js/lines.js';import {sim} from '../tools/balance.mjs';import {GOALS} from '../js/goals.js';
+import {UP,node,missing,price,shown} from '../js/tree.js';import {LINES} from '../js/lines.js';import {sim,farm} from '../tools/balance.mjs';import {GOALS} from '../js/goals.js';
 let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok  ':'FAIL  ',n,x)};
 if(process.argv[2]==='play'){const{open}=await import('./lib.mjs');const g=await open({w:320,h:180}),{J}=g;
  const r=await J(()=>{const{S,me,keys,items,types,relics,step}=kvota,run=n=>{for(let i=0;i<n;i++)step(1/60)},o={},L=S.lv,small=types.find(t=>t.R<.06);kvota.speed=0;kvota.jack=0;
@@ -29,6 +29,7 @@ ok('conditions exist and can be met',UP.every(u=>u.req.every(([k,n])=>node(k)&&n
 const lv={...none};let r=0,did=1;while(did){did=0;r++;for(const u of UP)if(price(u,lv)!=null&&!missing(u,lv).length){lv[u.key]++;did=1}}ok('everything can be reached',UP.every(u=>lv[u.key]===u.v.length-1),r+' rounds');
 ok('six or more to choose from at the start',UP.filter(u=>!missing(u,none).length).length>=6);ok('the cart is not there at first',missing(node('cart'),none).length>0);ok('quick sweeping wants a level 3 broom',missing(node('sweep'),{...none,broom:1}).length===1&&!missing(node('sweep'),{...none,broom:2}).length);
 ok('nothing on the board makes a piece worth more',!UP.some(u=>['value','brim','eye'].includes(u.key)||/worth|pay|\\$/i.test(u.unit)));ok('a team pays more',price(UP[0],none,3)>1.2*price(UP[0],none,1)&&price(UP[0],none,5)>price(UP[0],none,3));ok('the office has words for a purchase',LINES.buy.length>0);
+{const F=farm();ok('no achievement is a way round the work',F.every(f=>f.share<1.1),F.slice(0,3).map(f=>f.k+' '+Math.round(f.share*100)+'%').join());const early=['flushed','gate','long','slid','props','catch','bonk','shove','boost'].reduce((s,k)=>s+GOALS[k][3][0]+(GOALS[k][3][1]||0),0);ok('nor are all the silly ones together, two steps of each',early<=200,'$'+early)}
 ok('every achievement: steps that grow, money for each',Object.values(GOALS).every(([t,w,g,p])=>t&&w.includes('#')&&g.length===p.length&&g.every((x,i)=>!i||x>g[i-1]&&p[i]>p[i-1])),Object.keys(GOALS).length);
 for(const[n,eff,a,b]of[[1,.55,165,195],[2,.5,135,165],[5,.38,135,165]]){const s=sim({n,eff}),w=Math.max(...s.gaps.map(g=>g[0]))/60;ok(`${n} at work: ${n>1?'about two and a half hours':'about three hours'}, never more than a quarter of an hour without a purchase`,s.t/60>a&&s.t/60<b&&w<15,`${(s.t/60).toFixed(0)} min, longest wait ${w.toFixed(1)}`)}
 console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0);
