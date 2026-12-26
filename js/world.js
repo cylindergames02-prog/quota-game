@@ -372,7 +372,7 @@ export const LOOSE=[
  [10,'barrelR',5.42,0,BAYZ,.4,1,60,'Red barrel','barrel',{round:1}],[11,'barrelB',6.075,0,BAYZ,1.9,1,18,'Blue barrel','barrel',{round:1}],[12,'barrelB',6.73,0,BAYZ,.2,1,18,'Blue barrel','barrel',{round:1}],[13,'barrelB',7.385,0,BAYZ,2.4,1,18,'Blue barrel','barrel',{round:1}],
  [14,'util1',1.15,0,8.62,Math.PI,1.3,48,'Locker','metal'],[15,'gen',14.3,0,-3.95,HP,1.15,45,'Generator','metal'],
  // the welfare area, and where the staff wait for the pipe
- [20,'sofa',14.48,0,5.75,-HP,1.12,38,'Sofa','soft',{dim:.75}],[27,'clock',14.72,0,3.32,-HP,1,42,'Grandfather clock','wood'],
+ [20,'sofa',14.48,0,5.05,-HP,1.12,38,'Sofa','soft',{dim:.75}],[27,'clock',14.72,0,3.32,-HP,1,42,'Grandfather clock','wood'],
  [29,'chair',.68,0,-2.95,HP,1,3,'Plastic chair','plastic',{dim:.55}],[30,'chair',.68,0,-3.65,HP,1,3,'Plastic chair','plastic',{dim:.55}],[31,'chair',.68,0,-4.35,HP,1,3,'Plastic chair','plastic',{dim:.55}],[32,'chair',.68,0,-5.05,HP,1,3,'Plastic chair','plastic',{dim:.55}]];
 /** the cameras; js/cctv.js hangs them up */
 export const camsM=[];
@@ -501,7 +501,7 @@ gl_FragColor=vec4(vec3(.86,.95,.84)*L*h*o,1.);}`});
   const gl=new THREE.Mesh(new THREE.CircleGeometry(r-.02,36).rotateY(Math.PI).translate(x,y,z-.075),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.06,metalness:0,transparent:true,opacity:.09,depthWrite:false}));scene.add(gl);pipe([[x,y+r+.02,z-.04],[x,y+r+.16,z-.04]],.012,M.chrome,8)});
  pipe([[5.2,2.72,ZW-.04],[7.62,2.72,ZW-.04]],.018,M.chrome,10);
  // a rubber mat for the welfare area: it is said to be good for the back
- box(13.88,.008,5.75,2.1,.016,2.9,M.rubber,{b:.004,cast:false});for(const q of[-1,1])box(13.88+q*1.02,.0085,5.75,.06,.0175,2.88,M.hazS,{b:.003,cast:false});
+ box(13.88,.008,5.02,2.1,.016,2.62,M.rubber,{b:.004,cast:false});for(const q of[-1,1])box(13.88+q*1.02,.0085,5.02,.06,.0175,2.60,M.hazS,{b:.003,cast:false});
  // the bay for the barrels, painted on the floor
  for(const[x,z,w,d]of[[6.4025,BAYZ-.42,2.80,.07],[5.0375,BAYZ+.03,.07,.83],[7.7675,BAYZ+.03,.07,.83]])box(x,.002,z,w,.004,d,M.yellow,{b:.001,cast:false});
  const picture=(n,x,y,z,ry,s,k,f)=>{const e=[Math.sin(ry),Math.cos(ry)],[w,h]=k;prop(n,x,y,z,ry,s,{piv:'back'});const m=new THREE.Mesh(new THREE.PlaneGeometry(w*s,h*s),lit(new THREE.MeshStandardMaterial({map:tex(cv(Math.round(w*s*520),Math.round(h*s*520),f)),roughness:.7}),{alb:[.25,.2,.15]}));const d=(n==='frame'?.026:.07)*s;m.position.set(x+e[0]*d,y,z+e[1]*d);m.rotation.y=ry;scene.add(m)};
