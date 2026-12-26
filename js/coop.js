@@ -120,7 +120,7 @@ export function makeCoop(C){
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
  on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
  on('bl',(f,id,...a)=>{const i=iid.get(id);if(!i||i.counted||i.belt||!ok(...a)||!C.belt.lv)return;setPose(i,a);C.belt.ride(i)});on('be',lead((_,w)=>C.belt.state(String(w))));
- on('pi',(f,u,w,t)=>{if(N.lead&&ok(u,w,t))C.credit(clamp(u|0,0,2000),clamp(w,0,2000*150*7),t)});
+ on('pi',(f,u,w,t,id)=>{if(!N.lead||!ok(u,w,t)||!C.payOnce(id))return;const i=iid.get(id);if(i)i.paid=true;C.credit(clamp(u|0,0,2000),clamp(w,0,2000*150*7),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
