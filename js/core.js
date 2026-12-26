@@ -20,16 +20,18 @@ export const team=()=>N.on?Math.max(1,N.names.size):1,cost=u=>price(u,G.S.lv,tea
 export const BONUS={hero:.2};
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 /** the cart for every level: width, length and height of the load in metres */
-export const CARTS=[null,[.70,1.06,.94],[.70,1.52,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44]];
+export const CARTS=[null,[.70,1.06,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44],[1.36,2.02,1.44],[1.36,2.50,1.44]];
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:5});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},found:{},v:6});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
  // version 5: nothing is counted several times any more; what was sold for that is gone
  if(o.v<5){for(const k of Object.keys(o.lv))if(!UP.some(u=>u.key===k))delete o.lv[k];o.v=5}
+ // version 6: the press takes small crates without a wider throat
+ if(o.v<6){o.lv.feed=Math.max(0,(o.lv.feed|0)-1);o.v=6}
  for(const k of['said','stat','got','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */

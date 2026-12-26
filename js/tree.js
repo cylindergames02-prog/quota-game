@@ -16,7 +16,7 @@ export const UP=[
  up('tool','BIGGER CROWBAR','it can open',['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],60,6.50,{at:[0,3]}),
  up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.99,{at:[1,1],req:[['carry',2]]}),
  up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.73,{at:[0,2]}),
- up('cart','CRATE CART','small crates fit on it',[0,4,6,8,12,18],800,4.42,{at:[2,1],req:[['strength',3],['legs',2]],own:0}),
+ up('cart','CRATE CART','small crates fit on it',[0,4,8,12,18,24,30],800,4.42,{at:[2,1],req:[['strength',3],['legs',2]],own:0}),
  up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,3.12,{at:[0,4]}),
  // only for the eyes: it counts nothing twice, and nothing else depends on it
  up('show','CREATIVE COUNTING','how the numbers are shown',['PLAIN','POP UP','ADD UP','ROLL','PER MINUTE','TIME LEFT'],60,3.2,{at:[1,5],req:[['value',3]]}),
@@ -24,7 +24,7 @@ export const UP=[
  up('grip','BIG ARMFUL','pieces at one grab',[1,2,4,8,16,32],90,4.6,{at:[2,5],req:[['hands',3,'far'],['carry',2,'far']]}),
  up('throw','THROWING ARM','throwing power',[100,112,125,140,155],240,3.38,{at:[1,0],req:[['hands',3]],pct:1}),
  up('wheels','GREASED WHEELS','cart speed',[100,115,130,150,175],2400,3.64,{at:[3,1],req:[['cart',1]],pct:1}),
- up('shoes','SAFETY SHOES','walking speed',[100,105,110,115,121,128],300,3.77,{at:[1,2],req:[['legs',3]],pct:1}),
+ up('shoes','SAFETY SHOES','walking speed',[100,108,116,125,135,146,158,172],300,3.77,{at:[1,2],req:[['legs',3]],pct:1}),
  up('eye','COLLECTOR\'S EYE','pay for special finds',[100,150,200,300,400,600],1400,4.16,{at:[1,3],req:[['tool',2]],pct:1}),
  up('sweep','QUICK SWEEPING','sweeping speed',[100,125,150,180,215],500,3.38,{at:[1,4],req:[['broom',3]],pct:1}),
  up('brim','TO THE BRIM','extra pay for a full sluice',[25,35,45,60,80,100],1200,4.03,{at:[1,6],req:[['depth',3]],pct:1}),
@@ -41,7 +41,7 @@ export const UP=[
  up('blower','LEAF BLOWER','metres of wind',[0,3,3.8,4.7,5.7,7],2500,3.2,{at:[2,4],req:[['sweep',2]],own:0}),
  // the way to a million: at the far end everything is pressed into cubes, first one press, then one at every belt
  up('press','JUNK PRESS','items in one cube',[0,50,100,200,400,800,1500],7000,2.5,{at:[3,3],req:[['belt',1,'far']],own:0}),
- up('feed','WIDER THROAT','it also eats, wood and all',['ONLY JUNK','SMALL CRATES','CRATES','HEAVY CRATES','COLOSSAL'],9000,2.8,{at:[3,4],req:[['press',1]]}),
+ up('feed','WIDER THROAT','the press eats, wood and all',['SMALL CRATES','CRATES','HEAVY CRATES','COLOSSAL'],9000,2.8,{at:[3,4],req:[['press',1]]}),
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,5],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones, which no crane can lift
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],20000,2.8,{at:[0,8],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
@@ -53,6 +53,8 @@ export const UP=[
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */
 export const shown=(u,l)=>l+u.own;
+/** a press eats small crates from the first day; every wider throat takes a bigger kind. How many kinds fit */
+export const throat=L=>L.press?L.feed+1:0;
 /** edge of a cube in metres and the room it takes in the sluice, for every level of the press; seconds the press needs for one */
 export const CUBE=[[.34,3],[.34,3],[.40,4],[.47,6],[.56,9],[.66,13],[.78,20]],STROKE=3,
 /** where the presses stand: at the middle belt, then at the two side belts */

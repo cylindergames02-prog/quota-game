@@ -115,7 +115,7 @@ if(part==='belt'){
  await S('armFirst',()=>kvota.eyes.tick('arm',1));await S('armBeaten armStare',()=>{kvota.S.lv.arm=1;kvota.levels();kvota.eyes.on('press',1);kvota.eyes.on('press',999);junk(6,7.6,.6,0);run(3);see(4.2,4.4,[4.9,1.5,2.9]);run(12)});
  await S('armHit',()=>{const B=kvota.W.BTN;for(let i=0;i<3;i++){const it=kvota.spawnItem(kvota.types[5],{x:B[0]+.6,y:2.2,z:B[1]},{x:0,y:0,z:0});kvota.eyes.on('thrown',it);run(.6)}})}
 if(part==='cranes'){
- await J(()=>{Object.assign(kvota.S.lv,{belt:3,press:3,feed:4,crane:3,motor:2,claw:0,strength:4});kvota.levels();kvota.press.set(kvota.S.lv)});
+ await J(()=>{Object.assign(kvota.S.lv,{belt:3,press:3,feed:3,crane:3,motor:2,claw:0,strength:4});kvota.levels();kvota.press.set(kvota.S.lv)});
  await S('craneWatch',()=>{at(-40,3);run(18);run(30,()=>{const q=[...kvota.press.cranes].find(c=>c.trip);if(q){const k=kvota.me;const dx=q.at.x+40,dy=q.at.y-1.6,dz=q.at.z-3;k.yaw=Math.atan2(-dx,-dz);k.pitch=Math.atan2(dy,Math.hypot(dx,dz))}})});
  await S('craneIdle',()=>{at(-20,3);kvota.doX();run(14)});await S('craneSwing',()=>{kvota.eyes.swing=1.4;kvota.remote.load.push(0);later(2);kvota.remote.load.length=0;delete kvota.eyes.swing});await S('craneMiss',()=>{kvota.eyes.on('claw',{load:[],at:{x:0,y:2,z:0},arms:{deep:1}});run(1.5)});
  await S('craneDrop',()=>{const c=kvota.remote;kvota.eyes.on('claw',{load:[1],at:{x:0,y:6,z:0},arms:{deep:1}});run(1.5)});
@@ -152,7 +152,7 @@ if(part==='team'){
 if(part==='crew'){
  await S('handIgnored',()=>{at(-10,3);mate(2,-40,3);run(.3);keyed('KeyC');run(9.5)});await S('boost',()=>{alone();at(-12,0,1.7);mate(2,-12,0);kvota.me.ground=false;run(.25)});
  await S('sweepMan',()=>{alone();fresh();at(-12,0,0,Math.PI/2);mate(2,-13.3,0);if(!kvota.broom.on)kvota.doQ();kvota.inp.thr=true;run(1.5);kvota.inp.thr=false;kvota.doQ()});
- await S('cartHit',()=>{alone();Object.assign(kvota.S.lv,{cart:4,strength:6,crane:3,press:3,feed:4,belt:1});kvota.levels();const c=kvota.cart;at(-12,0,0,Math.PI/2);c.x=-13.6;c.z=0;c.yaw=Math.PI/2;c.put(true);kvota.cart.on=true;const w=mate(2,-16,0);keyed('KeyW');keyed('ShiftLeft');run(3)});
+ await S('cartHit',()=>{alone();Object.assign(kvota.S.lv,{cart:4,strength:6,crane:3,press:3,feed:3,belt:1});kvota.levels();const c=kvota.cart;at(-12,0,0,Math.PI/2);c.x=-13.6;c.z=0;c.yaw=Math.PI/2;c.put(true);kvota.cart.on=true;const w=mate(2,-16,0);keyed('KeyW');keyed('ShiftLeft');run(3)});
  await S('cartRide',()=>{alone();const c=kvota.cart;at(-12,0,0,Math.PI/2);c.x=-13.6;c.z=0;c.yaw=Math.PI/2;c.put(true);c.on=true;const w=mate(2,-14,0);keyed('KeyW');run(2,()=>move(w,c.x,c.z,.24));c.on=false});
  await S('craneNear',()=>{const c=kvota.press.cranes[0],o=c;const f={g:{visible:true},trip:null,load:[1],by:1,at:{x:-20,y:2.4,z:3},arms:{deep:.8},vel:[2,0],swing:0};const L=kvota.press.cranes;kvota.eyes.cranes=[f];mate(2,-20,4);at(-5,3);later(1);kvota.eyes.cranes=null});
  await S('bestWorker lazyWorker',()=>{alone();mate(2,-20,3);at(-10,3);later(5);for(let i=0;i<13;i++){kvota.S.count+=50;kvota.eyes.on('in',1,60);later(61)}});

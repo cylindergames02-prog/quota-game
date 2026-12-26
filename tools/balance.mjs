@@ -1,16 +1,17 @@
 // Plays the whole quota on paper and says how long it takes: node tools/balance.mjs
-// A worker who goes back and forth at a steady pace and always buys what pays for itself soonest. eff: how much of the time is really spent working.
+// A worker who goes back and forth at a steady pace and always buys what pays for itself soonest. eff: how much of the time is really spent working
+// (the robot players of tests/shift.mjs and crew.mjs came nowhere near .7, so .55 alone and .5 in a pair).
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
-import {UP,price,missing,node,CUBE,STROKE} from '../js/tree.js';
+import {UP,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
-export function sim({n=1,eff=.72,full=.6,find=.10,until=4e4}={}){
+export function sim({n=1,eff=.55,full=.6,find=.10,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
  /** items a second: by hand over the rim or the belt, whole crates into the press, and what the crane fetches */
  const v2=l=>l||0,clamp1=x=>Math.max(.45,Math.min(.92,x));let took=0;const flow=L=>{const v=k=>at(L,k),carry=v('carry'),hands=v('hands'),cart=L.cart>0,shoe=v('shoes')/100,items=[1,1.7,2,2.1,2.4][L.tool];
   const per=[43,61,80,170,250][L.tool],open=[2.6,3,3.6,5,8][L.tool]*(1-.05*L.hook); // pieces in a crate, seconds to get at them
-  const far=(13-(cart?3.5*(1+(v('wheels')/100-1)*.4):0)-(L.tool>3?1:0))+Math.min(14,count/90000*9); // the nearest crates are used up first
+  const far=(13-(cart?(2.9+.25*L.cart)*(1+(v('wheels')/100-1)*.4):0)-(L.tool>3?1:0))+Math.min(14,count/90000*9); // the nearest crates are used up first
   const run=Math.min(.88,v('legs')/12*(1+.12*(v('wind')/100-1))),speed=(4.4+2.9*run)*shoe,walk=2*far/speed+1.2-.25*(v('throw')/100-1)-.35*(v('reach')/100-1);
-  const work=w=>carry/(w+carry/(hands*.8)+carry*Math.min(.13,Math.max(.045,.75/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep+.03*L.blower);
+  const work=w=>carry/(w+carry/(hands*.8*Math.min(v('grip'),1+v('grip')*.7))+carry*Math.min(.13,Math.max(.045,.75/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep+.03*L.blower);
   // the belt: only a few steps to the middle aisle, but loose it takes no more than one layer (about 35 pieces on a metre)
   let r=n*work(walk);if(L.belt){const b=n*work(2*4.5/speed+.8),q=v('belt')/100*35;r=Math.max(r,Math.min(b,q)+Math.max(0,1-q/b)*r)}
   const pit=v('depth'),cyc=400/v('flush')/100*100/100+1.6+(n>1||L.arm?0:1.5),lets=(room,u)=>1/((cyc+(L.arm?v('arm'):4))/(pit/room*u));  // how fast the sluice lets things through
@@ -18,15 +19,15 @@ export function sim({n=1,eff=.72,full=.6,find=.10,until=4e4}={}){
   if(!L.press)return{hand,throat:0,crane:0,all:hand};
   const size=v('press'),[edge,room]=CUBE[L.press],mach=1+Math.min(v2(L.presses),L.sides),line=Math.min(mach*size/STROKE,v('belt')/100/(edge+.12)*size,lets(room,size));
   // whole crates: the best kind the throat takes and the back can lift (two can carry a heavier one)
-  let throat=0;for(let k=0;k<L.feed;k++)if(v('strength')*(n>1?1.6:1)>=KG[k]){const d=4+Math.min(16,count/60000*3),T=2*d/(speed*.8)+2.2+k*.6-.15*L.hook;throat=Math.max(throat,n*eff*UNITS[k]/T*(k&&n>1&&v('strength')<KG[k]?.6:1))}
+  let throat=0;for(let k=0;k<kinds(L);k++)if(v('strength')*(n>1?1.6:1)>=KG[k]){const d=4+Math.min(16,count/60000*3),T=2*d/(speed*.8)+2.2+k*.6-.15*L.hook;throat=Math.max(throat,n*eff*UNITS[k]/T*(k&&n>1&&v('strength')<KG[k]?.6:1))}
   // the cranes: slow, a few crates at a time, and never the colossal ones; those (and the containers) are left to the people
   // one of them has the cart: the fork lifts whole piles and tips them in
-  if(L.fork){const d=5+Math.min(16,count/60000*3),load=clamp1(1-v('fork')*[0,19,60,220,300][L.feed]/(v('strength')*14)),sp=(4.4+2.9*run)*shoe*Math.min(1.15,load*v('wheels')/100);throat=throat*(n-1)/n+eff*v('fork')*[0,51,100,170,215][L.feed]/(2*d/sp+3.6)}
-  const d=11+Math.min(48,count/1e6*50),V=v('motor'),crane=took>=686e3?0:v('crane')*[1,1.9,2.7,3.3][L.claw]*[0,51,110,177,177][L.feed]/(2.8+2*(d-5)/V+5.5*Math.sqrt(4/V)),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
+  if(L.fork){const d=5+Math.min(16,count/60000*3),load=clamp1(1-v('fork')*[0,19,60,220,300][kinds(L)]/(v('strength')*14)),sp=(4.4+2.9*run)*shoe*Math.min(1.15,load*v('wheels')/100);throat=throat*(n-1)/n+eff*v('fork')*[0,51,100,170,215][kinds(L)]/(2*d/sp+3.6)}
+  const d=11+Math.min(48,count/1e6*50),V=v('motor'),crane=took>=686e3?0:v('crane')*[1,1.9,2.7,3.3][L.claw]*[0,51,110,177,177][kinds(L)]/(2.8+2*(d-5)/V+5.5*Math.sqrt(4/V)),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
   // whoever feeds the press does not carry junk by hand; everybody does what brings in more
   const best=throat*k>hand;return{hand:best?0:hand,throat:best?throat*k:0,crane:best?crane*k:Math.min(crane,line),all:0}};
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};
- const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*(1+v('brim')/100*full)*(1+find*(L.feed?.4:1)*v('eye')/100*(.4+.6*v('luck')/100))};
+ const pay=L=>{const v=k=>at(L,k);return rate(L)*v('value')*(1+v('brim')/100*full)*(1+find*(L.press?.4:1)*v('eye')/100*(.4+.6*v('luck')/100))};
  while(count<1e6&&t<until){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
   for(;;){let best=null;for(const u of UP){const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others
@@ -38,6 +39,6 @@ export function sim({n=1,eff=.72,full=.6,find=.10,until=4e4}={}){
    if(!best||cash<best.c)break;cash-=best.c;lv[best.u.key]++;gaps.push([t-last,t,best.u.key]);last=t;log.push([t,best.u.key,lv[best.u.key]])}}
  gaps.push([t-last,t,'the end']);return{t,cash,count,from,miles,gaps,log,lv,rate:rate(lv),max:UP.reduce((s,u)=>s+u.v.length-1,0)}}
 if(process.argv[1]?.endsWith('balance.mjs')){const m=s=>(s/60).toFixed(0);
- for(const[name,n,eff]of[['alone',1,.72],['alone, slow',1,.5],['alone, fast',1,.9],['two',2,.62],['three',3,.58],['four',4,.54],['five',5,.5]]){const r=sim({n,eff}),g=[...r.gaps].sort((a,b)=>b[0]-a[0]),per=[];for(let q=0;q<r.t;q+=600)per.push(r.log.filter(l=>l[0]>=q&&l[0]<q+600).length);
+ for(const[name,n,eff]of[['alone',1,.55],['alone, slow',1,.42],['alone, fast',1,.75],['two',2,.5],['three',3,.45],['four',4,.42],['five',5,.38]]){const r=sim({n,eff}),g=[...r.gaps].sort((a,b)=>b[0]-a[0]),per=[];for(let q=0;q<r.t;q+=600)per.push(r.log.filter(l=>l[0]>=q&&l[0]<q+600).length);
   console.log(`${name}: ${m(r.t)} min, ${r.log.length} of ${r.max} bought, every 10 min ${per.join(' ')}\n   longest waits (min) ${g.slice(0,4).map(x=>`${(x[0]/60).toFixed(1)} before ${m(x[1])} ${x[2]}`).join(', ')}; by hand ${Math.round(r.from.hand)}, crates into the press ${Math.round(r.from.throat)}, crane ${Math.round(r.from.crane)}; reached ${Object.entries(r.miles).map(([k,t])=>k+' at '+m(t)).join(', ')}`);
   if(process.argv[2]===name)console.log(r.log.map(l=>`${m(l[0])}:${l[1]}${l[2]}`).join(' '),JSON.stringify(r.lv))}}

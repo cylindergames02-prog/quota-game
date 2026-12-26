@@ -2,7 +2,7 @@
    cubes, and the cubes ride to the sluice. A wider throat also eats whole crates. Later a crane under the roof brings crates by itself, always
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
-import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt} from './core.js';
+import {throat} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt} from './core.js';
 import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -70,10 +70,10 @@ function machine(scene,C,row){
    // whole crates: what is not too big for the throat goes in, wood and all. What is too big comes out again
    for(const b of[...C.boxes]){if(b.cont||!b.b||b.fix||b.ride||b===C.hand()||b.held||b.auto||!C.auth(b))continue;const p=b.b.translation(),low=p.y-b.T.s[1]/2;
     // caught on the rim: it tips in by itself
-    if(!b.opened&&b.ti<G.S.lv.feed&&low>RIM_Y-.35&&low<RIM_Y+.35&&inside(p.x,p.z,-b.T.s[0]/2-.15)&&!inside(p.x,p.z,.25)){const v=b.b.linvel();if(v.x*v.x+v.y*v.y+v.z*v.z<.5){const x=HX-p.x,z=Z-p.z,l=Math.hypot(x,z)||1;b.b.setLinvel({x:x/l*2,y:2.4,z:z/l*2},true)}continue}
+    if(!b.opened&&b.ti<throat(G.S.lv)&&low>RIM_Y-.35&&low<RIM_Y+.35&&inside(p.x,p.z,-b.T.s[0]/2-.15)&&!inside(p.x,p.z,.25)){const v=b.b.linvel();if(v.x*v.x+v.y*v.y+v.z*v.z<.5){const x=HX-p.x,z=Z-p.z,l=Math.hypot(x,z)||1;b.b.setLinvel({x:x/l*2,y:2.4,z:z/l*2},true)}continue}
     if(!inside(p.x,p.z,.25)||p.y-b.T.s[1]/2>RIM_Y+(b.ti>2?.12:-.10))continue;
     if(b.opened){if(!b.n)continue}
-    if(b.ti<G.S.lv.feed&&!b.opened)C.eatBox(b);else if(!b.opened)C.spit(b,row)}},
+    if(b.ti<throat(G.S.lv)&&!b.opened)C.eatBox(b);else if(!b.opened)C.spit(b,row)}},
   /** a crate goes down between the rolls */
   gulp(m,x,y,z,h,delay=0){scene.add(m);m.position.set(x,y,z);const far=Math.abs(x-HX)>HALF||Math.abs(z-Z)>HALF;sink.push({m,x:clamp(x,HX-.5,HX+.5),y:far?RIM_Y+.9+h/2:y,z:clamp(z,Z-.5,Z+.5),h,t:-delay-(far?FLY:0),far:far?[x,y,z]:null})},
   draw(dt,t){if(!o.lv)return;const work=phase<STROKE||sink.length>0||o.load>0,sp=sink.length?2.6:phase<STROKE?1.2:0;shake=Math.max(0,shake-dt*3);teeth.forEach((r,i)=>r.rotation.x+=(i?1:-1)*sp*dt);
