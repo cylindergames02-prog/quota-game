@@ -12,10 +12,10 @@ if(part==='cube'){
  ok('big cubes ride through the gate into the sluice',s.u===3120-s.loose&&s.loose<90&&s.left===0,s);ok('they take more room than a single piece, but far less than what is in them',s.n>=30&&s.n<=120,s.n);ok('and every piece in them is counted and paid once',s.count===s.u&&s.cash>=s.u*s.w,s.count,s.cash)}
 if(part==='throat'){
  const r=await J(()=>{const{K,press,S}=kvota,o={};lv({depth:8,belt:1,press:3});const put=ti=>{const c=[...K.crates].find(c=>c.ti===ti&&!K.above(c).length&&c.x<-20);const u=K.unitsOf(c);K.loosen(c);c.b.setTranslation({x:HX,y:2.6,z:0},true);c.b.setLinvel({x:0,y:0,z:0},true);return[c,u]};
-  let[c]=put(0);let hi=0;for(let i=0;i<200;i++){run(1);if(c.b)hi=Math.max(hi,Math.abs(c.b.translation().z))}o.out=[K.ids.get(c.nid)===c,hi,press.load];
+  let[c]=put(1);let hi=0;for(let i=0;i<200;i++){run(1);if(c.b)hi=Math.max(hi,Math.abs(c.b.translation().z))}o.out=[K.ids.get(c.nid)===c,hi,press.load];
   lv({feed:0});let u;[c,u]=put(0);const n0=press.held();run(150);o.in=[!K.ids.has(c.nid),press.held()-n0,u];[c]=put(1);run(200);o.big=!!K.ids.get(c.nid);lv({feed:3});[c,u]=put(3);const n=press.held()+cubes().reduce((s,i)=>s+i.u,0);run(200);o.col=[!K.ids.get(c.nid),press.held()+cubes().reduce((s,i)=>s+i.u,0)-n,u];
   at(HX,0,1.3);run(12);const y=kvota.me.y;run(100);o.me=[y,+kvota.me.x.toFixed(1),+kvota.me.z.toFixed(2),+kvota.me.y.toFixed(2),S.stat.chewed];return o});
- ok('no crates at first: it throws them out again',r.out[0]&&r.out[1]>1.3&&r.out[2]===0,r.out);ok('small ones, wood and all, once the throat is wider',r.in[0]&&r.in[1]===r.in[2],r.in);ok('but nothing bigger',r.big);ok('in the end even a colossal one',r.col[0]&&r.col[1]===r.col[2],r.col);ok('whoever jumps in is thrown out',Math.abs(r.me[2])>1.4&&r.me[3]<.4&&r.me[4]>=1,r.me)}
+ ok('nothing bigger than a small one at first: it throws them out again',r.out[0]&&r.out[1]>1.3&&r.out[2]===0,r.out);ok('small ones, wood and all, from the first day',r.in[0]&&r.in[1]===r.in[2],r.in);ok('but nothing bigger',r.big);ok('in the end even a colossal one',r.col[0]&&r.col[1]===r.col[2],r.col);ok('whoever jumps in is thrown out',Math.abs(r.me[2])>1.4&&r.me[3]<.4&&r.me[4]>=1,r.me)}
 if(part==='hands'){
  // a crate thrown from the hands goes in from wherever one stands in front of the press, whatever one looks at; one lying on the rim tips in
  const r=await J(()=>{const{K,press,S,me,cam}=kvota,o={miss:[],tip:0};lv({depth:11,belt:5,press:6,feed:2,strength:9,carry:8});lv({sides:2,presses:2,feed:2});at(-60,2.4);let n=0;
