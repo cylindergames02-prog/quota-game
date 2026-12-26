@@ -66,7 +66,10 @@ function machine(scene,C,row){
     if(!out&&phase>=STROKE&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
    }
    // whole crates: what is not too big for the throat goes in, wood and all. What is too big comes out again
-   for(const b of[...C.boxes]){if(b.cont||!b.b||b.fix||b.ride||b===C.hand()||b.held||b.auto||!C.auth(b))continue;const p=b.b.translation();if(!inside(p.x,p.z,.25)||p.y-b.T.s[1]/2>RIM_Y+(b.ti>2?.12:-.10))continue;
+   for(const b of[...C.boxes]){if(b.cont||!b.b||b.fix||b.ride||b===C.hand()||b.held||b.auto||!C.auth(b))continue;const p=b.b.translation(),low=p.y-b.T.s[1]/2;
+    // caught on the rim: it tips in by itself
+    if(!b.opened&&b.ti<G.S.lv.feed&&low>RIM_Y-.35&&low<RIM_Y+.35&&inside(p.x,p.z,-b.T.s[0]/2-.15)&&!inside(p.x,p.z,.25)){const v=b.b.linvel();if(v.x*v.x+v.y*v.y+v.z*v.z<.5){const x=HX-p.x,z=Z-p.z,l=Math.hypot(x,z)||1;b.b.setLinvel({x:x/l*2,y:2.4,z:z/l*2},true)}continue}
+    if(!inside(p.x,p.z,.25)||p.y-b.T.s[1]/2>RIM_Y+(b.ti>2?.12:-.10))continue;
     if(b.opened){if(!b.n)continue}
     if(b.ti<G.S.lv.feed&&!b.opened)C.eatBox(b);else if(!b.opened)C.spit(b,row)}},
   /** a crate goes down between the rolls */
