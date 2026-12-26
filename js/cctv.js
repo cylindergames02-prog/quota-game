@@ -1,10 +1,10 @@
 /* The cameras all over the warehouse, after the owner's picture: a white tube under a hood, a ring of red lights round the lens, on a jointed bracket.
    Every one turns after whoever works in front of it, but only as far as its bracket lets it; with nobody there it looks from side to side. Those at the
-   cranes, the presses and the belts only hang there once there is something to look at. What they see is on the screens in the monitoring room
+   cranes, the presses and the belts only hang there once there is something to look at. What they see is on the screens in the monitoring desk
    (js/office.js): one small picture after the other, so that it costs next to nothing, and only while somebody can see the screens. */
 import {THREE,HP,TAU,clamp,ren,scene,paint,plain,lit,touch,rnd} from './core.js';
 import {M,muv,cbox,cylG,cv,tex,text,camsM,XW,XE,PX} from './world.js';
-import {SCREENS,GLASS,within} from './office.js';
+import {SCREENS,GLASS} from './office.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),V=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),M2=new THREE.Matrix4(),NONE=new THREE.Matrix4().makeScale(0,0,0),ONE=new THREE.Vector3(1,1,1),TURN=new THREE.Quaternion().setFromAxisAngle(UPV,Math.PI);
 const N_=[0,0,-1],S_=[0,0,1],E_=[1,0,0],W_=[-1,0,0],D_=[0,-1,0],ZS=11.1;
@@ -15,7 +15,7 @@ const LIST=[
  ['MIDDLE AISLE, FRONT',[-8.6,4.79,-.62],D_,[-20,.4,0]],['MIDDLE AISLE, MIDDLE',[-38.8,4.79,.62],D_,[-28,.4,0]],['MIDDLE AISLE, BACK',[XW+.02,4.45,0],E_,[-52,.4,0]],
  ['LEFT AISLE, FRONT',[-.22,4.3,ZS],W_,[-13,.4,ZS]],['LEFT AISLE, MIDDLE',[-38.8,4.79,ZS],D_,[-28,.4,ZS]],['LEFT AISLE, BACK',[XW+.02,4.45,ZS],E_,[-52,.4,ZS]],
  ['RIGHT AISLE, FRONT',[-.22,4.3,-ZS],W_,[-13,.4,-ZS]],['RIGHT AISLE, MIDDLE',[-38.8,4.79,-ZS],D_,[-28,.4,-ZS]],['RIGHT AISLE, BACK',[XW+.02,4.45,-ZS],E_,[-52,.4,-ZS]],
- ['STAFF RETURNS',[-.22,4.15,-2.75],W_,[-3.4,0,-6]],['MONITORING',[10.6,2.61,8.6],D_,[13.0,1.0,7.3],{lim:.9,room:1}],
+ ['STAFF RETURNS',[-.22,4.15,-2.75],W_,[-3.4,0,-6]],['MONITORING',[11.05,3.2,8.98],N_,[13.0,.9,7.3]],
  ...[[-16,-1],[-34,1],[-52,-1]].map(([x,q],k)=>['CRANE '+'ABC'[k],[x,8.3,q*21.98],q<0?S_:N_,[x,4,0],{lim:1.4,when:C=>C.press.lv&&C.press.cranes[k].g.visible,on:C=>C.press.cranes[k].at}]),
  ...[0,-1,1].map((q,k)=>['PRESS '+(k+1),[-54,4.79,q*ZS-(q?0:.62)],D_,[-64,1.0,q*ZS],{when:C=>C.press.list.some(m=>m.lv&&Math.abs(m.z-q*ZS)<3)}]),
  ['MAIN BELT',[-23.6,4.79,.62],D_,[-40,.1,0],{when:C=>C.belt.lv>0}],...[1,-1].map((q,k)=>[(q>0?'LEFT':'RIGHT')+' BELT',[-4.14,4.1,q*9.25],W_,[-12,.1,q*ZS],{when:C=>C.belt.lines>(q<0?1:2)}])];
@@ -54,7 +54,7 @@ const print=()=>tex(cv(512,300,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(
 const ring=()=>tex(cv(256,256,(g,w,h)=>{g.fillStyle='#0a0202';g.fillRect(0,0,w,h);for(const[r,n,o]of[[.215,14,0],[.300,20,.1],[.383,27,0]])for(let i=0;i<n;i++){const a=(i+o)/n*TAU,x=w/2+Math.cos(a)*r*w,y=h/2+Math.sin(a)*r*h,q=g.createRadialGradient(x,y,0,x,y,11);q.addColorStop(0,'#ffd9c8');q.addColorStop(.28,'#ff3a24');q.addColorStop(.62,'#8e0d08');q.addColorStop(1,'rgba(60,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,11,0,TAU);g.fill()}}));
 
 /* ---- the screens ---- */
-const NC=3,CW=touch?160:320,CH=touch?120:240,HOLD=40;
+const NC=3,CW=touch?256:640,CH=touch?192:480,HOLD=40;
 export function makeCctv(C){
  const L=LIST.map(([name,P,n,to,o={}],i)=>{const p=new THREE.Object3D(),N=new THREE.Vector3(...n),up=n[1]<0?-1:1;p.rotation.order='YXZ';p.position.set(...P).addScaledVector(N,.2);V.set(...to).sub(p.position);
   const c={i,name,p,up,...o,lim:o.lim??1.15,yaw:Math.atan2(V.x,V.z),pit:Math.atan2(-V.y,Math.hypot(V.x,V.z)),live:!o.when,who:null,ph:i*1.7,m:new THREE.Matrix4().compose(V.set(...P),new THREE.Quaternion().setFromUnitVectors(ZV,N),ONE)};p.rotation.set(c.pit,c.yaw,0);p.on=c.live;p.up_=up;camsM.push(p);return c});
@@ -63,16 +63,15 @@ export function makeCctv(C){
  const plates=()=>{for(const c of L)for(const o of[arm,scr]){o.setMatrixAt(c.i,c.live?c.m:NONE);o.instanceMatrix.needsUpdate=true}};plates();
  const flip=new THREE.Matrix4().makeRotationZ(Math.PI),lift=[new THREE.Matrix4().makeTranslation(0,-.15,0),new THREE.Matrix4().makeTranslation(0,.15,0)];
  // one picture that holds all the screens, and one mesh for all their glass
- const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{type:THREE.HalfFloatType}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
- const show=SCREENS.map((s,i)=>[6,5,7,0,16,3,8,10,13][i%9]),snow=new Float32Array(NS).fill(.4),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,black_=0;
+ const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{type:THREE.HalfFloatType,samples:touch?0:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
+ const show=SCREENS.map((s,i)=>[6,5,7,0,16,3,8,10,13,2,4][i%11]),snow=new Float32Array(NS),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,black_=0;
  const lab=cv(512,LH*(K+1),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);NAMES.forEach((s,i)=>text(g,`CAM ${String(i+1).padStart(2,'0')}  ${s}`,6,(i+.55)*LH,22,'#fff',{al:'left',wt:600}))}),labT=tex(lab);labT.colorSpace=THREE.NoColorSpace;labT.generateMipmaps=false;labT.minFilter=THREE.LinearFilter;
  const mat=new THREE.ShaderMaterial({uniforms:{m:{value:rt.texture},l:{value:labT},t:{value:0},on:{value:0},cam:{value:new Float32Array(NS)},sn:{value:snow},hot:{value:-1}},vertexShader:'attribute float c;varying vec2 v;varying float kk;varying vec3 e,n;void main(){v=uv;kk=c;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*p;}',
   fragmentShader:`varying vec2 v;varying float kk;varying vec3 e,n;uniform sampler2D m,l;uniform float t,on,hot,cam[${NS}],sn[${NS}];
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;float roll=fract(t*.07+k*.31),bar=smoothstep(.10,.0,abs(u.y-roll));u.x+=(h(vec2(floor(u.y*120.),floor(t*24.)))-.5)*(.0025+.05*s)+bar*.004;
- vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=max(texture2D(m,a).rgb,0.);float y=dot(c,vec3(.3,.55,.15));y=1.-exp(-y*2.3);y=pow(y,.72);
- vec3 o=mix(vec3(y),1.-exp(-c*2.3),.22)*vec3(.80,1.,.92);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(.05+s,0.,1.))*(1.+bar*.18);
- float f=fwidth(v.y)*150.;o*=mix(.80+.20*sin(v.y*150.*6.2832),.86,smoothstep(.25,.6,f));
+void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;float roll=fract(t*.07+k*.31),bar=smoothstep(.10,.0,abs(u.y-roll));u.x+=(h(vec2(floor(u.y*120.),floor(t*24.)))-.5)*.05*s;
+ vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=max(texture2D(m,a).rgb,0.);c=1.-exp(-c*1.5);c=mix(c,c*c*(3.-2.*c),.15);vec3 o=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*vec3(.95,1.02,1.);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(s,0.,1.))*(1.+bar*.03);
+ float f=fwidth(v.y)*150.;o*=mix(.97+.03*sin(v.y*150.*6.2832),.97,smoothstep(.25,.6,f));
  if(v.y<.105&&v.x>.03&&v.x<.93){vec2 q=vec2((v.x-.03)/.90*.80,1.-(C+(1.-(v.y-.02)/.080))/${(K+1).toFixed(1)});if(v.y>.02)o=mix(o*.45,vec3(.92,1.,.95),texture2D(l,q).r);}
  {vec2 q=(v-vec2(.93,.90))*vec2(1.33,1.);if(fract(t*.8+k*.2)<.55&&length(q)<.022)o=vec3(1.,.08,.04);}
  vec2 d=abs(v-.5)*2.;o*=(1.-.45*pow(length(d)*.72,3.))*smoothstep(1.,.965,max(d.x,d.y));o*=on*(hot==k?1.35:1.)*1.05;
@@ -82,10 +81,10 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
 }`});
  const glassG=mergeGeometries(SCREENS.map((s,i)=>{const g=new THREE.PlaneGeometry(GLASS[0],GLASS[1],10,8),p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)/GLASS[0]*2,y=p.getY(j)/GLASS[1]*2;p.setZ(j,.010*(1-.5*x*x)*(1-.5*y*y)-.002)}g.computeVertexNormals();g.setAttribute('c',new THREE.BufferAttribute(new Float32Array(p.count).fill(i),1));return g.applyMatrix4(s.m)})),glass=new THREE.Mesh(glassG,mat);glass.userData.skip=true;scene.add(glass);
  const INV=SCREENS.map(s=>s.m.clone().invert()),sees=[];
- const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>c.room?within(x,z):(x<0)===(c.p.position.x<0)&&!within(x,z);
+ const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
  const o={list:L,show,rt,glass,mat,get sel(){return sel},
-  /** how close to the screens somebody has to be for the pictures to go on */
-  near:(x,z)=>within(x,z)?1:x>4.5&&z>-5?.25:0,
+  /** how often the pictures have to change: only while somebody in this room looks that way, and seldom from afar */
+  near(x,z,d){if(x<.3)return 0;V.set(13.2-x,0,8.2-z);const l=V.length();return l>1.5&&V.x*d.x+V.z*d.z<l*.25?0:l<4.5?1:.2},
   /** which screen is looked at from here in this direction */
   look(p,d,far=3){let b=-1,bd=far;for(let i=0;i<NS;i++){const s=SCREENS[i],k=d.dot(s.n);if(k>=-.05)continue;const t=V.copy(s.p).sub(p).dot(s.n)/k;if(t<0||t>bd)continue;V.copy(d).multiplyScalar(t).add(p).applyMatrix4(INV[i]);if(Math.abs(V.x)<GLASS[0]/2+.05&&Math.abs(V.y)<GLASS[1]/2+.05){b=i;bd=t}}return sel=b},
   /** the next camera, or the one before, on this screen; it stays there for a while */
@@ -99,7 +98,7 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
     const s=T?1.5:.5,r=c.p.rotation;r.y+=clamp((ty-r.y)*2.2,-s,s)*Math.min(.05,dt);r.x+=clamp((tp-r.x)*2.2,-s,s)*Math.min(.05,dt);
     c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);for(const q of parts)q.setMatrixAt(c.i,MX);yoke.setMatrixAt(c.i,c.up>0?c.p.matrix:M2.multiplyMatrices(c.p.matrix,flip))}
    for(const q of[...parts,yoke])q.instanceMatrix.needsUpdate=true;
-   for(let i=0;i<NS;i++){snow[i]=Math.max(0,snow[i]-dt*2.6);kept[i]=Math.max(0,kept[i]-dt);if(!live(show[i]))next(i,1);else if(!kept[i]&&(auto[i]-=dt)<0){auto[i]=rnd(11,19);if(i!==sel)next(i,1)}mat.uniforms.cam.value[i]=show[i]}mat.uniforms.t.value=time%600;mat.uniforms.hot.value=C.me.sit?sel:-1},
+   for(let i=0;i<NS;i++){snow[i]=Math.max(0,snow[i]-dt*4);kept[i]=Math.max(0,kept[i]-dt);if(!live(show[i]))next(i,1);else if(!kept[i]&&(auto[i]-=dt)<0){auto[i]=rnd(11,19);if(i!==sel)next(i,1)}mat.uniforms.cam.value[i]=show[i]}mat.uniforms.t.value=time%600;mat.uniforms.hot.value=C.me.sit?sel:-1},
   /** take one picture. k: how many frames to leave out in between */
   feed(near,k=2){const U=mat.uniforms;U.on.value+=((near?1:0)-U.on.value)*.2;if(!near)return false;if(++wait<k/near)return false;wait=0;n++;const i=sel>=0&&n%2?sel:turn=(turn+1)%NS;o.take(i);return true},
   take(i){const c=L[show[i]],p=c.p;c.p.updateMatrix();MX.multiplyMatrices(p.matrix,lift[c.up>0?1:0]);eye.position.set(0,-.004,.19).applyMatrix4(MX);eye.quaternion.copy(p.quaternion).multiply(TURN);eye.updateMatrixWorld();rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);

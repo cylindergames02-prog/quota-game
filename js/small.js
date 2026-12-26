@@ -245,8 +245,8 @@ export const SMALL={
  propPipe:['That was not junk. The pipe has given it back. It has better standards than our human resources.','We do not pay for furniture. We have sent it back. Please do not try it with a colleague. Again.'],
  propPress:['The press has spat it out. It eats boxes, nails and sleeves, but it draws the line at our interior design.'],
  propLean:['You are pushing it with your whole body. It is not moving much. Your parents know the feeling.'],
- sitDown:['You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.','That is the monitoring chair. It is still warm. Nobody has been in there all day.','Sitting is allowed. It is deducted by the minute, like breathing.'],
- screens:['You are watching the cameras. The cameras are watching the boxes. Nobody is watching the quota. I am only mentioning it.','Look closely at the screen with this room on it. The chair is empty. Do not wave. It has upset people.','Camera nine used to have somebody on it. We do not talk about camera nine. We just pay its electricity.'],
+ sitDown:['You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.','That is the monitoring chair. It is still warm. Nobody has been here all day.','Sitting is allowed. It is deducted by the minute, like breathing.'],
+ screens:['You are watching the cameras. The cameras are watching the boxes. Nobody is watching the quota. I am only mentioning it.','Look closely at the screen with this desk on it. The chair is empty. Do not wave. It has upset people.','Camera nine used to have somebody on it. We do not talk about camera nine. We just pay its electricity.'],
  micUse:['That was my microphone. You have breathed into my microphone.','Thank you for that announcement. Rarely has anybody said so little to so many.','Everybody has heard you. That is a punishment, and the wrong people have received it.','One voice is enough for this building. It is mine, and even I would like it to stop.']
 };
 /** these are said one after the other, the rest in any order */

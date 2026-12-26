@@ -190,13 +190,13 @@ aside(4242,()=>{const C=['#d8d2bf','#23211c'],Y=['#c8961f','#201c14'],B=['#35525
  poster(-WT-.002,2.0,-10.5,-HP,'THE FLOOR|REMEMBERS|YOU','Cleaning Services (one broom)',...G2,broomIcon(G2[0]));
  poster(WT+.002,2.02,-5.6,HP,'YOUR SHIFT|ENDS|EVENTUALLY','Time Department',...C,noTime(C[0]));
  poster(XE-.002,1.95,-3.44,-HP,'IT IS|ONLY|A HOLE','Sluice Operations',...R,pitIcon(R[0]));
- poster(XE-.002,2.0,4.12,-HP,'LIFT WITH|YOUR BACK.|WE HAVE MORE','Human Resources',...C,load);
+ poster(XE-.002,2.0,4.0,-HP,'LIFT WITH|YOUR BACK.|WE HAVE MORE','Human Resources',...C,load);
  poster(4.6,2.03,ZW-.002,Math.PI,'TEAMWORK|IS|MANDATORY','Department of Voluntary Work',...B,chain(B[0]));
  // two for those who go to the pictures
  poster(-WT-.002,2.13,-3.95,-HP,'YOU SHALL|NOT PASS|WITH A CRATE','Gate Operations (one old man)',...C,greybeard(C[0]));
  poster(-WT-.002,1.97,-12.2,-HP,'MISSING:|ONE CAT,|GINGER','Last seen on a very quiet ship',...S,cat(S[0]));
  // finished pictures from the folder own/ (tools/own.mjs) hang where there is still room
- [[-WT-.002,2.0,11.55,-HP],[XE-.002,2.0,5.13,-HP],[-WT-.002,1.97,12.7,-HP],[XE-.072,1.80,7.12,-HP]].forEach((p,i)=>{const t=T.posters?.[i];if(t)poster(...p,t.image,'')})});
+ [[-WT-.002,2.0,11.55,-HP],[XE-.002,2.0,5.3,-HP],[-WT-.002,1.97,12.7,-HP],[XE-.002,1.97,6.5,-HP]].forEach((p,i)=>{const t=T.posters?.[i];if(t)poster(...p,t.image,'')})});
 sign(-WT-.001,1.62,2.78,.3,.42,-HP,(g,w,h)=>{g.fillStyle='#a3190f';g.fillRect(0,0,w,h);text(g,'FIRE',w/2,h*.24,w*.34,'#efe9dc');text(g,'EXTINGUISHER',w/2,h*.46,w*.15,'#efe9dc',{mw:w*.86});text(g,'Ask your supervisor',w/2,h*.68,w*.085,'#efe9dc',{wt:500});text(g,'before any fire.',w/2,h*.79,w*.085,'#efe9dc',{wt:500});wearSign(g,w,h)},{r:700});
 
 /* ---------- floor paint ---------- */
@@ -372,7 +372,7 @@ export const LOOSE=[
  [10,'barrelR',5.42,0,BAYZ,.4,1,60,'Red barrel','barrel',{round:1}],[11,'barrelB',6.075,0,BAYZ,1.9,1,18,'Blue barrel','barrel',{round:1}],[12,'barrelB',6.73,0,BAYZ,.2,1,18,'Blue barrel','barrel',{round:1}],[13,'barrelB',7.385,0,BAYZ,2.4,1,18,'Blue barrel','barrel',{round:1}],
  [14,'util1',1.15,0,8.62,Math.PI,1.3,48,'Locker','metal'],[15,'gen',14.3,0,-3.95,HP,1.15,45,'Generator','metal'],
  // the welfare area, and where the staff wait for the pipe
- [20,'sofa',13.85,0,5.10,Math.PI,1.12,38,'Sofa','soft',{dim:.75}],[27,'clock',14.72,0,3.32,-HP,1,42,'Grandfather clock','wood'],
+ [20,'sofa',14.48,0,5.75,-HP,1.12,38,'Sofa','soft',{dim:.75}],[27,'clock',14.72,0,3.32,-HP,1,42,'Grandfather clock','wood'],
  [29,'chair',.68,0,-2.95,HP,1,3,'Plastic chair','plastic',{dim:.55}],[30,'chair',.68,0,-3.65,HP,1,3,'Plastic chair','plastic',{dim:.55}],[31,'chair',.68,0,-4.35,HP,1,3,'Plastic chair','plastic',{dim:.55}],[32,'chair',.68,0,-5.05,HP,1,3,'Plastic chair','plastic',{dim:.55}]];
 /** the cameras; js/cctv.js hangs them up */
 export const camsM=[];
@@ -474,7 +474,7 @@ gl_FragColor=vec4(vec3(.86,.95,.84)*L*h*o,1.);}`});
  for(let i=0;i<3;i++)for(const q of[-1,1]){const w=1.02,x=.74+i*(w+.012),z=q*.53;box(x,.004,z,w,.010,1.04,i%2===(q>0?0:1)?M.plate:M.plateDk,{b:.003,cast:false});for(const a of[-1,1])for(const b of[-1,1])bolt([x+a*(w/2-.06),.009,z+b*.45],[0,1,0],.008)}
  // a strip of steel along the edge of the green paint, and steel posts beside the door
  const cut=(a,b,on)=>{let L=[[a,b]];for(const p of POSTERS){const q=on(p);if(q!=null)L=L.flatMap(([u,v])=>q+.46<u||q-.46>v?[[u,v]]:[[u,q-.46],[q+.46,v]].filter(([u,v])=>v-u>.05))}return L};
- for(const[A,B,z,nz]of[[WT,8.42,ZW,-1]])for(const[x0,x1]of cut(A,B,p=>Math.abs(p[2]-z)<.1&&p[0]>0?p[0]:null))box((x0+x1)/2,1.735,z+nz*.012,x1-x0,.055,.024,M.gun,{b:.004});for(const[x,s,L]of[[XE,-1,[[-6.9,-1.55],[1.55,5.62]]],[WT,1,[[-6.9,-1.5],[1.5,2.85],[7.95,ZW]]]])for(const[A,B]of L)for(const[a,b]of cut(A,B,p=>Math.abs(p[0]-x)<.1?p[2]:null))box(x+s*.012,1.735,(a+b)/2,.024,.055,b-a,M.gun,{b:.004});
+ for(const[A,B,z,nz]of[[WT,8.42,ZW,-1],[12.8,XE,ZW,-1]])for(const[x0,x1]of cut(A,B,p=>Math.abs(p[2]-z)<.1&&p[0]>0?p[0]:null))box((x0+x1)/2,1.735,z+nz*.012,x1-x0,.055,.024,M.gun,{b:.004});for(const[x,s,L]of[[XE,-1,[[-6.9,-1.55],[1.55,ZW]]],[WT,1,[[-6.9,-1.5],[1.5,2.85],[7.95,ZW]]]])for(const[A,B]of L)for(const[a,b]of cut(A,B,p=>Math.abs(p[0]-x)<.1?p[2]:null))box(x+s*.012,1.735,(a+b)/2,.024,.055,b-a,M.gun,{b:.004});
  for(const q of[-1,1]){ibeam([XE-.10,0,q*2.86],[XE-.10,HB,q*2.86],.18,.18,M.truss,HP);box(XE-.1,.02,q*2.86,.3,.04,.32,M.gun);box(XE-.196,.7,q*2.86,.012,1.3,.16,M.hazS,{b:.002});solid(XE-.1,1.5,q*2.86,.2,3,.2)}
  // a flexible duct along the south wall, hung from the ceiling
  {const y=4.42,z=ZW-.56,r=.36,Q=[];for(let u=0;u<=14.4;u+=.036)Q.push([r+.014*Math.cos(u/.18*TAU),u]);put(at(lathe(Q,40),XE-.2,y,z,0,0,HP),M.gun);
@@ -501,18 +501,18 @@ gl_FragColor=vec4(vec3(.86,.95,.84)*L*h*o,1.);}`});
   const gl=new THREE.Mesh(new THREE.CircleGeometry(r-.02,36).rotateY(Math.PI).translate(x,y,z-.075),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.06,metalness:0,transparent:true,opacity:.09,depthWrite:false}));scene.add(gl);pipe([[x,y+r+.02,z-.04],[x,y+r+.16,z-.04]],.012,M.chrome,8)});
  pipe([[5.2,2.72,ZW-.04],[7.62,2.72,ZW-.04]],.018,M.chrome,10);
  // a rubber mat for the welfare area: it is said to be good for the back
- box(13.62,.008,4.72,2.6,.016,1.8,M.rubber,{b:.004,cast:false});for(const q of[-1,1])box(13.62,.0085,4.72+q*.87,2.58,.0175,.06,M.hazS,{b:.003,cast:false});
+ box(13.88,.008,5.75,2.1,.016,2.9,M.rubber,{b:.004,cast:false});for(const q of[-1,1])box(13.88+q*1.02,.0085,5.75,.06,.0175,2.88,M.hazS,{b:.003,cast:false});
  // the bay for the barrels, painted on the floor
  for(const[x,z,w,d]of[[6.4025,BAYZ-.42,2.80,.07],[5.0375,BAYZ+.03,.07,.83],[7.7675,BAYZ+.03,.07,.83]])box(x,.002,z,w,.004,d,M.yellow,{b:.001,cast:false});
  const picture=(n,x,y,z,ry,s,k,f)=>{const e=[Math.sin(ry),Math.cos(ry)],[w,h]=k;prop(n,x,y,z,ry,s,{piv:'back'});const m=new THREE.Mesh(new THREE.PlaneGeometry(w*s,h*s),lit(new THREE.MeshStandardMaterial({map:tex(cv(Math.round(w*s*520),Math.round(h*s*520),f)),roughness:.7}),{alb:[.25,.2,.15]}));const d=(n==='frame'?.026:.07)*s;m.position.set(x+e[0]*d,y,z+e[1]*d);m.rotation.y=ry;scene.add(m)};
- [['JANUARY','NOBODY'],['FEBRUARY','THE BROOM'],['MARCH','VACANT'],['APRIL','NOBODY'],['MAY','SEE APRIL'],['JUNE','YOU?  NO.']].forEach(([a,b],i)=>{const z=[3.78,4.53,5.28][i%3],y=i<3?3.32:2.78;picture('frame',XE,y,z,-HP,.92,[.54,.4],(c,W,H)=>{c.fillStyle='#cfc6ad';c.fillRect(0,0,W,H);c.fillStyle='#3a362c';if(i===1){c.fillRect(W*.485,H*.08,W*.03,H*.42);c.fillRect(W*.4,H*.5,W*.2,H*.05);for(let k=0;k<8;k++)c.fillRect(W*(.4+k*.026),H*.55,W*.014,H*.15)}else{c.globalAlpha=.32;c.beginPath();c.arc(W/2,H*.29,H*.15,0,TAU);c.fill();c.beginPath();c.ellipse(W/2,H*.68,H*.27,H*.2,0,Math.PI,0);c.fill();c.globalAlpha=1;if(i!==5)text(c,'?',W/2,H*.31,H*.24,'#cfc6ad')}c.fillStyle='#8e1a10';c.fillRect(0,H*.72,W,H*.28);text(c,b,W/2,H*.82,H*.13,'#efe6cc',{mw:W*.9});text(c,a,W/2,H*.93,H*.08,'#e7c46a',{wt:600});blots(c,W,H,5,'rgba(60,40,15,.25)',10,60)})});
- sign(XE-.004,3.72,4.53,1.5,.17,-HP,(c,W,H)=>{c.fillStyle='#8e1a10';c.fillRect(0,0,W,H);text(c,'EMPLOYEE OF THE MONTH',W/2,H*.55,H*.72,'#e7c46a',{mw:W*.92});wearSign(c,W,H)},{r:460});
- sign(13.84,2.50,5.656,1.55,.34,Math.PI,(c,W,H)=>{c.fillStyle='#1d3f2c';c.fillRect(0,0,W,H);text(c,'WELFARE AREA',W/2,H*.37,H*.46,'#e9e2cf',{mw:W*.9});text(c,'Enjoy yourself. You have ninety seconds.',W/2,H*.76,H*.2,'#e0a81c',{wt:600,mw:W*.9});wearSign(c,W,H)},{r:460});
+ [['JANUARY','NOBODY'],['FEBRUARY','THE BROOM'],['MARCH','VACANT'],['APRIL','NOBODY'],['MAY','SEE APRIL'],['JUNE','YOU?  NO.']].forEach(([a,b],i)=>{const z=[6.32,7.07,7.82][i%3],y=i<3?3.32:2.78;picture('frame',XE,y,z,-HP,.92,[.54,.4],(c,W,H)=>{c.fillStyle='#cfc6ad';c.fillRect(0,0,W,H);c.fillStyle='#3a362c';if(i===1){c.fillRect(W*.485,H*.08,W*.03,H*.42);c.fillRect(W*.4,H*.5,W*.2,H*.05);for(let k=0;k<8;k++)c.fillRect(W*(.4+k*.026),H*.55,W*.014,H*.15)}else{c.globalAlpha=.32;c.beginPath();c.arc(W/2,H*.29,H*.15,0,TAU);c.fill();c.beginPath();c.ellipse(W/2,H*.68,H*.27,H*.2,0,Math.PI,0);c.fill();c.globalAlpha=1;if(i!==5)text(c,'?',W/2,H*.31,H*.24,'#cfc6ad')}c.fillStyle='#8e1a10';c.fillRect(0,H*.72,W,H*.28);text(c,b,W/2,H*.82,H*.13,'#efe6cc',{mw:W*.9});text(c,a,W/2,H*.93,H*.08,'#e7c46a',{wt:600});blots(c,W,H,5,'rgba(60,40,15,.25)',10,60)})});
+ sign(XE-.004,3.72,7.07,1.5,.17,-HP,(c,W,H)=>{c.fillStyle='#8e1a10';c.fillRect(0,0,W,H);text(c,'EMPLOYEE OF THE MONTH',W/2,H*.55,H*.72,'#e7c46a',{mw:W*.92});wearSign(c,W,H)},{r:460});
+ sign(XE-.004,2.42,5.6,1.55,.34,-HP,(c,W,H)=>{c.fillStyle='#1d3f2c';c.fillRect(0,0,W,H);text(c,'WELFARE AREA',W/2,H*.37,H*.46,'#e9e2cf',{mw:W*.9});text(c,'Enjoy yourself. You have ninety seconds.',W/2,H*.76,H*.2,'#e0a81c',{wt:600,mw:W*.9});wearSign(c,W,H)},{r:460});
  // where one waits to be returned
  sign(WT+.004,2.88,-3.65,1.5,.36,HP,(c,W,H)=>{c.fillStyle='#22324a';c.fillRect(0,0,W,H);text(c,'WAITING AREA',W/2,H*.36,H*.46,'#e9e2cf',{mw:W*.9});text(c,'Now serving number 0000003. You are 9999998.',W/2,H*.76,H*.2,'#e0a81c',{wt:600,mw:W*.92});wearSign(c,W,H)},{r:460});
  prop('wclock',XE-.0,3.0,-3.8,-HP,1.7,{piv:'back'});sign(XE-.004,2.66,-3.8,.62,.1,-HP,(c,W,H)=>{c.fillStyle='#14130f';c.fillRect(0,0,W,H);text(c,'FOR DECORATION ONLY',W/2,H*.55,H*.6,'#e0a81c',{mw:W*.9})},{r:900,t:.006,screws:false});
  uo=o0});
-/* ---------- the monitoring room ---------- */
+/* ---------- the monitoring desk ---------- */
 const frame=(m,f)=>{const x0=XF;XF=m;try{f()}finally{XF=x0}};
 export const office=aside(6107,()=>{const o0=uo,o=buildOffice({M,put,box,rod,cable,at,muv,cbox,cylG,lathe,bolt,solid,sign,poster,group,frame,cv,tex,text,blots,scuff,wearSign,scene,ents,XE,ZW,spot});uo=o0;return o});
 buildStatics();

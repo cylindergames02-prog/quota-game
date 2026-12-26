@@ -1,4 +1,4 @@
-/* The paging microphone in the monitoring room: hold E and speak, and your own voice comes out of the horns in the hall, on everybody's computer.
+/* The paging microphone on the monitoring desk: hold E and speak, and your own voice comes out of the horns in the hall, on everybody's computer.
    The sound travels like everything else between the players: 8000 samples a second, eight bits each, in small pieces. Nothing is kept. Whoever is
    alone hears themselves a moment later. Without a microphone (or without permission) one of the PAGES is read out instead. */
 import {N} from './net.js';
