@@ -6,7 +6,7 @@ import {THREE,HP,TAU,clamp,ren,scene,paint,plain,lit,touch,rnd} from './core.js'
 import {M,muv,cbox,cylG,cv,tex,text,camsM,XW,XE,PX} from './world.js';
 import {SCREENS,GLASS} from './office.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-const UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),V=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),M2=new THREE.Matrix4(),NONE=new THREE.Matrix4().makeScale(0,0,0),ONE=new THREE.Vector3(1,1,1),TURN=new THREE.Quaternion().setFromAxisAngle(UPV,Math.PI);
+const UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),V=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),M2=new THREE.Matrix4(),NONE=new THREE.Matrix4().makeScale(0,0,0),ONE=new THREE.Vector3(1,1,1),TURN=new THREE.Quaternion().setFromAxisAngle(UPV,Math.PI),HOT=new THREE.Color();
 const N_=[0,0,-1],S_=[0,0,1],E_=[1,0,0],W_=[-1,0,0],D_=[0,-1,0],ZS=11.1;
 /** name, where its plate is screwed on, which way the plate faces, what it looks at when nobody is there; lim: how far it turns; when: what has to be bought first, on: what it follows then */
 const LIST=[
@@ -54,10 +54,12 @@ const print=()=>tex(cv(512,300,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(
 const ring=()=>tex(cv(256,256,(g,w,h)=>{g.fillStyle='#0a0202';g.fillRect(0,0,w,h);for(const[r,n,o]of[[.215,14,0],[.300,20,.1],[.383,27,0]])for(let i=0;i<n;i++){const a=(i+o)/n*TAU,x=w/2+Math.cos(a)*r*w,y=h/2+Math.sin(a)*r*h,q=g.createRadialGradient(x,y,0,x,y,11);q.addColorStop(0,'#ffd9c8');q.addColorStop(.28,'#ff3a24');q.addColorStop(.62,'#8e0d08');q.addColorStop(1,'rgba(60,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,11,0,TAU);g.fill()}}));
 
 /* ---- the screens ---- */
+/** how fast somebody at the desk can turn a camera: a small motor, no hurry */
+export const MOTOR=.42;const LEAD=.42,DOWN=1.25,UPW=-.35;
 const NC=3,CW=touch?256:640,CH=touch?192:480,HOLD=40;
 export function makeCctv(C){
  const L=LIST.map(([name,P,n,to,o={}],i)=>{const p=new THREE.Object3D(),N=new THREE.Vector3(...n),up=n[1]<0?-1:1;p.rotation.order='YXZ';p.position.set(...P).addScaledVector(N,.2);V.set(...to).sub(p.position);
-  const c={i,name,p,up,...o,lim:o.lim??1.15,yaw:Math.atan2(V.x,V.z),pit:Math.atan2(-V.y,Math.hypot(V.x,V.z)),live:!o.when,who:null,ph:i*1.7,m:new THREE.Matrix4().compose(V.set(...P),new THREE.Quaternion().setFromUnitVectors(ZV,N),ONE)};p.rotation.set(c.pit,c.yaw,0);p.on=c.live;p.up_=up;camsM.push(p);return c});
+  const c={i,name,p,up,...o,lim:o.lim??1.15,yaw:Math.atan2(V.x,V.z),pit:Math.atan2(-V.y,Math.hypot(V.x,V.z)),live:!o.when,who:null,man:null,hold:0,ph:i*1.7,m:new THREE.Matrix4().compose(V.set(...P),new THREE.Quaternion().setFromUnitVectors(ZV,N),ONE)};p.rotation.set(c.pit,c.yaw,0);p.on=c.live;p.up_=up;camsM.push(p);return c});
  const G=model(),K=L.length,im=(g,m)=>{const o=new THREE.InstancedMesh(g,m,K);o.frustumCulled=false;o.userData.skip=true;o.receiveShadow=true;scene.add(o);return o};
  const redM=new THREE.MeshBasicMaterial({map:ring(),color:new THREE.Color(1.9,1.25,1.2)}),parts=[im(G.body,white),im(G.dark,black),im(G.led,redM),im(G.glass,new THREE.MeshStandardMaterial({color:0x05070c,roughness:.05,metalness:.6})),im(G.deco,lit(new THREE.MeshStandardMaterial({map:print(),transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2})))],yoke=im(G.yoke,white),arm=im(G.arm,white),scr=im(G.scr,M.gun);
  const plates=()=>{for(const c of L)for(const o of[arm,scr]){o.setMatrixAt(c.i,c.live?c.m:NONE);o.instanceMatrix.needsUpdate=true}};plates();
@@ -65,7 +67,7 @@ export function makeCctv(C){
  // one picture that holds all the screens, and one mesh for all their glass
  const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
  const one=new THREE.WebGLRenderTarget(CW,CH,{type:THREE.HalfFloatType,samples:touch?0:4}),qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{m:{value:one.texture}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D m;void main(){vec3 c=max(texture2D(m,v).rgb,0.);c=1.-exp(-c*1.5);gl_FragColor=vec4(sqrt(mix(c,c*c*(3.-2.*c),.15)),1.);}'})));
- const show=SCREENS.map((s,i)=>[12,9,6,3,15,16,8,13,2,0,5,1,7,4,10,11,14][i%17]),snow=new Float32Array(NS),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,black_=0;
+ const show=SCREENS.map((s,i)=>[12,9,6,3,15,16,8,13,2,0,5,1,7,4,10,11,14][i%17]),snow=new Float32Array(NS),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,view=-1,loud=-1;for(let i=0;i<K;i++)parts[2].setColorAt(i,HOT.setScalar(1));
  const lab=cv(512,LH*(K+1),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);NAMES.forEach((s,i)=>text(g,`CAM ${String(i+1).padStart(2,'0')}  ${s}`,6,(i+.55)*LH,22,'#fff',{al:'left',wt:600}))}),labT=tex(lab);labT.colorSpace=THREE.NoColorSpace;labT.generateMipmaps=false;labT.minFilter=THREE.LinearFilter;
  const mat=new THREE.ShaderMaterial({uniforms:{m:{value:rt.texture},l:{value:labT},t:{value:0},on:{value:0},cam:{value:new Float32Array(NS)},sn:{value:snow},hot:{value:-1}},vertexShader:'attribute float c;varying vec2 v;varying float kk;varying vec3 e,n;void main(){v=uv;kk=c;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*p;}',
   fragmentShader:`varying vec2 v;varying float kk;varying vec3 e,n;uniform sampler2D m,l;uniform float t,on,hot,cam[${NS}],sn[${NS}];
@@ -83,7 +85,17 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
  const glassG=mergeGeometries(SCREENS.map((s,i)=>{const g=new THREE.PlaneGeometry(GLASS[0],GLASS[1],10,8),p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)/GLASS[0]*2,y=p.getY(j)/GLASS[1]*2;p.setZ(j,.010*(1-.5*x*x)*(1-.5*y*y)-.002)}g.computeVertexNormals();g.setAttribute('c',new THREE.BufferAttribute(new Float32Array(p.count).fill(i),1));return g.applyMatrix4(s.m)})),glass=new THREE.Mesh(glassG,mat);glass.userData.skip=true;scene.add(glass);
  const INV=SCREENS.map(s=>s.m.clone().invert()),sees=[];
  const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
- const o={list:L,show,rt,glass,mat,get sel(){return sel},
+ const pose=(c,to)=>{c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);to.position.set(0,-.004,.19).applyMatrix4(MX);to.quaternion.copy(c.p.quaternion).multiply(TURN)};
+ const o={list:L,show,rt,glass,mat,get sel(){return sel},/** the camera somebody here looks through, or -1 */get view(){return view},/** the camera a voice comes out of, or -1: its lights beat */set loud(i){loud=i},
+  /** look through this camera; -1: back to the desk, and the screen goes on showing the last one */
+  watch(i){if(view>=0){L[view].hold=Math.min(L[view].hold,3);if(i<0&&sel>=0){const j=show.indexOf(view);if(j>=0&&j!==sel)show[j]=show[sel];show[sel]=view;kept[sel]=HOLD}}view=i},
+  step(i,d){for(let q=0;q<K;q++){i=(i+d+K)%K;if(live(i))break}return i},
+  /** put the eye of the player where the camera is */
+  pose(i,cam){pose(L[i],cam)},
+  /** the mouse asks, the motor follows: never further ahead than it can catch up with in a second */
+  steer(i,dx,dy){const c=L[i],r=c.p.rotation,m=c.man&&c.hold>0?c.man:c.man={y:r.y,p:r.x};m.y=clamp(clamp(m.y-dx,r.y-LEAD,r.y+LEAD),c.yaw-c.lim,c.yaw+c.lim);m.p=clamp(clamp(m.p+dy,r.x-LEAD,r.x+LEAD),UPW,DOWN);c.hold=5},
+  /** somebody else turns it */
+  turn(i,y,p){const c=L[i];if(!c?.live||i===view)return;c.man={y:clamp(y,c.yaw-c.lim,c.yaw+c.lim),p:clamp(p,UPW,DOWN)};c.hold=5},
   /** how often the pictures have to change: only while somebody in this room looks that way, and seldom from afar */
   near(x,z,d){if(x<.3)return 0;V.set(13.6-x,0,7.45-z);const l=V.length();return l>1.5&&V.x*d.x+V.z*d.z<l*.25?0:l<4.5?1:.2},
   /** which screen is looked at from here in this direction */
@@ -95,13 +107,13 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
    let was=false;for(const c of L)if(c.when){const v=!!c.when(C);if(v!==c.live){c.live=c.p.on=v;was=true}}if(was)plates();
    for(const c of L){if(!c.live){for(const q of parts)q.setMatrixAt(c.i,NONE);yoke.setMatrixAt(c.i,NONE);continue}const p=c.p.position;let T=null;
     if(c.on){const a=c.on(C);T=a}else{let bd=c.who?1e9:26*26;sees.length=0;for(const w of people){if(!free(w.x,w.z,c))continue;const dx=w.x-p.x,dz=w.z-p.z,d2=dx*dx+dz*dz;let a=((Math.atan2(dx,dz)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(d2>30*30||Math.abs(a)>c.lim+.12&&d2>.5)continue;const k=d2*(w===c.who?.6:1);if(k<bd){bd=k;T=w}}c.who=T}
-    let ty=c.yaw+Math.sin(time*.21+c.ph)*c.lim*.62,tp=c.pit+Math.sin(time*.13+c.ph*2)*.06;if(T){V.set(T.x,(T.y||0)+(c.on?0:1.15),T.z).sub(p);let a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;ty=c.yaw+clamp(a,-c.lim,c.lim);tp=clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),-.35,1.25)}
-    const s=T?1.5:.5,r=c.p.rotation;r.y+=clamp((ty-r.y)*2.2,-s,s)*Math.min(.05,dt);r.x+=clamp((tp-r.x)*2.2,-s,s)*Math.min(.05,dt);
-    c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);for(const q of parts)q.setMatrixAt(c.i,MX);yoke.setMatrixAt(c.i,c.up>0?c.p.matrix:M2.multiplyMatrices(c.p.matrix,flip))}
-   for(const q of[...parts,yoke])q.instanceMatrix.needsUpdate=true;
+    let ty=c.yaw+Math.sin(time*.21+c.ph)*c.lim*.62,tp=c.pit+Math.sin(time*.13+c.ph*2)*.06;if(T){V.set(T.x,(T.y||0)+(c.on?0:1.15),T.z).sub(p);let a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;ty=c.yaw+clamp(a,-c.lim,c.lim);tp=clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),UPW,DOWN)}
+    const mine=c.hold>0;if(mine){ty=c.man.y;tp=c.man.p;if(c.i!==view)c.hold-=dt}const s=mine?MOTOR:T?1.5:.5,r=c.p.rotation;r.y+=clamp((ty-r.y)*2.2,-s,s)*Math.min(.05,dt);r.x+=clamp((tp-r.x)*2.2,-s,s)*Math.min(.05,dt);
+    c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);for(const q of parts)q.setMatrixAt(c.i,c.i===view?NONE:MX);parts[2].setColorAt(c.i,HOT.setScalar(c.i===loud?1.2+1.6*Math.abs(Math.sin(time*7)):1));yoke.setMatrixAt(c.i,c.up>0?c.p.matrix:M2.multiplyMatrices(c.p.matrix,flip))}
+   for(const q of[...parts,yoke])q.instanceMatrix.needsUpdate=true;parts[2].instanceColor.needsUpdate=true;
    for(let i=0;i<NS;i++){snow[i]=Math.max(0,snow[i]-dt*4);kept[i]=Math.max(0,kept[i]-dt);if(!live(show[i]))next(i,1);else if(!kept[i]&&(auto[i]-=dt)<0){auto[i]=rnd(11,19);if(i!==sel)next(i,1)}mat.uniforms.cam.value[i]=show[i]}mat.uniforms.t.value=time%600;mat.uniforms.hot.value=C.me.sit?sel:-1},
   /** take one picture. k: how many frames to leave out in between */
   feed(near,k=2){const U=mat.uniforms;U.on.value+=((near?1:0)-U.on.value)*.2;if(!near)return false;if(++wait<k/near)return false;wait=0;n++;const i=sel>=0&&n%2?sel:turn=(turn+1)%NS;o.take(i);return true},
-  take(i){const c=L[show[i]],p=c.p;c.p.updateMatrix();MX.multiplyMatrices(p.matrix,lift[c.up>0?1:0]);eye.position.set(0,-.004,.19).applyMatrix4(MX);eye.quaternion.copy(p.quaternion).multiply(TURN);eye.updateMatrixWorld();rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);
+  take(i){pose(L[show[i]],eye);eye.updateMatrixWorld();rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);
    const was=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,hid=[glass,...C.hide()].filter(q=>q&&q.visible);for(const q of hid)q.visible=false;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(one);ren.render(scene,eye);ren.setRenderTarget(rt);ren.render(qs,qc);ren.setRenderTarget(was);ren.shadowMap.autoUpdate=sh;for(const q of hid)q.visible=true}};
  return o}
