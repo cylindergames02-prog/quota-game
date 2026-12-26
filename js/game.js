@@ -584,7 +584,7 @@ const nameEl=$('nick');try{nameEl.value=localStorage.getItem(KEY+'-name')||''}ca
 /** the shift I belong to: its code, whether I opened it, and what is going on when the line has dropped (1 trying, 2 given up) */
 const shift={code:'',mine:false,back:0,invited:false},wait=s=>new Promise(r=>setTimeout(r,s*1000)),msg=(...t)=>$('coopmsg').replaceChildren(...t);
 const old=()=>{try{const[c,t]=(localStorage.getItem(KEY+'-shift')||'').split(' ');if(/^[A-Z0-9]{1,8}$/.test(c)&&Date.now()-t<432e5)return c}catch{}return''},remember=()=>{try{localStorage.setItem(KEY+'-shift',shift.code+' '+Date.now())}catch{}};
-const goText=()=>{if(!document.body.classList.contains('ready'))return;$('go').textContent=shift.back&&!N.on?'Get back in':begun?'Back to work':shift.invited?'Join the shift':G.S.count?'Continue shift':'Start shift';$('alone').hidden=!shift.invited||begun;if(shift.invited||N.guest)$('reset').hidden=true};
+const goText=()=>{if(!document.body.classList.contains('ready'))return;$('go').textContent=shift.back&&!N.on?'Get back in':begun?'Back to work':shift.invited?'Join the shift':G.S.count?'Continue shift':'Start shift';$('alone').hidden=!shift.invited||begun||N.guest;if(shift.invited||N.guest)$('reset').hidden=true};
 const inviteLink=()=>`${location.origin}${location.pathname}?shift=${shift.code}`;
 /** the line under the menu: the code, the link for the others, and who is here */
 const whoIs=()=>{if(!N.on)return;$('coop').classList.add('on');const b=document.createElement('b');b.textContent=shift.code;const here=N.names.size>1?`. Here: ${[...N.names.values()].join(', ')}`:'';

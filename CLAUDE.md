@@ -32,4 +32,5 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 - Never call Rapier's `sleep()` on a body inside a heap: it loses its contacts and falls through. Use `soothe()` and `rouse()` in `js/game.js`.
 - The baked light (`assets/bake.*`) fits exactly this level. After moving anything fixed, bake again (README).
 - `put()`, `box()` and `sign()` in `js/world.js` work only before `buildStatics()`. Never `.clone()` a material made by `lit()` or `plain()`.
+- Between two browsers a single message may only be 16 KB: `line` in `js/net.js` cuts long ones up. After changing anything that players send each other, run the net tests with `WEB=1 LAG=6` too. What depends on a colleague reacting in time (catching) is decided by the computer that moves the thing.
 - `assets/*.bin` is not in git; the game reads the `.b64.json` files, made with `node tools/text.mjs`.
