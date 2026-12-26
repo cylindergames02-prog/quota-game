@@ -14,6 +14,9 @@ const ms=await back(300000),b=await st();ok('300,000 delivered: that much is gon
 const c0=await J(()=>{const t=[...kvota.boxes].filter(b=>b.cont);return[t.length,t.filter(b=>b.empty&&b.opened).length]});ok('containers at the far end stand open and empty',c0[1]>=2&&c0[1]<9,c0.join());
 await adv(60*20);const c=await st();ok('and what is missing comes out of the pipe',c.there===c.owed,JSON.stringify(c));
 await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear()});await back(1e6-500);const d=await st();ok('nearly there: next to nothing left',d.there>400&&d.there<=500&&d.n<12,JSON.stringify(d));
+// what rolled where nobody gets to comes back by itself when it is the last there is
+const lost=await J(()=>{kvota.speed=0;const{S,K,me,items}=kvota,run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)},n0=S.count;for(const i of[...items])kvota.take(i);kvota.basket.clear();for(const k of[...K.crates])K.destroy(k);for(let i=0;i<12;i++)kvota.spawnItem(kvota.types[i],{x:-40+i*.2,y:.3,z:-20.5},{x:0,y:0,z:0});S.count=1e6-12;Object.assign(me,{x:-20,z:2,y:0});
+ const near=()=>[...items].filter(i=>!i.counted&&i.b.translation().x>-12).length;run(60*140);const a=near();run(60*60);const b=near();kvota.speed=1;return[a,b,items.size]});ok('the last pieces, out of reach, come out of the pipe after a while',lost[0]===0&&lost[1]===12,lost.join());await away();
 await J(()=>{kvota.S.count=1e6});await adv(30);await J(()=>new Promise(r=>setTimeout(r,3600)));await adv(200);const e=await st();ok('one million: the hall is empty',e.there===0&&e.n===0,JSON.stringify(e));
 await J(()=>document.getElementById('reset').onclick());await J(()=>document.getElementById('reset').onclick());await adv(20);const f=await st();ok('start over: everything is back',f.there===1e6&&f.owed===1e6,JSON.stringify(f));
 console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0)
