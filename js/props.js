@@ -11,7 +11,7 @@ const SOUND={barrel:['iron',.5,.7],metal:['iron',.35,1.1],wood:['wood',.6,.9],so
 export function makeProps(C){
  const me=C.me,list=[];let held=null,scrape=0;
  for(const[id,name,x,y,z,ry,s,kg,word,snd,o={}]of LOOSE){
-  const g=new THREE.Group(),G=[],parts=propParts(name,'c');let size;
+  const g=new THREE.Group(),G=[],parts=propParts(name,'c');if(o.dim)for(const p of parts)p.mat.color.setScalar(o.dim);let size;
   // the plant came without a pot: it stands in a bucket, and the bucket is all that bumps into things
   if(o.pot){const h=.44,r=.25,y=-h/2;size=[r*2,h,r*2];const pot=new THREE.LatheGeometry([[0,0],[r*.76,0],[r*.98,h-.03],[r*1.05,h-.03],[r*1.05,h],[r*.94,h],[r*.92,h-.07],[0,h-.05]].map(p=>new THREE.Vector2(...p)),28).translate(0,y,0);const m=new THREE.Mesh(pot,M[o.pot]);m.castShadow=m.receiveShadow=true;g.add(m);for(const p of parts){p.g.scale(s,s,s).translate(o.dx*s,p.size[1]*s/2+h/2-.09,o.dz*s);const m=new THREE.Mesh(p.g,p.mat);m.castShadow=m.receiveShadow=true;g.add(m)}}else for(const p of parts){p.g.scale(s,s,s);size=p.size.map(v=>v*s);G.push(p.g);const m=new THREE.Mesh(p.g,p.mat);m.castShadow=m.receiveShadow=true;g.add(m)}scene.add(g);
   const q=new THREE.Quaternion().setFromEuler(E.set(o.rx||0,ry,o.rz||0)),[hx,hy,hz]=size.map(v=>v/2),rz=o.round==='z',pts=o.hull?hull(G):new Float32Array([-1,1].flatMap(a=>[-1,1].flatMap(b=>[-1,1].flatMap(c=>[a*hx*.97,b*hy,c*hz*.97])))),wide=k=>{let m=0;for(let i=k;i<pts.length;i+=3)m=Math.max(m,Math.abs(pts[i]));return m*2},low=()=>{let l=0;for(let i=0;i<pts.length;i+=3)l=Math.min(l,V.set(pts[i],pts[i+1],pts[i+2]).applyQuaternion(q).y);return l},Y=o.hang?y:y-low()+.004;
