@@ -71,7 +71,7 @@ export function makeCctv(C){
   fragmentShader:`varying vec2 v;varying float kk;varying vec3 e,n;uniform sampler2D m,l;uniform float t,on,hot,cam[${NS}],sn[${NS}];
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;float roll=fract(t*.07+k*.31),bar=smoothstep(.10,.0,abs(u.y-roll));u.x+=(h(vec2(floor(u.y*120.),floor(t*24.)))-.5)*.05*s;
- vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=texture2D(m,a).rgb;c*=c;vec3 o=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*vec3(.95,1.02,1.);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(s,0.,1.))*(1.+bar*.03);
+ vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=texture2D(m,a,-1.3).rgb;c*=c;vec3 o=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*vec3(.95,1.02,1.);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(s,0.,1.))*(1.+bar*.03);
  float f=fwidth(v.y)*150.;o*=mix(.97+.03*sin(v.y*150.*6.2832),.97,smoothstep(.25,.6,f));
  if(v.y<.105&&v.x>.03&&v.x<.93){vec2 q=vec2((v.x-.03)/.90*.80,1.-(C+(1.-(v.y-.02)/.080))/${(K+1).toFixed(1)});if(v.y>.02)o=mix(o*.45,vec3(.92,1.,.95),texture2D(l,q).r);}
  {vec2 q=(v-vec2(.93,.90))*vec2(1.33,1.);if(fract(t*.8+k*.2)<.55&&length(q)<.022)o=vec3(1.,.08,.04);}
