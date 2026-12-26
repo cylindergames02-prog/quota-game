@@ -1,7 +1,7 @@
 // The rest of the shift: the hall as it is after so many minutes (as tools/balance.mjs plays it), and from there the tin worker of tests/bot.mjs goes on.
 // node tests/shift.mjs <from minute> [minutes] [seed] [hand|crates|fork|auto]   V=1: every half minute, SAY=1: what the announcer says
 import {open} from './lib.mjs';import {robot} from './bot.mjs';import {sim} from '../tools/balance.mjs';
-const from=+process.argv[2]||30,mins=+process.argv[3]||5,seed=+process.argv[4]||1,mode=process.argv[5]||'auto',a=sim({until:from*60}),z=sim({until:(from+mins)*60}),plan=sim({}).log.filter(l=>l[0]>=from*60-1).map(l=>[l[1],l[2]]);
+const from=+(process.argv[2]??30),mins=+process.argv[3]||5,seed=+process.argv[4]||1,mode=process.argv[5]||'auto',a=sim({until:from*60}),z=sim({until:(from+mins)*60}),plan=sim({}).log.filter(l=>l[0]>=from*60-1).map(l=>[l[1],l[2]]);
 if(process.env.COUNT)a.count=+process.env.COUNT; // COUNT=998500: only so much is left to do
 const g=await open({w:480,h:270,blind:true,start:false}),{J}=g;
 const there=await J(({lv,cash,count,from})=>{Object.assign(kvota.S,{lv:{...kvota.S.lv,...lv},cash,count:Math.round(count)});Object.assign(kvota.S.said,{start:1});kvota.S.stat.time=from*60;kvota.levels();kvota.jackpot=0;return kvota.books.there()},{lv:a.lv,cash:Math.round(a.cash),count:a.count,from});
