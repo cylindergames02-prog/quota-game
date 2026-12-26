@@ -364,16 +364,16 @@ box(-WT-.05,.8,2.78,.06,.3,.1,M.red);box(WT+.05,.8,3.35,.06,.3,.1,M.red);
 const BAYZ=8.46;
 /** what stands about and can be carried off (js/props.js): number for the save, model, x, how high it stands, z, turned by, size, kg, name, sound; hang: it hangs on the wall until somebody takes it */
 export const LOOSE=[
- [0,'truck',-1.0,0,-10.0,.35,1,12,'Hand truck','metal',{hull:1}],[1,'cart',-.95,0,-4.2,HP+.02,1,34,'Tool trolley','metal'],[2,'chest',-.95,.96,-4.2,-HP+.05,.8,14,'Tool chest','metal'],[3,'can',-6.35,0,-9.7,1.2,1,11,'Bin','metal'],[4,'bag',-6.9,0,-9.25,.6,1.05,6,'Bag of rubbish','soft',{hull:1}],[5,'bag',-5.7,0,-9.35,2.4,.95,6,'Bag of rubbish','soft',{hull:1}],
- [6,'util2',-.75,0,-8.05,-HP,1.25,55,'Cupboard','metal'],[7,'wet',-7.3,0,3.3,.5,1.05,2,'Wet floor sign','plastic',{hull:1}],[8,'ext',-WT-.17,.62,2.78,-HP,1,9,'Fire extinguisher','metal',{hang:1}],[19,'pcrate',-1.35,0,-3.2,.5,1.1,2,'Bottle crate','plastic'],
- // The sluice room is kept in order: few things, each in its place, in straight rows. Numbers that are missing here (16 to 18, 21 to 28, 33 to 47) were junk that has been cleared away; do not use them again.
- [9,'ext',WT+.17,.62,3.35,HP,1,9,'Fire extinguisher','metal',{hang:1}],[48,'buoy',WT+.09,1.25,-1.95,HP,.85,2,'Lifebuoy','plastic',{hang:1}],
+ [0,'truck',-1.0,0,-10.0,.35,1,12,'Hand truck','metal',{hull:1}],[1,'cart',-.95,0,-4.2,HP+.02,1,34,'Tool trolley','metal'],[2,'chest',-.95,.96,-4.2,-HP+.05,.8,14,'Tool chest','metal'],[3,'can',-6.35,0,-9.7,1.2,1,11,'Bin','metal'],[4,'bag',-6.9,0,-9.25,.6,1.05,6,'Bag of rubbish','soft',{hull:1}],
+ [6,'util2',-.75,0,-8.05,-HP,1.25,55,'Cupboard','metal'],[7,'wet',-7.3,0,3.3,.5,1.05,2,'Wet floor sign','plastic',{hull:1}],[8,'ext',-WT-.17,.62,2.78,-HP,1,9,'Fire extinguisher','metal',{hang:1}],
+ // The sluice room is kept in order: few things, each in its place, in straight rows. Numbers that are missing here (5, 16 to 19, 21 to 29, 32 to 47) were junk that has been cleared away; do not use them again.
+ [9,'ext',WT+.17,.62,3.35,HP,1,9,'Fire extinguisher','metal',{hang:1}],[48,'buoy',WT+.09,1.62,-2.88,HP,.85,2,'Lifebuoy','plastic',{hang:1}],
  // the barrels in their bay, one under each gauge
  [10,'barrelR',5.42,0,BAYZ,.4,1,60,'Red barrel','barrel',{round:1}],[11,'barrelB',6.075,0,BAYZ,1.9,1,18,'Blue barrel','barrel',{round:1}],[12,'barrelB',6.73,0,BAYZ,.2,1,18,'Blue barrel','barrel',{round:1}],[13,'barrelB',7.385,0,BAYZ,2.4,1,18,'Blue barrel','barrel',{round:1}],
  [14,'util1',1.15,0,8.62,Math.PI,1.3,48,'Locker','metal'],[15,'gen',14.3,0,-3.95,HP,1.15,45,'Generator','metal'],
  // the welfare area, and where the staff wait for the pipe
  [20,'sofa',14.48,0,3.85,-HP,1.12,38,'Sofa','soft',{dim:.75}],
- [29,'chair',.68,0,-2.95,HP,1,3,'Plastic chair','plastic',{dim:.55}],[30,'chair',.68,0,-3.65,HP,1,3,'Plastic chair','plastic',{dim:.55}],[31,'chair',.68,0,-4.35,HP,1,3,'Plastic chair','plastic',{dim:.55}],[32,'chair',.68,0,-5.05,HP,1,3,'Plastic chair','plastic',{dim:.55}]];
+ [30,'chair',.68,0,-3.65,HP,1,3,'Plastic chair','plastic',{dim:.55}],[31,'chair',.68,0,-4.35,HP,1,3,'Plastic chair','plastic',{dim:.55}]];
 /** the cameras; js/cctv.js hangs them up */
 export const camsM=[];
 
