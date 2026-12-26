@@ -8,7 +8,7 @@ import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {make
 import {makeBooks} from './books.js';
 import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makePress,makeCubes,cubes,unitsOfItem as uOf,around4,roomOver,turnOf,leans,square,HX,RIM_Y,X1 as PX1} from './press.js';import {makeTeam} from './team.js';import {makeFirst} from './first.js';import {makeSlide} from './slide.js';import {makeShow} from './show.js';
 import {makePhone} from './phone.js';import {makeTips} from './tips.js';
-import {N,connect,leaveShift,newCode,way} from './net.js';
+import {N,connect,newCode,way,stale,taken,nobody} from './net.js';
 import {makeCoop} from './coop.js';
 import {LINES,line,idOf,AT} from './lines.js';
 import {speak,hangUp,wake as audio,volume,hearing,from,play,hum,hush,strike,crash,creak,listen,state as soundState} from './sound.js';
@@ -570,8 +570,8 @@ const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,advise:id=>advise
  skipTo(b,i){K.contFront(b,secX(i)+SEC/2);behind(b,i+1)},
  /** an empty hall, to be filled with what the host has */
  clear(){basket.clear();heldBox=null;target=null;prying=null;springs.length=0;for(const i of[...items])killItem(i,true);cart.home();K.reset();books.reset();flush.t=flush.jam=0;growing=false;belt.clear();press.drop();slide.off();remote=null;me.hang=null},
- joined(){dirty=true;G.S.heard={};eyes.begin();tips.begin();guide.begin();joinFrom();if(!playing)start();$('go').textContent='Back to work';$('reset').hidden=true},
- lost(why){log(why||'The connection was lost');$('coopmsg').textContent=(why||'The connection was lost')+'. Reload the page to go back to your own shift.';pause()},
+ joined(){dirty=true;G.S.heard={};eyes.begin();tips.begin();guide.begin();if(!shift.back)joinFrom();shift.back=0;if(!playing)start();$('reset').hidden=true;goText();whoIs();if(N.link.old)log('The host has another version of the game. If something looks wrong, reload the page')},
+ lost(why){log(why||'The connection was lost');coop.end();pause();comeBack(why)},crewed(){whoIs()},
  theEnd(){endT=9},hitAt:(e,v,p)=>{if(e.t)hit(e.t,v/9,p)},foot:w=>from(w.x,w.z,()=>footstep(w.x,w.z,1.2)),
  cap:()=>val('carry'),caught(i){if(heldBox||cart.on||broom.on||held.length>=val('carry'))return;take(i);play('thud',.3,{r:1.4});me.dip-=.012},
  pointed(k){if(k===2){play('alarm',.3,{len:.6});play('punch',.2)}else play('snap',.5)},
@@ -581,17 +581,38 @@ const coop=makeCoop({me,items,boxes,held,cart,belt,broom,phone,advise:id=>advise
 /** what the announcer sees */
 const sight={me,items,boxes,held,keys,inp,flush,coop,cart,belt,press,arm,broom,phone,slide,team,say,announce,playing:()=>playing,quiet:()=>quiet,level:()=>sayT>0?sayK:-1,get S(){return G.S},get heldBox(){return heldBox},get target(){return target},get remote(){return remote},get pitN(){return pitN},get pitU(){return pitU},get pushed(){return pushed},did:(e,n)=>{if(e==='press'){if(n>0&&n<val('depth')*.25)tips.did('early')}else tips.did(e)}},tips=makeTips(sight),guide=makeFirst(Object.assign(sight,{touch})),eyes=makeWatch(sight);
 const nameEl=$('nick');try{nameEl.value=localStorage.getItem(KEY+'-name')||''}catch{}
-async function together(hosting){const m=$('coopmsg'),code=(hosting?newCode():$('code').value).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!code){m.textContent='Type the code your host gave you';$('code').focus();return}try{localStorage.setItem(KEY+'-name',nameEl.value)}catch{}
- m.textContent='Connecting…';if(!hosting)keep();try{await connect(code,nameEl.value,hosting)}catch(e){m.textContent=e.message;return}
- const link=`${location.origin}${location.pathname}?shift=${code}`;$('coop').classList.add('on');m.innerHTML='';const b=document.createElement('b');b.textContent=code;m.append('Shift code ',b,/^(localhost|127\.)/.test(location.hostname)?'. The others open the network address that the server window shows, and type this code.':`. Others can join at ${link}`);if(hosting){audio();setTimeout(()=>log(`Shift code: ${code} (Esc shows it again)`),900);if(!begun)moveIn();coop.begin();if(!playing)start()}else{coop.begin();m.append('');log('Walking to the warehouse…')}}
+/** the shift I belong to: its code, whether I opened it, and what is going on when the line has dropped (1 trying, 2 given up) */
+const shift={code:'',mine:false,back:0,invited:false},wait=s=>new Promise(r=>setTimeout(r,s*1000)),msg=(...t)=>$('coopmsg').replaceChildren(...t);
+const old=()=>{try{const[c,t]=(localStorage.getItem(KEY+'-shift')||'').split(' ');if(/^[A-Z0-9]{1,8}$/.test(c)&&Date.now()-t<432e5)return c}catch{}return''},remember=()=>{try{localStorage.setItem(KEY+'-shift',shift.code+' '+Date.now())}catch{}};
+const goText=()=>{if(!document.body.classList.contains('ready'))return;$('go').textContent=shift.back&&!N.on?'Get back in':begun?'Back to work':shift.invited?'Join the shift':G.S.count?'Continue shift':'Start shift';$('alone').hidden=!shift.invited||begun;if(shift.invited||N.guest)$('reset').hidden=true};
+const inviteLink=()=>`${location.origin}${location.pathname}?shift=${shift.code}`;
+/** the line under the menu: the code, the link for the others, and who is here */
+const whoIs=()=>{if(!N.on)return;$('coop').classList.add('on');const b=document.createElement('b');b.textContent=shift.code;const here=N.names.size>1?`. Here: ${[...N.names.values()].join(', ')}`:'';
+ if(/^(localhost|127\.)/.test(location.hostname)&&!window.PEER_OPTS){msg('Shift code ',b,'. The others open the network address that the server window shows, and type this code',here);return}
+ const c=document.createElement('button');c.className='q';c.textContent='Copy the link for the others';c.onclick=async()=>{try{await navigator.clipboard.writeText(inviteLink());c.textContent='Copied. Now send it to them'}catch{getSelection().selectAllChildren(u);c.textContent='Press Ctrl+C to copy the link'}setTimeout(()=>c.textContent='Copy the link for the others',5000)};const u=document.createElement('span');u.className='url';u.textContent=inviteLink();
+ msg('Shift code ',b,here,document.createElement('br'),c,' ',u)};
+async function together(hosting){const typed=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),was=hosting?old():'';if(shift.busy)return;if(!hosting&&!typed){msg('Type the code your host gave you');$('code').focus();return}try{localStorage.setItem(KEY+'-name',nameEl.value)}catch{}
+ shift.busy=true;shift.code=hosting?was||newCode():typed;shift.mine=hosting;msg('Connecting…');if(!hosting)keep();
+ try{for(let i=0;;i++)try{await connect(shift.code,nameEl.value,hosting);break}catch(e){if(!hosting||!taken(e)||i>9)throw e;
+   // an earlier page of mine may hold the old code for a little while
+   if(shift.code===was&&i<6){if(await way()==='relay'){$('code').value=was;throw new Error('Your shift is still going on without you: press Join to get back in')}msg('Getting your old shift code back…');await wait(3)}else shift.code=newCode()}
+ }catch(e){msg(e.message);return}finally{shift.busy=false}
+ if(hosting){remember();audio();setTimeout(()=>log(`Shift code: ${shift.code} (Esc: the link for the others)`),900);if(!begun)moveIn();coop.begin();whoIs();if(!playing)start()}else{coop.begin();whoIs();log('Walking to the warehouse…')}}
+/** the line has dropped: knock on the same door until somebody opens, for four minutes */
+async function comeBack(why){why=why||'The connection was lost';if(shift.back===1)return;const alone=N.guest?' Reload the page to go back to your own shift.':'';shift.back=1;$('coop').classList.add('on');goText();
+ for(const end=Date.now()+240000;Date.now()<end&&!N.on;){msg(`${why}. Getting you back in…${alone}`);
+  try{try{await connect(shift.code,nameEl.value,false)}catch(e){if(!shift.mine||!nobody(e))throw e;await connect(shift.code,nameEl.value,true)}shift.back=N.lead?0:3;coop.begin();whoIs();goText();return}catch(e){if(/full/.test(e.message)){why=e.message;break}await wait(window.PEER_OPTS?.7:4)}}
+ if(N.on)return;shift.back=2;msg(`${why}. Nobody answers any more.${alone}`)}
 $('host').onclick=()=>together(true);$('join').onclick=()=>together(false);$('code').onkeydown=e=>{if(e.key==='Enter')together(false)};
-way().then(w=>{if(!w){$('coop').classList.add('off');$('coopmsg').textContent='Up to five can work together in the downloaded game (see README).';return}const q=new URLSearchParams(location.search).get('shift');if(q){$('code').value=q.slice(0,8);$('coopmsg').textContent='Type your name, then press Join.'}});
+$('go').onclick=()=>{if(shift.back&&!N.on&&N.guest){if(shift.back===2)comeBack();return}if(!shift.invited||begun||N.on)return start();if(!nameEl.value.trim()&&!shift.asked){shift.asked=true;msg('What should the others call you?');nameEl.focus();return}together(false)};
+nameEl.onkeydown=e=>{if(e.key==='Enter'&&shift.invited&&!begun)$('go').click()};
+$('alone').onclick=()=>{shift.invited=false;$('coop').classList.remove('invited');msg('');goText();$('reset').hidden=false;start()};
+way().then(w=>{if(!w){$('coop').classList.add('off');msg('Up to five can work together in the downloaded game (see README).');return}const q=(new URLSearchParams(location.search).get('shift')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(stale)msg('There is a newer version of the game. Reload the page to get it.');if(q){$('code').value=q;shift.invited=true;$('coop').classList.add('invited');msg(`You are invited to shift ${q}. Type your name and press Join the shift.`);goText()}});
 // a hidden window gets no pictures, but the others still need this computer
 {let bg=null;document.addEventListener('visibilitychange',()=>{if(document.hidden&&N.on&&!bg){bg=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));let p=performance.now();bg.onmessage=()=>{if(!N.on)return;const n=performance.now();let d=Math.min(.25,(n-p)/1000);p=n;opening(d);while(d>0){step(1/60);d-=1/60}}}else if(!document.hidden&&bg){bg.terminate();bg=null;prev=performance.now()}})}
 /** the list of keys grows with what there is to do */
 const keyList=()=>{const on={team:N.on,slide:G.S.lv.strength>2||(G.S.stat.slid||0)>0||(G.S.stat.open||0)>120,crane:G.S.lv.crane>0};for(const e of document.querySelectorAll('#keys [data-for]'))e.hidden=!on[e.dataset.for]};keyList();
-const pause=()=>{if(!playing)return;keyList();playing=false;left=performance.now();hush();inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;$('go').textContent='Back to work';keep();if(document.pointerLockElement)document.exitPointerLock()};
-$('go').onclick=start;
+const pause=()=>{if(!playing)return;keyList();playing=false;left=performance.now();hush();inp.use=inp.thr=false;for(const k in keys)keys[k]=false;$('menu').hidden=false;goText();whoIs();keep();if(document.pointerLockElement)document.exitPointerLock()};
 let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Sure? Click again';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},3000);return}G.S=fresh();basket.clear();basket.size(0);broom.on=false;broom.build(0);for(const i of[...items])killItem(i);heldBox=null;cart.home();cart.build(0);K.reset();books.reset();flush.jam=0;coop.restart();pitN=pitU=pitW=0;cards.length=springs.length=0;phone.reset();memoT=0;endT=0;belt.set(G.S.lv);press.set({});press.drop();cart.arm(0);arm.set(0);me.soot=0;depth=DEPTHS[0];if(flush.t<=0)setHatch();Object.assign(me,START);eyes.begin();tips.begin();guide.begin(true);save();hud();sure=0;$('reset').textContent='Start over';start()};
 document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l)pause();locked=l;lockAt=performance.now()});
 addEventListener('pagehide',()=>{if(begun)keep()});
@@ -616,6 +637,6 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 
 drawShops(cam.position);for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
-if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;$('go').textContent=G.S.count?'Continue shift':'Start shift';document.body.classList.add('ready');
+if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;document.body.classList.add('ready');goText();
 window.kvota={guide,eyes,LINES,NUMBERS,cubeType:i=>cubes[i],team,slide,doR,doX,holdOn,offClaw,get remote(){return remote},shatter,eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,phone,tips,advise,get memo(){return memoT>0?memo:''},unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);

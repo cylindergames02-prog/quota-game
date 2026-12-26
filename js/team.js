@@ -20,8 +20,10 @@ export function makeTeam(C){
   coming(){if(--look>0)return seen;look=5;seen=null;if(!o.free())return null;for(const b of C.boxes){if(b.fix||!o.aloft(b))continue;const p=b.b.translation(),d=Math.hypot(p.x-me.x,p.z-me.z);if(d<5&&p.y>me.y-.2){seen=b;break}}return seen},
   arms(t=.9){if(!o.free())return false;C.broom.on=false;o.up=Math.max(o.up,t);return true},
   /** arms up: whatever comes within reach is caught */
-  step(dt,hold){o.hand=hold.hand&&me.ground&&o.free()&&!C.broom.on;if(o.up<=0)return;o.up-=dt;if(!o.free()){o.up=0;return}if(hold.lift)o.up=Math.max(o.up,.15);
+  step(dt,hold){o.hand=hold.hand&&me.ground&&o.free()&&!C.broom.on;if(o.up<=0){if(o.up>-1)o.up-=dt;return}o.up-=dt;if(!o.free()){o.up=0;return}if(hold.lift)o.up=Math.max(o.up,.15);
    for(const b of C.boxes){if(b.fix||!o.aloft(b))continue;const p=b.b.translation(),r=.95+Math.min(b.T.s[0],1.4)/2;V.set(p.x-me.x,p.y-me.y-1.25,p.z-me.z);if(V.length()>r)continue;C.caughtBox(b,speed(b),V);o.up=0;return}},
+  /** a colleague's computer says that it fell into my arms */
+  land(b){if(o.up<=-.6||!o.free()||b.cont||!b.b||b.fix||b.ride||b.hung||b.auto||b.opened)return;const p=b.b.translation();V.set(p.x-me.x,p.y-me.y-1.25,p.z-me.z);if(V.length()>3.2)return;C.caughtBox(b,Math.max(1.8,speed(b)),V);o.up=0},
   /** the edge in front of me while I am in the air: up I go */
   ledge(dx,dz){if(me.climb||C.heldBox||C.cart.on||me.out||me.ground)return false;for(const s of[.42,.6]){const x=me.x+dx*s,z=me.z+dz*s,y=top(x,z,me.y+.28,me.y+REACH);if(y<0)continue;for(const k of[.12,.3,0]){const X=x+dx*k,Z=z+dz*k;if(Math.abs(top(X,Z,y-.06,y+.06)-y)<.07&&room(X,y,Z)&&X<-.35){o.go(X,y,Z);return true}}}return false},
   go(x,y,z,T){const h=Math.max(0,y-me.y);me.climb={x0:me.x,y0:me.y,z0:me.z,x,y,z,t:0,T:T||.24+.16*h};me.vx=me.vy=me.vz=0;C.play('grab',.4);C.play('step',.35,{r:.8,at:.1})},
