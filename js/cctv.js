@@ -93,7 +93,7 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
   /** put the eye of the player where the camera is */
   pose(i,cam){pose(L[i],cam)},
   /** the mouse asks, the motor follows: never further ahead than it can catch up with in a second */
-  steer(i,dx,dy){const c=L[i],r=c.p.rotation,m=c.man&&c.hold>0?c.man:c.man={y:r.y,p:r.x};m.y=clamp(clamp(m.y-dx,r.y-LEAD,r.y+LEAD),c.yaw-c.lim,c.yaw+c.lim);m.p=clamp(clamp(m.p+dy,r.x-LEAD,r.x+LEAD),UPW,DOWN);c.hold=5},
+  steer(i,dx,dy){if(!dx&&!dy)return;const c=L[i],r=c.p.rotation,m=c.man&&c.hold>0?c.man:c.man={y:r.y,p:r.x};m.y=clamp(clamp(m.y-dx,r.y-LEAD,r.y+LEAD),c.yaw-c.lim,c.yaw+c.lim);m.p=clamp(clamp(m.p+dy,r.x-LEAD,r.x+LEAD),UPW,DOWN);c.hold=5},
   /** somebody else turns it */
   turn(i,y,p){const c=L[i];if(!c?.live||i===view)return;c.man={y:clamp(y,c.yaw-c.lim,c.yaw+c.lim),p:clamp(p,UPW,DOWN)};c.hold=5},
   /** how often the pictures have to change: only while somebody in this room looks that way, and seldom from afar */
