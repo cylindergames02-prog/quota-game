@@ -2,7 +2,7 @@
    cubes, and the cubes ride to the sluice. A wider throat also eats whole crates. Later a crane under the roof brings crates by itself, always
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
-import {throat} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt} from './core.js';
+import {throat} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt} from './core.js';
 import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -125,6 +125,10 @@ function machine(scene,C,row){
 /** all of it: up to three presses, one behind each belt, and up to three cranes that bring crates to whichever press has the least to do */
 export function makePress(scene,C){
  const list=ROWS.map((_,i)=>machine(scene,C,i)),on=()=>list.filter(m=>m.lv),least=()=>on().reduce((a,b)=>b.load+b.due<a.load+a.due?b:a,list[0]);for(const m of list)m.due=0;
+ /** the rails under the roof, as soon as there is a crane: dark beams along the hall, hung from the trusses */
+ let rails=null;const lay=()=>{const bx=(x,y,z,a,b,c,r=.004)=>muv(cbox(a,b,c,r)).translate(x,y,z),L=[[],[],[]],len=63.6,mx=-33;rails=new THREE.Group();for(const z of RAILS){L[0].push(bx(mx,8.655,z,len,.05,.20),bx(mx,8.61,z,len,.10,.09),bx(mx,8.565,z,len,.03,.20));for(const q of[-1,1])L[1].push(bx(mx,8.655,z+q*.102,len,.022,.008,.002));
+   for(const x of[-4,-12,-20,-28,-36,-44,-52,-60]){L[0].push(bx(x,9.06,z,.05,.78,.05),bx(x,8.70,z,.20,.05,.16),bx(x,9.42,z,.24,.03,.14))}for(let x=-62;x<-2;x+=4)L[2].push(bx(x,8.61,z,.10,.075,.12))}
+  [M.gun,M.yellow,M.dirtySteel].forEach((m,i)=>{const e=new THREE.Mesh(mergeGeometries(L[i].map(q=>q.index?q.toNonIndexed():q)),m);e.receiveShadow=true;e.matrixAutoUpdate=false;rails.add(e)});scene.add(rails)};
  const o={lv:0,list,cubes,get n(){return on().length},get load(){return list.reduce((n,m)=>n+m.load,0)},least,
   inside:(x,z,m=0)=>on().some(p=>p.inside(x,z,m)),near:(x,z,m=0)=>on().some(p=>p.near(x,z,m)),
   /** the one that is nearest to here */
@@ -136,15 +140,17 @@ export function makePress(scene,C){
   step(dt){if(!o.lv){for(const c of cranes)if(c.trip)c.stop();return}for(const m of list){m.due=0;m.step(dt)}for(const c of cranes)if(c.trip&&!c.trip.done)list[c.trip.to].due+=c.trip.u||300;cranes.forEach(c=>c.step(dt))},
   /** before the physics step */
   pre(dt){if(o.lv)cranes.forEach(c=>c.pre(dt))},
-  draw(dt,t){for(const m of list)m.draw(dt,t);for(const c of cranes)c.draw(dt,t)}};
+  draw(dt,t){for(const m of list)m.draw(dt,t);for(const c of cranes)c.draw(dt,t);const up=cranes.some(c=>c.g.visible);if(up&&!rails)lay();if(rails)rails.visible=up}};
  const cranes=o.cranes=[0,1,2].map(i=>makeCrane(scene,C,o,i));
  return o}
 
-const NAME=['CRANE A','NOT CRANE A','TRAINEE'],PAINT=[M.orange,M.blue,M.yellow];
-/* ---- the cranes: a claw under a small platform that hangs on four long ropes, and is pulled about under the roof.
-   The claw is a pendulum: it swings when the platform starts or stops, the more the longer its rope is. What it carries are the crates themselves, just as they
-   stood on the pile (b.hung), so they push away what is in their way, and over the press they are let go and fall. Its four arms reach exactly around them. ---- */
-const TOP=7.92,HEAD=.36,GAP=.30,V0=new THREE.Vector3(),V1=new THREE.Vector3(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion(),E0=new THREE.Euler();
+const NAME=['CRANE A','NOT CRANE A','TRAINEE'];
+/* ---- the cranes: yellow robot arms that hang from dark rails under the roof, after the owner's pictures. The carriage runs along the rails (RAILS), a crossbeam under it always
+   reaches at least one of them. The arm has a shoulder, an elbow and a wrist; both halves can be pushed out like a telescope, because it is a long way down to the floor.
+   Up under the roof it lies folded flat, on the way down it straightens (bend). Under the wrist hangs the claw: a flat steel frame with two jaws of two hooks each.
+   The arm gives: the claw swings a little when the carriage starts or stops. What it carries are the crates themselves, just as they stood on the pile (b.hung), so they push away
+   what is in their way, and over the press they are let go and fall. The jaws close exactly around them. ---- */
+const RAILS=[1.6,5,8.6,11.6,14.9,18.2,21].flatMap(z=>[-z,z]),OFF=1.12,SHY=8.10,LINK=1.42,GIVE=1.5,LZ=-1.55,TOP=7.92,HEAD=.36,GAP=.30,V0=new THREE.Vector3(),V1=new THREE.Vector3(),Q0=new THREE.Quaternion(),Q1=new THREE.Quaternion(),E0=new THREE.Euler();
 /** the box around some crates, seen from a claw at (x, z) that has turned by yaw: how far they reach to its four sides (+z, +x, -z, -x), those at the bottom, their middle, top and height */
 export const around4=(L,x,z,yaw)=>{const lo=Math.min(...L.map(c=>c.y0)),up=Math.max(...L.map(c=>c.y1)),e=[-9,-9,-9,-9],f=[-9,-9,-9,-9],s=Math.sin(yaw),k=Math.cos(yaw);
  for(const c of L){const dx=c.x-x,dz=c.z-z,a=dx*k-dz*s,b=dx*s+dz*k,t=turnOf(c)-yaw,S=Math.abs(Math.sin(t)),C=Math.abs(Math.cos(t)),w=(c.T.s[0]*C+c.T.s[2]*S)/2,d=(c.T.s[0]*S+c.T.s[2]*C)/2;[b+d,a+w,d-b,w-a].forEach((v,i)=>{e[i]=Math.max(e[i],v);if(c.y0<lo+.1)f[i]=Math.max(f[i],v)})}
@@ -155,17 +161,18 @@ export const turnOf=c=>c.tip?2*Math.atan2(c.tip.y,c.tip.w):c.ry,leans=c=>!!c.tip
 export const roomOver=y=>TOP-HEAD-.10-y;
 /** the turn that fits a crate, never more than an eighth */
 export const square=r=>r-Math.round(r/HP)*HP;
+/** its lamp sits beside the arm, on the side of the middle of the hall, so that it does not blind the claw */
+const side0=z=>z<-18.5?-1:1;
 function makeCrane(scene,C,P,no){
- const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),ropes=[],hoist=[],arms=[];let cone;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
- const e0=no*.5,ANCH=[[-65.7,9.35,-21.4+e0],[-65.7,9.35,21.4-e0],[-1.2,9.35,-21.4+e0],[-1.2,9.35,21.4-e0]];
+ const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),jaws=[],rods=[],clamps=[],beams=[],upper=[],fore=[];let cone,arm1,arm2,tur,lampG;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
  // the platform, the claw (where it is, how it hangs) and how fast it swings
- const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0};let yaw=0,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
+ const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0};let yaw=0,splay=.5,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
  /** a trip: across at the end of the hall, along the piles, and back to a press. Returns the times at which things happen */
  const plan=(x,z,y,a,b)=>{const v=val('motor'),k=Math.sqrt(4/v),go=.7+(Math.abs(x-HX)+Math.abs(z-a)*.8)/v,dn=(.9+Math.max(0,6.6-y)*.28)*k,at=go+dn,up=at+dn+.35,back=up+.7+(Math.abs(x-HX)+Math.abs(z-b)*.8)/v;return{go,at,up,back,end:back+2.35}};
  /** the claw opens: whatever is in it falls */
  const drop=()=>{const L=load;load=[];for(const{b}of L){if(K.ids.get(b.nid)!==b||!b.hung)continue;b.ride=b.hung=false;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setLinvel({x:sw.vx*.6,y:-.2,z:sw.vz*.6},true);b.idle=0;C.fell(b)}return L.length};
  const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},/** the lamp under its platform: it lights whatever it is after */
-  get lamp(){return g.visible?[top.x,ROOF-.14,top.z,trip||man?96:34]:null},get swing(){return Math.hypot(sw.x,sw.z)},get arms(){return{ext,foot,deep,yaw,grip}},
+  get lamp(){return g.visible?[top.x+.62,ROOF-.16,top.z+LZ*side0(top.z),trip||man?96:34]:null},get swing(){return Math.hypot(sw.x,sw.z)},get arms(){return{ext,foot,deep,yaw,grip}},
   /** somebody has the remote control: from now on it goes where they want */
   get by(){return by},get man(){return man},get vel(){return[top.vx+sw.vx,top.vz+sw.vz]},
   take(id){if(!built){built=true;make()}by=id;if(man)return;const y=pos.y;man={x:top.x,z:top.z,y,ix:0,iz:0,iy:0,n:0,shut:0,seen:0,idle:0};trip=null;C.sound('hoist',top.x,top.z)},
@@ -185,35 +192,37 @@ function makeCrane(scene,C,P,no){
   /** it has them. L: names of what it takes */
   grab(L){const T=trip||man;if(!T)return;const S=[];for(const id of L){const b=K.ids.get(id);if(b&&!b.cont&&!b.hung&&!b.opened)S.push(b)}T.got=S.length;if(!S.length)return;
    const B=around4(S,pos.x,pos.z,yaw);shape(B,1);T.H=B.H;Q0.copy(rot).invert();
-   for(const b of S){C.lift(b);K.loosen(b,null,true);b.own=0;b.ride=b.hung=true;b.falling=false;b.inside=null;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);const p=b.b.translation(),q=b.b.rotation();load.push({b,p:new THREE.Vector3(p.x,p.y,p.z).sub(pos).applyQuaternion(Q0),q:Q0.clone().multiply(Q1.set(q.x,q.y,q.z,q.w))})}C.sound('grab',top.x,top.z)},
+   for(const b of S){C.lift(b);K.loosen(b,null,true);b.own=0;b.ride=b.hung=true;b.falling=false;b.inside=null;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);const p=b.b.translation(),q=b.b.rotation();load.push({b,p:new THREE.Vector3(p.x,p.y,p.z).sub(pos).applyQuaternion(Q0),q:Q0.clone().multiply(Q1.set(q.x,q.y,q.z,q.w))})}{let a=9e9,b=-9e9,c=9e9,d=-9e9;for(const s of S){a=Math.min(a,s.x0);b=Math.max(b,s.x1);c=Math.min(c,s.z0);d=Math.max(d,s.z1)}if(b>a)T.off=[(a+b)/2-pos.x,(c+d)/2-pos.z]}C.sound('grab',top.x,top.z)},
   /** it lets go over the hopper */
   release(){if(man){const L=load.map(l=>l.b);if(drop()){C.sound('open',top.x,top.z);for(const b of L){b.tossed=1;b.vyp=0}}man.H=0;return}if(!trip)return;if(drop())C.sound('open',HX,trip.b);trip.done=true;home=trip.b},
   /** before the physics step: the platform is pulled along, the claw swings after it and the crates hang in the claw */
-  pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=home,y=pos.y+(6.9-pos.y)*Math.min(1,dt*2.5),calm=.55,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
+  pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=home,y=pos.y+(6.9-pos.y)*Math.min(1,dt*2.5),calm=1.4,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
    if(man){const m=man,sp=val('motor')*1.5;m.shut-=dt;
     if(C.lead()){const[lo,r]=c.low(),gap=pos.y-lo,ok=(X,Z)=>X>-64.6&&X<-1.6&&Math.abs(Z)<20.4&&c.under(X,Z,r)<=m.y-gap+.03,e=1-Math.exp(-dt*3.5);m.vx=(m.vx||0)+(m.ix*sp-(m.vx||0))*e;m.vz=(m.vz||0)+(m.iz*sp-(m.vz||0))*e;
      // left alone above a crate it settles right over its middle
      if(m.B&&!load.length&&!m.ix&&!m.iz){const q=1-Math.exp(-dt*2.5);m.vx+=(clamp((m.B.x-m.x)*2,-.8,.8)-m.vx)*q;m.vz+=(clamp((m.B.z-m.z)*2,-.8,.8)-m.vz)*q}
      const X=m.x+m.vx*dt,Z=m.z+m.vz*dt;if(ok(X,m.z))m.x=X;else m.vx=0;if(ok(m.x,Z))m.z=Z;else m.vz=0;m.y=clamp(m.y+m.iy*2.6*dt,Math.min(m.y,Math.max(.8,c.under(pos.x,pos.z,r*.9)+gap+.015)),TOP)}
     else if(m.to){const k=1-Math.exp(-dt*10);m.x+=(m.to[0]-m.x)*k;m.z+=(m.to[1]-m.z)*k;m.y+=(m.to[2]-m.y)*k}
-    x=m.x;z=m.z;y=m.y;hold=load.length>0||m.shut>0;calm=load.length?.7:1.6;
+    x=m.x;z=m.z;y=m.y;hold=load.length>0||m.shut>0;calm=load.length?1.1:2;
     // empty, it takes the measure of whatever stands below it
     if(load.length)want=null;else{if((m.seen-=dt)<=0){m.seen=.2;const L=pos.y-HEAD-c.under(pos.x,pos.z,.3)<1.6?C.look(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1}).map(id=>K.ids.get(id)).filter(Boolean):[];m.L=L;m.B=L.length?around4(L,pos.x,pos.z,m.yaw=square(turnOf(L[0]))):null}if(m.B){want=m.B.e;wf=m.B.f;wd=clamp(y-m.B.lo+.02,.5,HEAD+m.B.H+.02);turn=m.yaw}}if(load.length)turn=yaw}
    if(trip){const T=trip,W=T.P,e=ss,D=Math.abs(T.x-HX),leg=(k,z0)=>{const dz=Math.abs(T.z-z0)*.8,s=k*(D+dz||1),a=s<dz?0:(s-dz)/(D||1);x=HX+(T.x-HX)*a;z=z0+(T.z-z0)*(s<dz?s/(dz||1):1)};// out: across first, then along; back the other way round
-    if(T.t<W.up)leg(T.t<W.go?e(0,W.go,T.t):1,T.a);else leg(1-e(W.up,W.back,T.t),T.b);const low=T.y+HEAD;
+    if(T.t<W.up)leg(T.t<W.go?e(0,W.go,T.t):1,T.a);else{const q=e(W.up,W.back,T.t);leg(1-q,T.b);if(T.off){x-=T.off[0]*q;z-=T.off[1]*q}}/* the middle of the load goes over the hopper, not the middle of the claw */const low=T.y+HEAD;
     if(T.t<W.go)y=pos.y+(TOP-.3-pos.y)*Math.min(1,dt*4);else if(T.t<W.at)y=TOP-.3+(low-TOP+.3)*e(W.go,W.at-.3,T.t);else if(T.t<W.up)y=low+(TOP-low)*e(W.at+.3,W.up,T.t);else if(T.t<W.back)y=TOP;else if(!T.done)y=TOP+(Math.min(TOP,RIM_Y+.32+HEAD+(T.H||.8))-TOP)*e(W.back,W.back+1.6,T.t);
     // its arms take the measure of the crates before it comes down on them
     if(T.t>=W.go-.4&&T.t<W.at&&!T.B){const L=C.look(c.lv||1,T).map(id=>K.ids.get(id)).filter(Boolean);T.B=L.length?around4(L,T.x,T.z,T.yaw=square(turnOf(L[0]))):{none:1}}
     if(T.t<W.back)turn=T.yaw||0;if(T.B&&!T.B.none&&!T.got&&T.t<W.up){want=T.B.e;wf=T.B.f;wd=y-T.B.lo+.02;wd=Math.min(wd,HEAD+T.B.H+.02)}if(T.got&&!T.done){want=null}
-    hold=load.length>0||T.t>W.at-.28&&T.t<W.at+.1;calm=T.t>W.go&&T.t<W.at+.35?9:T.t>W.back?3.2:load.length?.32:.55}
+    hold=load.length>0||T.t>W.at-.28&&T.t<W.at+.1;calm=T.t>W.go&&T.t<W.at+.35?9:T.t>W.back?3.6:load.length?1.2:1.4}
    grip+=((hold?1:0)-grip)*(1-Math.exp(-dt*14));yaw+=(turn-yaw)*(1-Math.exp(-dt*2.2));
+   // with nothing to take the hooks stand open
+   splay+=((want&&want===wf&&!load.length?.5:0)-splay)*(1-Math.exp(-dt*5));
    if(want){const k=1-Math.exp(-dt*6);for(let i=0;i<4;i++){ext[i]+=(want[i]-ext[i])*k;foot[i]+=(wf[i]-foot[i])*k}deep+=(wd-deep)*k}
-   // the ropes pull the platform along softly, so that it takes the corner in a curve
+   // the carriage is pulled along softly, so that it takes the corner in a curve
    {const k=1-Math.exp(-dt*2.8);(trip||man)&&(x=top.x+(x-top.x)*k,z=top.z+(z-top.z)*k)}
-   // the pendulum
-   const l=Math.max(.32,ROOF-.10-y),vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
+   // the claw hangs from the wrist, and the arm gives
+   const l=GIVE,vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
    const m=l*.62,far=(sw.x*sw.x+sw.z*sw.z)/(m*m),pull=9.81/l*(1+far*far*5);sw.vx+=(-pull*sw.x-ax-sw.vx*calm)*dt;sw.vz+=(-pull*sw.z-az-sw.vz*calm)*dt;sw.x+=sw.vx*dt;sw.z+=sw.vz*dt;const r=Math.hypot(sw.x,sw.z);if(r>m){sw.x*=m/r;sw.z*=m/r;sw.vx*=.8;sw.vz*=.8}
-   pos.set(x+sw.x,ROOF-.10-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));
+   pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));
    for(let i=load.length;i--;){const{b,p,q}=load[i];if(K.ids.get(b.nid)!==b||!b.b){load.splice(i,1);continue}b.b.setNextKinematicTranslation(V0.copy(p).applyQuaternion(rot).add(pos));b.b.setNextKinematicRotation(Q1.copy(rot).multiply(q))}},
   step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
      const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].load<Math.max(val('press')*3,2500)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
@@ -222,20 +231,55 @@ function makeCrane(scene,C,P,no){
    if(!n||!C.lead()||(wait-=dt)>0)return;const lim=Math.max(val('press')*3,2500),own=P.list[no],m=own.lv&&own.load+own.due<lim*.5?own:P.least();if(m.load+m.due>lim){wait=1;return}
    const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const on=no<val('crane')&&P.lv>0||!!trip||!!man;if(on&&!built){built=true;make()}g.visible=on;if(!on)return;const{x,z}=top;
-   plat.position.set(x,ROOF,z);claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
-   arms.forEach((a,i)=>{const r=ext[i],o=(1-grip)*.03;a.beam.scale.z=Math.max(.05,r+o-.10);a.sleeve.scale.z=Math.min(.34,Math.max(.12,r*.6));a.knee.position.z=r+o;a.leg.position.z=r+o;a.leg.scale.y=Math.max(.1,deep-.18);a.tube.position.z=r+o;a.tube.scale.y=Math.max(.1,(deep-.18)*.5);a.toe.position.set(0,-deep,r+o);a.lip.rotation.x=(1-grip)*HP;a.lip.scale.z=Math.max(.12,Math.min(.6,r-foot[i]+.13))});
-   ropes.forEach((r,i)=>line(r,A.set(...ANCH[i]),B.set(x+(i>1?.42:-.42),ROOF+.12,z+(i%2?.36:-.36))));hoist.forEach((r,i)=>line(r,A.set(x+(i%2?.26:-.26),ROOF-.1,z+(i>1?.22:-.22)),B.set(i%2?.16:-.16,.12,i>1?.14:-.14).applyQuaternion(rot).add(pos)))}};
+   const Z=clamp(z,-19.6,19.6);plat.position.set(x,ROOF,Z);tur.position.z=z-Z;lampG.position.z=z-Z+LZ*side0(z);claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
+   bend(x,z);const o=(1-grip)*.035,n=deep-.26,q=Math.min(1,n/.52);
+   jaws.forEach((j,e)=>{const i=e*2,r=ext[i]+o,R=[e?ext[3]:ext[1],e?ext[1]:ext[3]],xs=[Math.max(.10,R[0]-.10),-Math.max(.10,R[1]-.10)];j.g.position.z=r;beams[e].scale.z=Math.max(.05,r-.10);j.bar.scale.x=xs[0]-xs[1]+.20;j.bar.position.x=(xs[0]+xs[1])/2;
+    j.hooks.forEach((h,k)=>{h.g.position.set(xs[k],-.215+.215*Math.cos(splay)-.055*Math.sin(splay),.055-.055*Math.cos(splay)-.215*Math.sin(splay));h.g.rotation.x=-splay;h.leg.scale.y=Math.max(.05,n);h.tube.scale.y=Math.max(.05,Math.min(n-.02,.10+n*.45));h.foot.position.y=-deep;h.foot.scale.y=q;h.lip.rotation.x=(1-grip)*HP;h.lip.scale.z=Math.max(.12,Math.min(.6,r-foot[i]+.13))})})}};
+ /** where the joints are: the elbow always lies on the +z side, in the plane through the shoulder and the wrist */
+ const S=new THREE.Vector3(),W=new THREE.Vector3(),E=new THREE.Vector3(),D=new THREE.Vector3(),N=new THREE.Vector3(),X=new THREE.Vector3(),F=new THREE.Vector3(),MB=new THREE.Matrix4();
+ const aim=(g,at,to)=>{D.copy(to).sub(at).normalize();F.crossVectors(N,D);g.position.copy(at);g.quaternion.setFromRotationMatrix(MB.makeBasis(N,D,F))},on=(g,x,y,z,v)=>v.set(x,y,z).applyQuaternion(g.quaternion).add(g.position);
+ const bend=(x,z)=>{S.set(x+OFF,SHY,z);W.set(0,.08,0).applyQuaternion(rot).add(pos);D.copy(W).sub(S);const d=D.length(),l=Math.max(LINK,d*.525),h=Math.sqrt(Math.max(.01,l*l-d*d/4));D.divideScalar(d);X.set(0,0,1).addScaledVector(D,-D.z).normalize();E.copy(S).add(W).multiplyScalar(.5).addScaledVector(X,h);N.crossVectors(D,X).normalize();
+  aim(arm1,S,E);aim(arm2,W,E);for(const L of[upper,fore]){const k=(l-LINK)/2;L[0].position.y=k;L[1].position.y=k*2}
+  // the pistons: from the crossbeam to the upper half, and across the elbow
+  rods.forEach(([rod,barrel],i)=>{const s=i%2?-1:1;if(i<2){A.set(x+OFF+s*.23,SHY+.13,z+.62);on(arm1,s*.21,.84,0,B)}else{on(arm1,s*.21,.98,-.02,A);on(arm2,s*.19,.92,0,B)}line(rod,A,B);line(barrel,A,B);barrel.scale.y=Math.min(barrel.scale.y*.62,.62)});
+  // it holds on to the rails that its crossbeam can reach
+  const Z=plat.position.z,R=RAILS.filter(v=>Math.abs(v-Z)<2.08);clamps.forEach((c,i)=>{c.visible=i<R.length;if(c.visible)c.position.z=R[i]-Z})};
  const shape=(B,k)=>{for(let i=0;i<4;i++){ext[i]+=(B.e[i]-ext[i])*k;foot[i]+=(B.f[i]-foot[i])*k}deep+=(pos.y-B.lo+.02-deep)*k};
  const line=(m,a,b)=>{const d=b.clone().sub(a),l=d.length()||1e-3;m.position.copy(a);m.quaternion.setFromUnitVectors(UPV,d.divideScalar(l));m.scale.set(1,l,1)};
- function make(){const bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),mesh=(L,m,p)=>{const e=new THREE.Mesh(mergeGeometries(L.map(q=>q.index?q.toNonIndexed():q)),m);e.castShadow=e.receiveShadow=true;p.add(e);return e},rope=(r,m)=>{const e=new THREE.Mesh(cylG(r,r,1,8).translate(0,.5,0),m);e.frustumCulled=false;g.add(e);return e};
-  mesh([bx(0,0,0,1.02,.20,.86,.02)],PAINT[no],plat);mesh([cylG(.15,.15,.62,24).rotateX(HP).translate(0,.20,0),bx(.34,.19,0,.22,.24,.40,.02),bx(0,-.10,0,.7,.05,.6)],M.gun,plat);mesh([-1,1].map(s=>bx(0,0,s*.44,1.04,.10,.02,.004)),M.hazS,plat);for(const i of[-1,1])for(const j of[-1,1])mesh([cylG(.06,.06,.05,16).translate(i*.42,.11,j*.36)],M.chrome,plat);g.add(plat);
-  {const nm=tex(cv(512,96,q=>{q.fillStyle='#14130f';q.fillRect(0,0,512,96);text(q,NAME[no],256,52,64,'#e8b02a',{font:STEN,wt:400,mw:480})}),true);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,.169),new THREE.MeshStandardMaterial({map:nm,roughness:.6}));p.position.set(0,-.02,s*.462);if(s<0)p.rotation.y=Math.PI;plat.add(p)}}
-  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.07,16,10).translate(-.36,.16,0)],beacon,plat);mesh([-.28,.28].flatMap(z=>[cylG(.05,.05,.03,18).translate(.40,-.095,z),cylG(.05,.05,.03,18).translate(-.40,-.095,z)]),eye,plat);cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,3.1,6,40,1,true).translate(0,-3.15,0),coneMat(0xffe2b8,.10));plat.add(cone);
-  // the head, and the four arms: a sleeve with a beam that slides out of it, a leg that does the same, and a toe that folds in under the lowest crate
-  mesh([cylG(.23,.27,.17,28),cylG(.10,.10,.14,20).translate(0,.13,0)],PAINT[no],claw);mesh([cylG(.28,.28,.05,28).translate(0,-.10,0),bx(0,-.16,0,.24,.10,.24,.02)],M.gun,claw);
-  for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.y=i*HP;claw.add(a);const part=(L,m,at)=>{const e=mesh(L,m,a);if(at)e.position.set(...at);return e},grp=()=>{const q=new THREE.Group();a.add(q);return q};
-   const knee=grp(),toe=grp(),lip=new THREE.Group();mesh([bx(0,-.16,.045,.20,.15,.09,.012)],PAINT[no],knee);mesh([cylG(.035,.035,.25,14).rotateZ(HP).translate(0,-.16,.05)],M.chrome,knee);
-   mesh([bx(0,.02,.026,.20,.20,.048,.006)],M.gun,toe);mesh([cylG(.022,.022,.24,12).rotateZ(HP).translate(0,-.028,.03)],M.chrome,toe);mesh([bx(0,.10,.004,.18,.16,.010,.002)],M.rubber,toe);toe.add(lip);lip.position.set(0,-.028,.03);mesh([bx(0,0,-.5,.18,.028,1,.004)],M.dirtySteel,lip);
-   arms.push({knee,toe,lip,sleeve:part([bx(0,-.16,.5,.15,.13,1,.01)],PAINT[no]),beam:part([bx(0,-.16,.5,.105,.085,1,.006)],M.dirtySteel,[0,0,.08]),leg:part([bx(0,-.5,.03,.13,1,.034,.004)],M.dirtySteel,[0,-.18,0]),tube:part([bx(0,-.5,.036,.17,1,.046,.004)],PAINT[no],[0,-.18,0])})}g.add(claw);
-  for(let i=0;i<4;i++){ropes.push(rope(.014,M.gun));hoist.push(rope(.011,M.dirtySteel))}}
+ function make(){const Y=M.yellow,bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),mesh=(L,m,p)=>{const e=new THREE.Mesh(mergeGeometries(L.map(q=>q.index?q.toNonIndexed():q)),m);e.castShadow=e.receiveShadow=true;p.add(e);return e},pin=(r,l,x,y,z,n=28)=>cylG(r,r,l,n).rotateZ(HP).translate(x,y,z),ring=(r,y,x=0,z=0)=>[0,1,2,3,4,5,6,7].map(i=>cylG(.011,.011,.02,6).translate(x+Math.cos(i*TAU/8)*r,y,z+Math.sin(i*TAU/8)*r)),
+   side=(r,x,y=0,z=0)=>[0,1,2,3,4,5,6,7].map(i=>cylG(.011,.011,.02,6).rotateZ(HP).translate(x,y+Math.cos(i*TAU/8)*r,z+Math.sin(i*TAU/8)*r)),plateG=(P,t,x,holes=[])=>{const h=new THREE.Shape(P.map(p=>new THREE.Vector2(...p)));for(const[u,v,r]of holes){const q=new THREE.Path();q.absarc(u,v,r,0,TAU,true);h.holes.push(q)}return muv(new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:14}).translate(0,0,-t/2).rotateY(-HP).translate(x,0,0))},hose=(P,r,m,p)=>mesh([muv(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(v=>new THREE.Vector3(...v))),28,r,8))],m,p);
+  // ---- the carriage: a crossbeam that hangs from the rails, a turret for the shoulder, a lamp straight above the claw
+  mesh([bx(OFF,.03,0,.34,.13,4.5,.01),bx(OFF,-.045,0,.24,.03,4.4,.004)],M.gun,plat);mesh([-1,1].flatMap(q=>[bx(OFF+q*.135,.10,0,.05,.03,4.5,.004),bx(OFF+q*.172,.03,0,.012,.03,4.46,.003)]),Y,plat);mesh(Array.from({length:21},(_,i)=>bx(OFF,.10,(i-10)*.21,.20,.022,.09,.004)),M.black,plat);
+  for(let i=0;i<3;i++){const c=new THREE.Group();mesh([bx(OFF,.085,0,.46,.05,.40,.01),...[-1,1].map(q=>bx(OFF,.19,q*.155,.30,.22,.035,.006))],Y,c);mesh([-1,1].flatMap(a=>[-1,1].map(b=>cylG(.045,.045,.05,16).rotateX(HP).translate(OFF+a*.09,.27,b*.115))),M.chrome,c);plat.add(c);clamps.push(c)}
+  tur=new THREE.Group();lampG=new THREE.Group();plat.add(tur,lampG);
+  mesh([cylG(.27,.30,.10,36).translate(OFF,-.10,0),bx(OFF,-.10,.34,.36,.12,.62,.02),bx(OFF,-.10,-.36,.34,.14,.30,.02)],Y,tur);mesh([cylG(.235,.235,.12,36).translate(OFF,-.19,0),...ring(.265,-.155,OFF),...[-1,1].map(q=>pin(.05,.07,OFF+q*.23,-.19,.62))],M.gun,tur);mesh([bx(OFF-.02,-.12,-.60,.30,.20,.24,.02),...Array.from({length:6},(_,i)=>bx(OFF-.02,-.12,-.50-i*.036,.32,.17,.012,.003))],M.black,tur);
+  mesh([bx(.80,-.05,0,.50,.05,.09,.006),cylG(.115,.115,.05,24).translate(.62,-.075,0)],M.gun,lampG);mesh([cylG(.125,.18,.09,28).translate(.62,-.135,0)],Y,lampG);
+  {const nm=tex(cv(512,96,q=>{q.fillStyle='#14130f';q.fillRect(0,0,512,96);text(q,NAME[no],256,52,64,'#e8b02a',{font:STEN,wt:400,mw:480})}),true),mt=new THREE.MeshStandardMaterial({map:nm,roughness:.6});for(const z of[-1.25,1.25])for(const q of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.80,.115),mt);p.position.set(OFF+q*.181,.03,z);p.rotation.y=q*HP;plat.add(p)}
+   const big=tex(cv(1024,192,q=>{text(q,NAME[no],512,100,150,'#1a1812',{font:STEN,wt:400,mw:1000})}),true);for(const q of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.52,.0975),new THREE.MeshStandardMaterial({map:big,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));p.userData.q=q;beams.push(p)}}
+  beacon=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1});const eye=new THREE.MeshStandardMaterial({color:0x202020,emissive:0xfff0d0,emissiveIntensity:5});mesh([new THREE.SphereGeometry(.06,16,10).translate(OFF,-.10,-2.12)],beacon,plat);mesh([cylG(.05,.05,.03,16).translate(OFF,-.07,-2.12)],M.gun,plat);mesh([cylG(.15,.15,.012,24).translate(.62,-.182,0)],eye,lampG);
+  cone=new THREE.Mesh(new THREE.CylinderGeometry(.5,3.1,6,40,1,true).translate(0,-3.20,0),coneMat(0xffe2b8,.10));cone.position.x=.62;lampG.add(cone);g.add(plat);
+  // ---- the upper half: two cheeks with webs between them, black motors at the shoulder and the elbow
+  arm1=new THREE.Group();arm2=new THREE.Group();g.add(arm1,arm2);const cheek=[[-.17,-.10],[-.10,-.18],[.10,-.18],[.17,-.10],[.175,.20],[.135,.50],[.135,.95],[.165,1.18],[.13,1.28],[-.13,1.28],[-.165,1.18],[-.135,.95],[-.135,.50],[-.175,.20]].map(p=>[p[0],p[1]]);
+  mesh([plateG(cheek,.035,.145,[[0,.40,.062],[0,.66,.062],[0,.92,.05]]),plateG(cheek,.035,-.145,[[0,.40,.062],[0,.66,.062],[0,.92,.05]]),bx(0,.24,.12,.26,.16,.03),bx(0,.24,-.12,.26,.16,.03),bx(0,1.14,.125,.26,.18,.03),bx(0,1.14,-.125,.26,.18,.03),pin(.20,.25,0,0,0,32)],Y,arm1);
+  mesh([pin(.135,.10,.20,0,0,32),pin(.135,.10,-.20,0,0,32),pin(.085,.03,.262,0,0),pin(.085,.03,-.262,0,0),...side(.112,.255),...side(.112,-.255),...[.84,.98].map(y=>pin(.030,.47,0,y,0,14))],M.black,arm1);mesh([bx(.0,-.06,-.27,.20,.20,.20,.03),bx(0,-.06,-.40,.16,.16,.08,.02)],M.black,arm1);
+  hose([[.09,-.05,-.22],[.10,.18,-.24],[.09,.55,-.17],[.10,1.0,-.18],[.05,1.24,-.15]],.017,M.rubber,arm1);hose([[-.08,-.05,-.22],[-.09,.22,-.23],[-.07,.6,-.165],[-.08,1.05,-.175],[-.04,1.24,-.15]],.017,M.rubber,arm1);
+  // what slides out of it, two stages, and the elbow at the very end
+  const slide=(p,L,a,b,ends)=>{const s1=new THREE.Group(),s2=new THREE.Group();p.add(s1,s2);L.push(s1,s2);mesh(a.g,a.m,s1);mesh(a.c,a.cm,s1);mesh(b.g,b.m,s2);ends(s2)};
+  slide(arm1,upper,{g:[bx(0,.68,0,.225,1.24,.19,.012)],m:M.dirtySteel,c:[bx(0,1.27,0,.25,.06,.215,.01)],cm:Y},{g:[bx(0,.70,0,.165,1.30,.135,.01)],m:M.chrome},p=>{mesh([pin(.165,.30,0,LINK,0,32),bx(0,LINK-.13,0,.20,.14,.20,.02)],Y,p);mesh([pin(.115,.09,.19,LINK,0,30),pin(.115,.09,-.19,LINK,0,30),...side(.094,.238,LINK),...side(.094,-.238,LINK),bx(0,LINK+.20,.02,.15,.20,.17,.025)],M.black,p)});
+  // ---- the lower half: a round barrel with collars; it starts at the wrist
+  mesh([cylG(.150,.125,.34,32).translate(0,.36,0),cylG(.150,.150,.70,32).translate(0,.88,0),pin(.125,.24,0,0,0,30),bx(0,.13,0,.17,.22,.19,.03)],Y,arm2);mesh([.20,.545,.60,1.235].map((y,i)=>cylG(.163,.163,i===3?.05:.028,32).translate(0,y,0)),M.dirtySteel,arm2);mesh([pin(.082,.07,.15,0,0),pin(.082,.07,-.15,0,0),...side(.066,.19),...side(.066,-.19),pin(.030,.42,0,.92,0,14),cylG(.156,.156,.09,32).translate(0,.70,0)],M.black,arm2);
+  beams.splice(0).forEach(p=>{p.position.set(p.userData.q*.153,.98,0);p.rotation.set(0,p.userData.q*HP,0);p.rotateZ(HP);p.scale.set(.62,.62,1);arm2.add(p)});
+  slide(arm2,fore,{g:[cylG(.118,.118,1.24,28).translate(0,.66,0)],m:M.dirtySteel,c:[cylG(.132,.132,.06,28).translate(0,1.25,0)],cm:Y},{g:[cylG(.086,.086,1.36,28).translate(0,.72,0)],m:M.chrome},()=>{});
+  for(let i=0;i<4;i++){const c=new THREE.Mesh(cylG(.021,.021,1,12).translate(0,.5,0),M.chrome),b=new THREE.Mesh(cylG(.036,.036,1,14).translate(0,.5,0),i<2?M.black:M.gun);for(const m of[c,b]){m.castShadow=true;m.frustumCulled=false;g.add(m)}rods.push([c,b])}
+  // ---- the claw: the wrist, a flat frame with racks, and at each end a jaw with two hooks
+  mesh([cylG(.135,.155,.13,32).translate(0,-.055,0),bx(0,-.135,0,.44,.035,.40,.01)],Y,claw);mesh([cylG(.165,.165,.03,32).translate(0,-.125,0),...ring(.148,-.105),bx(0,.0,0,.17,.12,.17,.02)],M.black,claw);
+  mesh([...[-1,1].map(q=>bx(q*.165,-.20,0,.085,.085,.74,.008)),...[-1,1].map(q=>bx(0,-.20,q*.33,.42,.07,.07,.008)),bx(0,-.175,0,.27,.02,.60,.004)],M.gun,claw);mesh([-1,1].flatMap(q=>Array.from({length:17},(_,i)=>bx(q*.165,-.152,(i-8)*.042,.05,.016,.018,.002))),M.dirtySteel,claw);
+  for(const[i,m]of[M.red,M.black,M.blue,M.black,M.black].entries()){const a=(i-2)*.06;hose([[.13,-.02,a*.8],[.24,.06,a],[.29,-.06,a*1.3],[.23,-.165,a*1.6]],.0085,m,claw)}
+  const hook=()=>{const P=[[.0,.50],[.052,.50],[.096,.40],[.122,.27],[.116,.13],[.072,.018],[.0,-.026],[-.060,-.030],[-.105,-.006],[-.048,.008],[-.004,.020],[.0,.05]],h=new THREE.Shape();h.moveTo(...P[0]);h.lineTo(...P[1]);h.splineThru(P.slice(2,7).map(p=>new THREE.Vector2(...p)));for(const p of P.slice(7))h.lineTo(...p);h.closePath();return muv(new THREE.ExtrudeGeometry(h,{depth:.115,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2}).translate(0,0,-.0575).rotateY(-HP).translate(0,0,.004))},steel=paint(0x767b7d,{wear:.55,metal:.5}),dark=paint(0x3c4043,{wear:.5,metal:.5});
+  for(let e=0;e<2;e++){const a=new THREE.Group(),j=new THREE.Group();a.rotation.y=e*Math.PI;claw.add(a);a.add(j);const b=mesh([-1,1].map(q=>bx(q*.165,-.20,.5,.052,.052,1,.004)),M.dirtySteel,a);b.position.z=.08;beams.push(b);
+   const bar=mesh([bx(0,-.215,.045,1,.10,.075,.0)],M.gun,j);mesh([-1,1].map(q=>bx(q*.165,-.20,.03,.13,.13,.10,.012)),M.dirtySteel,j);const hooks=[0,1].map(()=>{const h=new THREE.Group(),part=(L,m,y=0,p=h)=>{const x=mesh(L,m,p);x.position.y=y;return x},foot=new THREE.Group(),lip=new THREE.Group();j.add(h);
+     part([bx(0,-.215,.055,.165,.155,.115,.014)],dark);part([pin(.030,.20,0,-.215,.085,16),pin(.045,.03,.10,-.215,.085,16),pin(.045,.03,-.10,-.215,.085,16)],M.chrome);
+     const leg=part([bx(0,-.5,.028,.085,1,.036,.004)],steel,-.26),tube=part([bx(0,-.5,.034,.125,1,.052,.006)],dark,-.26);foot.add(lip);h.add(foot);part([hook()],steel,0,foot);part([bx(0,.42,.052,.130,.12,.11,.010)],dark,0,foot);lip.position.set(0,-.012,.02);mesh([bx(0,0,-.5,.095,.022,1,.003)],M.dirtySteel,lip);return{g:h,leg,tube,foot,lip}});
+   jaws.push({g:j,bar,hooks})}
+  g.add(claw)}
  return c}

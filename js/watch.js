@@ -168,7 +168,7 @@ export function makeWatch(C){
   // cranes
   const R=C.remote;for(const c of o.cranes||C.press.cranes){if(!c.g.visible)continue;if(c.trip&&!R)if(sees(c.at.x,c.at.y,c.at.z,30,.955)&&still>1)dw.crane=(dw.crane||0)+dt;if(c.load.length&&(c.by||c.trip)){const y=c.at.y-c.arms.deep;if(N.on&&c.by===N.id&&y<2.1&&Math.hypot(...c.vel)>1.6&&crew().some(w=>Math.hypot(w.tx-c.at.x,w.tz-c.at.z)<1.7))o.tell('craneNear',{q:0,team:true})}}
   if((dw.crane||0)>10&&o.tell('craneWatch',{q:2.5,cool:300}))dw.crane=0;if(still<.5)dw.crane=0;
-  if(R&&R.by===N.id){if(dwell('swing',(o.swing??R.swing)>.95&&R.load.length>0,dt)>1)o.tell('craneSwing',{q:.8,cool:120});if(dwell('remote',!go&&!C.keys.Space&&!C.keys.ShiftLeft&&!C.keys.KeyC&&!C.inp.use,dt)>11)o.tell('craneIdle',{q:2,cool:200})}
+  if(R&&R.by===N.id){if(dwell('swing',(o.swing??R.swing)>.5&&R.load.length>0,dt)>1)o.tell('craneSwing',{q:.8,cool:120});if(dwell('remote',!go&&!C.keys.Space&&!C.keys.ShiftLeft&&!C.keys.KeyC&&!C.inp.use,dt)>11)o.tell('craneIdle',{q:2,cool:200})}
   if(claw&&T-claw.t>1){const c=claw;claw=null;if(!c.had&&!c.c.load.length)o.tell('craneMiss',{q:.3,cool:60});else if(c.had&&c.y>3.6)o.tell('craneDrop',{q:.3,cool:60})}
   if(me.hang&&C.press.list.some(m=>m.lv&&Math.hypot(me.x-HX,me.z-m.z)<1.7))o.tell('hangPress',{q:0,team:false});
   // the belt
