@@ -8,6 +8,9 @@ export {cbox};
 await R.init();
 export {R};
 export const world=new R.World({x:0,y:-14,z:0});world.timestep=1/60;
+/** After every step Rapier 0.21 goes through every body and every collider, twice, to see whether a soft body was cut in pieces. There are none here, and with
+    four thousand crates that took more time than the physics and left 40 MB of rubbish a second behind */
+export const quick=w=>{w.mapNewSoftBodies=()=>{};return w};quick(world);
 /** collision bit 8 means "inside the crate somebody is holding": nothing has it unless it is given */
 export const FREE=0xfff7ffff,HELDIN=0x00080008;{const mk=world.createCollider.bind(world);world.createCollider=(d,b)=>{if((d.collisionGroups>>>0)===0xffffffff)d.setCollisionGroups(FREE);return mk(d,b)}}
 

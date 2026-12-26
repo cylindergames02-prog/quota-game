@@ -1,12 +1,12 @@
 /* The basket in your arms. The junk in it is a small physics world of its own, seen from the basket:
    turning, walking, running and landing pull the pieces about just as they would in real life. */
 import {THREE,rnd,clamp,mix,HP} from './core.js';
-import {R,basketParts} from './world.js';
+import {R,quick,basketParts} from './world.js';
 const HS=.62; // drawn small and close, so that it never pokes through walls
 const V=new THREE.Vector3(),P=new THREE.Vector3(),A=new THREE.Vector3(),Q=new THREE.Quaternion(),QI=new THREE.Quaternion(),EU=new THREE.Euler(0,0,0,'YXZ'),MX=new THREE.Matrix4(),SV=new THREE.Vector3();
 export function makeBasket(scene,shape){
  const g=new THREE.Group(),dim=[.6,.3,.4];{const{parts,size,low}=basketParts(.60);dim.splice(0,3,...size);for(const{g:q,mat}of parts){q.translate(0,low-size[1]/2,0);const m=new THREE.Mesh(q,mat);m.receiveShadow=true;g.add(m)}scene.add(g)}
- const w=new R.World({x:0,y:-9.81,z:0}),walls=[],list=[],p1=new THREE.Vector3(),v1=new THREE.Vector3(),acc=new THREE.Vector3(),pos=new THREE.Vector3(),rot=new THREE.Quaternion();let grow=1,show=0,fresh=2,dip=0,dipV=0;
+ const w=quick(new R.World({x:0,y:-9.81,z:0})),walls=[],list=[],p1=new THREE.Vector3(),v1=new THREE.Vector3(),acc=new THREE.Vector3(),pos=new THREE.Vector3(),rot=new THREE.Quaternion();let grow=1,show=0,fresh=2,dip=0,dipV=0;
  const o={list,g,dim,get grow(){return grow},w,
   /** a bigger basket for every step of the upgrade */
   size(level){grow=1+.032*level;for(const c of walls.splice(0))w.removeCollider(c,true);const[a,b,d]=[dim[0]*grow/2-.022*grow,dim[1]*(1+.02*level),dim[2]*grow/2-.022*grow],add=(x,y,z,i,j,k)=>walls.push(w.createCollider(R.ColliderDesc.cuboid(i,j,k).setTranslation(x,y,z).setFriction(.7)));o.in=[a,b,d];add(0,-b/2-.19+.012,0,1,.2,1);for(const s of[-1,1]){add(s*(a+.2),.7,0,.2,1.3,1);add(0,.7,s*(d+.2),1,1.3,.2)}},

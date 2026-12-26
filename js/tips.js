@@ -26,7 +26,7 @@ export function makeTips(C){
   {k:'Clog',is:()=>C.flush.jam>0,hold:35,again:900,memo:()=>'Jump into the sluice to set it free'},
   {k:'Start',is:()=>!st('open')&&!G.S.count&&st('time')>120,hold:0,memo:()=>'Look at a small crate and press E'},
   {k:'Carry',is:()=>st('open')>0&&!G.S.count&&!C.pitU,hold:120,memo:()=>'Take junk with E, carry it through the gate, throw it into the hole'},
-  {k:'Button',is:()=>C.pitU>0&&C.flush.t<=0&&C.flush.jam<=0&&!lv('arm')&&(!G.S.count||C.pitN>=val('depth')*.9),hold:90,again:900,mad:true,memo:()=>'Press the red button next to the sluice'},
+  {k:'Button',is:()=>C.pitU>0&&C.flush.t<=0&&C.flush.jam<=0&&(G.S.count+C.pitU>=QUOTA||!lv('arm')&&(!G.S.count||C.pitN>=val('depth')*.9)),hold:90,again:900,mad:true,memo:()=>'Press the red button next to the sluice'},
   {k:'Gate',is:()=>often('gate',3,150),clear:'gate',again:300,mad:true,memo:()=>'Only junk goes through the gate: empty the crate in the hall'},
   {k:'Covered',is:()=>often('covered',4,180),clear:'covered',again:300,mad:true,memo:()=>'Take the crates on top away first'},
   {k:'Crowbar',is:()=>often('locked',4,180),clear:'locked',again:300,mad:true,memo:()=>'Buy BIGGER CROWBAR at the board for the big crates'},
