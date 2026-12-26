@@ -124,7 +124,7 @@ export function makeCoop(C){
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
- on('fd',(f,k)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;if(!G.S.found[k])C.log(`${N.names.get(f)} found: ${t.name}`);G.S.found[k]=1;C.dirty()});
+ on('fd',(f,k,eaten)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;const was=G.S.found[k];G.S.found[k]=1;if(!was){if(eaten)C.novel(t,true);else C.log(`${N.names.get(f)} found: ${t.name}`)}C.dirty()});
  on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));on('aw',(f,i)=>{if(N.lead)C.claim(i|0,f)});on('ap',lead((_,i,s,m)=>{Object.assign(G.S,tidy(s));C.claimed(i|0,pack(m,1e7))}));
  on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.advise(f)});on('td',(f,k)=>{if(N.lead)C.tips.did(String(k),f)});on('pl',lead((_,id)=>{if(id!==N.id&&N.names.has(id))C.log(`${N.names.get(id)} is on the telephone`)}));
  on('tp',lead((_,k,n,m)=>{if(C.tips.has(k)&&Number.isInteger(n)&&LINES[k][n])C.hear(k,n,String(m??'').replace(/[<>&]/g,'').slice(0,140))}));

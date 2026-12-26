@@ -80,7 +80,7 @@ export function makeWatch(C){
   take(it){const t=it.t,h=H();if(!S().count&&!C.pitN)first('firstPick',{q:1});const w=types.get(t.id)||{n:0,thr:-99,back:0};w.n++;if(T-w.thr<12){if(++w.back>=3&&o.tell('pickAgain',{q:1,cool:120}))w.back=0}else w.back=0;types.set(t.id,w);if(t.relic||t.cube)return;
    if(w.n===10&&t.units<2&&o.tell('sameAgain',{q:1,cool:200}))return;const i=THING.findIndex(L=>L.includes(t.key));if(i>=0)o.tell('thing',{i,q:4,cool:75,p:.4})},
   hunter(){o.tell('hunter',{q:1,cool:600,wait:12})},
-  meet(t){const n=Object.keys(S().found).filter(k=>KEYS.has(k)).length;if(n>=KEYS.size&&o.tell('relicAll',{q:0,wait:20}))return true;if(n===50&&first('relicMany',{q:0,wait:20}))return true;const i=RELIC.indexOf(t.key);return i>=0&&o.tell('relic',{i,k:2,cool:0})},
+  meet(t,quiet,team){const n=Object.keys(S().found).filter(k=>KEYS.has(k)).length;if(n>=KEYS.size&&o.tell('relicAll',{q:0,wait:20}))return true;if(n===50&&first('relicMany',{q:0,wait:20}))return true;const i=RELIC.indexOf(t.key);return i>=0&&!quiet&&o.tell('relic',{i,k:2,cool:0,team})},
   thrown(it){if(!it)return;const t=types.get(it.t.id)||{n:0,back:0};t.thr=T;types.set(it.t.id,t);if(thrown.length>50)thrown.shift();const inB=me.x>.3,ax=PX-me.x,az=-me.z,l=Math.hypot(ax,az)||1;thrown.push({it,t:0,up:f[1]>.9,aim:inB&&l<9.5&&(ax*f[0]+az*f[2])/l>.5&&C.pitN<val('depth')&&C.flush.t<=0,hall:me.x<-.5});if(f[1]>.93)o.tell('throwUp',{q:2,cool:0})},
   drop(it){if(it.far==null)return;for(const e of thrown)if(e.it===it)e.in=true;if(it.lost&&it.far>=2.5||it.far>=10)o.tell('lucky',{q:.5,cool:240});},
   in(id,u){const w=work.get(id)||{u:0,t:T};w.u+=u;w.t=T;work.set(id,w);if(id!==N.id&&N.on)return;if(C.broom.busy){mess++;if(mess>=6&&o.tell(C.broom.kind?'blowIn':'sweepIn',{q:1}))mess=0}},
