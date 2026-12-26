@@ -20,7 +20,7 @@ export function makeCoop(C){
   e.pin=45;e.hp=e.b.translation()};
  const find=id=>iid.get(id)||K.ids.get(id)||C.props.by.get(id),LISTS=()=>[C.items,C.boxes,C.props.list];
  /** what comes over the wire is only taken as numbers and plain words */
- const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>clamp(num(a),0,60);
+ const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','clm','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>clamp(num(a),0,60);
  const pack=(v,m=2000)=>clamp(num(v)|0,0,m),early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
  const o={crew,iid,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
@@ -51,7 +51,7 @@ export function makeCoop(C){
     if(!N.lead){const k=Object.keys(todo);if(k.length){N.tell(N.host,'tk',{...todo});for(const q of k)delete todo[q]}}}
    if(N.lead){if(n%12===0)o.share();if(n%20===0)o.phone();if(wait.length&&n%10===0&&C.flush.t<=0&&![...C.boxes].some(b=>b.auto||b.moving)){const w=o.world();for(const id of wait.splice(0))if(N.names.has(id))N.tell(id,'w',w)}}
    o.bonks();N.flush()},
-  share(now){const S=G.S,s={count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:{...S.stat,time:Math.round(S.stat.time||0)}},j=JSON.stringify(s);if(j!==lastS||now){lastS=j;N.send('S',s)}},
+  share(now){const S=G.S,s={count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,clm:S.clm,stat:{...S.stat,time:Math.round(S.stat.time||0)}},j=JSON.stringify(s);if(j!==lastS||now){lastS=j;N.send('S',s)}},
   phone(){const s=C.phone.state(),k=`${s>0}`;if(k!==lastPh||n%60===0){lastPh=k;N.send('ph',s)}},
   /** room in the basket of somebody who has their hands free */
   takes:w=>!(w.fl&(8|16|4|256|512))&&!w.hold&&w.n<C.cap()-1,
@@ -80,7 +80,7 @@ export function makeCoop(C){
    const done=new Set(cr.map(c=>c[0]));for(const e of[...K.crates,...C.boxes])if(!e.cont&&!done.has(e.nid)&&!(e.col&&(e.still||e.fix&&!e.opened)))cr.push(desc(e));
    for(const i of C.items)it.push([i.id,i.t.id,...pose(i),i.own||0,i.ver||0,i.counted?1:0,1,i.fix?1:0,i.box?i.box.nid:0,i.belt?1:0,i.u||0,i.w||0]);
    const ct=[];for(const e of C.boxes)if(e.cont)ct.push([K.cols.length?+e.nid.slice(1).split('.')[0]:0,e.gen,e.opened?1:0,e.seed||0,e.fk||'',e.cur||0,e.empty?1:0,e.full||0,e.own||0]);
-   const c=C.cart;return{S:{count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,stat:S.stat},gen:K.cols.map(c=>c.gen),gone,cr,it,ct,belt:C.belt.why,slide:C.slide.on?[...C.slide.a,...C.slide.b]:0,load:C.press.list.map(m=>m.load),cart:[c.x,c.z,c.yaw,c.riders.map(r=>[r.b.nid,r.x,r.y,r.z,r.ry])],ph:C.phone.state(),pr:C.props.state(),pv:C.props.list.map(e=>[e.own||0,e.ver||0])}},
+   const c=C.cart;return{S:{count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,clm:S.clm,stat:S.stat},gen:K.cols.map(c=>c.gen),gone,cr,it,ct,belt:C.belt.why,slide:C.slide.on?[...C.slide.a,...C.slide.b]:0,load:C.press.list.map(m=>m.load),cart:[c.x,c.z,c.yaw,c.riders.map(r=>[r.b.nid,r.x,r.y,r.z,r.ry])],ph:C.phone.state(),pr:C.props.state(),pv:C.props.list.map(e=>[e.own||0,e.ver||0])}},
   apply(w){C.clear();Object.assign(G.S,tidy(w.S));K.regen(w.gen);for(const id of w.gone){const e=K.ids.get(id);if(e)K.destroy(e)}
    for(const d of w.cr){const[id,ti,v,tone,a,fl,op,ins,full,own,ver]=d;let e=K.ids.get(id);const P=a.map(v=>v/1000);Q.set(P[3],P[4],P[5],P[6]).normalize();if(e){const col=e.col;K.loosen(e,null,true);if(fl&8&&col)e.col=col}else{e=K.born(ti,P[0],P[1],P[2],Q.clone(),null,id,v)}e.ins=ins;if(fl&4){K.openQuiet(e,op);e.full=full;e.b.setEnabledRotations(true,true,true,true)}setPose(e,a);e.own=0;e.ver=ver;e.want=[fl,own]}
    for(const d of w.cr){const e=K.ids.get(d[0]);if(e.ins)e.inside=K.ids.get(e.ins)||null}
@@ -125,7 +125,7 @@ export function makeCoop(C){
  on('S',lead((_,s)=>{const lv=JSON.stringify(G.S.lv);Object.assign(G.S,tidy(s));if(JSON.stringify(G.S.lv)!==lv)C.levels();C.dirty()}));
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
  on('fd',(f,k)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;if(!G.S.found[k])C.log(`${N.names.get(f)} found: ${t.name}`);G.S.found[k]=1;C.dirty()});
- on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));
+ on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));on('aw',(f,i)=>{if(N.lead)C.claim(i|0,f)});on('ap',lead((_,i,s,m)=>{Object.assign(G.S,tidy(s));C.claimed(i|0,pack(m,1e7))}));
  on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.advise(f)});on('td',(f,k)=>{if(N.lead)C.tips.did(String(k),f)});on('pl',lead((_,id)=>{if(id!==N.id&&N.names.has(id))C.log(`${N.names.get(id)} is on the telephone`)}));
  on('tp',lead((_,k,n,m)=>{if(C.tips.has(k)&&Number.isInteger(n)&&LINES[k][n])C.hear(k,n,String(m??'').replace(/[<>&]/g,'').slice(0,140))}));
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));

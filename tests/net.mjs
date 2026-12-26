@@ -1,4 +1,4 @@
-// two or three workers on one shift, through the real server: node tests/net.mjs join|belt|crate|sluice|carry|cart|late|leave|play|tools|press|busy|save|direct|toss|help|guide|talk|phone|back|invite|race|once|look1-4
+// two or three workers on one shift, through the real server: node tests/net.mjs join|belt|crate|sluice|carry|cart|late|leave|play|tools|press|busy|save|direct|toss|help|guide|talk|phone|back|invite|race|once|claim|look1-4
 // WEB=1: without the server, straight between the browsers as on the internet. LAG=6: every message arrives that many steps (of 1/60 s) late
 import {spawn} from 'child_process';import {open,launch} from './lib.mjs';
 const part=process.argv[2]||'join',look=part.startsWith('look'),PORT=9000+(process.pid%900);let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
@@ -100,6 +100,10 @@ if(part==='once'){ // junk still falling in while the sluice opens, and two peop
  for(let k=0;k<4;k++){const[c0]=await sum();for(const[g,s]of[[b,1],[a,-1]])await g.J(([k,s])=>{const L=kvota.types.filter(t=>t.R<.09&&t.units===1);for(let i=0;i<40;i++)kvota.spawnItem(L[(i+k)%L.length],{x:7.6+Math.sin(i*2.4)*.9,y:1+i*(.12+k*.12),z:s*.3+Math.cos(i*2.4)*.7},{x:0,y:-1,z:0})},[k,s]);
   await run(.6);const all0=80+(k?window0:0);await b.J(()=>kvota.doFlush());await run(.15);await a.J(()=>kvota.doFlush());await run(8);const[c1,left]=await sum();ok('round '+(k+1)+': every piece once',c1-c0+left===all0,`${c1-c0} paid, ${left} left of ${all0}`);var window0=left}
  ok('the same count for both',await a.J(()=>kvota.S.count)===await b.J(()=>kvota.S.count))}
+if(part==='claim'){ // money for achievements: anybody may collect it, once, for everybody
+ await a.J(()=>{kvota.S.cash=0;kvota.S.count=260;kvota.awards.check()});await run(2);const w=g=>g.J(()=>[kvota.awards.waiting(),kvota.S.cash].join());if(!await until(b,()=>kvota.awards.waiting()===200))await run(2);ok('both see what is waiting',await w(a)==='200,0'&&await w(b)==='200,0',await w(a)+' '+await w(b));
+ await b.J(()=>kvota.claim(1));await run(1.5);ok('a guest collects, everybody has it',await w(a)==='20,180'&&await w(b)==='20,180',await w(a)+' '+await w(b));await Promise.all([a.J(()=>kvota.claim(0)),b.J(()=>kvota.claim(0))]);await run(1.5);ok('two at once: paid once',await w(a)==='0,200'&&await w(b)==='0,200',await w(a)+' '+await w(b));
+ await b.J(()=>{kvota.S.cash=5});await a.J(()=>{kvota.S.count=500;kvota.awards.check()});await run(3);ok('the host keeps the books',(await w(b))==='200,200',await w(b))}
 if(part==='race'){ // two take hold of the same crate before either can know of the other
  for(const g of all)await g.J(()=>{kvota.S.lv.strength=9;kvota.S.lv.tool=3;kvota.levels()});
  const free=k=>a.J(k=>{const{K}=kvota;return[...K.crates].filter(c=>c.ti===1&&c.nid&&c.fix&&!K.above(c).length&&c.y0<.1).sort((p,q)=>Math.hypot(p.x+9,p.z)-Math.hypot(q.x+9,q.z))[k].nid},k),lift=(g,id)=>g.J(id=>kvota.grabBox(kvota.K.ids.get(id)),id),state=()=>Promise.all(all.map(g=>g.J(()=>[kvota.heldBox?.nid||'',kvota.N.id])));

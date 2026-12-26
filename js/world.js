@@ -390,7 +390,7 @@ const aisle=(x,z,a,b)=>{const w=2.3,h=.72,y=5.15;for(const r of[HP,-HP])sign(x+(
 for(const[x,a,b]of[[-8.6,'A','THINGS'],[-23.6,'B','OTHER THINGS'],[-38.8,'C','MORE THINGS'],[-54,'D','DO NOT']]){aisle(x,0,a,b);if(x<-9){aisle(x,11.1,a+'2',b);aisle(x,-11.1,a+'1',b)}}
 sign(XW+.004,3.1,0,5.2,1.5,HP,(g,w,h)=>{g.fillStyle='#a3190f';g.fillRect(0,0,w,h);g.strokeStyle='#efe9dc';g.lineWidth=h*.025;g.strokeRect(h*.06,h*.06,w-h*.12,h*.88);text(g,'THERE IS NOTHING BEHIND THIS WALL',w/2,h*.38,h*.3,'#efe9dc',{mw:w*.9});text(g,'Please stop knocking. It only encourages them.',w/2,h*.7,h*.15,'#efe9dc',{wt:500,mw:w*.86});wearSign(g,w,h,3)},{r:220,self:.05});
 /* the achievement boards on the sluice room side of the dividing wall; what is on them is drawn in awards.js */
-export const BOARD={y:1.98,h:1.62,w:2.34,z:[6.64,4.16],x:WT+.045};
+export const BOARD={y:1.93,h:1.96,w:2.34,z:[6.64,4.16],x:WT+.045},awardEnt={kind:'award',i:-1};solid(WT+.03,BOARD.y,BOARD.z[0],.03,BOARD.h,BOARD.w,{ent:awardEnt,walk:false});
 for(const z of BOARD.z){const{y,h,w}=BOARD;for(const s of[-1,1]){box(WT+.03,y+s*(h/2+.03),z,.06,.06,w+.12,M.gun);box(WT+.03,y,z+s*(w/2+.03),.06,h,.06,M.gun);rod([WT,y+h/2+.10,z+s*.75],[WT+.20,y+h/2+.17,z+s*.75],.012,M.gun,8);for(const t of[-1,1])bolt([WT+.06,y+t*(h/2+.03),z+s*(w/2+.03)],[1,0,0],.012)}box(WT+.02,y,z,.03,h,w,M.gun);rod([WT+.20,y+h/2+.17,z-.95],[WT+.20,y+h/2+.17,z+.95],.026,M.gun,12)}
 /* ---------- the pride of the house: what makes the sluice room more than a hole in a floor ---------- */
 /** lamps that are only looked at: their light on the walls and the floor is in the light map */

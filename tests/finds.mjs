@@ -2,7 +2,7 @@
 import {open} from './lib.mjs';
 const part=process.argv[2]||'fill',g=await open({w:1120,h:630}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
 if(part==='look'){
- await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.relics.forEach((r,i)=>{if(i%5<2)kvota.S.found[r.key]=1});for(const k of['first','hundred','find1','find10','open25','pour'])kvota.S.got[k]=1;kvota.S.count=640;kvota.S.stat.open=31;kvota.S.stat.run=2100;kvota.hud()});
+ await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.relics.forEach((r,i)=>{if(i%5<2)kvota.S.found[r.key]=1});for(const k of['first','hundred','find1','find10','open25','pour'])kvota.S.got[k]=1;kvota.S.clm.first=kvota.S.clm.find1=1;kvota.S.count=640;kvota.S.stat.open=31;kvota.S.stat.run=2100;kvota.hud()});
  await g.place(3.6,5.4,Math.PI/2,.05);await g.shot('f-wall',3);await g.place(1.9,6.4,Math.PI/2,.10);await g.shot('f-aw',2)}
 if(part==='floor'){await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none'});
  await J(()=>{const{THREE,relics,spawnItem}=kvota;relics.forEach((t,i)=>{if(i%2)return;const k=i/2;spawnItem(t,{x:-9.4+(k%10)*.62-(k/10|0)*.0,y:.3+t.half[1],z:-1.5+(k/10|0)*.66},{x:0,y:0,z:0},new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),.4*(k%3-1)),{x:0,y:0,z:0})});for(let i=0;i<90;i++)kvota.step(1/60)});
@@ -24,6 +24,6 @@ if(part==='play'){await J(()=>{const{relics,spawnItem,me}=kvota;Object.assign(me
  await p.waitForFunction(()=>kvota.S.got.sunk&&kvota.S.got.first,null,{timeout:15000}).catch(()=>{});ok('more achievements',await J(()=>!!(kvota.S.got.sunk&&kvota.S.got.first&&kvota.S.got.legend)),await J(()=>Object.keys(kvota.S.got)+''));
 }
 if(part==='earn'){await J(()=>{kvota.blind=1;kvota.S.found.pixelpick=1;kvota.S.stat.sunk=1});
- await J(()=>{for(const b of[...kvota.K.crates].filter(c=>c.ti===0).slice(0,25)){kvota.K.promote(b);kvota.K.prise(b);kvota.openBox(b)}});await p.waitForFunction(()=>kvota.S.got.open25,null,{timeout:20000}).catch(()=>{});ok('25 crates opened',await J(()=>kvota.S.got.open25===1));
+ await J(()=>{for(const b of[...kvota.K.crates].filter(c=>c.ti===0).slice(0,25)){kvota.K.promote(b);kvota.K.prise(b);kvota.openBox(b)}});await p.waitForFunction(()=>kvota.S.got.open25,null,{timeout:20000}).catch(()=>{});ok('25 crates opened',await J(()=>kvota.S.got.open25===2));
  await p.waitForFunction(()=>kvota.S.got.sunk,null,{timeout:20000}).catch(()=>{});await p.reload();await p.waitForFunction(()=>window.kvota,null,{timeout:60000});ok('all of it is saved',await J(()=>kvota.S.found.pixelpick===1&&kvota.S.got.sunk===1))}
 console.log(bad?bad+' FAILED':'all fine');await g.b.close();process.exit(bad?1:0);

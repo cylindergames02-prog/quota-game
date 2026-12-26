@@ -11,7 +11,7 @@ for(let i=0;i<8;i++){await adv(20);await p.waitForTimeout(150)}s=await now();ok(
 await J(()=>{for(let i=0;i<12;i++)kvota.basket.add(kvota.types[i],new kvota.THREE.Vector3(-3,1.5,0),new kvota.THREE.Quaternion())});await place(-4,0,0);s=await now();
 ok('then: to the gate',s.now==='throw'&&s.kind===2&&/gate/.test(s.text),s.text);await place(1.2,0,0);s=await now();ok('and the hole',s.kind===3&&s.at[0]>7,s.text);
 await J(()=>{kvota.basket.clear();for(let i=0;i<12;i++)kvota.spawnItem(kvota.types[i*3],{x:7.2+(i%4)*.2,y:1,z:(i%3)*.2},{x:0,y:-1,z:0})});await adv(120);s=await now();ok('then: the red button',s.now==='press'&&s.kind===4&&/red button/.test(s.text),s.text);
-await J(()=>kvota.doFlush());await adv(330);await place(-5,0,0);s=await now();ok('then: more, and how much is missing',s.now==='more'&&/\$\d+ short/.test(s.text),s.text);
+await J(()=>kvota.doFlush());await adv(330);await place(-5,0,0);for(let i=0;i<9;i++){s=await now();if(s.now==='collect')break}ok('then: the reward for the first piece',s.now==='collect'&&s.kind===2&&/\$20/.test(s.text),s.text);await place(3.9,6.6,1.57);s=await now();ok('and where it is paid',s.kind===6&&s.at[0]<.6&&s.at[2]>6,s.text);await J(()=>{kvota.claim(0);kvota.S.cash=5});await place(-5,0,0);s=await now();ok('then: more, and how much is missing',s.now==='more'&&/\$\d+ short/.test(s.text),s.text);
 await J(()=>{kvota.S.cash=60});s=await now();ok('then: the board',s.now==='buy'&&s.kind===5&&/board/.test(s.text),s.text);
 await J(()=>kvota.buy(kvota.UPi('hands')));for(let i=0;i<12;i++){s=await now();if(!s.on&&!s.mark&&!s.text)break}ok('over after the first purchase',!s.on&&!s.mark&&!/upgrade/.test(s.text),JSON.stringify(s));
 ok('remembered',await J(()=>JSON.parse(localStorage.getItem('kvota-proto-1-set')).known===1));

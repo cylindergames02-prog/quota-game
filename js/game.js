@@ -1,5 +1,5 @@
 // Gameplay: junk, boxes, sound, player, sluice, input, frame loop.
-import {THREE,$,U,T,G,KEY,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,DEPTHS,BONUS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
+import {THREE,$,U,T,G,KEY,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,DEPTHS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
 import * as W from './world.js';
 import * as K from './stock.js';
 import {makeBales,putBale,flushBale} from './bales.js';
@@ -14,7 +14,7 @@ import {LINES,line,idOf,AT} from './lines.js';
 import {speak,hangUp,wake as audio,volume,hearing,from,play,hum,hush,strike,crash,creak,listen,state as soundState} from './sound.js';
 import {WORTH,TIER,relicFrag} from './relics.js';
 import {makeWatch} from './watch.js';import {makeProps} from './props.js';import {NUMBERS} from './small.js';
-import {FINDS,KEYS,AWARDS,tick as counted,check,drawAwards,photograph} from './awards.js';
+import {FINDS,KEYS,AWARDS,tick as counted,check,drawAwards,photograph,reached,due,waiting,collect,meant,wording,lookAward,awardEdge,markAward} from './awards.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -200,7 +200,7 @@ advise=id=>{const k=phone.answer();if(!k)return false;const w=tips.words(k);tick
 const footstep=(x,z,v)=>{const d=Math.hypot(x-PX,z);if(d>PR+.55&&d<PR+1.55)play('grate',.26*v,{r:rnd(.9,1.2),lp:5000});play('step',.32*v,{r:.92});play('grit',.10*v)};
 hearing(me);
 const inShaft=(x,z,m=0)=>Math.hypot(x-PX,z)<PR-m;
-const flush={t:0,jam:0,hero:false};let clog=1/8,sinceJam=0;let depth=DEPTHS[G.S.lv.depth],leafA=0,hatchCol=null;
+const flush={t:0,jam:0,};let clog=1/8,sinceJam=0;let depth=DEPTHS[G.S.lv.depth],leafA=0,hatchCol=null;
 const setHatch=()=>{W.hatchBody.setTranslation({x:PX,y:-depth-.3,z:0},true);W.iris.position.y=-depth-.09;if(!hatchCol)hatchCol=world.createCollider(R.ColliderDesc.cylinder(.3,PR).setFriction(.9),W.hatchBody)};setHatch();
 function movePlayer(dt){
  if(me.hang&&hanging(dt)){mBody.setNextKinematicTranslation({x:me.x,y:me.y+.85,z:me.z});return}
@@ -231,20 +231,27 @@ const hits=(o,x,z,m)=>x>o[0]-m&&x<o[1]+m&&z>o[4]-m&&z<o[5]+m&&o[3]>me.y+.28&&o[2
 const ray=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});
 function aim(){
  cam.getWorldDirection(fwd);Object.assign(ray.origin,{x:cam.position.x,y:cam.position.y,z:cam.position.z});Object.assign(ray.dir,{x:fwd.x,y:fwd.y,z:fwd.z});
- const hh=world.castRay(ray,2.9*val('reach')/100,true,undefined,0x00010001,mCol,heldBox?.b||props.held?.b);target=hh&&ents.get(hh.collider.handle)||null;hitP.copy(fwd).multiplyScalar(hh?hh.timeOfImpact:2.2).add(cam.position);if(heldBox&&target?.box===heldBox)target=null;target?.kind==='shop'?lookShop(cam.position,fwd):lookShop();
+ const hh=world.castRay(ray,2.9*val('reach')/100,true,undefined,0x00010001,mCol,heldBox?.b||props.held?.b);target=hh&&ents.get(hh.collider.handle)||null;hitP.copy(fwd).multiplyScalar(hh?hh.timeOfImpact:2.2).add(cam.position);if(heldBox&&target?.box===heldBox)target=null;target?.kind==='shop'?lookShop(cam.position,fwd):lookShop();target?.kind==='award'?lookAward(cam.position,fwd):lookAward();markAward(target?.kind==='award'?target.i:-1);
  if(!target||(target.kind==='item'&&target.counted)){target=null;const d=hh?hh.timeOfImpact:2;V.copy(fwd).multiplyScalar(d).add(cam.position);let bd=.55;for(const it of items){if(it.counted||it.box&&(!it.box.opened||it.box===heldBox))continue;const p=it.b.translation(),e=Math.hypot(p.x-V.x,p.y-V.y,p.z-V.z);if(e<bd){bd=e;target=it}}}}
 const weigh=b=>b.opened?b.T.kg*(.25+.75*Math.min(1,b.n/(b.full||1))):b.T.kg,/** crates can be too heavy for one: whoever stands next to it lends a hand */
 power=b=>val('strength')*(1+coop.hands(b)),strong=b=>weigh(b)<=power(b),mate=b=>coop.other(b)&&[...coop.crew.values()].find(w=>w.hold===b.nid);
 const onCart=t=>t&&(t.kind==='cart'||t.ride);
 /** the bubble next to the upgrade somebody looks at */
 const bub=$('bub');let bubT='',bubW=0,bubH=0;
-const bubble=()=>{const i=target?.kind==='shop'?target.i:-1,u=UP[i];if(!u){if(bubT){bubT='';bub.className=''}return}
+const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award'?target.i:-1,u=(shop?UP:AWARDS)[i];if(!u){if(bubT){bubT='';bub.className=''}return}
+ if(!shop)return speech(prize(u),s=>awardEdge(i,s,V));
  const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.unit}</p>`
   +(m.length?`<ul>${u.req.map(([q,n])=>{const ok=levelOf(node(q),L[q])>=n;return`<li class="${ok?'ok':'no'}">${ok?'\u2713':'\u2717'} ${ok?'':'Needs '}${node(q).name.toLowerCase()} level ${n}</li>`}).join('')}</ul>`:'')
   +(c==null?'<p class="ok">As good as it gets</p>':`<p class="c${can?' ok':''}"><b>${usd(c)}</b>${m.length?'':can?`<span>${touch?'Use to buy':'<kbd>E</kbd> Buy'}</span>`:`<span>${usd(Math.ceil(c-G.S.cash))} short</span>`}</p>`);
+  speech(h,s=>W.shopEdge(i,s,V))};
+/** an achievement: what for, how far, how much */
+const prize=a=>{const n=reached(a),N=a.goals.length,m=due(a),end=n===N||m>0,q=end?n-1:n,now=Math.min(a.goals[q],a.now()),f=v=>v<100&&v%1?v.toFixed(1):fmt(v);return`<small>${N>1?`STEP ${q+1} OF ${N}`:'ONCE IN A LIFETIME'}</small><h3>${a.title}</h3><p>${wording(a,q)}</p><p class="v">${end?'<b>Done</b>':`<b>${f(now)}</b> <i>of</i> <b>${f(a.goals[q])}</b>`}</p>`
+  +(m?`<p class="c ok"><b>${usd(m)}</b><span>${touch?'Use to collect':'<kbd>E</kbd> Collect'}</span></p>`:end?'<p class="ok">You have had your money</p>':`<p class="c"><b>${usd(a.pay[q])}</b><span>when it is done</span></p>`)};
+/** write into the bubble and hang it next to the place that at(side) finds */
+const speech=(h,at)=>{
  if(h!==bubT){bub.innerHTML=bubT=h;bubW=bub.offsetWidth;bubH=bub.offsetHeight}
  // to the right of the box, or to the left where there is no room; never outside the picture
- const vw=innerWidth,vh=innerHeight,on=s=>{W.shopEdge(i,s,V).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};let[x,y]=on(1),left=false;x+=20;if(x+bubW>vw-12){const q=on(-1)[0]-20-bubW;if(q>12||q>vw-12-bubW-x+12){left=true;x=q}}
+ const vw=innerWidth,vh=innerHeight,on=s=>{at(s).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};let[x,y]=on(1),left=false;x+=20;if(x+bubW>vw-12){const q=on(-1)[0]-20-bubW;if(q>12||q>vw-12-bubW-x+12){left=true;x=q}}
  x=clamp(x,12,vw-bubW-12);const y0=clamp(y-bubH*.42,12,vh-bubH-12);bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y0)}px)`;bub.style.setProperty('--t',Math.round(clamp(y-y0,20,bubH-20))+'px');bub.className='on'+(left?' left':'')};
 /** how many pieces the next grab can take */
 const many=()=>{const n=Math.min(val('grip'),val('carry')-held.length);return n>1?' '+n:''};
@@ -257,14 +264,12 @@ function hint(){if(remote)return remote.by!==N.id&&N.on?'Waiting for the crane':
  if(t.kind==='prop')return props.hint(t)||k('F')+'Lift the '+t.word.toLowerCase();
  if(t.kind==='press')return`${fmt(t.m.load)} of ${fmt(val('press'))} pieces for the next cube${throat(G.S.lv)<4?'<br>It also eats '+['','small crates','crates','heavy crates'][throat(G.S.lv)]:''}`;
  if(t.t?.cube)return k('E')+`Push<br>${fmt(t.u)} pieces, pressed`;
- if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take'+many())+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
+ if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take'+many())+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(rare(t.t))}</em>`:'');
  if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':'No dial tone';
- if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
+ if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(pitW)})`:'Open sluice');
  return''}
-/** what junk of this weight brings in right now */
-/** special finds bring in more once somebody has an eye for them */
-const rare=t=>t.relic?t.worth*val('eye')/100:t.worth||1;
-const worth=w=>w*val('value');
+/** what a thing is worth: a dollar, unless it is a special find. That never changes */
+const rare=t=>t.worth||1;
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1,late=0)=>{basket.add(t,from,q,k,late)};
 /** with bigger arms one grab takes more: this piece and what lies closest to it, in the same crate or loose on the floor */
@@ -274,7 +279,7 @@ const take=(it,i=0)=>{broom.on=false;if(it.counted)return;eyes.on('take',it);con
 /** the first time you hold a special thing it gets a card, and a place on the board */
 const cards=[];let cardT=0;const card=(a,b,c,q)=>cards.push([a,b,c,q]);
 const showCards=dt=>{if((cardT-=dt)>0)return;const e=$('card');if(e.className){e.className='';cardT=.35;return}const c=cards.shift();if(!c)return;e.children[0].textContent=c[0];e.children[1].textContent=c[1];e.children[2].textContent=c[2];e.className='on q'+c[3];cardT=3.8;play('award',.4,{r:.86+c[3]*.07})};
-const meet=t=>{play('gem',.22);if(G.S.found[t.key])return;G.S.found[t.key]=1;N.send('fd',t.key);card(`${TIER[t.tier]} find, ${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`,t.name,`Worth ${t.worth} times as much as ordinary junk`,t.tier);const told=eyes.on('meet',t);if(!G.S.said.find){G.S.said.find=1;setTimeout(()=>say(line('find'),2),2600)}else if(t.tier===3&&!told)setTimeout(()=>say(line('legend')),1600);dirty=true};
+const meet=t=>{play('gem',.22);if(G.S.found[t.key])return;G.S.found[t.key]=1;N.send('fd',t.key);card(`${TIER[t.tier]} find, ${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`,t.name,`Worth ${usd(t.worth)}. Ordinary junk is worth $1`,t.tier);const told=eyes.on('meet',t);if(!G.S.said.find){G.S.said.find=1;setTimeout(()=>say(line('find'),2),2600)}else if(t.tier===3&&!told)setTimeout(()=>say(line('legend')),1600);dirty=true};
 const no=s=>{log(s);play('deny',.22)};
 /* A lifted crate is moved by hand, not by forces: that way what is in an open one can really slosh and be poured out.
    A crate with its lid off is held upright, one that is open at the side leans back against you. */
@@ -322,7 +327,7 @@ function use(dt){
  const t=target,tier=G.S.lv.tool,full=held.length>=val('carry');
  if(inp.use&&heldBox){if(!useDone&&!heldBox.opened&&onCart(t)){useDone=true;const b=heldBox;if(cart.spot(b)){heldBox=null;b.b.setEnabledRotations(false,true,false,true);cart.load(b);b.own=0;{const r=cart.riders.at(-1);N.send('cl',b.nid,r.x,r.y,r.z,r.ry)}crash(0,.7);play('iron',.25,{r:.7})}else no('No room on the cart')}}
  else if(inp.use&&cart.on){if(!useDone){useDone=true;letGo()}}
- else if(inp.use&&props.held&&t?.kind!=='flush'&&t?.kind!=='shop'&&t?.kind!=='phone'){if(!useDone&&t){useDone=true;no('Put that down first')}}
+ else if(inp.use&&props.held&&t?.kind!=='flush'&&t?.kind!=='shop'&&t?.kind!=='award'&&t?.kind!=='phone'){if(!useDone&&t){useDone=true;no('Put that down first')}}
  else if(inp.use&&t){
   if(t.kind==='box'){
    if(!t.opened){if(t.T.tool>tier){if(!useDone){useDone=true;creak(3);no('Your crowbar is too small for this one');eyes.on('locked')}}
@@ -331,12 +336,15 @@ function use(dt){
    else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){scoop(it);useT=1/val('hands')}}}
   else if(t.kind==='item'&&t.t.cube){if(!useDone){useDone=true;coop.claim(t);if(t.belt)belt.leave(t);if(t.fix){t.fix=false;t.b.setBodyType(R.RigidBodyType.Dynamic,true)}cam.getWorldDirection(fwd);t.b.setLinvel({x:fwd.x*2.6,y:1.7,z:fwd.z*2.6},true);play('grab',.3);play('thud',.4,{r:.8});me.dip-=.03;eyes.on('cube')}}
   else if(t.kind==='item'){if((useT-=dt)<=0&&!full){scoop(t);useT=1/val('hands')}}
-  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0){eyes.on('press',pitN);doFlush()}else eyes.on('open')}else if(t.kind==='shop')buy(t.i);else if(t.kind==='phone'){if(N.lead?advise(N.id):phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(props.held)no('Put that down first');else if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
+  else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0){eyes.on('press',pitN);doFlush()}else eyes.on('open')}else if(t.kind==='shop')buy(t.i);else if(t.kind==='award')claim(meant(t.i));else if(t.kind==='phone'){if(N.lead?advise(N.id):phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(props.held)no('Put that down first');else if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
  }else if(inp.use&&N.on&&held.length&&!broom.on&&!useDone){if((useT-=dt)<=0){const w=coop.facing();if(w&&coop.takes(w)){const h=basket.top();coop.give(w,h.t);play('grab',.14);tick('given');eyes.on('given',w.id);useT=Math.max(.06,.7/val('hands'))}}}
  else if(!inp.use){useDone=false;useT=0}
  thrT-=dt;if(inp.thr&&thrT<=0&&N.on&&!broom.on&&!lifted()&&!held.length&&!cart.on){const w=coop.facing();if(w){coop.shove(w);eyes.on('shove',w.id);thrT=.7;play('punch',.5);play('throw',.4)}}if(inp.thr&&thrT<=0&&!broom.on){if(heldBox){dropBox(6.5);thrT=.4}else if(props.held){eyes.on('propThrow',props.held);props.drop(7);thrT=.4}else if(held.length&&!cart.on){const h=basket.top();cam.getWorldDirection(fwd);V.copy(fwd).multiplyScalar(.62).add(cam.position);V.y-=.14;V2.set(1,0,0).applyQuaternion(cam.quaternion);const w=rnd(-7,-3),F=7.6*val('throw')/100;const it=spawnItem(h.t,V,{x:fwd.x*F+me.vx*.6+rnd(-.25,.25),y:fwd.y*F+1.5,z:fwd.z*F+me.vz*.6+rnd(-.25,.25)},h.cq,{x:V2.x*w+rnd(-1.5,1.5),y:rnd(-2,2),z:V2.z*w+rnd(-1.5,1.5)});if(it&&me.y>-.5){it.far=Math.hypot(me.x-PX,me.z)-PR;it.air=fr}eyes.on('thrown',it);play('throw',.2);thrT=clamp(.75/val('hands'),.045,.13)}}}
 function buy(i,by){const u=UP[i];if(!u)return;const c=cost(u),shut=missing(u,G.S.lv).length>0;if(shut||c==null||G.S.cash<c){if(!by){play('deny',.25);const said=eyes.on('deny',c==null||shut?null:c-G.S.cash,shut);if(c!=null&&!shut&&!said&&Math.random()<.25)say(line('broke'))}return}if(!N.lead){N.tell(N.host,'by',i);return}G.S.cash-=c;if(++G.S.lv[u.key]===u.v.length-1)tick('maxed');N.send('bt',i,{cash:G.S.cash,lv:G.S.lv});bought(i)}
-function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='eye')recount();if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(belt.set(G.S.lv))beltIn();arm.set(G.S.lv.arm||0);pressIn(press.set(G.S.lv));cart.arm(val('fork'));if(N.lead){eyes.on('buy');if(!eyes.bought(u))thank(u)}if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
+/** the money for an achievement: the host pays, everybody hears it */
+function claim(i,by){if(!AWARDS[i]){if(!by){play('deny',.2);if(!broom.on)no('Nothing to collect yet')}return}if(!N.lead){N.tell(N.host,'aw',i);return}const m=collect(i);if(!m)return;N.send('ap',i,{cash:G.S.cash,clm:G.S.clm},m);claimed(i,m);if(!G.S.said.claim||Math.random()<.2){G.S.said.claim=1;announce(line('claim'))}}
+function claimed(i,m){const a=AWARDS[i];if(!a)return;dirty=true;play('register',.6);play('button',.3);show.pop(W.BOARD.x+.15,W.BOARD.y+W.BOARD.h/2+.1,W.BOARD.z[0],m,true,'claim');log(`${a.title.toLowerCase().replace(/^./,c=>c.toUpperCase())}: +${usd(m)}`);hud();save()}
+function bought(i){const u=UP[i];if(!u)return;dirty=true;play('button',.5);play('register',.55,{i:0,at:.08});log('Purchased: '+u.name.toLowerCase());for(const o of UP)if(o.req.some(([k,n])=>k===u.key&&levelOf(u,G.S.lv[k])===n)&&!missing(o,G.S.lv).length&&!G.S.lv[o.key])log(`New on the board: ${o.name.toLowerCase()}`);if(u.key==='depth')deepen();if(u.key==='broom')broom.build(G.S.lv.broom);if(belt.set(G.S.lv))beltIn();arm.set(G.S.lv.arm||0);pressIn(press.set(G.S.lv));cart.arm(val('fork'));if(N.lead){eyes.on('buy');if(!eyes.bought(u))thank(u)}if(u.key==='carry')basket.size(G.S.lv.carry);if(u.key==='cart'){if(G.S.lv.cart===1)cart.home();cart.build(G.S.lv.cart);if(!cart.riders.length&&!cart.on&&!cart.free(cart.x,cart.z,cart.yaw,(x,z)=>x>-.45))cart.home();log(G.S.lv.cart===1?'It waits in the cart bay':'')}hud();save()}
 let growing=false;const deepen=()=>{growing=true;if(N.on)for(const it of items)if(it.counted)coop.hand(it);thaw()};
 /** what the arm has to say: what is wrong first, then what could be bought, then whatever goes through its head */
 const watch=()=>{const S=G.S,C=val('depth'),L=[];if(flush.jam>0)L.push('CLOGGED|SOMEBODY HAS TO JUMP IN.|I HAVE NO LEGS.');if(belt.lv&&belt.why==='crate')L.push('BELT STOPPED|A CRATE IS STANDING ON IT.|I SAW WHO IT WAS.');if(phone.ringing>0)L.push('TELEPHONE|NOT IN MY JOB DESCRIPTION.');if(L.length)return L;
@@ -366,8 +374,8 @@ let pitN=0,pitU=0,pitW=0,gateT=0,gateSay=0,fullSay=0,redT=0,tallyN=0;
 const thaw=()=>{for(const it of items){if(coop.other(it)||it.belt)continue;if(it.fix){it.fix=false;it.q=0;it.b.setBodyType(R.RigidBodyType.Dynamic,true)}it.b.wakeUp()}};
 function doFlush(){const jam=++sinceJam>5&&pitN>=20&&pitN>=val('depth')*.4&&Math.random()<clog;N.send('fl',jam?1:0);startFlush(jam)}
 /** now and then it gets stuck half open, until somebody jumps in or half a minute has gone by */
-const unjam=(who,quiet)=>{if(!flush.jam)return;flush.jam=0;flush.hero=who;if(!quiet)N.send('uj',who?1:0);if(who&&!quiet)tick('unclog');from(PX,0,()=>{play('slam',1,{r:.7});play('boom',.8);play('groan',.4,{r:.5})});me.shake=.2;if(N.lead)announce(line(who?'unclog':'clogLate'))};
-function startFlush(jam){flush.jam=jam?32:0;flush.hero=false;if(jam)sinceJam=0;if(N.on)for(const it of items)if(it.counted)coop.hand(it);flush.brim=pitN>=val('depth');flush.t=4;flush.closed=false;flush.drop=false;from(BTN[0],BTN[1],()=>play('button',.8,{r:.8}));from(PX,0,()=>{play('alarm',.38,{at:.1});play('hydra',.55,{at:.3,r:.8});play('air',.4,{at:.4});play('slam',.7,{at:.55,r:.7});play('rumble',.8,{at:.7,len:3.2});const n=Math.min(9,2+pitN/9|0);if(!jam)for(let i=0;i<n;i++)play('junkfall',.35+pitN*.002,{at:1+i*.17+rnd(0,.1),r:.85,wet:.6});play('hydra',.5,{at:3,r:.7})});me.shake=.05}
+const unjam=(who,quiet)=>{if(!flush.jam)return;flush.jam=0;if(!quiet)N.send('uj',who?1:0);if(who&&!quiet)tick('unclog');from(PX,0,()=>{play('slam',1,{r:.7});play('boom',.8);play('groan',.4,{r:.5})});me.shake=.2;if(N.lead)announce(line(who?'unclog':'clogLate'))};
+function startFlush(jam){flush.jam=jam?32:0;if(jam)sinceJam=0;if(N.on)for(const it of items)if(it.counted)coop.hand(it);flush.brim=pitN>=val('depth');flush.t=4;flush.closed=false;flush.drop=false;from(BTN[0],BTN[1],()=>play('button',.8,{r:.8}));from(PX,0,()=>{play('alarm',.38,{at:.1});play('hydra',.55,{at:.3,r:.8});play('air',.4,{at:.4});play('slam',.7,{at:.55,r:.7});play('rumble',.8,{at:.7,len:3.2});const n=Math.min(9,2+pitN/9|0);if(!jam)for(let i=0;i<n;i++)play('junkfall',.35+pitN*.002,{at:1+i*.17+rnd(0,.1),r:.85,wet:.6});play('hydra',.5,{at:3,r:.7})});me.shake=.05}
 // junk that lands in the sluice only fills it up; the money and the quota come when it is let out below
 /** thrown straight in from afar: no more pay for it, but it is remembered. Whatever touched the floor first is no throw any more */
 function longShot(it){if(!(it.far>=3)||it.lost)return;tick('long');if(it.far>=7)tick('long7');if(!G.S.said.long){G.S.said.long=1;setTimeout(()=>say(line('long'),2),900)}else if(Math.random()<.12)setTimeout(()=>say(line('streak')),700)}
@@ -430,10 +438,10 @@ let paid=0,paidU=0,paidSum=0,payT=0;
 /** every piece counts once: what falls in just as the sluice opens may belong to two computers for a moment, and both report it */
 const paidIds=new Set(),payOnce=id=>{if(id==null)return true;if(paidIds.has(id)){paidIds.twice=(paidIds.twice||0)+1;return false}paidIds.add(id);if(paidIds.size>6000)paidIds.delete(paidIds.values().next().value);return true};
 function pay(it){if(it.paid)return;it.paid=true;const w=wOf(it),u=uOf(it);if(!N.lead)N.tell(N.host,'pi',u,w,it.t.tier??-1,it.id);else if(!N.on||payOnce(it.id))credit(u,w,it.t.tier??-1)}
-function credit(units,w,tier){const S=G.S,v=worth(w)*(1+(flush.brim?val('brim')/100:0)+(flush.hero?BONUS.hero:0)),was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count=Math.min(QUOTA,S.count+units);S.cash=Math.round((S.cash+v)*100)/100;eyes.on('count',was,S.count);paid++;paidU+=units;show.pop(PX,RIM+1.1,0,v,true,'pay');paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
+function credit(units,w,tier){const S=G.S,v=w,was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count=Math.min(QUOTA,S.count+units);S.cash=Math.round((S.cash+v)*100)/100;eyes.on('count',was,S.count);paid++;paidU+=units;show.pop(PX,RIM+1.1,0,v,true,'pay');paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
  for(const[n,g]of AT)if(was<n&&S.count>=n&&!S.said[n]){S.said[n]=1;flush.line=line(g)}}
 const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN+=it.t.room||1;pitU+=uOf(it);pitW+=wOf(it)}};
-const paidOut=(u,s,b)=>{eyes.on('paid');log(`${fmt(u)} items delivered: +${usd(s)}${b?` (full sluice, +${val('brim')}%)`:''}${flush.hero?' (somebody went in, +20%)':''}`);play('register',.6);dirty=true};
+const paidOut=(u,s,b)=>{eyes.on('paid');log(`${fmt(u)} items delivered: +${usd(s)}${b?' (a full sluice)':''}`);play('register',.6);dirty=true};
 /** a voice that everybody hears */
 const announce=(s,k=1)=>{N.send('sy',s,k);return say(s,k)};
 /** for everybody if this is the host's machine, else only here */
@@ -483,7 +491,7 @@ let loadWas='';function step(dt){ // 60 Hz
 
 /* ============ FRAME ============ */
 const col=new THREE.Color();let dirty=true,begun=false,fr=0;
-const hud=()=>{show.write($('cnt'),fmt(G.S.count),` <small>/ ${fmt(QUOTA)}</small>`);show.write($('cash'),usd(G.S.cash));drawLed();drawAwards()};
+let dueT='';const hud=()=>{show.write($('cnt'),fmt(G.S.count),` <small>/ ${fmt(QUOTA)}</small>`);show.write($('cash'),usd(G.S.cash));{const m=waiting(),s=m?`<b>${usd(m)}</b> to collect at the achievements`:'';if(s!==dueT)$('due').innerHTML=dueT=s}drawLed();drawAwards()};
 const shad=[...W.nearL,W.pitLamp.l.l];for(const l of shad){l.shadow.autoUpdate=false;l.shadow.needsUpdate=true}
 let lastTip='',lastHand='',acc=0,prev=performance.now(),time=0,saveT=0,hudT=0;
 function drawBoxes(dt){for(const b of boxes){
@@ -518,7 +526,7 @@ const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function notes(dt){memoT-=dt;fullT=pitN>=val('depth')&&flush.t<=0&&!flush.jam&&!G.S.lv.arm&&me.x>0?fullT+dt:0;allT=pitU>0&&G.S.count<QUOTA&&G.S.count+pitU>=QUOTA&&flush.t<=0&&!flush.jam?allT+dt:0;const q=(flush.jam>0&&flush.t<=3.3?`<b>The sluice is clogged</b><span>${coop.crew.size?'Jump in, or shove somebody in':'Jump in to set it free'}</span>`:'')+(phone.ringing>0?'<b>The office is calling</b><span>The telephone hangs next to the gate</span>':memoT>0?`<b>The office says</b><span>${memo}</span>`:allT>18?'<b>That is all of it</b><span>One million items are in the sluice. Press the red button</span>':fullT>.3?'<b>The sluice is full</b><span>Press the red button before you throw in more</span>':guide.text());if(q!==jobS)$('job').innerHTML=jobS=q}
 /** the quota is met: the time card */
 const wasOn=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${m} min`:`${m} min`};
-function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Items delivered',fmt(G.S.count)],['Cubes pressed',n('cubes')],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${Object.keys(G.S.got).length} of ${AWARDS.length}`],['Long shots',n('long')],['Calls from the office',n('calls')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
+function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn(s.time||0)],['Items delivered',fmt(G.S.count)],['Cubes pressed',n('cubes')],['Crates opened',n('open')],['Special finds',`${Object.keys(G.S.found).filter(k=>KEYS.has(k)).length} of ${relics.length}`],['Achievements',`${AWARDS.reduce((n,a)=>n+reached(a),0)} of ${AWARDS.reduce((n,a)=>n+a.goals.length,0)}`],['Long shots',n('long')],['Calls from the office',n('calls')],['Times flushed',n('flushed')],['Pay still owed to you','Under review']];
  $('card2').innerHTML=R.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');pause();$('menu').hidden=true;$('end').hidden=false}
 let stirA=9,stirB=9,staOn=false,awardT=1;
 function draw(dt){
@@ -546,7 +554,7 @@ function draw(dt){
  {const on=playing&&(me.run||me.spent&&(keys.ShiftLeft||keys.ShiftRight));if(on!==staOn){staOn=on;$('sta').style.opacity=on?1:0}if(on){$('sta').firstElementChild.style.width=me.sta*100+'%';$('sta').className=me.spent?'out':''}const f=SET.fov+(me.run&&Math.hypot(me.vx,me.vz)>5?6:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-dt*7));cam.updateProjectionMatrix()}}
  if(sayT>0){if((sayT=(sayEnd-performance.now())/1000)<=0){$('say').style.opacity=0;if(sayQ.length)setTimeout(()=>{if(sayT<=0&&sayQ.length)say(sayQ.shift(),2)},700)}}else quiet+=dt;if((saveT-=dt)<0){saveT=4;if(begun)keep()}
  phone.draw(dt,time);guide.draw(dt,cam);
- if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){card('Achievement',a[1],a[2],2);N.send('cd','Achievement',a[1],a[2],2);if(Math.random()<.35)announce(line('award'))}drawAwards()}
+ if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){const n=reached(a),c=['Achievement',a.title,`${wording(a,n-1)}. ${usd(due(a))} to collect`,2];card(...c);N.send('cd',...c);dirty=true;if(!G.S.said.award||Math.random()<.14){G.S.said.award=1;announce(line('award'))}}drawAwards()}
   // special things catch the light, so that they can be spotted in a heap
   for(const it of items)if(it.t.relic&&!it.counted&&(!it.box||it.box.opened)&&Math.random()<dt*2.2){const p=it.b.translation();if((p.x-cam.position.x)**2+(p.z-cam.position.z)**2<64)puff(p.x+rnd(-1,1)*it.t.half[0]*.8,p.y+it.t.R*rnd(.2,.8),p.z+rnd(-1,1)*it.t.half[2]*.8,0,.10,0,.55,['#ffffff','#9fd4ff','#dcb0ff','#ffd060'][it.t.tier],0)}
   slide.draw(dt);aim();drawShops(cam.position);const t=hint();if(t!==lastTip){$('tip').innerHTML=lastTip=t}bubble();const hd=`<p><b>${lifted()?'1':held.length}</b><i>/ ${heldBox?'1 crate':props.held?'1 '+props.held.word.toLowerCase():val('carry')+' in basket'+(held.some(h=>h.t.units>1)?` (${fmt(held.reduce((n,h)=>n+h.t.units,0))} items)`:'')}</i></p><p><b>${Math.min(pitN,val('depth'))}</b><i>/ ${val('depth')} in sluice${pitU>pitN?` (${fmt(pitU)} items)`:''}</i></p>`;if(hd!==lastHand)$('hands').innerHTML=lastHand=hd}
@@ -586,13 +594,13 @@ const offClaw=()=>{const h=me.hang;if(!h)return;me.hang=null;eyes.on('offclaw',m
 function hanging(dt){const h=me.hang,p=h.c.at;if(!h.c.g.visible||keys.Space){offClaw();return false}h.t=Math.min(1,h.t+dt*4);const x=p.x+h.x,z=p.z+h.z,y=Math.max(0,p.y-h.c.arms.deep*.55-1.75);let hit=false;K.around(x-.22,x+.22,z-.22,z+.22,c=>{if(!c.cont&&!c.hung&&c.y1>y+.35&&c.y0<y+1.6)hit=true});if(hit&&h.t>=1){offClaw();me.shake=.12;play('thud',.5);no('You have been wiped off');return false}me.x+=(x-me.x)*h.t;me.y+=(y-me.y)*h.t;me.z+=(z-me.z)*h.t;me.ground=false;me.vy=0;me.vx=me.vz=0;return true}
 const team=makeTeam({me,boxes,held,cart,broom,get heldBox(){return lifted()},get coop(){return coop},mate:b=>mate(b),play,caughtBox});
 const joinFrom=()=>{const a=rnd(0,TAU);Object.assign(me,START,{x:START.x+Math.cos(a)*1.1,z:START.z+Math.sin(a)*1.1})};
-const props=makeProps({me,play,from,val,belt,press,depth:()=>depth,body:()=>mCol,id:()=>N.id,on:()=>N.on,log:s=>log(s),eyes:(e,a)=>eyes.on(e,a),get coop(){return coop}});
+const props=makeProps({me,play,from,val,belt,press,depth:()=>depth,body:()=>mCol,id:()=>N.id,on:()=>N.on,log:s=>log(s),eyes:(e,a)=>{if(e==='propPipe')tick('props');eyes.on(e,a)},get coop(){return coop}});
 const coop=makeCoop({me,items,boxes,held,props,catchProp(e){if(lifted()||cart.on||held.length||!props.strong(e))return;broom.on=false;if(props.grab(e)){play('thud',.4);me.dip-=.06;tick('caught')}},cart,belt,broom,phone,advise:id=>advise(id),hear:(k,n,m)=>hear(k,n,m),get tips(){return tips},inp,flush,relics,all,tick,log:s=>log(s),say:(s,k)=>say(s,k),aloud:g=>aloud(g),card,get heldBox(){return heldBox},get prying(){return prying},
  mate,slide,giveCrane,letCrane,remoteOff:c=>{if(remote===c)remote=null},spawnItem,killItem,fillBox,shatter,team:()=>team,vanish,
  seen:(...a)=>eyes.on(...a),asked:(g,i)=>eyes.asked(g,i),
  given(t,x,y,z,by){eyes.on('got',by);if(held.length<val('carry')&&!lifted()&&!cart.on){broom.on=false;grab(t,V.set(x,y+1.1,z),Q.random());play('grab',.14);if(t.relic)meet(t)}else spawnItem(t,{x:me.x,y:me.y+1.1,z:me.z},{x:0,y:0,z:0})},
  lifted(pull){me.dip-=.10;me.shake=Math.max(me.shake,.03);play('grab',.4);play('breath',.25)},
- crushed(x,z,by,id){me.vx+=x*7;me.vz+=z*7;me.shake=.3;me.dv-=3;play('punch',.8);play('thud',.8);log(`${N.names.get(by)} dropped a ${props.by.get(id)?.word.toLowerCase()||'crate'} on you`);eyes.on('crush');if(gateSay<=0){say(line('crush'));gateSay=12}},advance,beginOpen,dropped,recount,startFlush,unjam,credit,payOnce,paidOut,buy,bought,levels,gateKick,springShow,letGo,announce,
+ crushed(x,z,by,id){me.vx+=x*7;me.vz+=z*7;me.shake=.3;me.dv-=3;play('punch',.8);play('thud',.8);log(`${N.names.get(by)} dropped a ${props.by.get(id)?.word.toLowerCase()||'crate'} on you`);eyes.on('crush');if(gateSay<=0){say(line('crush'));gateSay=12}},advance,beginOpen,dropped,recount,startFlush,unjam,credit,payOnce,paidOut,buy,bought,claim,claimed,levels,gateKick,springShow,letGo,announce,
  books,press,eatBox,wOf,blown(x,z,by){me.vx+=x*3.4;me.vz+=z*3.4;if(bonkT<=0){bonkT=8;log(`${N.names.get(by)} is blowing you away`);if(Math.random()<.4)aloud('blown')}},dirty:()=>{dirty=true},letFall:()=>{const b=heldBox;if(b){if(b.sealed)sealIn(b,false);if(b.hand)K.cover(b,false);if(b.ws)K.thick(b,false);heldBox=null;b.pour=0;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setEnabledRotations(b.opened,true,b.opened,true)}},
  unfill(b){for(const it of[...items])if(it.box===b)killItem(it,true);for(const o of[...boxes])if(o.inside===b)K.destroy(o);b.todo=null},
  /** the blocks of a container that are already gone, or loose, are not drawn any more */
@@ -667,5 +675,5 @@ if(touch)$('intro').textContent+=' Drag on the left to walk, drag on the right t
 drawShops(cam.position);for(let i=0;i<2;i++)world.step();lamps(0,true);W.nearL.forEach(l=>l.shadow.needsUpdate=true);
 window.claude?.hot?.snapshot?.(()=>G.S);
 if(!window.NODRAW)photograph();hud();im_last=0;cam.position.set(-7.4,2.5,.5);cam.updateMatrixWorld();K.redraw();if(!window.NODRAW)W.captureEnv();$('go').disabled=false;document.body.classList.add('ready');goText();
-window.kvota={props,grabProp,paidIds,guide,eyes,LINES,NUMBERS,cubeType:i=>cubes[i],team,slide,doR,doX,holdOn,offClaw,get remote(){return remote},shatter,eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,phone,tips,advise,get memo(){return memoT>0?memo:''},unspring,timeCard,keep,restore,worth,flushInfo:()=>({pitW}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,scoop,killItem,get depth(){return depth},set depth(v){depth=v;setHatch()}};
+window.kvota={props,grabProp,paidIds,guide,eyes,LINES,NUMBERS,cubeType:i=>cubes[i],team,slide,doR,doX,holdOn,offClaw,get remote(){return remote},shatter,eatBox,books,pole,press,show,uOf,giveBack,craneTarget,pickCrates,forked,lift,tipAt,tipIn,doF,hooked,get pitW(){return pitW},look:()=>{cam.updateMatrixWorld();aim();bubble()},hands:use,levels,tree:{UP,missing,cost},N,say,coop,buy,claim,awards:{AWARDS,due,waiting,reached,check,awardEdge},UPi:k=>UP.findIndex(u=>u.key===k),beginOpen,grabBox,THREE,G:{geo},W,ren,cam,scene,get dbg(){return{gateT,redT}},get ql(){return ql},set begun(v){begun=v},relics,AWARDS,phone,tips,advise,get memo(){return memoT>0?memo:''},unspring,timeCard,keep,restore,flushInfo:()=>({pitW}),get jack(){return jack},set jack(v){jack=v},point,sound:{play,listen,strike,crash,creak,from,state:soundState},get bulk(){return bulk},set bulk(v){bulk=v},get clog(){return clog},set clog(v){clog=v;sinceJam=9},unjam,get luck(){return luck},set luck(v){luck=v},hide,cards,get S(){return G.S},me,items,boxes,held,keys,inp,flush,K,belt,LAMPS,U,openBox,arm,cull,dropBox,bales,get prying(){return prying},set prying(v){prying=v},get target(){return target},spawnItem,types,doFlush,start,step,grab,get pitN(){return pitN},get pitU(){return pitU},get heldBox(){return heldBox},hud,free:null,basket,cart,broom,doQ,fillBox,stuff,advance,tally,vanish,take,scoop,killItem,get depth(){return depth},set depth(v){depth=v;setHatch()}};
 requestAnimationFrame(frame);

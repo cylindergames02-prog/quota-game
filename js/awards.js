@@ -1,48 +1,29 @@
-/* Achievements, a first simple set, and the board in the sluice room that shows them next to every special find so far. */
+/* Achievements: every one has a few steps, and every step is worth money that somebody has to come and collect at the board in the sluice room.
+   S.got: how many steps are reached, S.clm: how many of them are paid. Next to it hangs a board with every special find so far. */
 import {N} from './net.js';
-import {THREE,G,T,HP,TAU,touch,ren,geo,meshGeo} from './core.js';
-import {text,sign,BOARD} from './world.js';
+import {THREE,G,T,HP,TAU,touch,ren,geo,meshGeo,scene,usd} from './core.js';
+import {text,sign,BOARD,awardEnt} from './world.js';import {GOALS} from './goals.js';
 import {relics,relicFrag,TIER} from './relics.js';
 const scans=new Map(geo.finds.filter(Boolean).map(f=>{const g=meshGeo(f.hi,geo.findBuf);return[f.key,{geo:g,lo:meshGeo(f.lo,geo.findBuf),scan:true,snd:f.snd,dens:f.dens,size:f.size}]}));
 export const FINDS=relics(scans),KEYS=new Set(FINDS.map(f=>f.key));
 const st=k=>G.S.stat[k]||0,found=()=>Object.keys(G.S.found).filter(k=>KEYS.has(k)).length;
-/* key, title, what for, how far (now), goal */
-export const AWARDS=[
- ['first','FIRST DAY','Get 1 item through the sluice',()=>G.S.count,1],
- ['hundred','PAID BY THE PIECE','Deliver 100 items',()=>G.S.count,100],
- ['thousand','CAREER PATH','Deliver 1,000 items',()=>G.S.count,1e3],
- ['tenk','NO WEEKENDS','Deliver 10,000 items',()=>G.S.count,1e4],
- ['hundredk','LIFER','Deliver 100,000 items',()=>G.S.count,1e5],
- ['million','THE QUOTA','Deliver 1,000,000 items',()=>G.S.count,1e6],
- ['find1','THIS IS NOT JUNK','Find something special',found,1],
- ['find10','FAN','Find 10 special things',found,10],
- ['find50','COLLECTOR','Find 50 special things',found,50],
- ['find100','MUSEUM DIRECTOR',`Find all ${FINDS.length} special things`,found,FINDS.length],
- ['legend','IT BELONGS IN A MUSEUM','Find a legendary thing',()=>FINDS.filter(f=>f.tier===3&&G.S.found[f.key]).length,1],
- ['sunk','NOBODY SAW THAT','Flush a legendary thing',()=>st('sunk'),1],
- ['open25','CROWBAR DIPLOMA','Open 25 crates',()=>st('open'),25],
- ['open250','UNBOXING CHANNEL','Open 250 crates',()=>st('open'),250],
- ['colossal','THINK BIGGER','Open a colossal crate',()=>st('open3'),1],
- ['container','SPECIAL DELIVERY','Open a container',()=>st('open4'),1],
- ['pour','NOT MY MESS','Pour 10 crates empty',()=>st('pour'),10],
- ['sweep','EMPLOYEE OF THE BROOM','Sweep for 2 minutes',()=>st('sweep'),120],
- ['flushed','HUMAN WASTE','Get flushed',()=>st('flushed'),1],
- ['full','PLEASE DO NOT OVERFILL','Release 10 full sluices',()=>st('full'),10],
- ['gate','YOU KNOW WHY','Take a crate to the gate 5 times',()=>st('gate'),5],
- ['run','CARDIO','Run 5 kilometres',()=>st('run'),5000],
- ['long','NATURAL TALENT','Land a throw from 7 metres',()=>st('long7'),1],
- ['jobs','YES, OFFICE','Answer 5 calls from the office',()=>st('calls'),5],
- ['spring','BOING','Open a crate that was packed wrong',()=>st('spring'),1],
- ['cart','OWN VEHICLE','Buy the crate cart',()=>G.S.lv.cart,1],
- ['maxed','NOTHING LEFT TO BUY','Finish any upgrade',()=>st('maxed'),1],
- // these take two
- ['catch','SAFE HANDS','Throw 25 things into a colleague\'s basket',()=>st('catch'),25],
- ['bonk','WORKPLACE ACCIDENT','Hit a colleague with junk',()=>st('bonk'),1],
- ['shove','TEAM BUILDING','Shove a colleague 10 times',()=>st('shove'),10]];
+const items=()=>G.S.count,legends=()=>FINDS.filter(f=>f.tier===3&&G.S.found[f.key]).length,of=(k,by=1)=>()=>st(k)/by;
+/* how far it is; everything else about them is in goals.js */
+const NOW={first:items,hundred:items,thousand:items,tenk:items,hundredk:items,million:items,find1:found,find10:found,find50:found,find100:found,legend:legends,sunk:of('sunk'),open25:of('open'),open250:of('open'),colossal:of('open3'),container:of('open4'),pour:of('pour'),sweep:of('sweep',60),flushed:of('flushed'),full:of('full'),gate:of('gate'),run:of('run',1000),long:of('long7'),jobs:of('calls'),
+ plumber:of('unclog'),spring:of('spring'),slid:of('slid'),cart:()=>G.S.lv.cart,press:of('eaten'),cubes:of('cubes'),maxed:of('maxed'),props:of('props'),catch:of('catch'),bonk:of('bonk'),shove:of('shove'),boost:of('boost')};
+export const AWARDS=Object.entries(GOALS).map(([key,[title,what,goals,pay]])=>({key,title,what,goals:key==='find100'?[FINDS.length]:goals,pay,now:NOW[key]}));
+export const reached=a=>Math.min(a.goals.length,G.S.got[a.key]||0),paidFor=a=>Math.min(a.goals.length,G.S.clm[a.key]||0);
+/** the money that waits at the board: for one of them, for all */
+export const due=a=>{let s=0;for(let i=paidFor(a);i<reached(a);i++)s+=a.pay[i];return s},waiting=()=>AWARDS.reduce((s,a)=>s+due(a),0);
+/** pay out everything one of them owes; how much that was */
+export const collect=i=>{const a=AWARDS[i],s=a?due(a):0;if(s){G.S.clm[a.key]=reached(a);G.S.cash+=s}return s};
+/** the one meant when somebody presses E: what they look at, or else the first that has something to pay */
+export const meant=i=>AWARDS[i]&&due(AWARDS[i])?i:AWARDS.findIndex(a=>due(a)>0);
+export const wording=(a,n)=>a.what.replace('#',a.goals[n].toLocaleString('en-US'));
 /** something happened: count it. What a guest does counts on the host's card; todo is sent there twice a second */
 export const todo={};export const tick=(k,n=1)=>{G.S.stat[k]=st(k)+n;if(!N.lead)todo[k]=(todo[k]||0)+n};
-/** which ones were just earned? */
-export const check=()=>AWARDS.filter(a=>!G.S.got[a[0]]&&a[3]()>=a[4]&&(G.S.got[a[0]]=1));
+/** which steps were just reached? Only the last one, if somebody took several at once */
+export const check=()=>AWARDS.filter(a=>{const n=reached(a);let m=n;while(m<a.goals.length&&a.now()>=a.goals[m]-1e-6)m++;if(m>n)G.S.got[a.key]=m;return m>n});
 
 /* ---- small pictures of the finds, taken once at the start ---- */
 const TW=touch?96:176,NX=20,shots={};
@@ -62,9 +43,22 @@ const{y:Y,h:HT,w:BW,z:ZL,x:F}=BOARD,INK='#e9e2cf',DIM='#77806f',GOLD='#f0b93a',T
 const back=(g,w,h,title,right)=>{g.fillStyle='#20302a';g.fillRect(0,0,w,h);const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,240,200,.10)');q.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#c8961f';g.fillRect(0,0,w,h*.092);text(g,title,w*.018,h*.05,h*.062,'#201c14',{al:'left',ls:2});text(g,right,w*.982,h*.05,h*.056,'#201c14',{al:'right'})};
 const R=touch?360:680,opt={r:R,back:null,t:0,screws:false,self:.30,rough:.6},mA=sign(F,Y,ZL[0],BW,HT,HP,()=>{},opt),mF=sign(F,Y,ZL[1],BW,HT,HP,()=>{},opt);
 const medal=(g,x,y,r,on)=>{g.beginPath();for(let i=0;i<32;i++){const a=i/32*TAU,q=i%2?r:r*.88;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();if(on){const q=g.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r);q.addColorStop(0,'#ffe9a0');q.addColorStop(.6,GOLD);q.addColorStop(1,'#9a6a12');g.fillStyle=q}else g.fillStyle='#33423a';g.fill();g.fillStyle=on?'#6b4708':'#1d2822';g.beginPath();for(let i=0;i<10;i++){const a=-HP+i*Math.PI/5,q=i%2?r*.24:r*.56;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
+/* where each of them is written */
+const COL=3,ROW=Math.ceil(AWARDS.length/COL),X0=.012,Y0=.098,CW=.976/COL,CH=.893/ROW;
+/** which one do these eyes look at? */
+export const lookAward=(p,d)=>{if(!p){awardEnt.i=-1;return}const t=(F+.002-p.x)/d.x,u=(ZL[0]+BW/2-p.z-d.z*t)/BW,v=(Y+HT/2-p.y-d.y*t)/HT,c=Math.floor((u-X0)/CW),r=Math.floor((v-Y0)/CH),i=r*COL+c;awardEnt.i=c>=0&&c<COL&&r>=0&&r<ROW&&i<AWARDS.length?i:-1};
+/** the left (-1) or right (1) edge of one of them on the board */
+export const awardEdge=(i,s,v)=>v.set(F+.02,Y+HT/2-(Y0+((i/COL|0)+.5)*CH)*HT,ZL[0]+BW/2-(X0+(i%COL+(s<0?0:1))*CW)*BW);
+const frameM=new THREE.Mesh((()=>{const w=CW*BW/2-.004,h=CH*HT/2-.004,s=new THREE.Shape([[-w,-h],[w,-h],[w,h],[-w,h]].map(p=>new THREE.Vector2(...p))),k=.006;s.holes.push(new THREE.Path([[-w+k,-h+k],[-w+k,h-k],[w-k,h-k],[w-k,-h+k]].map(p=>new THREE.Vector2(...p))));return new THREE.ShapeGeometry(s)})(),new THREE.MeshBasicMaterial({color:0xf0e6c8}));frameM.rotation.y=HP;frameM.visible=false;scene.add(frameM);const EV=new THREE.Vector3();
+/** a frame round the one somebody looks at */
+export const markAward=i=>{frameM.visible=i>=0;if(i>=0){awardEdge(i,1,EV);frameM.position.set(F+.012,EV.y,EV.z+CW*BW/2)}};
 let sig='';
-export function drawAwards(){const S=G.S,s=AWARDS.map(a=>S.got[a[0]]?'x':Math.floor(a[3]()/a[4]*12)).join()+found();if(s===sig)return;sig=s;
- mA.redraw((g,w,h)=>{const n=AWARDS.filter(a=>S.got[a[0]]).length;back(g,w,h,'EMPLOYEE ACHIEVEMENTS',`${n} / ${AWARDS.length}`);const cw=w*.976/3,ch=h*.885/Math.ceil(AWARDS.length/3);AWARDS.forEach((a,i)=>{const x=w*.012+i%3*cw,y=h*.104+(i/3|0)*ch,on=!!S.got[a[0]],now=Math.min(a[4],a[3]());g.fillStyle=on?'rgba(240,185,58,.16)':'rgba(0,0,0,.24)';g.fillRect(x+4,y+4,cw-8,ch-8);medal(g,x+ch*.50,y+ch*.5,ch*.34,on);text(g,a[1],x+ch*.95,y+ch*.32,ch*.285,on?GOLD:INK,{al:'left',mw:cw-ch*1.1});text(g,a[2],x+ch*.95,y+ch*.60,ch*.215,on?INK:DIM,{al:'left',wt:500,mw:cw-ch*1.1});
-   if(!on){g.fillStyle='#0f1713';g.fillRect(x+ch*.95,y+ch*.77,cw-ch*1.2,ch*.07);g.fillStyle='#8fae7c';g.fillRect(x+ch*.95,y+ch*.77,(cw-ch*1.2)*now/a[4],ch*.07)}else text(g,'DONE',x+ch*.95,y+ch*.81,ch*.17,'#8fae7c',{al:'left',ls:2})})});
+export function drawAwards(){const S=G.S,s=AWARDS.map(a=>{const n=reached(a);return n+'/'+paidFor(a)+'/'+(n<a.goals.length?Math.floor(a.now()/a.goals[n]*14):'')}).join()+found();if(s===sig)return;sig=s;
+ mA.redraw((g,w,h)=>{const all=AWARDS.reduce((n,a)=>n+a.goals.length,0),n=AWARDS.reduce((n,a)=>n+reached(a),0);g.fillStyle='#20302a';g.fillRect(0,0,w,h);back(g,w,h,'ACHIEVEMENTS, WITH MONEY',`${n} / ${all}`);const cw=w*CW,ch=h*CH;
+  AWARDS.forEach((a,i)=>{const x=w*X0+i%COL*cw,y=h*Y0+(i/COL|0)*ch,N=a.goals.length,n=reached(a),m=due(a),end=n===N,q=end?N-1:n,tx=x+ch*.97,tw=cw-ch*1.12;g.fillStyle=m?'#c8961f':end?'rgba(240,185,58,.13)':'rgba(0,0,0,.24)';g.fillRect(x+3,y+3,cw-6,ch-6);medal(g,x+ch*.49,y+ch*.44,ch*.30,n>0);
+   for(let k=0;k<N;k++){g.fillStyle=m?(k<n?'#201c14':'rgba(32,28,20,.3)'):k<n?GOLD:'#0f1713';g.fillRect(x+ch*(.49-N*.11+k*.22)+1,y+ch*.80,ch*.17,ch*.09)}
+   text(g,a.title,tx,y+ch*.27,ch*.27,m?'#201c14':n?GOLD:INK,{al:'left',mw:tw*.70});if(m){text(g,`COLLECT ${usd(m)}`,tx,y+ch*.68,ch*.40,'#201c14',{al:'left',mw:tw});return}
+   text(g,end?'PAID':usd(a.pay[q]),x+cw-ch*.14,y+ch*.27,ch*.27,end?'#8fae7c':INK,{al:'right',mw:tw*.28});text(g,wording(a,q),tx,y+ch*.55,ch*.21,end?DIM:INK,{al:'left',wt:500,mw:tw});
+   if(!end){g.fillStyle='#0f1713';g.fillRect(tx,y+ch*.76,tw,ch*.08);g.fillStyle='#8fae7c';g.fillRect(tx,y+ch*.76,tw*Math.min(1,a.now()/a.goals[q]),ch*.08)}})});
  mF.redraw((g,w,h)=>{back(g,w,h,'NOT QUITE JUNK',`${found()} / ${FINDS.length}`);const nx=14,ny=10,cw=w*.976/nx,ch=h*.885/ny,z=Math.min(cw,ch)*.94;FINDS.forEach((f,i)=>{const x=w*.012+i%nx*cw,y=h*.104+(i/nx|0)*ch,on=!!S.found[f.key];g.fillStyle=on?'rgba(236,228,205,.20)':'rgba(0,0,0,.24)';g.fillRect(x+3,y+3,cw-6,ch-6);if(on){g.fillStyle=TC[f.tier];g.fillRect(x+3,y+ch-8,cw-6,5)}if(shots.c)g.drawImage(on?shots.c:shots.q,i%NX*TW,(i/NX|0)*TW,TW,TW,x+(cw-z)/2,y+(ch-z)/2,z,z)});
   const x=w*.012+6*cw+10,y=h*.104+9*ch;TIER.forEach((t,i)=>{g.fillStyle=TC[i];g.fillRect(x+i*cw*1.98,y+ch*.38,ch*.24,ch*.24);text(g,t.toUpperCase(),x+i*cw*1.98+ch*.36,y+ch*.52,ch*.25,INK,{al:'left',wt:600,mw:cw*1.55})})})}

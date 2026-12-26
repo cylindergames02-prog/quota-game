@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 926 mondat 367 helyzetben (ebből új: 556 mondat 238 helyzetben). Felvéve: 0, hiányzik: 926.
+Összesen 929 mondat 368 helyzetben (ebből új: 556 mondat 238 helyzetben). Felvéve: 0, hiányzik: 929.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -211,7 +211,7 @@ Leengedés után  (flush; bármelyik)
    [ ] flush-14  Done. The next load, please. There is always a next load. It is on your headstone. We order those in advance.
 
 Színültig telt zsilip után  (brim; bármelyik)
-   [ ] brim-01  Filled to the brim. A bonus has been approved. The person who approved it has been let go.
+   [ ] brim-01  Filled to the brim. A bonus has been considered. The person who considered it has been let go.
    [ ] brim-02  To the very top. That was good work. I have been told to say that in a flat voice, so that you do not get used to it.
    [ ] brim-03  A completely full one. You will be telling your grandchildren about it. They will leave the room.
    [ ] brim-04  Perfect. Not a centimetre wasted. If only we could say the same about your twenties.
@@ -396,10 +396,6 @@ Mélyebb zsilip  (buyDepth; bármelyik)
    [ ] buyDepth-01  The sluice is deeper. The people who dug it out send their regards. Faintly.
    [ ] buyDepth-02  We have lowered the bottom. We did not know that there was still room under it. There is always room under it.
 
-Jobb bér  (buyValue; bármelyik)
-   [ ] buyValue-01  A pay rise. You are now officially underpaid at a higher level.
-   [ ] buyValue-02  Your work is worth more. The person doing it is unchanged.
-
 Nagyobb feszítővas  (buyTool; bármelyik)
    [ ] buyTool-01  A bigger crowbar. There is no problem in life that it does not solve or turn into a crime scene.
    [ ] buyTool-02  That crowbar opens everything. Crates, containers, old wounds.
@@ -489,9 +485,15 @@ Egy fejlesztés elérte a legfelső szintet  (maxed; bármelyik)
 
 Új achievement  (award; bármelyik)
    [ ] award-01  You have achieved something. There is a piece of paper on the wall. Your parents can not be reached.
-   [ ] award-02  An award. It has no value and it can not be passed on. That also covers your organs, by the way. We checked them.
+   [ ] award-02  An award. It is worth a little money and it can not be passed on. That also covers your organs, by the way. We checked them.
    [ ] award-03  Congratulations. The ceremony has already taken place. You were in the way.
    [ ] award-04  Something has been added to the board with your name on it. This time it is the good board.
+
+Valaki felveszi az achievementért járó pénzt  (claim; bármelyik)
+   [ ] claim-01  You have collected your reward. Please do not tell the others what an achievement is worth here. They would cry.
+   [ ] claim-02  The money for that has been paid out. We had been hoping that you can not read.
+   [ ] claim-03  A reward. It comes out of the fund for the roof. It is not raining yet.
+   [ ] claim-04  Paid. Accounting would like to know what you have achieved. We said: nothing worth mentioning.
 
 Valaki kifulladt  (tired; bármelyik)
    [ ] tired-01  Somebody is out of breath. Please go and do that where the healthy ones can not see it.
@@ -544,9 +546,12 @@ SEGÍTŐKÉSZ: eldugult a zsilip, és senki nem ugrik bele  (tipClog; bármelyik
    [ ] tipClog-01  So the sluice is clogged. It happens to the best, and now it has happened to you. All it needs is somebody to jump in. It's quite safe. I've never done it, nobody I know has done it, and the ones who have done it don't answer their phones.
    [ ] tipClog-02  It is clogged. Somebody has to jump in. It is perfectly safe. That is what it says on the form you signed.
 
+Achievementért járó pénz várja őket a táblánál, de nem veszik fel  (tipClaim)
+   [ ] tipClaim-01  There is money lying around for you. No, really. You've achieved something, I was surprised too, and it's up on the board next to the gate, on the side with the hole. Walk up to it and press E. If nobody collects it, it goes to the Christmas party. You are not invited to the Christmas party.
+
 SEGÍTŐKÉSZ: újra meg újra majdnem üres zsilipet engednek le  (tipFill; bármelyik)
-   [ ] tipFill-01  I can see you pressing the button for just a few pieces. That's very eager. But if you wait until the sluice is full, you get extra money for the very same press. I've made a drawing of it for you. It's a picture of a full hole. It's on my fridge now.
-   [ ] tipFill-02  You are flushing a nearly empty hole. Fill it first. A full one pays more, and we only have to look up once.
+   [ ] tipFill-01  I can see you pressing the button for just a few pieces. That's very eager. But if you wait until the sluice is full, it counts as an achievement, and we have to pay for those. I've made a drawing of it for you. It's a picture of a full hole. It's on my fridge now.
+   [ ] tipFill-02  You are flushing a nearly empty hole. Fill it first. There is an achievement for full ones, and we only have to look up once.
 
 SEGÍTŐKÉSZ: valaki többször majdnem üres kosárral megy át a kapun  (tipBasket; bármelyik)
    [ ] tipBasket-01  That basket of yours holds quite a bit more than that. You can fill it up before you walk all the way over. Fewer trips, same junk. I worked it out on a napkin. It took me one minute. You've been at it for twenty.

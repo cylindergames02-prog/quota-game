@@ -2,14 +2,14 @@
    No tasks, no reward: whoever answers hears the advice and has to pass it on. The words are in js/lines.js: tip... is kind, rage... is not. In short
    they stand on the screen (memo). */
 import {LINES,line} from './lines.js';
-import {G,val,fmt,QUOTA,UP,cost,missing} from './core.js';
+import {G,val,fmt,usd,QUOTA,UP,cost,missing} from './core.js';
 import {N} from './net.js';
-import * as K from './stock.js';
+import * as K from './stock.js';import {waiting} from './awards.js';
 import {PHONE} from './world.js';
 /** what a player may do wrong; every machine reports it to the host */
 const KINDS=new Set(['locked','covered','heavy','gate','few','early','breath','stare']);
 /** what helps most, if there is money for it */
-const BEST=['tool','carry','depth','value','hands','cart','strength','legs','belt','press'];
+const BEST=['tool','carry','depth','hands','cart','strength','legs','belt','press'];
 const st=k=>G.S.stat[k]||0,lv=k=>G.S.lv[k]||0,open=()=>UP.filter(u=>cost(u)!=null&&!missing(u,G.S.lv).length),can=()=>open().filter(u=>cost(u)<=G.S.cash);
 const where=(x,z)=>(x>-20?'near the gate':x>-45?'half way down the hall':'at the far end')+(z>7?', on the left':z<-7?', on the right':', in the middle');
 export function makeTips(C){
@@ -32,9 +32,10 @@ export function makeTips(C){
   {k:'Crowbar',is:()=>often('locked',4,180),clear:'locked',again:300,mad:true,memo:()=>'Buy BIGGER CROWBAR at the board for the big crates'},
   {k:'Heavy',is:()=>often('heavy',4,180),clear:'heavy',again:300,mad:true,memo:()=>'Buy STRONGER BACK, or open the crate where it stands'},
   {k:'Basket',is:()=>often('few',4,420),clear:'few',again:420,mad:true,memo:()=>`Fill the basket before you walk: ${val('carry')} pieces fit in`},
-  {k:'Fill',is:()=>often('early',5,420)&&!lv('arm'),clear:'early',again:420,mad:true,memo:()=>`Let ${fmt(val('depth'))} pieces fall in before you press the button: a full sluice pays more`},
+  {k:'Fill',is:()=>often('early',5,420)&&!lv('arm'),clear:'early',again:420,mad:true,memo:()=>`Let ${fmt(val('depth'))} pieces fall in before you press the button: there is an achievement for full ones`},
   {k:'Board',is:()=>!UP.some(u=>lv(u.key))&&can().length>0,hold:75,memo:()=>`You can afford ${best()} at the board`},
   {k:'Buy',is:()=>{const c=open().map(cost);return c.length>0&&G.S.cash>=Math.min(...c)*1.5&&T-lastBuy>300},hold:30,again:1800,memo:()=>`You can afford ${best()} at the board`},
+  {k:'Claim',is:()=>waiting()>0&&waiting()>=Math.max(30,G.S.cash*.25),hold:240,again:1500,memo:()=>`${usd(waiting())} to collect at the achievements, in the sluice room`},
   {k:'Floor',is:()=>floor>350,hold:45,again:1500,mad:true,memo:()=>'Take the broom with Q and sweep the junk through the gate'},
   {k:'Breath',is:()=>often('breath',5,240),clear:'breath',again:420,mad:true,memo:()=>'Let go of Shift before the bar is empty'},
   {k:'Idle',is:()=>lazy()!=null,hold:0,again:1200,rage:true,memo:()=>{const id=lazy();return id==null?'Somebody stood still for minutes':`${id===N.id&&!N.names.get(id)?'The host':N.names.get(id)} has not moved for minutes`}},
