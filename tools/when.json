@@ -451,6 +451,11 @@
     "relic": "a legritkább leletek, egyenként",
     "relicMany": "ötven különleges tárgy megvan",
     "relicAll": "az összes különleges tárgy megvan",
+    "relicTally": "ennyi különleges tárgy van már meg",
+    "bunch": "3-5 új különleges tárgy egyszerre",
+    "haul": "6 vagy több új különleges tárgy egyszerre",
+    "dugFirst": "a prés először talál különleges tárgyat egy bontatlan ládában",
+    "dugUp": "a prés egyszerre több különleges tárgyat talált",
     "relicLost": "legendás tárgyat dob a zsilipbe",
     "hunter": "három piros pont jelent meg egy ládán, aztán eltűnt"
    }
@@ -464,6 +469,7 @@
   }
  ],
  "of": {
+  "relicTally": ["25 tárgy","75 tárgy","100 tárgy","137 tárgy (háromnegyede)","165 tárgy"],
   "relic": [
    "dupla fénykard",
    "sötét sisak",

@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 942 mondat 369 helyzetben (ebből új: 569 mondat 239 helyzetben). Felvéve: 0, hiányzik: 942.
+Összesen 965 mondat 374 helyzetben (ebből új: 592 mondat 244 helyzetben). Felvéve: 0, hiányzik: 965.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -1737,6 +1737,39 @@ A legritkább leletek, egyenként  (relic; ÚJ)
 
 Az összes különleges tárgy megvan  (relicAll; ÚJ)
    [ ] relicAll-01  You have found every single treasure in this building, and you have thrown every one of them down a toilet. You will not be in the history books. You are the reason that they are so thin.
+
+Ennyi különleges tárgy van már meg  (relicTally; ÚJ)
+   [ ] relicTally-01  {25 tárgy}  Twenty-five treasures. A normal person would have begun to wonder by now whose warehouse this is.
+   [ ] relicTally-02  {75 tárgy}  Seventy-five. That is more than most museums are willing to give back.
+   [ ] relicTally-03  {100 tárgy}  One hundred special finds. If you had kept a single one of them, you would not have to be here. Hold on to that thought. It is the only thing that you get to keep.
+   [ ] relicTally-04  {137 tárgy (háromnegyede)}  Three quarters of the collection. The rest is still in there somewhere, hoping that you will get tired first.
+   [ ] relicTally-05  {165 tárgy}  Only a few are still missing. They have heard the others go. They are holding their breath.
+
+3-5 új különleges tárgy egyszerre  (bunch; ÚJ, bármelyik)
+   [ ] bunch-01  Several wonders at once. Please form a queue. The wonders, not you.
+   [ ] bunch-02  Another handful of legends. I had a whole sentence ready for each of them. I am going to save us both the time.
+   [ ] bunch-03  Has somebody emptied a museum in there. Do not answer that. I would have to write it down.
+   [ ] bunch-04  A few heirlooms, at least one curse, and something that was still ticking. One line in the book.
+   [ ] bunch-05  They come in groups now. So did the people who used to work here.
+   [ ] bunch-06  You found all of that in one go, and your face did not move once. You are ready for management.
+
+6 vagy több új különleges tárgy egyszerre  (haul; ÚJ, bármelyik)
+   [ ] haul-01  That is not a find any more. That is a crime scene.
+   [ ] haul-02  So many treasures that I have stopped reading the labels. Magic, magic, cursed, magic, somebody's lunch.
+   [ ] haul-03  Half of the legends of mankind in one load. The other half was luckier. It burned.
+   [ ] haul-04  A dragon sleeps on a heap like that. You are standing on it in work shoes.
+   [ ] haul-05  Collectors have killed for less than that. Two of them are in the car park. I have told them that you left by the back door.
+   [ ] haul-06  All of it at once. That is how it goes. Thirty years of nothing, and then you do not have enough hands. My marriage was like that.
+
+A prés először talál különleges tárgyat egy bontatlan ládában  (dugFirst; ÚJ)
+   [ ] dugFirst-01  The press has bitten on something special. It has not stopped chewing. We have written the thing down as found, because flat is also a condition.
+
+A prés egyszerre több különleges tárgyat talált  (dugUp; ÚJ, bármelyik)
+   [ ] dugUp-01  The press has found a few treasures. It found them with its teeth.
+   [ ] dugUp-02  There was something priceless in that crate. And in the one before it. The press sends its regards, and a cube.
+   [ ] dugUp-03  You did not even open them. Somewhere in that cube there is a magic sword, and it is now the shape of a cube.
+   [ ] dugUp-04  The machine chews, and I read out the names. It is like a funeral where nobody stops eating.
+   [ ] dugUp-05  Several legends have just gone through the rolls. They fought evil for a thousand years. They did not last four seconds.
 
 Legendás tárgyat dob a zsilipbe  (relicLost; ÚJ, bármelyik, később újra)
    [ ] relicLost-01  That was priceless. It has been entered as one item. So has everything else that anybody ever loved.
