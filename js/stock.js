@@ -227,7 +227,7 @@ const units=[],unitOf=(id,k)=>id>=300&&id<400?units[id-300][k%units[id-300].leng
 geo.cram.forEach((L,ti)=>units[ti]=L.map(p=>{let k=0;return p.reduce((n,e)=>n+unitOf(e[0],e[0]>=300?k++:0),0)}));
 /** the number of its contents: nested ones carry it at the end of their name, the others in the plan of the stock */
 export const packOf=(nid,ti)=>{let m=/p(\d+)$/.exec(nid);if(m)return+m[1]%units[ti].length;m=/^s(\d+)\.(\d+)/.exec(nid);return m?cols[+m[1]].spec[+m[2]].pk:toss(nid)()*units[ti].length|0};
-export const unitsIn=(nid,ti)=>units[ti][packOf(nid,ti)],unitsOf=c=>c.cont?c.pk.reduce((n,p)=>n+units[4][p],0):unitsIn(c.nid,c.ti),unitsPack=(ti,k)=>units[ti][k];
+export const unitsIn=(nid,ti)=>units[ti][packOf(nid,ti)],unitsOf=c=>c.cont?c.pk.reduce((n,p)=>n+units[4][p],0):unitsIn(c.nid,c.ti),unitsPack=(ti,k)=>units[ti][k%units[ti].length];
 
 /* ============ THE STOCK ITSELF ============ */
 const put=(col,ti,x,y,z,ry,bias)=>{const old=clamp(bias+sr(-.45,.45),0,1),s={ti,v:variant(ti,sr()<.55?0:1,toss('k'+col.id+(ti===col.ti?'':'.'+col.spec.length))()),x,y:y+TYPES[ti].s[1]/2,z,ry:ry+(sr()<.5?Math.PI:0),tone:[old,sr(.80,1.12)*(1-old*.10),(sr(0,10)|0)/16]};col.spec.push(s);return y+TYPES[ti].s[1]};

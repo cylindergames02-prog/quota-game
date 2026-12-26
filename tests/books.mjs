@@ -7,6 +7,7 @@ const away=async()=>{await J(()=>Object.assign(kvota.me,{x:8,z:4.5,yaw:-Math.PI/
 const a=await st();ok('exactly one million at the start',a.there===1e6&&a.owed===1e6,JSON.stringify(a));
 // what the contents say is what comes out
 const u=await J(()=>{const{K,boxes,fillBox}=kvota,o=[];for(const ti of[0,1,2,3]){const c=[...K.crates].filter(c=>c.ti===ti&&!K.above(c).length)[3],n=K.unitsOf(c),t0=kvota.books.there(),l=kvota.luck;K.promote(c);fillBox(c);kvota.stuff(c,1e4);c.opened=true;o.push([ti,n,kvota.books.there()-t0])}return o});ok('opening a crate changes nothing in the sum',u.every(q=>q[2]===0),JSON.stringify(u));
+const w=await J(()=>{const{K,boxes,fillBox}=kvota,o=[],t0=kvota.books.there();for(const c of boxes)if(c.cont){fillBox(c);o.push(kvota.books.there()-t0)}return o});ok('nor does opening a container',w.length===10&&w.every(q=>q===0),w.join());
 await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear();kvota.K.reset();kvota.books.reset()});await adv(20);ok('a new stock is whole again',(await st()).there===1e6);
 const back=n=>J(n=>{kvota.S.count=n;kvota.K.reset();kvota.books.reset();const t=performance.now();kvota.books.settle();return Math.round(performance.now()-t)},n);
 const ms=await back(300000),b=await st();ok('300,000 delivered: that much is gone, from the far end',b.there<=b.owed&&b.owed-b.there<60&&b.far>a.far+5&&b.near>=a.near*.9,JSON.stringify(b)+' ms '+ms);
