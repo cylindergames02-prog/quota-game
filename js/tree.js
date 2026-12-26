@@ -20,6 +20,8 @@ export const UP=[
  up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,3.12,{at:[0,4]}),
  // only for the eyes: it counts nothing twice, and nothing else depends on it
  up('show','CREATIVE COUNTING','how the numbers are shown',['PLAIN','POP UP','ADD UP','ROLL','PER MINUTE','TIME LEFT'],60,3.2,{at:[1,5],req:[['value',3]]}),
+ // one press of the button takes this many: what lies next to the first piece comes along
+ up('grip','BIG ARMFUL','pieces at one grab',[1,2,4,8,16,32],90,4.6,{at:[2,5],req:[['hands',3,'far'],['carry',2,'far']]}),
  up('throw','THROWING ARM','throwing power',[100,112,125,140,155],240,3.38,{at:[1,0],req:[['hands',3]],pct:1}),
  up('wheels','GREASED WHEELS','cart speed',[100,115,130,150,175],2400,3.64,{at:[3,1],req:[['cart',1]],pct:1}),
  up('shoes','SAFETY SHOES','walking speed',[100,105,110,115,121,128],300,3.77,{at:[1,2],req:[['legs',3]],pct:1}),

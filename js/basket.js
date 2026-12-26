@@ -12,7 +12,8 @@ export function makeBasket(scene,shape){
   size(level){grow=1+.032*level;for(const c of walls.splice(0))w.removeCollider(c,true);const[a,b,d]=[dim[0]*grow/2-.022*grow,dim[1]*(1+.02*level),dim[2]*grow/2-.022*grow],add=(x,y,z,i,j,k)=>walls.push(w.createCollider(R.ColliderDesc.cuboid(i,j,k).setTranslation(x,y,z).setFriction(.7)));o.in=[a,b,d];add(0,-b/2-.19+.012,0,1,.2,1);for(const s of[-1,1]){add(s*(a+.2),.7,0,.2,1.3,1);add(0,.7,s*(d+.2),1,1.3,.2)}},
   /** how big a piece looks in there: small ones true to size, large ones less so; all of them smaller in a big basket, or 100 would not fit */
   scale:t=>Math.min(1.12,(.074+.10*t.R)/t.R)*mix(1.12,.78,clamp((grow-1)/.35,0,1)),
-  add(t,from,q,k=1){list.push({t,f:0,from:from.clone(),q:q.clone(),k0:k,k:o.scale(t),x:rnd(-.6,.6)*o.in[0],z:rnd(-.6,.6)*o.in[2],p:new THREE.Vector3(),cq:q.clone(),b:null});dipV-=.35},
+  /** late: seconds until it leaves where it was */
+  add(t,from,q,k=1,late=0){list.push({t,f:-late*5.2,from:from.clone(),q:q.clone(),k0:k,k:o.scale(t),x:rnd(-.6,.6)*o.in[0],z:rnd(-.6,.6)*o.in[2],p:new THREE.Vector3(),cq:q.clone(),b:null});dipV-=.35},
   /** the piece on top, taken out */
   top(){if(!list.length)return null;let bi=-1,by=-9;list.forEach((h,i)=>{const y=h.b?h.b.translation().y:9;if(y>by){by=y;bi=i}});const h=list.splice(bi,1)[0];if(h.b){w.removeRigidBody(h.b);for(const e of list)e.b?.wakeUp()}dipV+=.4;return h},
   clear(){for(const h of list)h.b&&w.removeRigidBody(h.b);list.length=0},
@@ -25,11 +26,11 @@ export function makeBasket(scene,shape){
    if(dt>0){V.copy(pos).sub(p1).divideScalar(dt);if(fresh>0||V.length()>25){fresh--;v1.copy(V);acc.set(0,0,0)}else{A.copy(V).sub(v1).divideScalar(dt*HS);if(A.length()>16)A.setLength(16);acc.lerp(A,1-Math.exp(-dt*22));v1.copy(V)}p1.copy(pos)}
    V.set(0,-9.81,0).sub(acc).applyQuaternion(QI.copy(rot).invert());if(V.y>-2.5)V.y=-2.5;w.gravity.x=V.x;w.gravity.y=V.y;w.gravity.z=V.z;if(acc.lengthSq()>3)for(const h of list)h.b?.wakeUp();
    let top=0;for(const h of list)if(h.b)top=Math.max(top,h.b.translation().y);top=Math.min(top,.42);
-   for(const h of list)if(!h.b){h.f+=dt*5.2;if(h.f>=1){const b=h.b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(h.x,top+.10+h.t.R*h.k,h.z).setRotation(h.cq.clone().premultiply(QI)).setLinvel(rnd(-.2,.2),-1.3,rnd(-.2,.2)).setAngvel({x:rnd(-3,3),y:rnd(-2,2),z:rnd(-3,3)}).setAngularDamping(1.3).setLinearDamping(.15).setCcdEnabled(true));w.createCollider(shape(h.t,h.k*.98).setDensity(300).setFriction(.75).setRestitution(.06),b)}}
+   for(const h of list)if(!h.b){h.f+=dt*5.2;if(h.f>=1){const b=h.b=w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(h.x,top+.10+h.t.R*h.k,h.z).setRotation(h.cq.clone().premultiply(QI)).setLinvel(rnd(-.2,.2),-1.3,rnd(-.2,.2)).setAngvel({x:rnd(-3,3),y:rnd(-2,2),z:rnd(-3,3)}).setAngularDamping(1.3).setLinearDamping(.15).setCcdEnabled(true));top=Math.min(.42,top+h.t.R*h.k*.7);w.createCollider(shape(h.t,h.k*.98).setDensity(300).setFriction(.75).setRestitution(.06),b)}}
    const m=Math.max(1,Math.ceil(dt/.0125));w.timestep=Math.max(.001,dt/m);if(dt>0)for(let i=0;i<m;i++)w.step();
    for(const h of list)if(h.b){const q=h.b.translation(),e=o.in;if(q.y<-e[1]||q.y>1.3||Math.abs(q.x)>e[0]+.05||Math.abs(q.z)>e[2]+.05){h.b.setTranslation({x:h.x*.5,y:top+.15,z:h.z*.5},true);h.b.setLinvel({x:0,y:0,z:0},true)}}},
   draw(put){g.visible=show>.02;g.position.copy(pos);g.quaternion.copy(rot);g.scale.set(HS*grow,HS*(o.in[1]/dim[1]),HS*grow);
    for(const h of list){let s=h.k*HS;if(h.b){const q=h.b.translation(),r=h.b.rotation();V.set(q.x,q.y,q.z).multiplyScalar(HS).applyQuaternion(rot).add(pos);Q.set(r.x,r.y,r.z,r.w).premultiply(rot)}
-     else{const e=1-(1-Math.min(1,h.f))**2;P.set(h.x,.34,h.z).multiplyScalar(HS).applyQuaternion(rot).add(pos);V.copy(h.from).lerp(P,e);V.y+=Math.sin(e*Math.PI)*.14;Q.copy(h.cq);s=mix(h.k0,s,e)}
+     else{const e=1-(1-clamp(h.f,0,1))**2;P.set(h.x,.34,h.z).multiplyScalar(HS).applyQuaternion(rot).add(pos);V.copy(h.from).lerp(P,e);V.y+=Math.sin(e*Math.PI)*.14;Q.copy(h.cq);s=mix(h.k0,s,e)}
      if(h.b)h.cq.copy(Q);h.p.copy(V);if(show>.02||!h.b){MX.compose(V,Q,SV.set(s,s,s));put(h.t,MX,false)}}}};
  return o}

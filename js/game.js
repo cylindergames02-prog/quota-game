@@ -246,14 +246,16 @@ const bubble=()=>{const i=target?.kind==='shop'?target.i:-1,u=UP[i];if(!u){if(bu
  // to the right of the box, or to the left where there is no room; never outside the picture
  const vw=innerWidth,vh=innerHeight,on=s=>{W.shopEdge(i,s,V).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};let[x,y]=on(1),left=false;x+=20;if(x+bubW>vw-12){const q=on(-1)[0]-20-bubW;if(q>12||q>vw-12-bubW-x+12){left=true;x=q}}
  x=clamp(x,12,vw-bubW-12);const y0=clamp(y-bubH*.42,12,vh-bubH-12);bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y0)}px)`;bub.style.setProperty('--t',Math.round(clamp(y-y0,20,bubH-20))+'px');bub.className='on'+(left?' left':'')};
+/** how many pieces the next grab can take */
+const many=()=>{const n=Math.min(val('grip'),val('carry')-held.length);return n>1?' '+n:''};
 function hint(){if(remote)return remote.by!==N.id&&N.on?'Waiting for the crane':touch?'Remote control':`<b>WASD</b>${remote.no===2?'Drive the trainee':'Drive the crane'} &nbsp; <b>Space</b>Up &nbsp; <b>Shift</b>Down &nbsp; <b>E</b>${remote.load.length?'Let go':'Grab'} &nbsp; <b>X</b>Put it away`;if(me.hang)return'<b>E</b>Let go';if(!target&&!heldBox&&!cart.on){if(clawHere())return'<b>E</b>Hold on to the claw';if(slide.near(me.x,me.y,me.z)&&!me.sl)return(touch?'':'<b>R</b>')+'Fold the slide up';if(me.ground&&me.y>1.1&&!held.length&&!broom.on&&!slide.on&&!team.hand&&me.pitch<-.1&&!(N.on&&(team.helper()||team.asked()||team.coming())))return(touch?'':'<b>R</b>')+'Put up the slide'}const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');
  if(heldBox)return heldBox.opened?k('E')+'Pour out'+sp+k('F')+'Put down':onCart(t)?cart.spot(heldBox)?k('E')+'Put on the cart':'No room on the cart':k('F')+'Put down'+(touch?'':sp+'<b>Left button</b>'+(mouth()?'Into the press':'Throw'));
  if(team.hand)return N.on?'Holding out a hand':'Nobody needs a leg up. You are alone';if(N.on){if(team.coming())return k('F')+(team.up>0?'Hands are up':'Catch');const h=team.helper();if(h)return k('Space')+(h[2]?`Let ${h[1].g.userData.nm} pull you up`:`Get a leg up from ${h[1].g.userData.nm}`)}
  if(cart.on)return(tipAt()?k('F')+'Tip it in'+sp:val('fork')&&forked()?k('F')+'Lift the pile'+sp:'')+k('E')+'Let go of the cart';if(!broom.on&&N.on){const q=team.asked();if(q)return k('C')+`Give ${q.g.userData.nm} a hand`;const w=coop.facing();if(w)return held.length?coop.takes(w)?k('E')+`Hand it to ${w.g.userData.nm}`:`${w.g.userData.nm} has no room`:(touch?'':'<b>Left button</b>')+'Shove '+w.g.userData.nm}if(broom.on&&(!t||t.kind==='item'))return G.S.said.swept&&(broom.kind?G.S.said.blew:1)?'':(touch?'':'<b>Left button</b>')+(broom.kind?'Blow':'Sweep')+sp+k('Q')+(!broom.kind&&val('blower')?'Leaf blower':'Put away');if(!t)return hooked()?k('F')+'Pull down with the hook':'';
- if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':(strong(t)?sp+k('F')+'Lift':canHook(t)?sp+k('F')+'Pull down':'');if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take')+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:K.above(t).length?`${w}<br>Clear the crates on top first`:k('E')+'Open '+w.toLowerCase())+lift}
+ if(t.kind==='box'){const T0=t.T,by=mate(t);if(by)return`${by.g.userData.nm} is carrying this`;const lift=t.cont?'':(strong(t)?sp+k('F')+'Lift':canHook(t)?sp+k('F')+'Pull down':'');if(t.opened)return t.n?(full?'Your basket is full':k('E')+'Take'+many())+lift:t.cont?'Empty. For now.':'';const w=`${T0.name}, ${fmt(T0.kg)} kg`;return(T0.tool>G.S.lv.tool?`${w}<br>Needs a bigger crowbar`:K.above(t).length?`${w}<br>Clear the crates on top first`:k('E')+'Open '+w.toLowerCase())+lift}
  if(t.kind==='press')return`${fmt(t.m.load)} of ${fmt(val('press'))} pieces for the next cube${G.S.lv.feed?'':'<br>Only loose junk fits'}`;
  if(t.t?.cube)return k('E')+`Push<br>${fmt(t.u)} pieces, pressed`;
- if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take')+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
+ if(t.kind==='item')return(full?'Your basket is full':k('E')+'Take'+many())+(t.box||t.t.relic?'':sp+k('Q')+'Broom')+(t.t.relic?`<br><em>Worth ${usd(worth(rare(t.t)))}</em>`:'');
  if(t.kind==='cart')return cart.by?'Somebody is already pushing it':k('E')+'Push the cart';if(t.kind==='phone')return phone.ringing>0?k('E')+'Answer':'No dial tone';
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(worth(pitW)*(pitN>=val('depth')?1+val('brim')/100:1))})`:'Open sluice');
  return''}
@@ -262,8 +264,11 @@ function hint(){if(remote)return remote.by!==N.id&&N.on?'Waiting for the crane':
 const rare=t=>t.relic?t.worth*val('eye')/100:t.worth||1;
 const worth=w=>w*val('value');
 // --- picking up: the piece flies from where it was into the basket and drops in
-const grab=(t,from,q,k=1)=>{basket.add(t,from,q,k)};
-const take=it=>{broom.on=false;if(it.counted)return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w));strike(it.t,.3);play('grab',.16);if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
+const grab=(t,from,q,k=1,late=0)=>{basket.add(t,from,q,k,late)};
+/** with bigger arms one grab takes more: this piece and what lies closest to it, in the same crate or loose on the floor */
+const scoop=t=>{const n=Math.min(val('grip'),val('carry')-held.length);if(n<2||t.t.cube)return take(t);const p=t.b.translation(),L=[];for(const it of items){if(it===t||it.counted||it.t.cube||it.box!==t.box)continue;const q=it.b.translation(),d=Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z);if(d<1.25&&Math.hypot(q.x-me.x,q.y-me.y-1.2,q.z-me.z)<3.4)L.push([d,it])}
+ L.sort((a,b)=>a[0]-b[0]);take(t);L.slice(0,n-1).forEach(([,it],i)=>take(it,i+1));if(L.length>5){play('junkfall',.25,{r:1.2});me.dip-=.015}};
+const take=(it,i=0)=>{broom.on=false;if(it.counted)return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w),1,i*.018);if(i<4){strike(it.t,.3/(1+i));play('grab',.16/(1+i))}if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
 /** the first time you hold a special thing it gets a card, and a place on the board */
 const cards=[];let cardT=0;const card=(a,b,c,q)=>cards.push([a,b,c,q]);
 const showCards=dt=>{if((cardT-=dt)>0)return;const e=$('card');if(e.className){e.className='';cardT=.35;return}const c=cards.shift();if(!c)return;e.children[0].textContent=c[0];e.children[1].textContent=c[1];e.children[2].textContent=c[2];e.className='on q'+c[3];cardT=3.8;play('award',.4,{r:.86+c[3]*.07})};
@@ -317,9 +322,9 @@ function use(dt){
    if(!t.opened){if(t.T.tool>tier){if(!useDone){useDone=true;creak(3);no('Your crowbar is too small for this one');eyes.on('locked')}}
     else if(!t.auto&&K.above(t).length){if(!useDone){useDone=true;creak(t.ti);const n=K.above(t).length;no(n>1?`${n} crates are standing on this one. Clear them first`:'A crate is standing on this one. Clear it first');eyes.on('covered')}}
     else if(!useDone&&!t.auto&&!t.hung){useDone=true;beginOpen(t,undefined,undefined,undefined,N.on?N.id:0);N.send('op',t.nid,t.seed,t.fk,t.op||0);me.dip-=.02}}
-   else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){take(it);useT=1/val('hands')}}}
+   else if((useT-=dt)<=0&&!full&&t.n){const it=nearIn(t);if(it){scoop(it);useT=1/val('hands')}}}
   else if(t.kind==='item'&&t.t.cube){if(!useDone){useDone=true;coop.claim(t);if(t.belt)belt.leave(t);if(t.fix){t.fix=false;t.b.setBodyType(R.RigidBodyType.Dynamic,true)}cam.getWorldDirection(fwd);t.b.setLinvel({x:fwd.x*2.6,y:1.7,z:fwd.z*2.6},true);play('grab',.3);play('thud',.4,{r:.8});me.dip-=.03;eyes.on('cube')}}
-  else if(t.kind==='item'){if((useT-=dt)<=0&&!full){take(t);useT=1/val('hands')}}
+  else if(t.kind==='item'){if((useT-=dt)<=0&&!full){scoop(t);useT=1/val('hands')}}
   else if(!useDone){useDone=true;if(t.kind==='flush'){if(flush.t<=0){eyes.on('press',pitN);doFlush()}else eyes.on('open')}else if(t.kind==='shop')buy(t.i);else if(t.kind==='phone'){if(N.lead?advise(N.id):phone.ringing>0&&(N.tell(N.host,'an'),true)){play('handset',.5,{i:0})}else{play('handset',.4,{i:1})}}else if(t.kind==='cart'){if(cart.by)no('Somebody is already pushing it');else if(held.length)no('Empty your basket first');else{broom.on=false;cart.on=true;play('iron',.25,{r:.8});play('creak',.15)}}}
  }else if(inp.use&&N.on&&held.length&&!broom.on&&!useDone){if((useT-=dt)<=0){const w=coop.facing();if(w&&coop.takes(w)){const h=basket.top();coop.give(w,h.t);play('grab',.14);tick('given');eyes.on('given',w.id);useT=Math.max(.06,.7/val('hands'))}}}
  else if(!inp.use){useDone=false;useT=0}
