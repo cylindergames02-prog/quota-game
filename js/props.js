@@ -40,7 +40,7 @@ export function makeProps(C){
   /** the one in the way of somebody who stands here and wants to go there */
   blocks(x,z){for(const e of list){if(e===held)continue;const a=over(e,x,z,.24);if(!a||a[1]<=me.y+.28||a[0]>=me.y+1.7)continue;const b=over(e,me.x,me.z,.235);if(b&&b[2]<=a[2]+1e-4)continue;return e}return null},
   /** how high one stands on what is here */
-  floor(x,z){let f=0;for(const e of list){if(e===held)continue;const a=over(e,x,z,.12);if(a&&a[1]<=me.y+.3)f=Math.max(f,a[1])}return f},
+  floor(x,z){let f=-1e9;for(const e of list){if(e===held)continue;const a=over(e,x,z,.12);if(a&&a[1]<=me.y+.3)f=Math.max(f,a[1])}return f},
   /** leaning on it: heavy things give way slowly. dx, dz: where somebody wants to go */
   push(e,dx,dz,dt){if(o.mate(e))return;const l=Math.hypot(dx,dz);if(l<.2)return;loose(e);const s=2.7*clamp(C.val('strength')*1.6/e.kg,.2,1),v=e.b.linvel(),k=1-Math.exp(-dt*14);e.b.setLinvel({x:v.x+(dx/l*s-v.x)*k,y:v.y,z:v.z+(dz/l*s-v.z)*k},true);C.eyes('shoved1',e);if((scrape-=dt)<=0){scrape=rnd(.4,.6);noise(e,.35)}},
   /** before the physics: what is in the hands follows them */
