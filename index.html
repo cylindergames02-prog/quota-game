@@ -18,7 +18,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #hud[hidden],#menu[hidden]{display:none}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
 #tip{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);text-align:center;font-size:21px;font-weight:600;width:min(90vw,460px)}
-#bub{position:absolute;left:0;top:0;width:300px;padding:14px 18px 15px;background:#f1ece0;color:#1c1a15;border-radius:6px;box-shadow:0 6px 26px #000a;text-shadow:none;font-size:20px;line-height:1.2;visibility:hidden}#bub.on{visibility:visible}
+#bub{position:absolute;left:0;top:0;width:300px;padding:14px 18px 15px;background:#f1ece0;color:#1c1a15;border-radius:6px;box-shadow:0 6px 26px #000a;text-shadow:none;font-size:20px;line-height:1.2;visibility:hidden;transform-origin:0 0}#bub.on{visibility:visible}
 #bub::before{content:"";position:absolute;left:-13px;top:var(--t,40px);margin-top:-12px;border:solid transparent;border-width:12px 14px 12px 0;border-right-color:#f1ece0}#bub.left::before{left:auto;right:-13px;border-width:12px 0 12px 14px;border-left-color:#f1ece0}
 #bub small{font-size:16px;font-weight:600;color:#5f5745}#bub h3{margin:0 0 8px;font-size:27px;line-height:1.05;font-weight:700}#bub p{margin:0}#bub .v{font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}#bub .v i{font-style:normal;color:#5f5745}#bub b{font-weight:700}
 #bub ul{list-style:none;margin:10px 0 0;padding:0;font-weight:600}#bub .no{color:#97180f}#bub .ok{color:#235c1e}#bub p.ok:not(.c){margin-top:10px;font-weight:600}

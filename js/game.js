@@ -238,7 +238,7 @@ power=b=>val('strength')*(1+coop.hands(b)),strong=b=>weigh(b)<=power(b),mate=b=>
 const onCart=t=>t&&(t.kind==='cart'||t.ride);
 /** the bubble next to the upgrade somebody looks at */
 const bub=$('bub');let bubT='',bubW=0,bubH=0;
-const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award'?target.i:-1,u=(shop?UP:AWARDS)[i];if(!u){if(bubT){bubT='';bub.className=''}return}
+const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award'?target.i:-1,u=(shop?UP:AWARDS)[i];if(!u){/* it does not blink while the eye goes from one box to the next */if(bubT){if(performance.now()<bubOff)hangBub();else{bubT=bubAt.k='';bub.className=''}}return}
  if(!shop)return speech(prize(u),s=>awardEdge(i,s,V));
  const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.unit}</p>`
   +(m.length?`<ul>${u.req.map(([q,n])=>{const ok=levelOf(node(q),L[q])>=n;return`<li class="${ok?'ok':'no'}">${ok?'\u2713':'\u2717'} ${ok?'':'Needs '}${node(q).name.toLowerCase()} level ${n}</li>`}).join('')}</ul>`:'')
@@ -247,12 +247,28 @@ const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award
 /** an achievement: what for, how far, how much */
 const prize=a=>{const n=reached(a),N=a.goals.length,m=due(a),end=n===N||m>0,q=end?n-1:n,now=Math.min(a.goals[q],a.now()),f=v=>v<100&&v%1?v.toFixed(1):fmt(v);return`<small>${N>1?`STEP ${q+1} OF ${N}`:'ONCE IN A LIFETIME'}</small><h3>${a.title}</h3><p>${wording(a,q)}</p><p class="v">${end?'<b>Done</b>':`<b>${f(now)}</b> <i>of</i> <b>${f(a.goals[q])}</b>`}</p>`
   +(m?`<p class="c ok"><b>${usd(m)}</b><span>${touch?'Use to collect':'<kbd>E</kbd> Collect'}</span></p>`:end?'<p class="ok">You have had your money</p>':`<p class="c"><b>${usd(a.pay[q])}</b><span>when it is done</span></p>`)};
-/** write into the bubble and hang it next to the place that at(side) finds */
-const speech=(h,at)=>{
+/** write into the bubble and nail it to the board, next to the box at(side) finds. It is a sheet in the room, not on the screen: whoever looks round or
+    walks sees it stay where it is. Its size and its side are chosen once, when it comes up, so that it can be read from there. */
+const A=new THREE.Vector3(),B=new THREE.Vector3(),M4=new THREE.Matrix4(),bubAt={k:'',s:1};let bubOff=0;
+const speech=(h,at)=>{bubOff=performance.now()+250;
  if(h!==bubT){bub.innerHTML=bubT=h;bubW=bub.offsetWidth;bubH=bub.offsetHeight}
- // to the right of the box, or to the left where there is no room; never outside the picture
- const vw=innerWidth,vh=innerHeight,on=s=>{at(s).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};let[x,y]=on(1),left=false;x+=20;if(x+bubW>vw-12){const q=on(-1)[0]-20-bubW;if(q>12||q>vw-12-bubW-x+12){left=true;x=q}}
- x=clamp(x,12,vw-bubW-12);const y0=clamp(y-bubH*.42,12,vh-bubH-12);bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y0)}px)`;bub.style.setProperty('--t',Math.round(clamp(y-y0,20,bubH-20))+'px');bub.className='on'+(left?' left':'')};
+ A.copy(at(-1));B.copy(at(1));const vh=innerHeight,k=[B.x,B.y,B.z].map(v=>v.toFixed(2)).join();
+ // Metres for one pixel of the sheet: as large as it is written. To the right, or to the left if only there all of it can be seen, or else smaller
+ // Nailed anew only for another box, or for somebody who has walked on and cannot read it from there.
+ if(k!==bubAt.k||Math.hypot(cam.position.x-bubAt.x,cam.position.z-bubAt.z)>.8&&!allSeen()){const px=2*Math.tan(cam.fov*Math.PI/360)/vh*Math.min(1,(vh-40)/bubH),t=clamp(bubH*.42,20,bubH-20);
+  Object.assign(bubAt,{k,x:cam.position.x,z:cam.position.z,A:A.clone(),B:B.clone(),X:B.clone().sub(A).setY(0).normalize()});
+  for(const[left,q]of[[0,1],[1,1],[0,.85],[1,.85],[0,.7],[1,.7],[0,.5]]){const e=left?A:B,l=left?-.4:.4,d=Math.max(.5,Math.hypot(e.x+bubAt.X.x*l-cam.position.x,e.z+bubAt.X.z*l-cam.position.z));Object.assign(bubAt,{left,s:d*px*q,t});if(allSeen())break}}
+ hangBub()};
+/** where the corner of the sheet, one pixel to the right and one down are in the picture (times their distance) */
+const sheet=()=>{const{A,B,X,s,t,left}=bubAt,o=left?A:B,q=left?-(20+bubW)*s:20*s,vw=innerWidth,vh=innerHeight,e=M4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+ const at=(x,y,z,w)=>{const cx=e[0]*x+e[4]*y+e[8]*z+e[12]*w,cy=e[1]*x+e[5]*y+e[9]*z+e[13]*w,cw=e[3]*x+e[7]*y+e[11]*z+e[15]*w;return[(cx+cw)/2*vw,(cw-cy)/2*vh,cw]};
+ return[at(o.x+X.x*q,o.y+t*s,o.z+X.z*q,1),at(X.x*s,0,X.z*s,0),at(0,-s,0,0)]};
+/** can all of it be seen? */
+const allSeen=()=>{const f=sheet();return[[0,0],[bubW,0],[0,bubH],[bubW,bubH]].every(([a,b])=>{const g=i=>f[0][i]+f[1][i]*a+f[2][i]*b,c=g(2),x=g(0)/c,y=g(1)/c;return c>.05&&x>=6&&x<=innerWidth-6&&y>=6&&y<=innerHeight-6})};
+const hangBub=()=>{const[o,u,v]=sheet(),W=o[2],f=n=>(n/W).toFixed(7);
+ // partly behind one's back it cannot be drawn
+ if(![-16,bubW+16].every(a=>[0,bubH].every(b=>W+u[2]*a+v[2]*b>.05))){bub.className='';return}
+ bub.style.transform=`matrix3d(${f(u[0])},${f(u[1])},0,${f(u[2])},${f(v[0])},${f(v[1])},0,${f(v[2])},0,0,1,0,${f(o[0])},${f(o[1])},0,1)`;bub.style.setProperty('--t',Math.round(bubAt.t)+'px');bub.className='on'+(bubAt.left?' left':'')};
 /** how many pieces the next grab can take */
 const many=()=>{const n=Math.min(val('grip'),val('carry')-held.length);return n>1?' '+n:''};
 function hint(){if(remote)return remote.by!==N.id&&N.on?'Waiting for the crane':touch?'Remote control':`<b>WASD</b>${remote.no===2?'Drive the trainee':'Drive the crane'} &nbsp; <b>Space</b>Up &nbsp; <b>Shift</b>Down &nbsp; <b>E</b>${remote.load.length?'Let go':'Grab'} &nbsp; <b>X</b>Put it away`;if(me.hang)return'<b>E</b>Let go';if(!target&&!lifted()&&!cart.on){if(clawHere())return'<b>E</b>Hold on to the claw';if(slide.near(me.x,me.y,me.z)&&!me.sl)return(touch?'':'<b>R</b>')+'Fold the slide up';if(me.ground&&me.y>1.1&&!held.length&&!broom.on&&!slide.on&&!team.hand&&me.pitch<-.1&&!(N.on&&(team.helper()||team.asked()||team.coming())))return(touch?'':'<b>R</b>')+'Put up the slide'}const t=target,k=c=>touch?'':`<b>${c}</b>`,sp=' &nbsp; ',full=held.length>=val('carry');

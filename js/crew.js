@@ -17,11 +17,15 @@ const ball=(r,x,y,z,sx=1,sy=1,sz=1,n=18)=>new THREE.SphereGeometry(r,n,n*.7|0).s
 export const SAYS=['THIS ONE','OVER HERE','WATCH OUT'];
 /** an arrow over a crate or a spot, with a name and a few words. tint: always this colour */
 export function makeMark(id,name,says=SAYS,tint=''){const T=[],skin=k=>T[k]??=tex(cv(320,200,(c,w,h)=>{const col=tint||(k===2?'#e0402a':'#'+new THREE.Color(hatOf(id)).getHexString());c.shadowColor='#000';c.shadowBlur=10;text(c,name,w/2,26,30,'#cfc9bb',{mw:300});text(c,says[k],w/2,74,50,k===2&&!tint?'#ff8a70':'#f1ece0',{mw:300});c.fillStyle=col;c.beginPath();c.moveTo(w/2-44,112);c.lineTo(w/2+44,112);c.lineTo(w/2,186);c.closePath();c.fill();c.lineWidth=5;c.strokeStyle='#14130f';c.stroke()}));
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:skin(1),transparent:true,depthTest:false,depthWrite:false,fog:false}));s.center.set(.5,.08);s.renderOrder=50;s.visible=false;scene.add(s);let t=0,on=null,kind=1;const at=new THREE.Vector3(),P=new THREE.Vector3();
- return{show(p,k=1,e=null){at.copy(p);on=e;kind=k;s.material.map=skin(k);t=k===2&&!tint?4:6},hide(){t=Math.min(t,.2)},draw(dt,cam){t-=dt;s.visible=t>0;if(t<=0){on=null;return}if(on){const q=on.b?on.b.isValid()?on.b.translation():null:on.x!=null?on:null;if(q)at.set(q.x,q.y+on.T.s[1]/2,q.z);else on=null}
-  const hop=Math.abs(Math.sin(t*(kind===2?9:4)))*.03;P.set(at.x,at.y+.06,at.z);const d=Math.max(2.5,cam.position.distanceTo(P));P.y+=hop*Math.max(1,d*.3);let k=.13*d;
-  // out of the picture: it hangs at the edge, on the side to which one has to turn
-  P.applyMatrix4(cam.matrixWorldInverse);const h=Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,z=-P.z;let x=z>.1?P.x/z/w:9,y=z>.1?P.y/z/h:9;if(Math.abs(x)>.92||Math.abs(y)>.86){if(z<=.1){x=P.x>=0?.88:-.88;y=clamp(P.y/Math.max(1,Math.hypot(P.x,P.z)),-.6,.6)}x=clamp(x,-.88,.88);y=clamp(y,-.84,.62);P.set(x*w*3,y*h*3,-3);k=.13*3}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:skin(1),transparent:true,depthTest:false,depthWrite:false,fog:false}));s.center.set(.5,.08);s.renderOrder=50;s.visible=false;scene.add(s);let t=0,on=null,kind=1,side=1,sx=0,sy=0,ox=0,oy=0,edge=null,fresh=true;const at=new THREE.Vector3(),P=new THREE.Vector3();
+ return{show(p,k=1,e=null){at.copy(p);on=e;kind=k;s.material.map=skin(k);t=k===2&&!tint?4:6},hide(){t=Math.min(t,.2)},draw(dt,cam){t-=dt;s.visible=t>0;if(t<=0){on=null;fresh=true;return}if(on){const q=on.b?on.b.isValid()?on.b.translation():null:on.x!=null?on:null;if(q)at.set(q.x,q.y+on.T.s[1]/2,q.z);else on=null}
+  const hop=tint?0:Math.abs(Math.sin(t*(kind===2?9:4)))*.03;P.set(at.x,at.y+.06,at.z);const d=Math.max(2.5,cam.position.distanceTo(P));P.y+=hop*Math.max(1,d*.3);let k=.13*d;
+  // out of the picture: it hangs at the edge, on the side to which one has to turn. Right behind one's back it does not change sides all the time,
+  // and between the place itself and the edge it glides
+  P.applyMatrix4(cam.matrixWorldInverse);const h=Math.tan(cam.fov*Math.PI/360),w=h*cam.aspect,z=-P.z;let x=z>.1?P.x/z/w:9,y=z>.1?P.y/z/h:9;const out=Math.abs(x)>.88||y>.62||y<-.84;
+  if(out){if(z<=.1||Math.abs(x)>.88){if(Math.abs(Math.atan2(P.x,z))<2.5)side=P.x<0?-1:1;x=side*.88;y=P.y/Math.max(1,Math.hypot(P.x,P.z))/h}y=clamp(y,-.84,.62)}
+  if(fresh)ox=oy=0;else if(out!==edge){ox=sx-x;oy=sy-y}else if(out&&Math.abs(x-sx+ox)>.8)ox=sx-x;fresh=false;edge=out;const e=Math.exp(-dt*12);ox*=e;oy*=e;sx=x+ox;sy=y+oy;
+  if(out||Math.abs(ox)+Math.abs(oy)>.004){P.set(sx*w*3,sy*h*3,-3);k=.13*3}
   s.position.copy(P).applyMatrix4(cam.matrixWorld);s.scale.set(k*1.6,k,1);s.material.opacity=clamp(t*2,0,1)},gone(){scene.remove(s);for(const m of T)m?.dispose();s.material.dispose()},get on(){return t>0},get kind(){return kind},at}}
 export function makeWorker(id,name){
  const g=new THREE.Group(),grp=(p,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);return o},hat=plain(hatOf(id),.38);
