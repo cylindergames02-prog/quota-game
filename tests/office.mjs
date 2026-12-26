@@ -43,7 +43,7 @@ if(part==='shots'){
   S.lv.show=2;for(let i=0;i<10;i++)put();const c1=S.cash,n1=S.count;kvota.doFlush();run(300);const b=[S.cash-c1,S.count-n1];
   for(let i=0;i<10;i++)put();const c2=S.cash;kvota.doFlush();run(300);const d=S.cash-c2;
   for(let i=0;i<40;i++)kvota.spawnItem(small,{x:7.6+Math.sin(i)*1.3,y:1.2+i*.1,z:Math.cos(i)*1.3},{x:0,y:0,z:0});run(400);const n3=kvota.pitN,c3=S.cash;kvota.doFlush();run(300);return{o,a,b,d,n3,full:S.cash-c3,st:S.stat.full}});
- ok('near or far, every piece pays the same',r.a[0]===6&&r.a[1]===6&&r.a[2]===6,r.a.join());ok('creative counting counts nothing twice',r.b.join()==='10,10',r.b.join());ok('and pays plainly',r.d===10,r.d);ok('full sluice pays 25% more',r.n3===40&&r.full===50&&r.st===1,[r.n3,r.full,r.st].join());
+ ok('near or far, every piece pays the same',r.a[0]===6&&r.a[1]===6&&r.a[2]===6,r.a.join());ok('creative counting counts nothing twice',r.b.join()==='10,10',r.b.join());ok('and pays plainly',r.d===10,r.d);ok('a full sluice pays no more than its pieces',r.n3===40&&r.full===40&&r.st===1,[r.n3,r.full,r.st].join());
  // a real throw from afar
  await J(()=>{const t=kvota.types.find(t=>t.R<.06);kvota.grab(t,kvota.cam.position,new kvota.THREE.Quaternion())});await place(3.9-3.3,.0,-Math.PI/2,.62);await J(()=>{kvota.S.stat.long=0});await p.waitForTimeout(1200);await J(()=>kvota.inp.thr=true);await wait(()=>!kvota.held.length);await J(()=>kvota.inp.thr=false);await wait(()=>kvota.pitN>0,9000);ok('a real long shot counts',await J(()=>kvota.S.stat.long===1),await J(()=>kvota.pitN+' in, '+[...kvota.items].filter(i=>i.far).map(i=>[i.far.toFixed(1),!!i.lost])));
 }
