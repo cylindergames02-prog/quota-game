@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 965 mondat 374 helyzetben (ebből új: 592 mondat 244 helyzetben). Felvéve: 0, hiányzik: 965.
+Összesen 971 mondat 376 helyzetben (ebből új: 598 mondat 246 helyzetben). Felvéve: 0, hiányzik: 971.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -968,6 +968,16 @@ Először emel fel egy ládát  (firstLift; ÚJ)
 Sokáig cipel egy ládát céltalanul  (carryLong; ÚJ, bármelyik)
    [ ] carryLong-01  You have been carrying that around for a while now. Put it down. The two of you have no future.
    [ ] carryLong-02  Where are you going with that. You do not know, do you. Neither does it. You are both just hoping that the other one says something.
+
+Leül a megfigyelőszobában a képernyők elé  (sitDown; ÚJ, bármelyik)
+   [ ] sitDown-01  You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.
+   [ ] sitDown-02  That is the monitoring chair. It is still warm. Nobody has been in there all day.
+   [ ] sitDown-03  Sitting is allowed. It is deducted by the minute, like breathing.
+
+Sokáig nézi a kamerák képét  (screens; ÚJ, bármelyik)
+   [ ] screens-01  You are watching the cameras. The cameras are watching the boxes. Nobody is watching the quota. I am only mentioning it.
+   [ ] screens-02  Look closely at the screen with this room on it. The chair is empty. Do not wave. It has upset people.
+   [ ] screens-03  Camera nine used to have somebody on it. We do not talk about camera nine. We just pay its electricity.
 
 Először emel fel berendezést (hordót, széket, bármit)  (propFirst; ÚJ, bármelyik)
    [ ] propFirst-01  That is not junk. That is furniture. The difference is that somebody has signed for it.

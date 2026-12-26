@@ -1,0 +1,30 @@
+// The cameras, the monitoring room and its microphone:  node tests/cctv.mjs cams|room
+import {open} from './lib.mjs';
+const part=process.argv[2]||'cams';let bad=0;const ok=(n,c,...x)=>{console.log(c?'  ok ':'FAIL ',n,x.length?JSON.stringify(x):'');if(!c)bad++};
+{
+ const g=await open({w:640,h:360,blind:true}),{J}=g;
+ await J(()=>{window.at=(x,z,yaw=0,pitch=0)=>Object.assign(kvota.me,{x,z,y:0,vx:0,vy:0,vz:0,yaw,pitch});window.run=(s,f)=>{for(let i=0;i<s*60;i++){f?.(i);kvota.use(1/60);kvota.step(1/60);kvota.draw(1/60)}};
+  window.key=(c,d=true)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c,key:c}));window.off=c=>{const p=c.p.position,m=kvota.me;return Math.abs(((Math.atan2(m.x-p.x,m.z-p.z)-c.p.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)}});
+ if(part==='cams'){
+  const n=await J(()=>kvota.cctv.list.map(c=>[c.name,c.live]));ok('cameras for all the places',n.length===27,n.length);ok('cranes, presses and belts have none yet',n.filter(c=>c[1]).length===18&&n.slice(18).every(c=>!c[1]),n.filter(c=>c[1]).length);
+  const W={0:[-3,1],1:[9,-3],2:[2,-1],3:[-2,6.5],4:[-1.5,-6],5:[2.5,6],6:[5,2],7:[-16,1],8:[-30,-1],9:[-58,1],10:[-9,11],11:[-30,11],12:[-58,11],13:[-9,-11],14:[-30,-11],15:[-58,-11],16:[-3,-5],17:[12.2,7]};
+  const r=await J(W=>Object.entries(W).map(([i,[x,z]])=>{at(x,z);run(3);const c=kvota.cctv.list[i];return[c.name,+off(c).toFixed(2),!!c.who]}),W);for(const[a,b,c]of r)ok(`${a} looks at whoever is there`,b<.12&&c,b);
+  const l=await J(()=>{const c=kvota.cctv.list[10],y=[];at(-9,11);run(2);at(-1,16);run(4,()=>y.push(c.p.rotation.y));const d=Math.max(...y.map(v=>Math.abs(v-c.yaw)));at(12,-6);run(6);return[d,c.lim,!!c.who]});ok('no further than its bracket lets it',l[0]<=l[1]+.01&&!l[2],...l);
+  const h=await J(()=>{const c=kvota.cctv.list[10],s=[];run(20,i=>i%120||s.push(c.p.rotation.y));return Math.max(...s)-Math.min(...s)});ok('with nobody there it looks from side to side',h>.25,h);
+  const s=await J(()=>{const c=kvota.cctv.list[5];at(-10,.5);run(3);return!!c.who});ok('no camera follows anybody through a wall',!s);
+  const b=await J(()=>{const S=kvota.S.lv;S.belt=1;S.sides=2;S.press=1;S.crane=1;S.press=1;kvota.levels();run(1);return[kvota.belt.lv,kvota.press.lv,kvota.cctv.list.filter(c=>c.live).map(c=>c.name).slice(18)]});ok('they come with the machines',b[2].length>=4,...b);
+ }
+ if(part==='room'){
+  const a=await J(()=>{at(12.2,3.6,Math.PI);key('KeyW');run(1);key('KeyW',false);return[kvota.me.x,kvota.me.z]});ok('the wall holds',a[1]<5.4,...a);
+  const d=await J(()=>{at(10.98,4.6,Math.PI);key('KeyW');run(1.1);key('KeyW',false);return[kvota.me.x,kvota.me.z]});ok('one can walk in through the door',d[1]>6.3,...d);
+  const c=await J(()=>{const dx=13-12.05,dz=7.28-6.98;at(12.05,6.98,Math.atan2(-dx,-dz),-.7);run(.3);const h=document.getElementById('tip')?.textContent;const kd=kvota.target?.kind;key('KeyE');run(.2);key('KeyE',false);run(1.2);return[kd,h,kvota.me.sit,kvota.me.x,kvota.me.z,kvota.me.eye]});ok('E at the chair sits down',c[2]>0&&Math.abs(c[3]-13)<.1&&c[5]<1.3,...c);
+  const e=await J(()=>{Object.assign(kvota.me,{yaw:Math.PI,pitch:.15});run(.2);const s=kvota.cctv.sel,a=kvota.cctv.show[s];key('KeyD');key('KeyD',false);run(.1);const b=kvota.cctv.show[s];key('KeyA');key('KeyA',false);run(.1);return[s,a,b,kvota.cctv.show[s]]});ok('D and A change the picture that one looks at',e[0]>=0&&e[1]!==e[2]&&e[3]!==e[2],...e);
+  const f=await J(()=>{const u=new Set(kvota.cctv.show);run(60);return[u.size,kvota.cctv.show.every(i=>kvota.cctv.list[i].live),new Set(kvota.cctv.show).size]});ok('every screen shows another camera, none that is not there',f[1]&&f[2]===9,...f);
+  const l=await J(()=>{key('KeyF');key('KeyF',false);run(1);const a=kvota.cam.fov;key('KeyF');key('KeyF',false);run(1);return[a,kvota.cam.fov]});ok('F leans in and back',l[0]<l[1]*.7,...l);
+  const m=await J(()=>{const x=kvota.me.x;key('KeyR');key('KeyQ');key('KeyX');run(.3);for(const k of['KeyR','KeyQ','KeyX'])key(k,false);return[kvota.me.sit>0,x-kvota.me.x]});ok('sitting, nothing else happens',m[0]&&Math.abs(m[1])<.05,...m);
+  const u=await J(()=>{key('Space');run(.1);key('Space',false);run(.5);const p=[kvota.me.x,kvota.me.z];key('KeyW');run(.4);key('KeyW',false);return[kvota.me.sit,...p,Math.hypot(kvota.me.x-p[0],kvota.me.z-p[1]),kvota.me.y]});ok('Space gets up, and one can walk away',!u[0]&&u[3]>.2,...u);
+  const o=await J(()=>{at(10.98,6.6,0);key('KeyW');run(1.2);key('KeyW',false);return kvota.me.z});ok('and out again',o<5,o);
+ }
+ await g.b.close();
+}
+console.log(bad?`${bad} wrong`:'all fine');process.exit(bad?1:0);

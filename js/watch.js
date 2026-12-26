@@ -87,7 +87,7 @@ export function makeWatch(C){
   drop(it){if(it.far==null)return;for(const e of thrown)if(e.it===it)e.in=true;if(it.lost&&it.far>=2.5||it.far>=10)o.tell('lucky',{q:.5,cool:240});},
   in(id,u){const w=work.get(id)||{u:0,t:T};w.u+=u;w.t=T;work.set(id,w);if(id!==N.id&&N.on)return;if(C.broom.busy){mess++;if(mess>=6&&o.tell(C.broom.kind?'blowIn':'sweepIn',{q:1}))mess=0}},
   locked(){o.tell('locked',{q:1,cool:50,p:.75})},covered(){o.tell('covered',{q:1,cool:50,p:.75})},heavy(){o.tell('tooHeavy',{q:1,cool:50,p:.75})},
-  propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',clock:'propClock',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},propPipe(e){o.tell('propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
+  sit(){first('sitDown',{q:2})||o.tell('sitDown',{q:3,cool:400})},propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',clock:'propClock',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},propPipe(e){o.tell('propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
   shoved1(e){if(dwell('lean',e.kg>40&&T-leanT<.5,1/60)>5){dw.lean=0;o.tell('propLean',{q:2,cool:300})}leanT=T},
   lift(b){first('firstLift',{q:1.5});carryT=0;carry0=walked;placed.delete(b.nid)},
   drop1(b,v){placed.add(b.nid);if(placed.size>60)placed.delete(placed.values().next().value);if(v){lastToss=[b,T];if(me.y>1.2){if(!mates(9).length&&o.tell('tossNobody',{q:.5,p:.6}))return;first('firstToss',{q:.4,team:N.on})}}},
@@ -113,7 +113,7 @@ export function makeWatch(C){
   if(m.climb&&m.climb.y>.5)first('firstClimb',{q:1});
   if(!m.ground){peak=air?Math.max(peak,m.y):m.y;air=true}else{if(air){const h=peak-m.y;if(noFall)noFall=false;else if(h>1.15&&!(inPit(m.x,m.y,m.z)))fall(h)}air=false}
   for(let i=thrown.length;i--;){const e=thrown[i],b=e.it;e.t+=dt;if(C.pitN>=val('depth')||C.flush.t>0)e.full=true;if(!C.items.has(b)||e.in||e.t>2.4){thrown.splice(i,1);continue}const p=b.b.translation();
-   if(e.t<1.6){for(const c of camsM)if(Math.hypot(p.x-c.position.x,p.y-c.position.y-.13,p.z-c.position.z)<.42)o.tell('cameraHit',{q:0});if(C.arm.lv&&Math.abs(p.x-BTN[0]-.6)<.5&&Math.abs(p.z-BTN[1])<.35&&p.y>1&&p.y<2.3)o.tell('armHit',{q:0});
+   if(e.t<1.6){for(const c of camsM)if(c.on&&Math.hypot(p.x-c.position.x,p.y-c.position.y-.13*c.up_,p.z-c.position.z)<.42)o.tell('cameraHit',{q:0});if(C.arm.lv&&Math.abs(p.x-BTN[0]-.6)<.5&&Math.abs(p.z-BTN[1])<.35&&p.y>1&&p.y<2.3)o.tell('armHit',{q:0});
     if(e.up&&e.t>.45&&Math.hypot(p.x-m.x,p.z-m.z)<.4&&p.y<m.y+2.1&&p.y>m.y+1.3){e.up=false;o.tell('headHit',{q:0})}}
    if(e.t>1.4&&!e.seen&&b.b.linvel){e.seen=true;if(b.belt||b.counted)continue;if(e.aim&&p.y<.5&&!e.full&&Math.hypot(p.x-PX,p.z)>PR+.25&&p.x>0)o.tell('missed',{q:.3,cool:14});
     if(e.hall&&p.x<-.4){for(const c of C.boxes)if(c.opened&&!c.cont&&c!==C.heldBox&&c.b){const q=c.b.translation();if(Math.abs(p.x-q.x)<c.T.s[0]*.45&&Math.abs(p.z-q.z)<c.T.s[2]*.45&&p.y>q.y-c.T.s[1]*.5&&p.y<q.y+c.T.s[1]*.5+.3){o.tell('backIn',{q:.6,cool:90});e.box=1;break}}
@@ -131,7 +131,7 @@ export function makeWatch(C){
   if(dwell('back',v>2&&!C.cart.on&&!C.remote&&!me.sl&&(me.vx*f[0]+me.vz*f[2])/v<-.8*cp,dt)>5)o.tell('backwards',{q:1.5,cool:200});
   if(dwell('push',go&&v<.35&&me.ground&&!C.remote&&!C.cart.on&&!C.heldBox&&!team().hand,dt)>3){const wall=hall?me.x<XW+.9||Math.abs(me.z)>ZA-.9||me.x>-.95&&Math.abs(me.z)>1.3:me.x>XE-.9||Math.abs(me.z)>ZW-.9||me.x<.95&&Math.abs(me.z)>1.3;if(wall)o.tell('wallWalk',{q:1,cool:100});else if(dw.push>4){let n=0;for(const a of[0,HP/2,HP,HP*1.5])if(block(a,.5)&&block(a+Math.PI,.5))n++;if(n)o.tell('stuck',{q:.8,cool:120})}}
   // looking about
-  const cam=camsM.some(c=>sees(c.position.x,c.position.y+.1,c.position.z,10,.988)),free=calm&&!C.heldBox&&!use;
+  const cam=camsM.some(c=>c.on&&sees(c.position.x,c.position.y+.1*c.up_,c.position.z,10,.988)),free=calm&&!C.heldBox&&!use;
   const post=free||calm?POSTERS.findIndex(([x,y,z,r])=>sees(x,y,z,3.4,.93)&&(me.x-x)*Math.sin(r)+(me.z-z)*Math.cos(r)>.3):-1;
   if(dwell('camera',cam&&calm,dt)>2.2)o.tell('camera',{q:1.5,cool:20});
   if(post!==near){near=post;dw.post=0}if(dwell('post',post>=0,dt)>1){const h=H(),P=h['@posters']||=[];if(!P.includes(post)){P.push(post);if(P.length>=POSTERS.length)first('postersAll',{q:1,wait:20})}if(dw.post>3.2){const n=POSTERS[post][4],g=/DUCKS/.test(n)?'ducks':/SMILE/.test(n)?'smile':/QUESTION/.test(n)?'question':null;g&&o.tell(g,{q:1.5})||o.tell('poster',{q:3,cool:70})}}
@@ -144,6 +144,7 @@ export function makeWatch(C){
   if(dwell('gap',!held.length&&calm&&dist(W.PX-W.RR,0)<1.5&&!hall,dt)>7)o.tell('gapDoor',{q:3,cool:240});
   if(dwell('ext',calm&&(sees(-.37,.7,2.78,2.4,.9)||sees(.37,.7,3.35,2.4,.9)),dt)>3)o.tell('extinguisher',{q:2,cool:200});if(dwell('wet',calm&&sees(-7.3,.35,3.3,2.8,.88),dt)>3)o.tell('wetSign',{q:2,cool:200});
   if(dwell('led',calm&&(hall?sees(-.2,7,0,16,.93):sees(XE,4.02,0,14,.955)),dt)>7)o.tell('counterLook',{q:2.5,cool:220});if(dwell('awards',calm&&!hall&&BOARD.z.some(z=>sees(BOARD.x,BOARD.y,z,3.6,.86)),dt)>8)o.tell('awardsLook',{q:3,cool:260});
+  if(dwell('screens',me.sit>0,dt)>45){dw.screens=0;o.tell('screens',{q:3,cool:100})}
   if(dwell('gen',calm&&sees(13.7,.5,7.9,3,.85),dt)>3.5)o.tell('generator',{q:2});if(dwell('pipe',calm&&sees(SP[0]-.3,SP[1],SP[2],7,.965),dt)>3)o.tell('pipeLook',{q:2});if(me.x>-2.4&&hall&&Math.abs(me.z-SP[2])<1.2&&me.y>2.2)o.tell('pipeIn',{q:.5});
   if(me.x<XW+4)o.tell('farEnd',{q:2,cool:900});if(dwell('alone',me.x<-46&&!mates(14).length&&stat('time')>240,dt)>75)o.tell('halfAlone',{q:6,cool:600});
   // the basket and what is in it

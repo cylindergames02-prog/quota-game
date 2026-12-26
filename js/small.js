@@ -244,7 +244,9 @@ export const SMALL={
  propThrow:['You are throwing the furniture now. That is a normal stage. It comes after hope.','Company property has learned to fly. It will be deducted from something.'],
  propPipe:['That was not junk. The pipe has given it back. It has better standards than our human resources.','We do not pay for furniture. We have sent it back. Please do not try it with a colleague. Again.'],
  propPress:['The press has spat it out. It eats boxes, nails and sleeves, but it draws the line at our interior design.'],
- propLean:['You are pushing it with your whole body. It is not moving much. Your parents know the feeling.']
+ propLean:['You are pushing it with your whole body. It is not moving much. Your parents know the feeling.'],
+ sitDown:['You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.','That is the monitoring chair. It is still warm. Nobody has been in there all day.','Sitting is allowed. It is deducted by the minute, like breathing.'],
+ screens:['You are watching the cameras. The cameras are watching the boxes. Nobody is watching the quota. I am only mentioning it.','Look closely at the screen with this room on it. The chair is empty. Do not wave. It has upset people.','Camera nine used to have somebody on it. We do not talk about camera nine. We just pay its electricity.']
 };
 /** these are said one after the other, the rest in any order */
 export const INORDER=new Set('frozen jumps door nothingWall camera holdLong missed gateDance ledge armsUp beltRide emptyPress edge browse hours story numbers hunt'.split(' '));
