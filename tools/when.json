@@ -451,7 +451,8 @@
     "relic": "a legritkább leletek, egyenként",
     "relicMany": "ötven különleges tárgy megvan",
     "relicAll": "az összes különleges tárgy megvan",
-    "relicLost": "legendás tárgyat dob a zsilipbe"
+    "relicLost": "legendás tárgyat dob a zsilipbe",
+    "hunter": "három piros pont jelent meg egy ládán, aztán eltűnt"
    }
   },
   {
@@ -512,7 +513,18 @@
    "kémóra",
    "óriási fog",
    "őslénycsontváz",
-   "űrkapszula ajtaja"
+   "űrkapszula ajtaja",
+   "látókő",
+   "sötét torony",
+   "fej, benne még egy száj",
+   "koponya gerinccel",
+   "sikító balta",
+   "fagyos kard",
+   "jégkirály sisakja",
+   "nagy varázskalap",
+   "végtelen kard",
+   "három összehegesztett dolog",
+   "dühös zöld sisak"
   ],
   "thing": [
    "gumikacsa",

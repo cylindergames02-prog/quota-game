@@ -4,7 +4,7 @@
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {UP,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS} from '../js/goals.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
-export function sim({n=1,eff=.55,full=.6,find=.10,until=4e4}={}){
+export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
  /** items a second: by hand over the rim or the belt, whole crates into the press, and what the crane fetches */
  const v2=l=>l||0,clamp1=x=>Math.max(.45,Math.min(.92,x));let took=0;const flow=L=>{const v=k=>at(L,k),carry=v('carry'),hands=v('hands'),cart=L.cart>0,shoe=v('shoes')/100,items=[1,1.7,2,2.1,2.4][L.tool];
@@ -29,7 +29,7 @@ export function sim({n=1,eff=.55,full=.6,find=.10,until=4e4}={}){
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};
  const pay=L=>{const v=k=>at(L,k);return rate(L)*(1+find*(L.press?.4:1)*(.4+.6*v('luck')/100))};
  /** what has been done by now, roughly: how far everybody is with each goal. Not everybody bothers with everything */
- const done=()=>{const h=from.hand,o=h/60,k=Math.max(0,kinds(lv)-1),m=t/60,F=134*(1-Math.exp(-o*.45*at(lv,'luck')/100/90));return{first:count,hundred:count,thousand:count,tenk:count,hundredk:count,million:count,find1:F,find10:F,find50:F,find100:F,legend:F*.1,sunk:F*.1,open25:o,open250:o,colossal:lv.tool>2?(m-60)/9:0,container:lv.tool>3?(m-90)/8:0,
+ const done=()=>{const h=from.hand,o=h/60,k=Math.max(0,kinds(lv)-1),m=t/60,F=183*(1-Math.exp(-o*.45*at(lv,'luck')/100/123));return{first:count,hundred:count,thousand:count,tenk:count,hundredk:count,million:count,find1:F,find10:F,find50:F,find100:F,legend:F*.1,sunk:F*.1,open25:o,open250:o,colossal:lv.tool>2?(m-60)/9:0,container:lv.tool>3?(m-90)/8:0,
   pour:lv.strength>1?o*.12:0,sweep:m*.06,flushed:m/25,full:Math.min(m*.5,count/at(lv,'depth')),run:m*.09,long:m*.2,jobs:m/15,plumber:m/30,cart:lv.cart,press:from.throat/UNITS[Math.min(1,k)],maxed:UP.filter(u=>lv[u.key]===u.v.length-1).length,props:m/20}};
  const got={};let earned=0;const claim=()=>{const D=done();for(const k in D){const[,,G,P]=GOALS[k];got[k]??=0;while(got[k]<G.length&&D[k]>=G[got[k]]){cash+=P[got[k]];earned+=P[got[k]++]}}};
  while(count<1e6&&t<until){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;if(t%60===0)claim();for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;

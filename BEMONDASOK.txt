@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 929 mondat 368 helyzetben (ebből új: 556 mondat 238 helyzetben). Felvéve: 0, hiányzik: 929.
+Összesen 942 mondat 369 helyzetben (ebből új: 569 mondat 239 helyzetben). Felvéve: 0, hiányzik: 942.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -1720,6 +1720,17 @@ A legritkább leletek, egyenként  (relic; ÚJ)
    [ ] relic-47  {óriási fog}  It is one tooth. From one bite. The mayor said that the beach would stay open. The mayor is always fine. Have you noticed.
    [ ] relic-48  {őslénycsontváz}  A mosquito in amber. They made an entire park out of that, and they gave the man who ran the computers a small salary and a hard time. We think about it on pay day.
    [ ] relic-49  {űrkapszula ajtaja}  That door has been to the moon and back. And it still did not get to be an exit.
+   [ ] relic-50  {látókő}  Do not look into that ball. There is somebody at the other end. He is always at the other end. It is exactly like working from home.
+   [ ] relic-51  {sötét torony}  A model of a tower with one enormous eye at the top. It saw everything, and it still missed two small men who walked in through the back. We have bought the same cameras.
+   [ ] relic-52  {fej, benne még egy száj}  That one has a second mouth inside the first. In space, nobody could hear them scream. In here everybody can hear you, and nobody has ever come either.
+   [ ] relic-53  {koponya gerinccel}  A skull, with the spine still attached. Somebody collects those. He only takes the brave and the strong. You may all relax.
+   [ ] relic-54  {sikító balta}  That axe screams when you swing it. Its owner screamed as well. In the end nobody could tell which of the two had the problem.
+   [ ] relic-55  {fagyos kard}  That sword eats the soul of whoever picks it up. We had yours looked at when you started. Carry on.
+   [ ] relic-56  {jégkirály sisakja}  Whoever puts on that helmet has to sit on a frozen chair for ever and shout orders at the dead. We call it middle management.
+   [ ] relic-57  {nagy varázskalap}  That hat makes you a third more clever. We have done the sum for each of you. Please just put it in the hole.
+   [ ] relic-58  {végtelen kard}  People save up for that sword for half an hour. Then somebody says good game, and does not mean it, and it is all over. It was the only plan they had.
+   [ ] relic-59  {három összehegesztett dolog}  Those are three good ideas that were welded together, because nobody in the meeting wanted to give up his. It does a bit of everything. It is our entire strategy.
+   [ ] relic-60  {dühös zöld sisak}  The man in that helmet went to hell, and hell locked the door from the inside. It was all because of a rabbit. Nobody has ever been that angry on my behalf.
 
 Ötven különleges tárgy megvan  (relicMany; ÚJ)
    [ ] relicMany-01  Fifty wonders of the world, straight into the hole. Somewhere an old professor has just woken up, and he does not know why he is crying.
@@ -1730,6 +1741,10 @@ Az összes különleges tárgy megvan  (relicAll; ÚJ)
 Legendás tárgyat dob a zsilipbe  (relicLost; ÚJ, bármelyik, később újra)
    [ ] relicLost-01  That was priceless. It has been entered as one item. So has everything else that anybody ever loved.
    [ ] relicLost-02  Gone. There was only one of those in the entire world. Now there is only one hole in the entire world that has had one.
+
+Három piros pont jelent meg egy ládán, aztán eltűnt  (hunter; ÚJ, bármelyik)
+   [ ] hunter-01  There were three red dots on that crate just now. He was looking for somebody worth hunting. He has moved on. Do not take it personally.
+   [ ] hunter-02  The three dots again. He has been in here since the spring. He only goes for the strong ones, so nobody has gone missing yet.
 
 
 22. HÉTKÖZNAPI KACATOK

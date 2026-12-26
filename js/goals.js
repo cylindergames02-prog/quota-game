@@ -11,7 +11,7 @@ export const GOALS={
  find1:['THIS IS NOT JUNK','Special things found: #',[1,3,6],[30,80,200]],
  find10:['FAN','Special things found: #',[10,20,35],[400,1000,2500]],
  find50:['COLLECTOR','Special things found: #',[50,75,100],[5000,12e3,25e3]],
- find100:['MUSEUM DIRECTOR','Find all # special things',[134],[1e5]],
+ find100:['MUSEUM DIRECTOR','Find all # special things',[183],[1e5]],
  legend:['IT BELONGS IN A MUSEUM','Legendary things found: #',[1,5,15],[250,2000,15e3]],
  sunk:['NOBODY SAW THAT','Legendary things flushed: #',[1,5,15],[250,2000,15e3]],
  open25:['CROWBAR DIPLOMA','Open # crates',[10,25,60],[50,150,400]],

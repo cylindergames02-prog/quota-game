@@ -1,4 +1,4 @@
-// pictures of the hundred finds: node tests/relics.mjs [from] [count]; also checks sizes and triangle counts
+// pictures of the finds: node tests/relics.mjs [from] [count]; also checks sizes and triangle counts
 import {chromium} from './lib.mjs';const [from=0,count=100]=process.argv.slice(2).map(Number),W=count>30?170:280,H=count>30?150:236;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),N=count>30?10:6,p=await b.newPage({viewport:{width:N*W,height:Math.ceil(count/N)*H}});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,1500)));
