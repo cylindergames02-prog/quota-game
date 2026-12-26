@@ -5,7 +5,7 @@ import {THREE,HP,TAU,T,lit,plain,paint,sr} from './core.js';
 /** the chair in the middle of it all, which way one looks from there, where somebody gets up to, and the foot of the microphone */
 export const SEAT=[13.45,7.30],FACE=HP*2.5,UP=[12.66,6.51],MIC=[13.60,.74,7.93];
 /** the screens: middle, how they are turned; w and h of the glass */
-export const SCREENS=[],GLASS=[.452,.342];
+export const SCREENS=[],GLASS=[.524,.393];
 /** is this spot at the desk? m: that much further out */
 export const within=(x,z,m=0)=>x>11.2-m&&z>5.05-m;
 export function buildOffice({M,put,box,rod,cable,at,muv,cbox,cylG,lathe,solid,sign,group,frame,cv,tex,text,blots,wearSign,scene,XE,ZW,spot}){
@@ -25,8 +25,8 @@ export function buildOffice({M,put,box,rod,cable,at,muv,cbox,cylG,lathe,solid,si
    if(i===3&&r===0){// one of them has never had a screen: switches, and a card with good advice
     for(let k=0;k<4;k++)for(let j=0;j<6;j++){part(-.205+j*.082,.13-k*.055,.004,.030,.022,.012,(k*5+j*3)%7?ivory:(j%2?M.red:M.yellow),.003);if(!k)part(-.205+j*.082,.165,.002,.012,.012,.008,M.bolt,.002)}
     const c=plain(0xffffff,.7,{map:tex(cv(512,170,(g,W,H)=>{g.fillStyle='#d8d2bf';g.fillRect(0,0,W,H);text(g,'DO NOT ADJUST ANYTHING',W/2,H*.32,50,'#1d1b17',{mw:W*.92});text(g,'It is watching the right people already.',W/2,H*.70,30,'#8e1a10',{wt:600,mw:W*.92});blots(g,W,H,5,'rgba(80,55,20,.3)',10,60)}))});put(new THREE.PlaneGeometry(.40,.133).translate(0,-.135,-.0035).applyMatrix4(m),c,false);return}
-   part(0,0,0,.548,.436,.022,dark,.014,true);part(0,-.193,.012,.10,.010,.004,M.dirtySteel,.002);part(.225,-.193,.012,.018,.014,.008,M.black,.003);for(let k=0;k<3;k++)part(.13+k*.026,-.193,.013,.012,.012,.008,M.black,.003);
-   const wm=new THREE.Matrix4().makeRotationY(ry).setPosition(x,0,z).multiply(m).multiply(new THREE.Matrix4().makeTranslation(0,.012,.0125));SCREENS.push({m:wm,p:new THREE.Vector3().setFromMatrixPosition(wm),n:new THREE.Vector3(0,0,1).transformDirection(wm)})});
+   part(0,0,0,.592,.434,.022,dark,.014,true);part(0,-.2025,.012,.10,.008,.004,M.dirtySteel,.002);part(.262,-.2025,.012,.016,.011,.008,M.black,.003);for(let k=0;k<3;k++)part(.17+k*.026,-.2025,.013,.012,.009,.008,M.black,.003);
+   const wm=new THREE.Matrix4().makeRotationY(ry).setPosition(x,0,z).multiply(m).multiply(new THREE.Matrix4().makeTranslation(0,.0085,.0125));SCREENS.push({m:wm,p:new THREE.Vector3().setFromMatrixPosition(wm),n:new THREE.Vector3(0,0,1).transformDirection(wm)})});
   // the lid slopes away to the back
   put(muv(cbox(w,.018,d+.05,.004)).rotateX(-.14).translate(0,1.688,-d/2-.005),steel,true)}));
  // what closes it at both ends and in the bend
