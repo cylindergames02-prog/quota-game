@@ -48,6 +48,7 @@ export function makeCubes(scene){const g=cubeGeo(),mat=lit(new THREE.MeshStandar
 function machine(scene,C,row){
  const Z=ROWS[row],g=new THREE.Group(),teeth=[],strips=[];g.visible=false;scene.add(g);let built=false,cols=[],walls=[],ram,lampA,lampB,face,map,shown='',body=null,phase=9,out=null,quiet=9,sink=[],shake=0;
  const inside=(x,z,m=0)=>Math.abs(x-HX)<HALF-m&&Math.abs(z-Z)<HALF-m;g.position.z=Z;
+ let look=0;
  const o={lv:0,row,z:Z,g,load:0,worth:0,inside,/** does somebody or something big stand here? */near:(x,z,m=0)=>o.lv>0&&x<X1+m&&x>HX-HALF-m&&Math.abs(z-Z)<HALF+m,
   get busy(){return phase<STROKE},
   set(lv){if(lv&&!built){built=true;make()}const was=o.lv;o.lv=lv;g.visible=lv>0;if(lv&&!was)solids();else if(!lv&&was){unsolid();o.load=o.worth=0;out=null;phase=9}return lv>0&&!was},
@@ -61,7 +62,8 @@ function machine(scene,C,row){
   /** 60 times a second. Only the host presses */
   step(dt){if(!o.lv)return;phase+=dt;quiet+=dt;
    if(C.lead()){
-    for(const it of C.items){if(it.counted||it.belt||it.held||it.t.cube)continue;const p=it.b.translation();if(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)){o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
+    // whatever falls in is on its way for a quarter of a second: every fourth step is enough
+    if((++look&3)===(row&3))for(const it of C.items){if(it.counted||it.belt||it.held||it.box||it.t.cube)continue;const p=it.b.translation();if(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)){o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
     if(out&&phase>STROKE*.62&&C.clear(out.t.edge,row)){const c=out;out=null;C.born(c.t,{x:X0+.02+c.t.edge/2,y:.05+c.t.edge/2+.004,z:Z},c.u,c.w)}
     if(!out&&phase>=STROKE&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
    }
