@@ -238,7 +238,6 @@ export const SMALL={
  propFirst:['That is not junk. That is furniture. The difference is that somebody has signed for it.','You are carrying our things about. It is allowed. We have looked for the rule against it, and somebody had carried that away too.'],
  propSign:['You have moved the wet floor sign. The floor is still wet. It is now a secret.','That sign has protected people for eleven years. Let us see what happens.'],
  propSofa:['That is the sofa from the welfare area. Welfare is now wherever you drop it.','You are carrying the sofa away from the people who might have sat on it. You have understood management.'],
- propClock:['Put the clock down. You cannot take the time with you. We have tried to stop it, and it only made the shifts longer.'],
  propBarrel:['Nobody knows what is in the barrels. The last person who knew does not know anything any more.','That barrel is older than you, and it has achieved more. It has stayed closed.'],
  propExt:['You have taken the fire extinguisher. Statistically, that is how the good stories begin.'],
  propThrow:['You are throwing the furniture now. That is a normal stage. It comes after hope.','Company property has learned to fly. It will be deducted from something.'],

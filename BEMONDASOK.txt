@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 975 mondat 377 helyzetben (ebből új: 602 mondat 247 helyzetben). Felvéve: 0, hiányzik: 975.
+Összesen 974 mondat 376 helyzetben (ebből új: 601 mondat 246 helyzetben). Felvéve: 0, hiányzik: 974.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -996,9 +996,6 @@ Elviszi a vigyázat, csúszik táblát  (propSign; ÚJ, bármelyik)
 Elviszi a kanapét vagy a fotelt  (propSofa; ÚJ, bármelyik)
    [ ] propSofa-01  That is the sofa from the welfare area. Welfare is now wherever you drop it.
    [ ] propSofa-02  You are carrying the sofa away from the people who might have sat on it. You have understood management.
-
-Elviszi az állóórát  (propClock; ÚJ)
-   [ ] propClock-01  Put the clock down. You cannot take the time with you. We have tried to stop it, and it only made the shifts longer.
 
 Elvisz egy hordót  (propBarrel; ÚJ, bármelyik)
    [ ] propBarrel-01  Nobody knows what is in the barrels. The last person who knew does not know anything any more.

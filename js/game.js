@@ -7,7 +7,7 @@ import {makeBasket} from './basket.js';
 import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {makeCart} from './cart.js';
 import {makeBooks} from './books.js';
 import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makePress,makeCubes,cubes,unitsOfItem as uOf,around4,roomOver,turnOf,leans,square,HX,RIM_Y,X1 as PX1} from './press.js';import {makeTeam} from './team.js';import {makeFirst} from './first.js';import {makeSlide} from './slide.js';import {makeShow} from './show.js';
-import {throat} from './tree.js';import {makePhone} from './phone.js';import {makeCctv} from './cctv.js';import {makeMic} from './mic.js';import {within,SEAT,UP as RISE} from './office.js';import {makeTips} from './tips.js';
+import {throat} from './tree.js';import {makePhone} from './phone.js';import {makeCctv} from './cctv.js';import {makeMic} from './mic.js';import {within,SEAT,FACE,UP as RISE} from './office.js';import {makeTips} from './tips.js';
 import {N,connect,newCode,way,stale,taken,nobody} from './net.js';
 import {makeCoop} from './coop.js';
 import {LINES,line,idOf,AT} from './lines.js';
@@ -202,7 +202,7 @@ const mic=makeMic({say:s=>say(s,3),no:s=>no(s),tell:s=>log(s),used:()=>eyes.on('
 const tune=d=>{if(cctv.sel<0)return;cctv.flip(cctv.sel,d);play('button',.22,{r:1.3});play('squelch',.10,{len:.12})};
 const sit=()=>{if(me.sit)return;if(lifted()||cart.on){no('Put that down first');return}if([...coop.crew.values()].some(w=>w.fl&1024)){no('Somebody is already sitting there');return}broom.on=false;me.sit=.001;me.lean=0;me.vx=me.vy=me.vz=0;me.run=false;me.ground=true;play('grab',.35,{r:.7});play('creak',.16,{r:1.3});eyes.on('sit')};
 const rise=()=>{if(!me.sit)return;me.sit=me.lean=0;me.x=RISE[0];me.z=RISE[1];play('creak',.12,{r:1.2});play('step',.3)};
-const seated=dt=>{const k=1-Math.exp(-dt*9),a=me.sit;me.sit+=dt;me.x+=(SEAT[0]-me.x)*k;me.z+=(SEAT[1]+.04-me.z)*k;me.y=0;if(a<.5){const d=((Math.PI-me.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(d)>.9)me.yaw+=d*k*.8}if(me.lean&&cctv.sel<0)me.lean=0;if(a>.3&&(keys.Space||keys.KeyW||keys.KeyS||keys.ArrowUp||keys.ArrowDown||Math.abs(inp.my)>.6)){keys.Space=false;rise()}};
+const seated=dt=>{const k=1-Math.exp(-dt*9),a=me.sit;me.sit+=dt;me.x+=(SEAT[0]-me.x)*k;me.z+=(SEAT[1]-me.z)*k;me.y=0;if(a<.5){const d=((FACE-me.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(d)>.9)me.yaw+=d*k*.8}if(me.lean&&cctv.sel<0)me.lean=0;if(a>.3&&(keys.Space||keys.KeyW||keys.KeyS||keys.ArrowUp||keys.ArrowDown||Math.abs(inp.my)>.6)){keys.Space=false;rise()}};
 const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),due:()=>tips.due(),over:(k,ok)=>tips.over(k,ok)});
 /** the advice of the office, in short, for whoever has answered */
 let memo='',memoT=0;const hear=(k,n,m)=>{memo=String(m).replace(/[<>&]/g,'');memoT=m?50:0;play('bell',.22,{i:1});say(LINES[k][n],2)},
@@ -585,7 +585,7 @@ function draw(dt){
  // the cameras follow whoever is working
  people.length=0;if(begun){eyeAt.x=me.x;eyeAt.y=me.y;eyeAt.z=me.z;people.push(eyeAt)}for(const w of coop.crew.values())people.push(w);cctv.draw(dt,time,people);{const s=me.sit?me.yaw:[...coop.crew.values()].find(w=>w.fl&1024)?.yaw,c=W.office.chair.rotation;if(s!=null){const d=((s+Math.PI-c.y+Math.PI)%TAU+TAU)%TAU-Math.PI;c.y+=d*(1-Math.exp(-dt*7))}}
  lamps(dt);K.redraw();if(playing&&!window.kvota?.blind)cctv.feed(cctv.near(me.x,me.z,fwd),(touch?6:3)+ql*2);
- {let n=null,bd=100;for(const c of W.conts)if(c.e.opened){const d=(c.x-cam.position.x)**2+(c.z-cam.position.z)**2;if(d<bd){bd=d;n=c}}if(n&&W.contL.at!==n){W.contL.at=n;W.contL.intensity=0}if(n){const[a,b]=n.W3(n.e.empty?-1.6:clamp(-3.6+1.445*(n.e.cur||0),-3.9,1.2),0);W.contL.position.set(a,2.25,b)}if(within(cam.position.x,cam.position.z,2)){if(W.contL.at!==office){W.contL.at=office;W.contL.intensity=0;W.contL.position.set(13.05,1.55,7.55)}n=office}else if(W.contL.at===office)W.contL.at=null;W.contL.intensity+=((n?n===office?1.3:7:0)-W.contL.intensity)*(1-Math.exp(-dt*4))}
+ {let n=null,bd=100;for(const c of W.conts)if(c.e.opened){const d=(c.x-cam.position.x)**2+(c.z-cam.position.z)**2;if(d<bd){bd=d;n=c}}if(n&&W.contL.at!==n){W.contL.at=n;W.contL.intensity=0}if(n){const[a,b]=n.W3(n.e.empty?-1.6:clamp(-3.6+1.445*(n.e.cur||0),-3.9,1.2),0);W.contL.position.set(a,2.25,b)}if(within(cam.position.x,cam.position.z,2)){if(W.contL.at!==office){W.contL.at=office;W.contL.intensity=0;W.contL.position.set(13.25,1.55,7.10)}n=office}else if(W.contL.at===office)W.contL.at=null;W.contL.intensity+=((n?n===office?1.3:7:0)-W.contL.intensity)*(1-Math.exp(-dt*4))}
  gateT=Math.max(0,gateT-dt);gateSay-=dt;fullSay-=dt;bonkT-=dt;const al=gateT>0;W.siren.intensity=al?70*(.5+.5*Math.sin(time*22)):0;W.beacon.material.emissiveIntensity=al?6*(.5+.5*Math.sin(time*22)):.1;W.curtain.material.uniforms.c.value.set(al?0xff3010:0x57b8ff);W.curtain.material.uniforms.o.value=al?.45:.055;W.curtDots.color.setRGB(...(al?[4,.3,.1]:[.5,1.6,3.2]));
  redT=Math.max(0,redT-dt);const full=pitN>=val('depth')||redT>0;
  {const pr=flush.t>3.5?.034:0;W.btn.material.emissiveIntensity=full?1.4+Math.sin(time*9)*1.2:.30;W.btn.position.set(W.btnPos.x+Math.sin(W.btnTilt)*pr,W.btnPos.y-Math.cos(W.btnTilt)*pr,W.btnPos.z)}

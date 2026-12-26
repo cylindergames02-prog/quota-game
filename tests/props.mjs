@@ -24,7 +24,7 @@ if(part==='alone'){const g=await open({w:320,h:180,blind:true}),{J}=g;await J(he
   lv({belt:4,depth:8,press:3,strength:9});const w=P('chair');put(w,-6,.8,0);run(20);const x0=pos(w)[0];run(240);o.belt=pos(w)[0]-x0;
   put(b,-64.02,2.2,0);let hi=0;for(let i=0;i<200;i++){run(1);hi=Math.max(hi,Math.abs(pos(b)[2]))}o.spit=[hi,pos(b)];o.load=kvota.press.load;
   put(P('truck'),13,-30,0);run(5);o.back=pos(P('truck'));
-  props.load();put(P('clock'),4,1.3,4);run(200);const a=pos(P('clock'));kvota.keep();const L=JSON.parse(JSON.stringify(S.props));props.load();const h=pos(P('clock'));props.load(L);run(30);o.save=[L.length,a,h,pos(P('clock'))];return o});
+  props.load();put(P('gen'),4,1.3,4);run(200);const a=pos(P('gen'));kvota.keep();const L=JSON.parse(JSON.stringify(S.props));props.load();const h=pos(P('gen'));props.load(L);run(30);o.save=[L.length,a,h,pos(P('gen'))];return o});
  ok('the sluice holds it',s.in[1]<0&&s.pit===0,s.in);ok('and gives it back through the pipe, for no money',s.out[0]<0&&s.out[1]<1.5&&s.paid.join()==='0,0',s.out,s.paid);ok('the belt carries it',s.belt>.8,s.belt);ok('the press spits it out',s.spit[0]>1.2&&s.load===0,s.spit);ok('what gets lost comes back to its place',s.back[1]>0,s.back);
  ok('saved where it was left',s.save[0]<=2&&Math.hypot(...s.save[1].map((v,i)=>v-s.save[3][i]))<.06&&Math.abs(s.save[2][0]-14.7)<.1,s.save);await g.b.close()}
 if(part==='two'){const {PeerServer}=await import('peer'),PORT=10000+process.pid%900;PeerServer({port:PORT,host:'0.0.0.0',path:'/'});const brow=await launch(),[a,b]=await Promise.all([0,1].map(()=>open({w:320,h:180,peer:PORT,blind:true,start:false,browser:brow})));

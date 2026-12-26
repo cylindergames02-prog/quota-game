@@ -63,14 +63,15 @@ export function makeCctv(C){
  const plates=()=>{for(const c of L)for(const o of[arm,scr]){o.setMatrixAt(c.i,c.live?c.m:NONE);o.instanceMatrix.needsUpdate=true}};plates();
  const flip=new THREE.Matrix4().makeRotationZ(Math.PI),lift=[new THREE.Matrix4().makeTranslation(0,-.15,0),new THREE.Matrix4().makeTranslation(0,.15,0)];
  // one picture that holds all the screens, and one mesh for all their glass
- const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{type:THREE.HalfFloatType,samples:touch?0:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
- const show=SCREENS.map((s,i)=>[6,5,7,0,16,3,8,10,13,2,4][i%11]),snow=new Float32Array(NS),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,black_=0;
+ const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
+ const one=new THREE.WebGLRenderTarget(CW,CH,{type:THREE.HalfFloatType,samples:touch?0:4}),qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);qs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{m:{value:one.texture}},depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D m;void main(){vec3 c=max(texture2D(m,v).rgb,0.);c=1.-exp(-c*1.5);gl_FragColor=vec4(sqrt(mix(c,c*c*(3.-2.*c),.15)),1.);}'})));
+ const show=SCREENS.map((s,i)=>[12,9,6,3,15,16,8,13,2,0,5,1,7,4,10,11,14][i%17]),snow=new Float32Array(NS),kept=new Float32Array(NS),auto=SCREENS.map((_,i)=>9+i*1.7),LH=26;let turn=0,wait=0,n=0,sel=-1,black_=0;
  const lab=cv(512,LH*(K+1),(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);NAMES.forEach((s,i)=>text(g,`CAM ${String(i+1).padStart(2,'0')}  ${s}`,6,(i+.55)*LH,22,'#fff',{al:'left',wt:600}))}),labT=tex(lab);labT.colorSpace=THREE.NoColorSpace;labT.generateMipmaps=false;labT.minFilter=THREE.LinearFilter;
  const mat=new THREE.ShaderMaterial({uniforms:{m:{value:rt.texture},l:{value:labT},t:{value:0},on:{value:0},cam:{value:new Float32Array(NS)},sn:{value:snow},hot:{value:-1}},vertexShader:'attribute float c;varying vec2 v;varying float kk;varying vec3 e,n;void main(){v=uv;kk=c;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*p;}',
   fragmentShader:`varying vec2 v;varying float kk;varying vec3 e,n;uniform sampler2D m,l;uniform float t,on,hot,cam[${NS}],sn[${NS}];
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;float roll=fract(t*.07+k*.31),bar=smoothstep(.10,.0,abs(u.y-roll));u.x+=(h(vec2(floor(u.y*120.),floor(t*24.)))-.5)*.05*s;
- vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=max(texture2D(m,a).rgb,0.);c=1.-exp(-c*1.5);c=mix(c,c*c*(3.-2.*c),.15);vec3 o=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*vec3(.95,1.02,1.);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(s,0.,1.))*(1.+bar*.03);
+ vec2 g=clamp(u,.006,.994),a=vec2((mod(k,${NC}.)+g.x)/${NC}.,(floor(k/${NC}.)+g.y)/${ROWS}.);vec3 c=texture2D(m,a).rgb;c*=c;vec3 o=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*vec3(.95,1.02,1.);float w=h(floor(v*vec2(200.,150.))+floor(t*30.)*7.);o=mix(o,vec3(w*.75),clamp(s,0.,1.))*(1.+bar*.03);
  float f=fwidth(v.y)*150.;o*=mix(.97+.03*sin(v.y*150.*6.2832),.97,smoothstep(.25,.6,f));
  if(v.y<.105&&v.x>.03&&v.x<.93){vec2 q=vec2((v.x-.03)/.90*.80,1.-(C+(1.-(v.y-.02)/.080))/${(K+1).toFixed(1)});if(v.y>.02)o=mix(o*.45,vec3(.92,1.,.95),texture2D(l,q).r);}
  {vec2 q=(v-vec2(.93,.90))*vec2(1.33,1.);if(fract(t*.8+k*.2)<.55&&length(q)<.022)o=vec3(1.,.08,.04);}
@@ -84,7 +85,7 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
  const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
  const o={list:L,show,rt,glass,mat,get sel(){return sel},
   /** how often the pictures have to change: only while somebody in this room looks that way, and seldom from afar */
-  near(x,z,d){if(x<.3)return 0;V.set(13.2-x,0,8.2-z);const l=V.length();return l>1.5&&V.x*d.x+V.z*d.z<l*.25?0:l<4.5?1:.2},
+  near(x,z,d){if(x<.3)return 0;V.set(13.6-x,0,7.45-z);const l=V.length();return l>1.5&&V.x*d.x+V.z*d.z<l*.25?0:l<4.5?1:.2},
   /** which screen is looked at from here in this direction */
   look(p,d,far=3){let b=-1,bd=far;for(let i=0;i<NS;i++){const s=SCREENS[i],k=d.dot(s.n);if(k>=-.05)continue;const t=V.copy(s.p).sub(p).dot(s.n)/k;if(t<0||t>bd)continue;V.copy(d).multiplyScalar(t).add(p).applyMatrix4(INV[i]);if(Math.abs(V.x)<GLASS[0]/2+.05&&Math.abs(V.y)<GLASS[1]/2+.05){b=i;bd=t}}return sel=b},
   /** the next camera, or the one before, on this screen; it stays there for a while */
@@ -102,5 +103,5 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
   /** take one picture. k: how many frames to leave out in between */
   feed(near,k=2){const U=mat.uniforms;U.on.value+=((near?1:0)-U.on.value)*.2;if(!near)return false;if(++wait<k/near)return false;wait=0;n++;const i=sel>=0&&n%2?sel:turn=(turn+1)%NS;o.take(i);return true},
   take(i){const c=L[show[i]],p=c.p;c.p.updateMatrix();MX.multiplyMatrices(p.matrix,lift[c.up>0?1:0]);eye.position.set(0,-.004,.19).applyMatrix4(MX);eye.quaternion.copy(p.quaternion).multiply(TURN);eye.updateMatrixWorld();rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);
-   const was=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,hid=[glass,...C.hide()].filter(q=>q&&q.visible);for(const q of hid)q.visible=false;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(rt);ren.render(scene,eye);ren.setRenderTarget(was);ren.shadowMap.autoUpdate=sh;for(const q of hid)q.visible=true}};
+   const was=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,hid=[glass,...C.hide()].filter(q=>q&&q.visible);for(const q of hid)q.visible=false;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(one);ren.render(scene,eye);ren.setRenderTarget(rt);ren.render(qs,qc);ren.setRenderTarget(was);ren.shadowMap.autoUpdate=sh;for(const q of hid)q.visible=true}};
  return o}
