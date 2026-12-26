@@ -80,8 +80,8 @@ if(part==='climb'){
  await S('pileFall closeCall',()=>{at(-7,-4);const L=[];for(let i=0;i<5;i++){const c=free(0,c=>!L.includes(c));L.push(c)}for(const[i,c]of L.entries()){let_(c,-6-i*.9,4.5,-6+(i%2)*.1);c.falling=true;c.tossed=0}let_(L[0],-7.75,5,-4);L[0].falling=true;run(2.5)});
  await S('stuck fort',()=>{const L=[];for(let i=0;i<8;i++){const c=free(1,c=>!L.includes(c));L.push(c);kvota.eyes.on('drop1',c,0)}L.forEach((c,i)=>{const a=i*Math.PI/4,r=i%2?1.25:.95;let_(c,-7+Math.sin(a)*r,.5,2+Math.cos(a)*r);c.tossed=0;c.b.setEnabledRotations(false,false,false,true)});at(-7,2);run(4);at(-7,2);keyed('KeyW');run(6)})}
 if(part==='sluice'){
- await S('emptyPress*',()=>{kvota.S.count=50;kvota.S.stat.flushes=0;at(4,2);for(let i=0;i<6;i++){kvota.eyes.on('press',0);run(6)}});await S('firstFlush pressOpen*',()=>{kvota.eyes.on('press',3);for(let i=0;i<11;i++){kvota.eyes.on('open');run(.4)}});
- await S('oneFlush firstPay',()=>{at(4,2);junk(8,7.6,.6,0);run(4);kvota.eyes.on('press',kvota.pitN);kvota.doFlush();run(7);junk(1,7.6,.6,0);run(3);kvota.eyes.on('press',kvota.pitN);kvota.doFlush();run(7)});
+ await S('emptyPress*',()=>{kvota.S.count=50;kvota.S.stat.flushes=0;at(4,2);for(let i=0;i<6;i++){kvota.eyes.on('press',0);run(6)}});await S('firstPay',()=>{at(4,2);junk(8,7.6,.6,0);run(4);kvota.eyes.on('press',kvota.pitN);kvota.doFlush();run(12)});await S('firstFlush pressOpen*',()=>{kvota.eyes.on('press',3);for(let i=0;i<11;i++){kvota.eyes.on('open');run(.4)}});
+ await S('oneFlush',()=>{junk(1,7.6,.6,0);run(3);kvota.eyes.on('press',kvota.pitN);kvota.doFlush();run(7)});
  await S('halfFlush',()=>{run(1);for(let i=0;i<6;i++){kvota.eyes.on('press',3);run(1)}});await S('edge*',()=>{for(let i=0;i<5;i++){at(4,2);run(1);at(5.0,0,.2,-Math.PI/2,-.7);run(28)}});
  await S('hatch hatchJump',()=>{at(7.6,0,.2);kvota.me.ground=false;run(1.6);kvota.eyes.on('jump')});
  await S('selfFlush flushedMany',()=>{kvota.S.heard['@down']=3;at(4,2);run(3);kvota.eyes.on('press',5);at(7.6,0,.2);kvota.me.ground=false;run(9);at(7.6,0,.2);kvota.me.ground=false;run(9)});

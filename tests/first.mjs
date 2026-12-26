@@ -13,7 +13,7 @@ ok('then: to the gate',s.now==='throw'&&s.kind===2&&/gate/.test(s.text),s.text);
 await J(()=>{kvota.basket.clear();for(let i=0;i<12;i++)kvota.spawnItem(kvota.types[i*3],{x:7.2+(i%4)*.2,y:1,z:(i%3)*.2},{x:0,y:-1,z:0})});await adv(120);s=await now();ok('then: the red button',s.now==='press'&&s.kind===4&&/red button/.test(s.text),s.text);
 await J(()=>kvota.doFlush());await adv(330);await place(-5,0,0);s=await now();ok('then: more, and how much is missing',s.now==='more'&&/\$\d+ short/.test(s.text),s.text);
 await J(()=>{kvota.S.cash=60});s=await now();ok('then: the board',s.now==='buy'&&s.kind===5&&/board/.test(s.text),s.text);
-await J(()=>kvota.buy(kvota.UPi('hands')));s=await now();ok('over after the first purchase',!s.on&&!s.mark&&!/upgrade/.test(s.text),s.text);
+await J(()=>kvota.buy(kvota.UPi('hands')));for(let i=0;i<12;i++){s=await now();if(!s.on&&!s.mark&&!s.text)break}ok('over after the first purchase',!s.on&&!s.mark&&!/upgrade/.test(s.text),JSON.stringify(s));
 ok('remembered',await J(()=>JSON.parse(localStorage.getItem('kvota-proto-1-set')).known===1));
 await J(()=>{document.getElementById('reset').click();document.getElementById('reset').click()});s=await now();ok('a new shift begins with it again',s.on&&s.now==='open',s.text);
 await J(()=>{for(let i=0;i<46;i++){kvota.spawnItem(kvota.types[i],{x:7.6+Math.cos(i*2.4)*1.2,y:1,z:Math.sin(i*2.4)*1.2},{x:0,y:-2,z:0});for(let k=0;k<4;k++)kvota.step(1/60)}});await place(3.5,0,0);await adv(60);await p.waitForTimeout(700);s=await now();ok('a full sluice says so',/sluice is full/.test(s.text),s.text);
