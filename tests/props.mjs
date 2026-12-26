@@ -1,0 +1,41 @@
+// everything that stands about can be carried, thrown and pushed: node tests/props.mjs alone|two
+import {open,launch} from './lib.mjs';const part=process.argv[2]||'alone';let bad=0;const ok=(n,v,...x)=>{console.log(v?'  ok ':'FAIL',n,...x.map(a=>typeof a==='string'?a:JSON.stringify(a)));if(!v)bad++};
+const help=()=>{kvota.speed=0;window.run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)};window.at=(x,z=0,y=0)=>Object.assign(kvota.me,{x,z,y,vx:0,vz:0,vy:0});window.lv=o=>{Object.assign(kvota.S.lv,o);kvota.levels();run(60)};
+ window.P=n=>kvota.props.list.find(e=>e.name===n);window.pos=e=>{const p=e.b.translation();return[p.x,p.y,p.z].map(v=>+v.toFixed(2))};
+ /** stand in front of it and look at it */
+ window.face=(e,d=1.3)=>{const p=e.b.translation(),m=kvota.me,s=Math.sign(6-p.z)||1,sx=p.x<.3?-1:p.x<3?1:p.x>12?-1:0;at(p.x+sx*d,sx?p.z:p.z+s*d,0);m.yaw=Math.atan2(m.x-p.x,m.z-p.z);m.pitch=Math.atan2(p.y-1.62,d);run(2);eye()};window.eye=()=>{const m=kvota.me,c=kvota.cam;c.position.set(m.x,m.y+1.62,m.z);c.rotation.set(m.pitch,m.yaw,0);kvota.look()}};
+if(part==='alone'){const g=await open({w:320,h:180,blind:true}),{J}=g;await J(help);
+ const still=await J(()=>{const L=kvota.props.list,o=[];run(30);for(const e of L)if(!e.fix)e.b.wakeUp();run(420);for(const e of L){const p=e.b.translation(),q=e.b.rotation(),d=Math.hypot(p.x-e.home[0],p.y-e.home[1],p.z-e.home[2]),a=2*Math.acos(Math.min(1,Math.abs(q.x*e.home[3]+q.y*e.home[4]+q.z*e.home[5]+q.w*e.home[6])));if(d>.09||a>.13)o.push([e.id,e.name,+d.toFixed(3),+a.toFixed(2),pos(e)])}return{n:L.length,o,awake:L.filter(e=>!e.b.isSleeping()&&!e.fix).map(e=>e.name)}});
+ ok('everything stands where it was put, and stays there',!still.o.length,still.n,still.o);ok('and falls asleep',!still.awake.length,still.awake);
+ const lift=await J(()=>{const o=[];kvota.S.lv.strength=9;kvota.levels();for(const e of kvota.props.list){if(e.fix)e.b.wakeUp();face(e);const t=kvota.target;kvota.grabProp(e);const h=kvota.props.held===e;run(40);const p=e.b.translation(),d=Math.hypot(p.x-kvota.me.x,p.z-kvota.me.z);if(!h||t?.kind!=='prop'||d>2.4||p.y<.1)o.push([e.id,e.name,h,t?.kind||0,+d.toFixed(2),+p.y.toFixed(2)]);kvota.props.drop();run(90);const q=e.b.translation();if(q.y<-.05||q.y>2.3)o.push([e.id,e.name,'y',q.y])}return o});
+ ok('each one can be aimed at, lifted and put down',lift.length<4,lift);
+ const r=await J(()=>{const{props,me,inp,S}=kvota,o={};props.load();S.lv.strength=0;const b=P('barrelR'),s=P('wet');at(-8,3);run(5);o.hint=[props.hint(b),props.hint(s)];props.load();
+  // throw
+  face(s,1);kvota.doF();o.by=props.held===s;run(20);const p0=pos(s);me.pitch=.1;inp.thr=true;kvota.hands(1/60);inp.thr=false;run(100);const p1=pos(s);o.thr=Math.hypot(p1[0]-p0[0],p1[2]-p0[2]);
+  // heavy: it will not come up, but it gives way
+  props.load();face(b,1.2);kvota.doF();o.no=!props.held;b.b.setTranslation({x:5.4,y:.45,z:5.6},true);run(30);const q0=pos(b);at(q0[0]-1,q0[2]);me.yaw=-Math.PI/2;kvota.keys.KeyW=true;const x0=me.x;run(120);kvota.keys.KeyW=false;const q1=pos(b);o.push=q1[0]-q0[0];o.up=q1[1];o.me=me.x-x0;o.gap=q1[0]-me.x;S.lv.strength=9;props.load();
+  // on the barrel
+  at(6.02,8.42,1.1);run(40);o.on=me.y;
+  // fire extinguisher off the wall
+  const e=P('ext');face(e,1);kvota.doF();run(10);o.ext=[props.held===e,e.fix];props.drop();run(80);o.exty=pos(e)[1];
+  return o});
+ ok('the hints say what goes',/60 kg/.test(r.hint[0])&&!r.hint[1],r.hint);ok('F lifts it, the left button throws it',r.by&&r.thr>2,r.thr);ok('what is too heavy can still be pushed',r.no&&r.push>.3&&r.push<3&&r.up<.6,r);ok('nobody walks through it',r.gap>.4,r.gap);ok('one can stand on a barrel',Math.abs(r.on-.93)<.05,r.on);ok('the extinguisher comes off the wall and falls down',r.ext[0]&&!r.ext[1]&&r.exty<.4,r.ext,r.exty);
+ const s=await J(()=>{const{props,S}=kvota,o={},put=(e,x,y,z)=>{props.grab(e);props.drop();e.b.setTranslation({x,y,z},true);e.b.setLinvel({x:0,y:0,z:0},true)};at(3,6);props.load();const c=S.cash,n=S.count,e=P('sofa'),b=P('barrelB');put(e,7.6,1.2,0);run(120);o.in=pos(e);o.pit=kvota.pitN;kvota.doFlush();run(420);o.out=pos(e);o.paid=[S.cash-c,S.count-n];
+  lv({belt:4,depth:8,press:3,strength:9});const w=P('chair');put(w,-6,.8,0);run(20);const x0=pos(w)[0];run(240);o.belt=pos(w)[0]-x0;
+  put(b,-64.02,2.2,0);let hi=0;for(let i=0;i<200;i++){run(1);hi=Math.max(hi,Math.abs(pos(b)[2]))}o.spit=[hi,pos(b)];o.load=kvota.press.load;
+  put(P('cat'),13,-30,0);run(5);o.back=pos(P('cat'));
+  props.load();put(P('clock'),4,1.3,4);run(200);const a=pos(P('clock'));kvota.keep();const L=JSON.parse(JSON.stringify(S.props));props.load();const h=pos(P('clock'));props.load(L);run(30);o.save=[L.length,a,h,pos(P('clock'))];return o});
+ ok('the sluice holds it',s.in[1]<0&&s.pit===0,s.in);ok('and gives it back through the pipe, for no money',s.out[0]<0&&s.out[1]<1.5&&s.paid.join()==='0,0',s.out,s.paid);ok('the belt carries it',s.belt>.8,s.belt);ok('the press spits it out',s.spit[0]>1.2&&s.load===0,s.spit);ok('what gets lost comes back to its place',s.back[1]>0,s.back);
+ ok('saved where it was left',s.save[0]<=2&&Math.hypot(...s.save[1].map((v,i)=>v-s.save[3][i]))<.06&&Math.abs(s.save[2][0]-14.7)<.1,s.save);await g.b.close()}
+if(part==='two'){const {PeerServer}=await import('peer'),PORT=10000+process.pid%900;PeerServer({port:PORT,host:'0.0.0.0',path:'/'});const brow=await launch(),[a,b]=await Promise.all([0,1].map(()=>open({w:320,h:180,peer:PORT,blind:true,start:false,browser:brow})));
+ const until=(g,f,arg)=>g.p.waitForFunction(f,arg,{timeout:30000}).then(()=>true,()=>false),both=async s=>{for(let i=0;i<s*12;i++)await Promise.all([a,b].map(g=>g.J(()=>new Promise(r=>{for(let i=0;i<5;i++)kvota.step(1/60);setTimeout(r,4)}))))},same=async n=>{const[p,q]=await Promise.all([a,b].map(g=>g.J(n=>pos(P(n)),n)));return[Math.hypot(...p.map((v,i)=>v-q[i])),p,q]};
+ for(const g of[a,b])await g.J(help);await a.p.fill('#nick','Anna');await a.p.click('#host');await until(a,()=>document.querySelector('#coopmsg b'));const code=await a.J(()=>document.querySelector('#coopmsg b').textContent);await a.J(()=>{kvota.start();kvota.S.lv.strength=3;kvota.levels();const e=P('stool');kvota.props.grab(e);kvota.props.drop();e.b.setTranslation({x:3,y:.5,z:3},true)});await both(.2);
+ await b.p.fill('#nick','Bela');await b.p.fill('#code',code);await b.p.click('#join');ok('joined',await until(b,()=>kvota.N.on));for(const g of[a,b])await g.J(()=>{kvota.speed=0;kvota.phone.wait=1e9});await both(2);
+ let d=await same('stool');ok('who comes later finds it where it was put',d[0]<.05,d);await a.J(()=>at(10,-3));await b.J(()=>{at(3,5)});await both(1);
+ await b.J(()=>{face(P('chair'),1);kvota.doF()});await both(.7);const h=await a.J(()=>[kvota.coop.crew.values().next().value.hold,P('chair').id,kvota.props.hint(P('chair'))]);ok('the other one sees who carries it',h[0]===h[1]&&/Bela/.test(h[2]),h);d=await same('chair');ok('and it goes along with them',d[0]<.15&&d[1][1]>.3,d);
+ ok('nobody can take it out of their hands',await a.J(()=>{kvota.grabProp(P('chair'));return !kvota.props.held}));
+ await b.J(()=>{kvota.me.yaw=Math.PI;kvota.props.drop(7)});await both(4);d=await same('chair');ok('thrown: it lies in the same place for both',d[0]<.05,d);
+ // two hands for what is too heavy for one
+ const k=await a.J(()=>{face(P('sofa'),1.2);kvota.S.lv.strength=0;kvota.levels();return[kvota.props.strong(P('sofa'))]});await b.J(()=>{const p=P('sofa').b.translation();at(p.x-1,p.z+.9)});await both(1);const m=await a.J(()=>{const s=kvota.props.strong(P('sofa'));kvota.grabProp(P('sofa'));return[s,!!kvota.props.held]});ok('the sofa takes two',!k[0]&&m[0]&&m[1],k,m);await both(.5);await b.J(()=>at(3,0));await both(1.6);ok('and comes down when one of them leaves',await a.J(()=>!kvota.props.held));
+ await b.J(()=>{face(P('wet'),1);kvota.doF()});await both(.5);await b.p.close();await both.call(null,0);for(let i=0;i<40;i++){await a.J(()=>new Promise(r=>{run(10);setTimeout(r,40)}))}const w=await a.J(()=>[P('wet').own,pos(P('wet')),P('wet').b.isDynamic(),kvota.N.on]);ok('who goes home leaves it here',w[1][1]<.6&&w[2],w);await brow.close();process.exitCode=bad?1:0;console.log(bad?`${bad} bad`:'all fine');process.exit()}
+console.log(bad?`${bad} bad`:'all fine');process.exitCode=bad?1:0;

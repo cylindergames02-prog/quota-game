@@ -350,14 +350,23 @@ export const PHONE=[-WT-.004,1.52,-5.05];
 sign(-WT-.004,2.06,PHONE[2],.56,.24,-HP,(c,w,q)=>{c.fillStyle='#cfc8b2';c.fillRect(0,0,w,q);text(c,'OFFICE',w/2,q*.36,q*.44,'#1d1b17',{mw:w*.86});text(c,'We call you.',w/2,q*.76,q*.26,'#7c2415',{wt:600})},{r:460});
 
 /* ---------- everything that makes it look used (scanned props) ---------- */
-const put1=(n,x,z,ry,s,sx,sy,sz)=>{prop(n,x,0,z,ry,s);if(sx)solid(x,sy/2,z,sx,sy,sz,{ry})};
-put1('truck',-1.0,-10.0,.35,1,.5,1.3,.5);put1('cart',-.72,-4.2,HP+.02,1,1.2,.9,.7);prop('chest',-.72,.905,-4.2,-HP+.05,.8);put1('can',-6.35,-9.7,1.2,1,.5,.85,.5);prop('bag',-6.9,0,-9.25,.6,1.05);prop('bag',-5.7,0,-9.35,2.4,.95);solid(-6.3,.25,-9.3,1.6,.5,.5);
-put1('util2',-.62,-8.05,-HP,1.25,1.1,1.35,.5);put1('wet',-7.3,3.3,.5,1.05,.35,.6,.35);prop('power',-WT-.0,1.7,-3.35,-HP,1.1,{piv:'back'});conduit([[-WT-.05,1.98,-3.35],[-WT-.05,3.02,-3.35]]);prop('alarm',-WT-.001,1.55,-2.86,-HP,1.3,{piv:'back'});
-prop('ext',-WT-.17,.62,2.78,-HP,1);box(-WT-.05,.8,2.78,.06,.3,.1,M.red);prop('ext',WT+.17,.62,3.35,HP,1);box(WT+.05,.8,3.35,.06,.3,.1,M.red);
-put1('barrelR',6.7,8.3,.4,1,.56,.87,.56);put1('barrelB',6.02,8.42,1.9,1,.6,.92,.6);put1('barrelB',6.35,7.72,.2,1,.6,.92,.6);prop('barrelB',6.3,.93,8.25,2.4,1);
-put1('util1',1.15,8.62,Math.PI,1.3,.7,1.45,.6);put1('gen',13.72,7.9,-HP,1.15,.8,.75,1.0);
-put1('crate',2.35,8.55,.08,1.15,.95,.4,.5);prop('crate',2.4,.385,8.55,-.1,1.05);prop('pcrate',2.3,.75,8.5,.3,1);
-put1('pcrate',-1.35,-3.2,.5,1.1,.4,.3,.5);
+prop('power',-WT-.0,1.7,-3.35,-HP,1.1,{piv:'back'});conduit([[-WT-.05,1.98,-3.35],[-WT-.05,3.02,-3.35]]);prop('alarm',-WT-.001,1.55,-2.86,-HP,1.3,{piv:'back'});
+box(-WT-.05,.8,2.78,.06,.3,.1,M.red);box(WT+.05,.8,3.35,.06,.3,.1,M.red);
+/** what stands about and can be carried off (js/props.js): number for the save, model, x, how high it stands, z, turned by, size, kg, name, sound; hang: it hangs on the wall until somebody takes it */
+export const LOOSE=[
+ [0,'truck',-1.0,0,-10.0,.35,1,12,'Hand truck','metal',{hull:1}],[1,'cart',-.95,0,-4.2,HP+.02,1,34,'Tool trolley','metal'],[2,'chest',-.95,.96,-4.2,-HP+.05,.8,14,'Tool chest','metal'],[3,'can',-6.35,0,-9.7,1.2,1,11,'Bin','metal'],[4,'bag',-6.9,0,-9.25,.6,1.05,6,'Bag of rubbish','soft',{hull:1}],[5,'bag',-5.7,0,-9.35,2.4,.95,6,'Bag of rubbish','soft',{hull:1}],
+ [6,'util2',-.75,0,-8.05,-HP,1.25,55,'Cupboard','metal'],[7,'wet',-7.3,0,3.3,.5,1.05,2,'Wet floor sign','plastic',{hull:1}],[8,'ext',-WT-.17,.62,2.78,-HP,1,9,'Fire extinguisher','metal',{hang:1}],[9,'ext',WT+.17,.62,3.35,HP,1,9,'Fire extinguisher','metal',{hang:1}],
+ [10,'barrelR',6.75,0,8.3,.4,1,60,'Red barrel','barrel',{round:1}],[11,'barrelB',6.02,0,8.42,1.9,1,18,'Blue barrel','barrel',{round:1}],[12,'barrelB',6.38,0,7.66,.2,1,18,'Blue barrel','barrel',{round:1}],[13,'barrelB',6.36,.935,8.18,2.4,1,18,'Blue barrel','barrel',{round:1}],
+ [14,'util1',1.15,0,8.62,Math.PI,1.3,48,'Locker','metal'],[15,'gen',13.75,0,-5.9,-.5,1.15,45,'Generator','metal'],
+ [16,'crate',2.35,0,8.55,.08,1.15,7,'Wooden box','wood'],[17,'crate',2.4,.405,8.55,-.1,1.05,7,'Wooden box','wood'],[18,'pcrate',2.3,.775,8.5,.3,1,2,'Bottle crate','plastic'],[19,'pcrate',-1.35,0,-3.2,.5,1.1,2,'Bottle crate','plastic'],
+ // the welfare area in the corner by the loading door
+ [20,'sofa',14.48,0,5.15,-HP,1.12,38,'Sofa','soft'],[21,'armchair',13.35,0,7.75,Math.PI-.35,1,22,'Armchair','soft'],[22,'tyre',13.0,0,5.6,.4,1.25,9,'Tyre','soft',{rx:HP,round:'z'}],[23,'plant',14.45,0,8.4,.6,.92,16,'Dead-ish plant','plastic',{pot:'dirtySteel',dx:.025,dz:-.095}],[24,'tv',12.55,.42,4.0,1.35,1,17,'Television','plastic'],[25,'crate',12.55,0,4.0,1.45,1.1,7,'Wooden box','wood'],
+ [26,'stool',12.0,0,7.3,.8,1,6,'Bar stool','metal',{round:1}],[27,'clock',14.7,0,3.35,-HP,1,42,'Grandfather clock','wood'],[28,'cat',13.0,.215,5.62,-1.2,1,5,'Concrete cat','stone',{hull:1}],
+ // where the staff wait for the pipe
+ [29,'chair',.68,0,-2.95,HP,1,3,'Plastic chair','plastic'],[30,'chair',.68,0,-3.65,HP+.05,1,3,'Plastic chair','plastic'],[31,'chair',.68,0,-4.35,HP-.04,1,3,'Plastic chair','plastic'],[32,'chair',1.7,0,-5.15,.5,1,3,'Plastic chair','plastic'],[33,'suit1',.55,0,-5.0,HP+.2,1,11,'Suitcase','soft'],[34,'suit2',.95,0,-5.45,.5,1,11,'Suitcase','soft'],[35,'wheelchair',1.15,0,-6.2,.9,1,15,'Wheelchair','metal'],
+ // and what nobody has put away
+ [36,'propane',8.25,0,8.3,0,1,14,'Gas bottle','metal',{round:1}],[37,'propane',7.85,0,8.45,1.2,1,14,'Gas bottle','metal',{round:1}],[38,'jerry',7.95,0,7.95,.5,1,8,'Jerrycan','metal'],[39,'cement',3.35,0,8.5,.1,1.15,25,'Bag of cement','soft'],[40,'cement',3.4,.2,8.48,.25,1.15,25,'Bag of cement','soft'],[41,'cement',4.2,0,8.52,-.15,1.15,25,'Bag of cement','soft'],
+ [42,'toolbox',4.2,.2,8.5,2.9,1,7,'Toolbox','metal'],[43,'tyre',14.45,0,-4.4,0,1.25,9,'Tyre','soft',{rx:HP,round:'z'}],[44,'tyre',14.42,.205,-4.36,1,1.25,9,'Tyre','soft',{rx:HP,round:'z'}],[45,'plant2',.5,0,3.95,0,2.2,3,'Plant','plastic',{hull:1}],[46,'bust',4.9,0,8.45,Math.PI+.3,1.25,28,'Bust of the founder','stone',{round:1}],[47,'wet',5.4,0,-4.9,2.4,1.05,2,'Wet floor sign','plastic',{hull:1}],[48,'buoy',WT+.09,1.25,-1.95,HP,.85,2,'Lifebuoy','plastic',{hang:1}]];
 export const camsM=[[-WT-.02,4.15,-2.75,-HP],[XE-.02,4.6,-6.1,-HP],[-WT-.02,5.2,10.9,-HP]].map(([x,y,z,ry])=>{const p=new THREE.Group();const n=[Math.sin(ry),Math.cos(ry)];box(x+n[0]*.01,y,z+n[1]*.01,.16,.2,.03,M.white,{ry,b:.006});rod([x,y,z],[x+n[0]*.24,y+.06,z+n[1]*.24],.02,M.white,12);put(new THREE.SphereGeometry(.034,14,10).translate(x+n[0]*.24,y+.06,z+n[1]*.24),M.white);
  for(const{g,mat}of propParts('cam','c')){const o=new THREE.Mesh(g.rotateY(0).translate(0,.13,0),mat);o.castShadow=true;p.add(o)}const led=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6).translate(.05,.09,.255),new THREE.MeshBasicMaterial({color:new THREE.Color(4,.1,.05)}));p.add(led);p.position.set(x+n[0]*.24,y+.06,z+n[1]*.24);p.rotation.order='YXZ';p.rotation.y=ry;scene.add(p);return p});
 

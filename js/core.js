@@ -70,21 +70,23 @@ const image=async(f,srgb,rep=true)=>{const i=new Image();i.src='assets/'+f;try{a
  const t=new THREE.Texture(src);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=rep;t.needsUpdate=true;tick();return t};
 const bin=async f=>{const r=await fetch('assets/'+f.replace('.bin','.b64.json'));if(!r.ok)throw Error('Missing file: '+f);const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);tick();return b.buffer};
 export let geo,bake=null;const geoT=[];
-{const j=await(await fetch('assets/geo.json')).json();geo=j;total=LEVEL.length+j.tex.length*3+6+3;
+{const j=await(await fetch('assets/geo.json')).json();geo=j;total=LEVEL.length+j.tex.length*3+6+3;const dec=await(await fetch('assets/decor.json')).json(),nd=j.tex.length,no=nd+dec.tex;total+=dec.tex*3+1;
  const jobs=LEVEL.map(async f=>{T[f.split('.')[0]]=await image(f,f.includes('_c'))});
  j.tex.forEach((_,i)=>{geoT[i]={};for(const k of['col','nor','arm'])jobs.push(image(`p${i}_${k}.webp`,k==='col',false).then(t=>{geoT[i][k]=t}))});
+ // the furniture (tools/decor.json)
+ for(let i=0;i<dec.tex;i++){geoT[nd+i]={};for(const k of['col','nor','arm'])jobs.push(image(`d${i}_${k}.webp`,k==='col',false).then(t=>{geoT[nd+i][k]=t}))}jobs.push(bin('decor.bin').then(b=>{geo.decBuf=b}));for(const L of Object.values(dec.props))for(const m of L){m.dec=1;m.t+=nd}Object.assign(j.props,dec.props);
  for(const k of['col','nor','arm'])jobs.push(image(`items_${k}.webp`,k==='col',false).then(t=>{T['items_'+k]=t}));
  for(const k of['col','nor','arm'])jobs.push(image(`finds_${k}.webp`,k==='col',false).then(t=>{T['finds_'+k]=t}));
  jobs.push((async()=>{const[a,b]=await Promise.all([fetch('assets/finds.json').then(r=>r.json()),bin('finds.bin')]);geo.finds=a.items;geo.findBuf=b})());
  jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));for(const k of['bales','cram'])jobs.push(fetch(`assets/${k}.json`).then(r=>r.json()).then(b=>{geo[k]=b}));
  jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
  // models of the owner's own (tools/own.mjs) take the place of ours: as long as the old one at its longest, standing in the same spot
- jobs.push((async()=>{try{const o=await(await fetch('assets/own.json')).json();T.posters=await Promise.all([...Array(o.posters||0)].map((_,i)=>image(`ownposter${i}.webp`,true,false)));if(!o.tex)return;geo.own=o;geo.ownBuf=await bin('own.bin');const n=j.tex.length;await Promise.all([...Array(o.tex)].map(async(_,i)=>{geoT[n+i]={};for(const k of['col','nor','arm'])geoT[n+i][k]=await image(`own${i}_${k}.webp`,k==='col',false)}))}catch(e){console.warn('own models',e);geo.own=null}})());
+ jobs.push((async()=>{try{const o=await(await fetch('assets/own.json')).json();T.posters=await Promise.all([...Array(o.posters||0)].map((_,i)=>image(`ownposter${i}.webp`,true,false)));if(!o.tex)return;geo.own=o;geo.ownBuf=await bin('own.bin');const n=no;await Promise.all([...Array(o.tex)].map(async(_,i)=>{geoT[n+i]={};for(const k of['col','nor','arm'])geoT[n+i][k]=await image(`own${i}_${k}.webp`,k==='col',false)}))}catch(e){console.warn('own models',e);geo.own=null}})());
  await Promise.all(jobs);
  const box=L=>[0,1,2].map(k=>[Math.min(...L.map(m=>m.min[k])),Math.max(...L.map(m=>m.max[k]))]);
- for(const[name,L]of Object.entries(geo.own?.props||{})){const a=box(L),b=geo.props[name]&&box(geo.props[name]),len=q=>Math.max(...q.map(v=>v[1]-v[0])),s=b?len(b)/len(a):1,c=(q,k)=>k===1?q[1][0]:(q[k][0]+q[k][1])/2;for(const m of L){m.own=1;m.t+=j.tex.length;if(b)for(let k=0;k<3;k++)for(const e of[m.min,m.max])e[k]=(e[k]-c(a,k))*s+c(b,k)}geo.props[name]=L}}
+ for(const[name,L]of Object.entries(geo.own?.props||{})){const a=box(L),b=geo.props[name]&&box(geo.props[name]),len=q=>Math.max(...q.map(v=>v[1]-v[0])),s=b?len(b)/len(a):1,c=(q,k)=>k===1?q[1][0]:(q[k][0]+q[k][1])/2;for(const m of L){m.own=1;m.t+=no;if(b)for(let k=0;k<3;k++)for(const e of[m.min,m.max])e[k]=(e[k]-c(a,k))*s+c(b,k)}geo.props[name]=L}}
 // quantised mesh -> BufferGeometry
-export const meshGeo=(m,buf=m.own?geo.ownBuf:geo.buf)=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(buf,m.p,m.n*3),N=new Int16Array(buf,m.nn,m.n*3),U=new Uint16Array(buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
+export const meshGeo=(m,buf=m.own?geo.ownBuf:m.dec?geo.decBuf:geo.buf)=>{const g=new THREE.BufferGeometry(),P=new Uint16Array(buf,m.p,m.n*3),N=new Int16Array(buf,m.nn,m.n*3),U=new Uint16Array(buf,m.u,m.n*2),p=new Float32Array(m.n*3),n=new Float32Array(m.n*3),u=new Float32Array(m.n*2);
  for(let i=0;i<m.n*3;i++){const k=i%3;p[i]=m.min[k]+P[i]/65535*(m.max[k]-m.min[k]);n[i]=N[i]/32767}for(let i=0;i<m.n*2;i++){const k=i%2;u[i]=m.umin[k]+U[i]/65535*(m.umax[k]-m.umin[k])}
  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(m.x,m.x+m.i*2)),1));return g};
 

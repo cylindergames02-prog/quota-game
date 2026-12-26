@@ -1,6 +1,6 @@
 # Free models, textures and sounds used in the game
 
-- **Poly Haven** (polyhaven.com), CC0: all textures, all ordinary junk (tools/items.json), the props of the warehouse, and most of the scanned special finds (tools/finds.json).
+- **Poly Haven** (polyhaven.com), CC0: all textures, all ordinary junk (tools/items.json), the props of the warehouse, the furniture of the sluice room (tools/decor.json), and most of the scanned special finds (tools/finds.json).
 - **Smithsonian Open Access** (3d.si.edu), CC0: megalodon tooth, Triceratops skeleton, a boot from "The Wiz", Apollo 11 command module hatch.
 - **Khronos glTF Sample Assets**:
   - CC0: SciFi Helmet, Flight Helmet and Boom Box (Microsoft), Toy Car (Guido Odendahl, Eric Chadwick), Antique Camera (Maximillan Kamps)

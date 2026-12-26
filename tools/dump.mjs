@@ -4,7 +4,7 @@ const out=process.argv[2],g=await open({w:320,h:180,start:false,q:'?nobake'});
 const r=await g.J(()=>{const{THREE,W,scene}=kvota,tri=[],mid=[],mats=[],mi=new Map(),v=new THREE.Vector3(),m4=new THREE.Matrix4();
  const matId=m=>{if(!mi.has(m)){mi.set(m,mats.length);const u=m.userData;mats.push({alb:u.alb||[0,0,0],emit:u.emit||[0,0,0],sky:u.sky?1:0,two:m.side===2?1:0})}return mi.get(m)};
  const add=(geo,mat,M)=>{const p=geo.attributes.position,ix=geo.index,n=ix?ix.count:p.count,id=matId(mat);for(let i=0;i<n;i++){v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(M);tri.push(v.x,v.y,v.z);if(i%3===0)mid.push(id)}};
- for(const k of kvota.items)0;const dyn=new Set();for(const b of kvota.boxes)b.g.traverse(o=>dyn.add(o));W.iris.position.y=-4.5;scene.updateMatrixWorld(true);
+ for(const k of kvota.items)0;const dyn=new Set();for(const e of kvota.props.list)e.g.traverse(o=>dyn.add(o));for(const b of kvota.boxes)b.g.traverse(o=>dyn.add(o));W.iris.position.y=-4.5;scene.updateMatrixWorld(true);
  scene.traverse(o=>{if(!o.isMesh||o.isBatchedMesh||dyn.has(o)||o===W.gauge)return;const m=o.material;if(!(m.userData.lit||m.userData.sky||m.userData.emit||m.userData.alb))return;if(m.transparent&&!m.userData.sky)return;if(W.camsM.some(c=>c===o.parent))return;
   if(o.isInstancedMesh){let G=o.geometry;const cnt=(G.index?G.index.count:G.attributes.position.count)/3;if(cnt>600||m.map){G.computeBoundingBox();const s=G.boundingBox.getSize(new THREE.Vector3()),c=G.boundingBox.getCenter(new THREE.Vector3());G=new THREE.BoxGeometry(s.x,s.y,s.z).translate(c.x,c.y,c.z)}for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);add(G,m,m4.premultiply(o.matrixWorld))}return}
   add(o.geometry,m,o.matrixWorld)});

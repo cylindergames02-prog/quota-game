@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 908 mondat 356 helyzetben (ebből új: 540 mondat 228 helyzetben). Felvéve: 0, hiányzik: 908.
+Összesen 926 mondat 367 helyzetben (ebből új: 556 mondat 238 helyzetben). Felvéve: 0, hiányzik: 926.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -387,6 +387,10 @@ Nagyobb kosár  (buyCarry; bármelyik)
 Gyorsabb kéz  (buyHands; bármelyik)
    [ ] buyHands-01  Faster hands. Please do not ask where the old ones went. You signed for that.
    [ ] buyHands-02  Your hands are quicker now. They will let go of life just as easily.
+
+Nagy marék (egyszerre több kacat)  (buyGrip; bármelyik)
+   [ ] buyGrip-01  You can take an armful at once now. That is as close to a hug as this job gets.
+   [ ] buyGrip-02  Bigger grabs. It used to be one piece of rubbish at a time. We have removed the part where you had time to think.
 
 Mélyebb zsilip  (buyDepth; bármelyik)
    [ ] buyDepth-01  The sluice is deeper. The people who dug it out send their regards. Faintly.
@@ -959,6 +963,42 @@ Először emel fel egy ládát  (firstLift; ÚJ)
 Sokáig cipel egy ládát céltalanul  (carryLong; ÚJ, bármelyik)
    [ ] carryLong-01  You have been carrying that around for a while now. Put it down. The two of you have no future.
    [ ] carryLong-02  Where are you going with that. You do not know, do you. Neither does it. You are both just hoping that the other one says something.
+
+Először emel fel berendezést (hordót, széket, bármit)  (propFirst; ÚJ, bármelyik)
+   [ ] propFirst-01  That is not junk. That is furniture. The difference is that somebody has signed for it.
+   [ ] propFirst-02  You are carrying our things about. It is allowed. We have looked for the rule against it, and somebody had carried that away too.
+
+Elviszi a vigyázat, csúszik táblát  (propSign; ÚJ, bármelyik)
+   [ ] propSign-01  You have moved the wet floor sign. The floor is still wet. It is now a secret.
+   [ ] propSign-02  That sign has protected people for eleven years. Let us see what happens.
+
+Elviszi a kanapét vagy a fotelt  (propSofa; ÚJ, bármelyik)
+   [ ] propSofa-01  That is the sofa from the welfare area. Welfare is now wherever you drop it.
+   [ ] propSofa-02  You are carrying the sofa away from the people who might have sat on it. You have understood management.
+
+Elviszi az állóórát  (propClock; ÚJ)
+   [ ] propClock-01  Put the clock down. You cannot take the time with you. We have tried to stop it, and it only made the shifts longer.
+
+Elvisz egy hordót  (propBarrel; ÚJ, bármelyik)
+   [ ] propBarrel-01  Nobody knows what is in the barrels. The last person who knew does not know anything any more.
+   [ ] propBarrel-02  That barrel is older than you, and it has achieved more. It has stayed closed.
+
+Leveszi a poroltót a falról  (propExt; ÚJ)
+   [ ] propExt-01  You have taken the fire extinguisher. Statistically, that is how the good stories begin.
+
+Berendezést dobál  (propThrow; ÚJ, bármelyik)
+   [ ] propThrow-01  You are throwing the furniture now. That is a normal stage. It comes after hope.
+   [ ] propThrow-02  Company property has learned to fly. It will be deducted from something.
+
+Berendezést enged le a zsilipen, a cső visszaadja  (propPipe; ÚJ, bármelyik)
+   [ ] propPipe-01  That was not junk. The pipe has given it back. It has better standards than our human resources.
+   [ ] propPipe-02  We do not pay for furniture. We have sent it back. Please do not try it with a colleague. Again.
+
+Berendezést dob a présbe, az kiköpi  (propPress; ÚJ)
+   [ ] propPress-01  The press has spat it out. It eats boxes, nails and sleeves, but it draws the line at our interior design.
+
+Hosszan tol valamit, ami neki túl nehéz  (propLean; ÚJ)
+   [ ] propLean-01  You are pushing it with your whole body. It is not moving much. Your parents know the feeling.
 
 Szépen egymásra pakol néhány ládát  (neat; ÚJ, bármelyik)
    [ ] neat-01  You are stacking the crates neatly. In a building that is on fire about once a month. I respect that.

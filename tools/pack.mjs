@@ -3,14 +3,15 @@
 import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {MeshoptSimplifier as MS} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
 // (OWN is set by tools/own.mjs: the owner's own models instead of all this)
-const [src,out]=process.argv.slice(2),OWN=!!process.env.OWN;fs.mkdirSync(out,{recursive:true});await MS.ready;
+// DECOR=1: only the furniture of the sluice room and other later props (tools/decor.json), into decor.*:  DECOR=1 node tools/pack.mjs <models> assets
+const [src,out]=process.argv.slice(2),OWN=!!process.env.OWN,DECOR=!!process.env.DECOR;fs.mkdirSync(out,{recursive:true});await MS.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
 // junk: [key, model, node filter, display name, sound, longest side in metres, density, {all: keep glass too}]
-const ITEMS=OWN?[]:JSON.parse(fs.readFileSync(process.env.ITEMS||new URL('items.json',import.meta.url)));
+const ITEMS=OWN||DECOR?[]:JSON.parse(fs.readFileSync(process.env.ITEMS||new URL('items.json',import.meta.url)));
 // props: name: [model, node filter, triangles, texture px, options]
 // FINDS=1: the special finds instead: bigger cells, finer meshes, no props, files called finds*  (ITEMS=tools/finds.json FINDS=1 node tools/pack.mjs <models> <out>)
 const FD=!!process.env.FINDS,NAME=FD?'finds':'items';
-const PROPS=OWN?JSON.parse(process.env.OWN):FD?{}:{lamp:['hanging_industrial_lamp',0,2600,512],ext:['korean_fire_extinguisher_01',0,3500,512,{mat:'body',cutBelow:.148}],
+const PROPS=OWN?JSON.parse(process.env.OWN):DECOR?JSON.parse(fs.readFileSync(new URL('decor.json',import.meta.url))):FD?{}:{lamp:['hanging_industrial_lamp',0,2600,512],ext:['korean_fire_extinguisher_01',0,3500,512,{mat:'body',cutBelow:.148}],
  barrelR:['Barrel_01',0,1600,1024],barrelB:['barrel_03',0,1473,1024],power:['power_box_01',0,5000,512],util1:['utility_box_01',0,3500,512],util2:['utility_box_02',0,4500,1024],
  cam:['security_camera_01',0,3000,512],alarm:['fire_alarm',0,1600,256],wet:['WetFloorSign_01',0,228,512],truck:['hand_truck',0,5000,512],chest:['metal_tool_chest',0,6000,512],
  bag:['trashbag',0,2200,512],crate:['wooden_crate_01',0,2400,512],comp:['old_military_compressor',0,11000,1024],
@@ -73,11 +74,11 @@ for(const[k,it]of ITEMS.entries()){const[key,model,filter,name,snd,size,dens,o]=
  J.items.push({key,name,snd,dens,cls:size<=.26?0:size<=.42?1:2,size:S.map(v=>+(v*s/2).toFixed(4)),hi:store(hi),lo:store(lo),...(FD?{}:{xs:store(xs)})});console.log(k,key,nT,'->',hi.idx.length/3,hi.how,lo.idx.length/3,lo.how,G.length+'/'+ar.length+' mat',warn)}
 console.log('items',J.items.length,'atlas',AW,AH,'geometry',off/1e6|0,'MB');
 const NT=!!process.env.ONLY_GEO||OWN; // meshes only, when the pictures have not changed
-if(!NT)await Promise.all([[0,'col',82],[1,'nor',78],[2,'arm',70]].map(([m,n,q])=>sharp({create:{width:AW*RES[m],height:AH*RES[m],channels:3,background:'#808080'},limitInputPixels:false}).composite(lay[m]).webp({quality:q}).toFile(`${out}/${NAME}_${n}.webp`)));
+if(!NT&&!DECOR)await Promise.all([[0,'col',82],[1,'nor',78],[2,'arm',70]].map(([m,n,q])=>sharp({create:{width:AW*RES[m],height:AH*RES[m],channels:3,background:'#808080'},limitInputPixels:false}).composite(lay[m]).webp({quality:q}).toFile(`${out}/${NAME}_${n}.webp`)));
 if(process.env.ONLY){fs.writeFileSync(`${out}/geo.bin`,Buffer.concat(chunks));fs.writeFileSync(`${out}/geo.json`,JSON.stringify(J));process.exit(0)}
 // --- props
 const done=new Map();for(const[name,[model,filter,tris,px,o={}]]of Object.entries(PROPS)){const G=await gather(model,filter,o),tot=G.reduce((s,g)=>s+g.idx.length/3,0),L=[];
- for(const g of G){const id=model+'|'+g.mt.getName();if(!done.has(id)){const t=done.size;done.set(id,t);if(OWN)await(await import('./own.mjs')).pictures(g.mt,px,`${out}/own${t}_`);const T=texs(g.mt);if(!NT)for(let m=0;m<3;m++)await sharp(T[m]).resize(px,px).removeAlpha().webp({quality:m==0?82:m==1?80:72}).toFile(`${out}/p${t}_${['col','nor','arm'][m]}.webp`);J.tex.push(id)}
+ for(const g of G){const id=model+'|'+g.mt.getName();if(!done.has(id)){const t=done.size;done.set(id,t);if(OWN)await(await import('./own.mjs')).pictures(g.mt,px,`${out}/own${t}_`);const T=texs(g.mt);if(!NT)for(let m=0;m<3;m++)await sharp(T[m]||{create:{width:8,height:8,channels:3,background:[{r:200,g:190,b:170},{r:128,g:128,b:255},{r:255,g:150,b:0}][m]}}).resize(px,px).removeAlpha().webp({quality:m==0?82:m==1?80:72}).toFile(`${out}/${DECOR?'d':'p'}${t}_${['col','nor','arm'][m]}.webp`);J.tex.push(id)}
   const q=simp(g,Math.max(60,tris*g.idx.length/3/tot));L.push({t:done.get(id),...store(q)})}
  J.props[name]=L;if(o.inner)L[0].inner=o.inner;console.log(name,tot|0,'->',L.map(l=>l.i/3).join('+'),'tex',L.map(l=>l.t).join())}
-const GEO=OWN?'own':FD?'finds':'geo';if(OWN){delete J.items;J.tex=J.tex.length}fs.writeFileSync(`${out}/${GEO}.bin`,Buffer.concat(chunks));fs.writeFileSync(`${out}/${GEO}.json`,JSON.stringify(J));
+const GEO=OWN?'own':DECOR?'decor':FD?'finds':'geo';if(OWN||DECOR){delete J.items;J.tex=J.tex.length}fs.writeFileSync(`${out}/${GEO}.bin`,Buffer.concat(chunks));fs.writeFileSync(`${out}/${GEO}.json`,JSON.stringify(J));
