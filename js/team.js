@@ -15,7 +15,7 @@ export function makeTeam(C){
  const o={climb:null,up:0,hand:false,
   /** a crate in the air that nobody holds */
   aloft:b=>!b.cont&&b.b&&!b.fix&&!b.ride&&!b.hung&&!b.auto&&!b.held&&!b.inside&&b!==C.heldBox&&!C.mate(b)&&speed(b)>1.7,
-  free:()=>!C.heldBox&&!C.held.length&&!C.cart.on&&!me.climb,
+  free:()=>!me.down&&!C.heldBox&&!C.held.length&&!C.cart.on&&!me.climb,
   /** one is on its way to me */
   coming(){if(--look>0)return seen;look=5;seen=null;if(!o.free())return null;for(const b of C.boxes){if(b.fix||!o.aloft(b))continue;const p=b.b.translation(),d=Math.hypot(p.x-me.x,p.z-me.z);if(d<5&&p.y>me.y-.2){seen=b;break}}return seen},
   arms(t=.9){if(!o.free())return false;C.broom.on=false;o.up=Math.max(o.up,t);return true},

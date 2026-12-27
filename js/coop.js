@@ -47,7 +47,7 @@ export function makeCoop(C){
    while(spots.length&&spots[0][4]<n)spots.shift();
    if(claims.length)N.send('c',claims.splice(0));
    if(turn){if(C.heldBox)awake.unshift(C.heldBox);if(C.props.held)awake.unshift(C.props.held);const M=170;if(awake.length>M){rot=(rot+M)%awake.length;awake.push(...awake.splice(0,rot));awake.length=M}for(const e of awake)mv.push(isBox(e)?e.nid:e.id,...pose(e));if(mv.length)N.send('m',mv);if(rel.length)N.send('r',rel)}
-   if(n%3===0){const b=C.heldBox||C.props.held;N.send('p',+me.x.toFixed(3),+me.y.toFixed(3),+me.z.toFixed(3),+me.yaw.toFixed(3),+me.pitch.toFixed(3),(me.run?1:0)|(me.ground?0:2)|(C.broom.on?4:0)|(b?8:0)|(C.cart.on?16:0)|(C.prying?32:0)|(C.broom.on&&C.inp.thr?64:0)|(C.broom.on&&C.broom.kind?128:0)|(C.team().up>0||me.hang?256:0)|(C.team().hand?512:0)|(me.sit?1024:0),C.held.length,b?b.nid||b.id:0);if(C.cart.on)N.send('cs',+C.cart.x.toFixed(3),+C.cart.z.toFixed(3),+C.cart.yaw.toFixed(3),1)}
+   if(n%3===0){const b=C.heldBox||C.props.held;N.send('p',+me.x.toFixed(3),+me.y.toFixed(3),+me.z.toFixed(3),+me.yaw.toFixed(3),+me.pitch.toFixed(3),(me.run?1:0)|(me.ground?0:2)|(C.broom.on?4:0)|(b?8:0)|(C.cart.on?16:0)|(C.prying?32:0)|(C.broom.on&&C.inp.thr?64:0)|(C.broom.on&&C.broom.kind?128:0)|(C.team().up>0||me.hang?256:0)|(C.team().hand?512:0)|(me.sit?1024:0)|(me.down&&!me.down.up?2048:0),C.held.length,b?b.nid||b.id:0);if(C.cart.on)N.send('cs',+C.cart.x.toFixed(3),+C.cart.z.toFixed(3),+C.cart.yaw.toFixed(3),1)}
    if(n%30===0){const b=C.held.slice(-14).map(h=>h.t.id),u=C.held.reduce((n,h)=>n+h.t.units,0),s=b.join()+'/'+u;if(s!==lastBag){lastBag=s;N.send('bg',b,u)}
     if(!N.lead){const k=Object.keys(todo);if(k.length){N.tell(N.host,'tk',{...todo});for(const q of k)delete todo[q]}}}
    if(N.lead){if(n%12===0)o.share();if(n%20===0)o.phone();if(wait.length&&n%10===0&&C.flush.t<=0&&![...C.boxes].some(b=>b.auto||b.moving)){const w=o.world();for(const id of wait.splice(0))if(N.names.has(id))N.tell(id,'w',w)}}
@@ -55,23 +55,23 @@ export function makeCoop(C){
   share(now){const S=G.S,s={count:S.count,cash:S.cash,lv:S.lv,found:S.found,got:S.got,clm:S.clm,stat:{...S.stat,time:Math.round(S.stat.time||0)}},j=JSON.stringify(s);if(j!==lastS||now){lastS=j;N.send('S',s)}},
   phone(){const s=C.phone.state(),k=`${s>0}`;if(k!==lastPh||n%60===0){lastPh=k;N.send('ph',s)}},
   /** room in the basket of somebody who has their hands free */
-  takes:w=>!(w.fl&(8|16|4|256|512))&&!w.hold&&w.n<C.cap()-1,
+  takes:w=>!(w.fl&(8|16|4|256|512|2048))&&!w.hold&&w.n<C.cap()-1,
   give(w,t){N.tell(w.id,'gv',t.id);w.n++},
   lifted(w,pull){N.tell(w.id,'lf',pull);C.tick('boost')},
   /** what I throw can hit people */
-  bonks(){if(!crew.size)return;for(const L of[C.boxes,C.props.list])for(const b of L){if(!b.tossed||b.hitw||b.own!==N.id||!b.b||b.fix||b.ride||b===C.heldBox||b===C.props.held)continue;const p=b.b.translation(),v=b.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s<4)continue;for(const w of crew.values()){let dx=w.tx-p.x,dz=w.tz-p.z;
+  bonks(){if(!crew.size)return;for(const L of[C.boxes,C.props.list])for(const b of L){if(!b.tossed&&!b.falling||b.hitw||b.own!==N.id||!b.b||b.fix||b.ride||b===C.heldBox||b===C.props.held)continue;const p=b.b.translation(),v=b.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s<4)continue;for(const w of crew.values()){if(w.fl&2048)continue;let dx=w.tx-p.x,dz=w.tz-p.z;
     // arms up: by the time they see it fall it would be broken here, so it is caught from here
-    if(w.fl&256){if(!w.hold&&Math.hypot(dx,p.y-w.ty-1.25,dz)<.9+Math.min(b.T.s[0],1.4)/2){b.tossed=0;N.tell(w.id,'cb',b.nid||b.id);break}continue}if(Math.hypot(dx,dz)<.05){dx=Math.sin(n)*.1;dz=Math.cos(n)*.1}const d=Math.hypot(dx,dz);if(d>b.T.s[0]/2+.22||p.y-b.T.s[1]/2>w.ty+1.75||p.y<w.ty+.5)continue;b.hitw=1;w.hit=.7;N.tell(w.id,'cu',r3(dx/(d||1)),r3(dz/(d||1)),b.word?b.id:0);C.tick('bonk');b.b.setLinvel({x:v.x*-.2,y:1.2,z:v.z*-.2},true);b.vyp=1.2;break}}
+    if(w.fl&256){if(!w.hold&&Math.hypot(dx,p.y-w.ty-1.25,dz)<.9+Math.min(b.T.s[0],1.4)/2){b.tossed=0;N.tell(w.id,'cb',b.nid||b.id);break}continue}if(Math.hypot(dx,dz)<.05){dx=Math.sin(n)*.1;dz=Math.cos(n)*.1}const d=Math.hypot(dx,dz);if(d>b.T.s[0]/2+.22||p.y-b.T.s[1]/2>w.ty+1.75||p.y<w.ty+.5)continue;b.hitw=1;w.hit=.7;N.tell(w.id,'cu',r3(dx/(d||1)),r3(dz/(d||1)),b.word?b.id:b.tossed?0:-1);C.tick('bonk');b.b.setLinvel({x:v.x*-.2,y:1.2,z:v.z*-.2},true);b.vyp=1.2;break}}
    for(const it of C.items){if(it.own!==N.id||it.bonk||it.far==null)continue;const p=it.b.translation(),v=it.b.linvel(),s=Math.hypot(v.x,v.y,v.z);if(s<2.5)continue;for(const w of crew.values()){const d=Math.hypot(p.x-w.tx,p.z-w.tz);if(p.y<w.ty+.2||p.y>w.ty+2.1||d>.8)continue;
     // somebody who looks at you with room in the basket catches it
-    if(!(w.fl&60)&&!w.hold&&w.n<C.cap()&&-(v.x*-Math.sin(w.tyaw)+v.z*-Math.cos(w.tyaw))/s>.45){it.bonk=true;N.tell(w.id,'ca',it.id);C.tick('catch');break}
+    if(!(w.fl&2108)&&!w.hold&&w.n<C.cap()&&-(v.x*-Math.sin(w.tyaw)+v.z*-Math.cos(w.tyaw))/s>.45){it.bonk=true;N.tell(w.id,'ca',it.id);C.tick('catch');break}
     if(p.y<w.ty+1.85&&d<.34+it.t.R*.5){it.bonk=true;it.lost=true;it.b.setLinvel({x:v.x*-.25,y:Math.abs(v.y)*.3+.6,z:v.z*-.25},true);w.hit=.5;C.bonk(it.t,p,w.id);N.tell(w.id,'bk',it.t.id,r3(v.x/s),r3(v.z/s));C.tick('bonk');break}}}},
   /** who stands close enough to lend a hand with this crate */
   hands(b){if(!N.on||!b)return 0;const p=b.b?b.b.translation():b;let k=0;for(const w of crew.values())if(!w.hold&&!(w.fl&16)&&Math.abs(w.ty-me.y)<1&&Math.hypot(w.tx-p.x,w.tz-p.z)<1.5+b.T.s[0]/2)k++;return k},
   /** the leaf blower pushes colleagues along */
   windy(L,cone,dt){for(const w of crew.values()){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),dx=w.tx-me.x,dz=w.tz-me.z,a=dx*fx+dz*fz;w.wind=(w.wind||0)-dt;if(a<.2||a>L||Math.abs(w.ty-me.y)>1.3||Math.abs(dx*-fz+dz*fx)>cone(a)+.25||w.wind>0)continue;w.wind=.15;N.tell(w.id,'bw',r3(fx*(1-.5*a/L)),r3(fz*(1-.5*a/L)))}},
   /** the colleague right in front of me */
-  facing(){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let best=null,bd=1.75;for(const w of crew.values()){const dx=w.tx-me.x,dz=w.tz-me.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(w.ty-me.y)<1.2&&(dx*fx+dz*fz)/(d||1)>.82){bd=d;best=w}}return best},
+  facing(){const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);let best=null,bd=1.75;for(const w of crew.values()){if(w.fl&2048)continue;const dx=w.tx-me.x,dz=w.tz-me.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(w.ty-me.y)<1.2&&(dx*fx+dz*fz)/(d||1)>.82){bd=d;best=w}}return best},
   shove(w){N.tell(w.id,'sh',r3(-Math.sin(me.yaw)),r3(-Math.cos(me.yaw)));N.send('ge');w.hit=.35;C.tick('shove')},
   /** show the others something */
   point(p,k=1,e=null){if(!N.on)return false;mine??=makeMark(N.id,N.names.get(N.id));mine.show(p,k,e);N.send('pt',r3(p.x),r3(p.y),r3(p.z),k,e?.nid||0);C.tick('point');return true},get mark(){return mine},
@@ -140,6 +140,6 @@ export function makeCoop(C){
  const crane=k=>C.press.cranes[clamp(num(k)|0,0,2)],mineTo=(f,k)=>N.lead&&crane(k).by===f;
  on('kw',(f,k,want)=>{if(!N.lead)return;const c=crane(k);if(want)C.giveCrane(c,f);else if(c.by===f)C.letCrane(c)});on('kd',(f,k,x,z,y)=>{if(mineTo(f,k)&&ok(x,z,y))crane(k).steer(x,z,y)});on('ka',(f,k)=>{if(mineTo(f,k))crane(k).act()});
  on('kx',lead((_,k,id,to)=>{const c=crane(k);if(id)c.take(id);else{c.leave(clamp(num(to)|0,0,2));C.remoteOff(c)}}));on('km',lead((_,k,id,x,z,y)=>{if(!ok(x,z,y))return;const c=crane(k);if(!c.man)c.take(id);c.put(x,z,y)}));
- on('gv',(f,t)=>{const ty=C.all[t],w=crew.get(f);if(ty&&!ty.cube&&w)C.given(ty,w.tx,w.ty,w.tz,f)});on('lf',(f,p)=>C.lifted(p));on('cu',(f,x,z,id)=>{if(ok(x,z))C.crushed(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f,id)});
+ on('ko',(f,x,z,p)=>{if(ok(x,z,p))crew.get(f)?.fall(clamp(x/1000,-1,1),clamp(z/1000,-1,1),clamp(p/1000,.4,1.6))});on('gv',(f,t)=>{const ty=C.all[t],w=crew.get(f);if(ty&&!ty.cube&&w)C.given(ty,w.tx,w.ty,w.tz,f)});on('lf',(f,p)=>C.lifted(p));on('cu',(f,x,z,id)=>{if(ok(x,z))C.crushed(clamp(x/1000,-1,1),clamp(z/1000,-1,1),f,id)});
  K.hook.loose=c=>{if(!N.on)return;c.ver=(c.ver||0)+1;c.by=N.id;if(c.own!==N.id){c.own=N.id;sensor(c,false)}N.send('lo',c.nid,c.ver)};
  return o}

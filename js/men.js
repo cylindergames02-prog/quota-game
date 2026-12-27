@@ -2,6 +2,7 @@
    The recordings give the way they stand, walk and run; feet that stand stay where they are, and hands go exactly to what they hold.
    Everything is worked out in the hall itself: +z is where a man looks, before he is turned by his yaw. */
 import {THREE,TAU,clamp,mix,lit,scene,touch} from './core.js';
+import {makeFall,HANG} from './fall.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1),Y=V(0,1),Z=V(0,0,1),ss=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
 /** how tall each of them is, compared with the model */
 const TALL=[.965,.95,.975,.94,.96];
@@ -23,6 +24,12 @@ export const man=i=>MEN[i]??=(async()=>{const[b,c,n,M,[kc,kn]]=await Promise.all
 // ---------- the skeleton in plain words
 const BONE={hips:'Pelvis',sp1:'Spine',sp2:'Spine1',sp3:'Spine2',neck:'Neck',head:'Head',clL:'L_Clavicle',uaL:'L_UpperArm',faL:'L_Forearm',haL:'L_Hand',clR:'R_Clavicle',uaR:'R_UpperArm',faR:'R_Forearm',haR:'R_Hand',thL:'L_Thigh',caL:'L_Calf',ftL:'L_Foot',toL:'L_Toe0',thR:'R_Thigh',caR:'R_Calf',ftR:'R_Foot',toR:'R_Toe0'};
 const LIMBS=Object.keys(BONE),NEXT={uaL:'faL',faL:'haL',uaR:'faR',faR:'haR',thL:'caL',caL:'ftL',thR:'caR',caR:'ftR'},DOWN=V(0,-1),LEFT=V(-1),DIR={uaL:X,faL:X,haL:X,uaR:LEFT,faR:LEFT,haR:LEFT,thL:DOWN,caL:DOWN,thR:DOWN,caR:DOWN},UPPER=['sp1','sp2','sp3','neck','head','clL','clR','uaL','uaR','faL','faR','haL','haR'];
+/** which part of a falling man (js/fall.js) each limb belongs to; between two of them: the second, and how far towards it */
+const PART={hips:['pel'],sp1:['pel','che',.35],sp2:['pel','che',.7],sp3:['che'],neck:['che','hea',.5],head:['hea'],clL:['che'],clR:['che']};for(const s of'LR')Object.assign(PART,{['ua'+s]:['ua'+s],['fa'+s]:['fa'+s],['ha'+s]:['fa'+s],['th'+s]:['th'+s],['ca'+s]:['ca'+s],['ft'+s]:['ca'+s],['to'+s]:['ca'+s]});
+/** feet that carry nothing hang down a little */
+const NONE=Q(),LIMP=Q().setFromAxisAngle(X,.2),LOOSE={ftL:LIMP,ftR:LIMP,toL:LIMP,toR:LIMP};/** seconds from the floor back onto the feet */export const RISE=1.6;
+/** on hands and knees, looking along z */
+const tip=(a,ax=X)=>Q().setFromAxisAngle(ax,a),FOURS={hips:tip(1.15),sp1:tip(1.2),sp2:tip(1.3),sp3:tip(1.35),neck:tip(1.0),head:tip(.75),cl:()=>tip(1.35),ua:m=>tip(-m*1.45,Z).premultiply(tip(-.10)),fa:m=>tip(-m*1.45,Z).premultiply(tip(-.02)),ha:m=>tip(-m*Math.PI/2,Y),th:()=>tip(.05),ca:()=>tip(1.5),ft:()=>tip(2.8),to:()=>tip(2.6)};
 /** turn so that x is where the fingers point and the palm looks along pn */
 const basis=(f,pn)=>{const y=pn.clone().negate(),x=f.clone().addScaledVector(y,-f.dot(y)).normalize();return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,V().crossVectors(x,y)))};
 const wp=o=>V().setFromMatrixPosition(o.matrixWorld),wq=o=>Q().setFromRotationMatrix(o.matrixWorld),t0=V(),t1=V(),t2=V(),q0=Q(),q1=Q();
@@ -45,7 +52,7 @@ export class Figure{
    for(let l=0;l<22;l++){const x=p+3+l*4,y=r+3+l*4;q0.set(a[x],a[x+1],a[x+2],a[x+3]).normalize();q1.set(a[y],a[y+1],a[y+2],a[y+3]).normalize();q0.slerp(q1,f);k>=1?D[LIMBS[l]].copy(q0):D[LIMBS[l]].slerp(q0,k)}if(a[p+91]&1)this.on.L+=w;if(a[p+91]&2)this.on.R+=w}h.multiplyScalar(this.leg)}
  bend(L,q){for(const l of L)this.d[l].premultiply(q)}
  /** s: x y z yaw (as he looks), vx vz, pitch, air, sit, squat, lean, twist, hit, look; hands: what they do. All of it as it is right now */
- step(dt,s){const W=this.W,v=Math.hypot(s.vx,s.vz),e=k=>1-Math.exp(-dt*k),Yq=Q().setFromAxisAngle(Y,s.yaw),fw=this.fw.set(Math.sin(s.yaw),0,Math.cos(s.yaw));this.root.set(s.x,s.y,s.z);this.yaw=s.yaw;this.t+=dt;
+ step(dt,s){if(this.down){this.lie(dt,s);return}const W=this.W,v=Math.hypot(s.vx,s.vz),e=k=>1-Math.exp(-dt*k),Yq=Q().setFromAxisAngle(Y,s.yaw),fw=this.fw.set(Math.sin(s.yaw),0,Math.cos(s.yaw));this.root.set(s.x,s.y,s.z);this.yaw=s.yaw;this.t+=dt;
   // which way he goes, seen from where he looks: backwards the steps run backwards, sideways the hips turn half of the way
   let a=v>.4?Math.atan2(s.vx*fw.z-s.vz*fw.x,s.vx*fw.x+s.vz*fw.z):0,dir=1;if(Math.abs(a)>1.9||this.dir<0&&Math.abs(a)>1.4){dir=-1;a-=Math.sign(a)*Math.PI}this.dir=dir;this.turn+=(clamp(a,-1.6,1.6)-this.turn)*e(9);const hy=this.turn*.55,st=this.turn-hy;
   const gr=s.air?0:1,go=ss(.15,.9,v),r=ss(1.9,3.4,v),q=ss(6.2,8.2,v),T={sit:s.sit?1:0,crouch:0,air:s.air?1:0};for(const k in T)W[k]+=(T[k]-W[k])*e(k==='air'?14:8);const rest=(1-W.sit)*(1-W.crouch)*(1-W.air);
@@ -74,6 +81,24 @@ export class Figure{
   this.miss=V();for(const k of'LR')this.reach(k,s.hands?.[k]||null,dt,Yq);
   if((this.wait-=dt)<0)this.wait=1.5+Math.random()*4;{const c=clamp(1-Math.abs(this.wait-.09)/.09,0,1);if(c!==this.lid){this.lid=c;for(const l of this.lids){l.o.position.copy(l.a).addScaledVector(l.d,c*.75)}}}
   this.obj.updateMatrixWorld(true)}
+ /** something heavy has hit him: from here on he falls (js/fall.js). hit: {x,z,p}, bas: his basket */
+ fall(v,hit,bas=null){this.down?.rag.gone();const p=this.bp,o=(a,b)=>p[a].clone().sub(p[b]),D={},of={},P=PART,dim={sp:o('sp2','hips'),nk:o('neck','sp2'),sh:{L:o('uaL','sp2'),R:o('uaR','sp2')},th:this.th,ua:p.uaL.distanceTo(p.faL),fa:p.faL.distanceTo(p.haL),tl:this.lt,cl:this.lc},now={};for(const l of LIMBS)now[l]=this.rot(l).multiply(q0.copy(this.ref[l]).invert());
+  D.pel=now.hips;D.che=now.sp3;D.hea=now.head;for(const s of'LR'){const H=Q().copy(HANG[s]).invert(),m=s==='L'?-1:1,bent=(a,b,ax,sg)=>{const r=now[a].clone().invert().multiply(now[b]),A=2*Math.atan2(r.x*ax.x+r.y*ax.y+r.z*ax.z,r.w)*sg,w=clamp(((A+Math.PI)%TAU+TAU)%TAU-Math.PI,.03,2.2);return now[a].clone().multiply(Q().setFromAxisAngle(ax,w*sg))};D['ua'+s]=now['ua'+s].clone().multiply(H);D['fa'+s]=bent('ua'+s,'fa'+s,Y,m).multiply(H);D['th'+s]=now['th'+s];D['ca'+s]=bent('th'+s,'ca'+s,X,1)}
+  for(const l of LIMBS){const q=Q().copy(D[P[l][0]]);if(P[l][1])q.slerp(D[P[l][1]],P[l][2]);if(/^(ua|fa|ha)/.test(l))q.multiply(HANG[l[2]]);of[l]=q.invert().multiply(now[l])}
+  this.down={rag:makeFall(dim,this.pos('hips'),D,v,hit,bas),of,u:-1};this.kt=0;this.kn=false;for(const k of'LR'){this.hand[k].w=0;this.hand[k].key='';this.foot[k].w=0;this.foot[k].on=false;this.foot[k].st=null}}
+ /** lying: every limb goes where its part has fallen. Rising: over one knee back into what he would be doing anyway */
+ lie(dt,s){const d=this.down,g=d.rag,W=Q(),set=(l,q)=>this.set(l,q),hp=this.b.hips;
+  if(d.u<0){g.step(dt,s.up?null:{x:s.x,z:s.z});const A={};for(const n of Object.keys(g.B))A[n]=g.rot(n);const e=Math.exp(-g.t*7);hp.position.copy(g.at('pel'));hp.parent.matrixWorld.identity();this.root.set(s.x,s.y,s.z);
+   d.R={};for(const l of LIMBS){const[a,b,k]=PART[l],q=W.copy(A[a]);if(b)q.slerp(A[b],k);if(/^(ua|fa|ha)/.test(l))q.multiply(HANG[l[2]]);q0.copy(LOOSE[l]||NONE).slerp(d.of[l],e);q.multiply(q0);d.R[l]=q.clone();if(l==='thL'||l==='thR')this.thigh(l,A.pel,hp.position);set(l,q.multiply(this.ref[l]))}
+   d.p=hp.position.clone();for(const k of'LR'){const h=this.hand[k];h.w=0;this.reach(k,null,dt,W)}
+   if(s.up&&(g.done||g.t>.9)){/* which way he will be looking when he sits up: on his back over his feet, on his belly the other way */const y=V(0,1,0).applyQuaternion(A.pel),f=V(0,0,1).applyQuaternion(A.pel),up=f.y>-.15,t=y.multiplyScalar(-Math.sign(f.y||1)*Math.min(1,Math.abs(f.y)*1.5));f.y=t.y=0;f.add(t);d.back=up;d.yaw=((Math.atan2(f.x,f.z)-s.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;d.g=d.p;if(!up){const a=d.yaw+s.yaw,F=Q().setFromAxisAngle(Y,a);d.G={};for(const l of LIMBS)d.G[l]=(l[2]==='L'||l[2]==='R'?FOURS[l.slice(0,2)](l[2]==='L'?1:-1):FOURS[l]).clone().premultiply(F);d.g=d.p.clone().add(V(0,0,-.24).applyQuaternion(F));d.g.y=Math.max(s.y,d.p.y-.13)+this.lt+.055-this.th.R.y}
+    d.dx=d.g.x-s.x+(up?0:Math.sin(d.yaw+s.yaw)*.15);d.dz=d.g.z-s.z+(up?0:Math.cos(d.yaw+s.yaw)*.15);d.bas=g.bas;g.gone();d.u=0;this.kt=1;this.kn=true;this.ka={};this.dip=this.dv=0}
+   this.obj.updateMatrixWorld(true);return}
+  d.u=Math.min(1,d.u+dt/RISE);/* from his back he sits up first; from his belly he gets on all fours first */const u=d.u,wb=d.back?1-ss(0,.34,u):1-ss(.34,.62,u),wh=d.back?1-ss(.20,.56,u):1-ss(.32,.56,u),wl=d.back?1-ss(.14,.56,u):1-ss(.30,.56,u),four=d.back?0:ss(0,.32,u),w=Math.max(wb,wh,wl),of=l=>/^(th|ca|ft|to)/.test(l)?wl:l==='hips'?(wb+wh)/2:wb,y=d.yaw*(1-ss(.35,.95,u)),k=1-ss(.45,1,u);this.down=null;const c={...s,air:0,vx:s.vx*(1-k),vz:s.vz*(1-k),yaw:s.yaw+y,x:s.x+d.dx*k,z:s.z+d.dz*k,kneel:u<.45,low:u<.45?.5*(1-u):0,hit:0};if(u<.45)this.kt=1;this.step(dt,c);this.down=u<1?d:null;
+  if(w>0){const L={};for(const l of LIMBS)L[l]=this.rot(l).multiply(q0.copy(this.ref[l]).invert());const from=l=>four?d.R[l].clone().slerp(d.G[l],four):d.R[l],h=this.pos('hips').lerp(four?d.p.clone().lerp(d.g,four):d.p,wh);const go=()=>{hp.position.copy(h);for(const l of LIMBS){const q=L[l].clone().slerp(from(l),of(l));if(l==='thL'||l==='thR')this.thigh(l,L.hips.clone().slerp(from('hips'),of('hips')),h);set(l,q.multiply(this.ref[l]))}};go();let lo=9;const Yy=l=>this.b[l].matrixWorld.elements[13];for(const[l,r]of[['caL',.058],['caR',.058],['ftL',.05],['ftR',.05],['hips',.10]])lo=Math.min(lo,Math.max(l[0]==='f'?s.y:-9,Yy(l)-r));if(Math.abs(lo-s.y)>.002){h.y+=s.y-lo;go()}
+   // a foot or a hand that would go through the floor is drawn up; the man himself is not lifted by it
+   for(const k of'LR'){const a=Math.max(s.y+.05-Yy('ft'+k),s.y+.02-Yy('to'+k));if(a>0){const q=this.rot('ft'+k),t=this.pos('ft'+k);t.y+=a;this.two('th'+k,'ca'+k,'ft'+k,t,null);this.set('ft'+k,q);this.chain('to'+k)}const b=s.y+.035-Yy('ha'+k);if(b>0){const q=this.rot('ha'+k),t=this.pos('ha'+k);t.y+=b;this.two('ua'+k,'fa'+k,'ha'+k,t,null);this.set('ha'+k,q)}}this.obj.updateMatrixWorld(true)}}
+ thigh(l,q,at){const o=this.b[l];o.position.copy(this.th[l[2]]).applyQuaternion(q).add(at).applyMatrix4(new THREE.Matrix4().copy(o.parent.matrixWorld).invert())}
  world(Yq){const h=this.b.hips,D=this.d;h.position.copy(this.hip).applyQuaternion(Yq).add(this.root);h.parent.matrixWorld.identity();for(const l of LIMBS){q1.multiplyQuaternions(Yq,D[l]);if(l==='thL'||l==='thR'){const o=this.b[l],hp=this.b.hips;o.position.copy(this.th[l[2]]).applyQuaternion(Q().multiplyQuaternions(Yq,D.hips)).add(t0.setFromMatrixPosition(hp.matrixWorld)).applyMatrix4(new THREE.Matrix4().copy(o.parent.matrixWorld).invert())}this.set(l,q1.multiply(this.ref[l]))}}
  /** a standing foot is held by its ball; if the body wants to be somewhere else, it takes a small step */
  feet(k,s,dt,y0,st,dir,on,Yq){const f=this.foot[k],toe=this.pos('to'+k),ank=this.pos('ft'+k),W=this.W,fl=y0+this.toe,c=this.root;
@@ -106,5 +131,5 @@ export class Figure{
   const g=h.grip,pt=h.point;if(Math.abs(g+pt*9-h.g)>.004){h.g=g+pt*9;const Bq=this.bq['ha'+k];for(let i=0;i<5;i++){let par=Bq.clone();for(let j=0;j<3;j++){const{o,q}=h.fing[i][j],c=i===1?g*(1-pt):g+(i?pt*(1.3-g):0),w=q.clone();if(i)w.premultiply(Q().setFromAxisAngle(h.ax,c*[.75,1.75,2.4][j]*(1+(i-2)*.05)));else w.premultiply(Q().setFromAxisAngle(h.fd,(k==='L'?1:-1)*c*[.55,.6,.65][j])).premultiply(Q().setFromAxisAngle(h.ax,c*[.1,.4,.8][j]));o.quaternion.copy(par.clone().invert().multiply(w));par=w}}}}
  /** where the palm is right now and how it lies: for what is carried in it */
  palm(k){const h=this.hand[k],D=this.rot('ha'+k).multiply(this.bq['ha'+k].clone().invert());return{p:this.pos('ha'+k).addScaledVector(h.fd.clone().applyQuaternion(D),h.len*.86).addScaledVector(h.pn.clone().applyQuaternion(D),.034),q:D,fd:h.fd.clone().applyQuaternion(D),pn:h.pn.clone().applyQuaternion(D)}}
- gone(){scene.remove(this.obj);this.sk.dispose();this.hat.dispose()}
+ gone(){this.down?.rag.gone();scene.remove(this.obj);this.sk.dispose();this.hat.dispose()}
 }
