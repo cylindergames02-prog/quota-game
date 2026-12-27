@@ -11,7 +11,7 @@ import {HX} from './press.js';
 import {KEYS} from './awards.js';
 const{PX,PR,XW,XE,ZA,ZW,SP,BTN,PHONE,BOARD,RIM,camsM,POSTERS}=W,SHOP=[-.24,1.66,5.87],DOOR=[XE,1.7,0],DARK=[-36,6.3,11.1];
 /** seconds after which a group that has been used up may start again */
-const AGAIN={spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
+const AGAIN={tackle:400,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
 /** keys that do something; anything else is a wrong one */
 const USED=new Set('KeyW KeyA KeyS KeyD ArrowUp ArrowDown ArrowLeft ArrowRight Space ShiftLeft ShiftRight KeyE KeyF KeyQ KeyG KeyR KeyX KeyC Escape Tab Enter AltLeft AltRight ControlLeft ControlRight MetaLeft MetaRight F5 F11 F12 PrintScreen CapsLock'.split(' '));
 export function makeWatch(C){
@@ -58,7 +58,7 @@ export function makeWatch(C){
   fast(dt){fast(dt)},
   step(dt){T+=dt;acc+=dt;if(acc<.2)return;const d=acc;acc=0;for(let i=late.length;i--;){const[g,a,t]=late[i];if(T>t){late.splice(i,1);continue}late.splice(i,1);if(!o.tell(g,{...a,wait:0}))late.push([g,a,t])}see(d);sec+=d;if(sec>=1){slow(sec);sec=0}}};
  /** what the whole team hears: how much silence it needs */
- const TEAM={stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,propPress:.5};
+ const TEAM={tackle:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,propPress:.5};
  const steps=(g,t,L,a)=>{const n=next(g);return n>=0&&t>=L[Math.min(n,L.length-1)]&&o.tell(g,{cool:6,...a})},
   /** seconds for which something has been so without a break */
   dwell=(n,is,dt)=>dw[n]=is?(dw[n]||0)+dt:0,
@@ -97,7 +97,7 @@ export function makeWatch(C){
   given(id){if(lastGive&&lastGive[0]!==id&&T-lastGive[1]<10)o.tell('chain',{q:1,team:true,cool:0});else o.tell('pass',{q:1.5,cool:150,team:true})},got(id){lastGive=[id,T]},
   slide(){first('slideUp',{q:1})},slidebox(){if(Math.random()<.6)o.tell('slideCrate',{q:1.5,cool:180,team:N.on})},
   remote(on){if(!on)claw=null;dw.remote=0},claw(c){claw={c,had:c.load.length,y:c.at.y-c.arms.deep,t:T}},offclaw(h){if(h>3)o.tell('hangDrop',{q:0})},
-  /* when the office is done with the crate itself */spilled(n){if(n>3)o.tell('spilled',{q:1,wait:16,cool:150})},taped(){o.tell('taped',{q:1,wait:16,cool:0})},
+  /* when the office is done with the crate itself */spilled(n){if(n>3)o.tell('spilled',{q:1,wait:16,cool:150})},tackled(){o.tell('tackle',{q:.5,cool:120,team:true})},taped(){o.tell('taped',{q:1,wait:16,cool:0})},
   cube(){first('cubeLift',{q:1,wait:4})},deny(short,shut){if(shut)o.tell('lockedUp',{q:1,cool:120});else if(short!=null&&short<=Math.max(5,S().cash*.03))return o.tell('almost',{q:.5});return false},
   buy(){buys.push(T);dw.board=0;if(buys.length>9)buys.shift()},
   press(n){press=T;ownFlush++;if(crew().some(w=>inPit(w.tx,w.ty,w.tz))){o.tell('prank',{q:0,cool:30,team:true});return}if(!n){o.tell('emptyPress',{q:0,cool:5});return}if(said('firstPay').length&&first('firstFlush',{q:0}))return;if(n===1&&o.tell('oneFlush',{q:.4,cool:120}))return;if(C.S.lv.arm&&n>=val('depth')&&o.tell('armBeaten',{q:.5,cool:240}))return;lowN=n<val('depth')*.15?lowN+1:0;if(lowN>=5&&o.tell('halfFlush',{q:.5}))lowN=0},

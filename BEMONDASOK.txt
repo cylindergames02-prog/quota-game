@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 979 mondat 379 helyzetben (ebből új: 605 mondat 248 helyzetben). Felvéve: 0, hiányzik: 979.
+Összesen 982 mondat 380 helyzetben (ebből új: 608 mondat 249 helyzetben). Felvéve: 0, hiányzik: 982.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -1517,6 +1517,11 @@ Valaki alig dolgozik  (lazyWorker; ÚJ, bármelyik)
 
 A csapat egyetlen perc alatt rengeteget termel  (teamHigh; ÚJ)
    [ ] teamHigh-01  That was the best minute that this building has ever had. I stood up. I sat down again. I do not know what one does with it.
+
+Futásból fellöki a kollégáját  (tackle; ÚJ, bármelyik, később újra)
+   [ ] tackle-01  There is no running in the warehouse. The colleague who has just been run over will remember that rule for both of you.
+   [ ] tackle-02  Two employees have collided. One of them did it on purpose. We have entered it under traffic.
+   [ ] tackle-03  You have run a colleague down. He was slower than you. That is also how we choose who gets promoted.
 
 Egymást lökdösik oda-vissza  (shoveWar; ÚJ, bármelyik, később újra)
    [ ] shoveWar-01  You are pushing each other back and forth. It has a certain rhythm. It is how my parents danced.
