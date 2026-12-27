@@ -581,7 +581,7 @@ function timeCard(){const s=G.S.stat,n=k=>fmt(s[k]||0),R=[['Time on shift',wasOn
  $('card2').innerHTML=R.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');pause();$('menu').hidden=true;$('end').hidden=false}
 let stirA=9,stirB=9,staOn=false,awardT=1;
 function draw(dt){
- time+=dt;U.time.value=time;const S=G.S;me.shake*=Math.exp(-dt*7);me.soot=Math.max(0,me.soot-dt*.16);$('soot').style.opacity=Math.min(.95,me.soot*1.3);
+ time+=dt;U.time.value=time;const S=G.S;me.shake*=Math.exp(-dt*7);me.soot=Math.max(0,me.soot-dt*.45);$('soot').style.opacity=me.soot*.55;
  me.eye+=((me.sit?1.24:1.62)-me.eye)*(1-Math.exp(-dt*13));{const n=Math.ceil(dt/.008);for(let i=0;i<n;i++){const h=dt/n;me.dv+=(-me.dip*190-me.dv*17)*h;me.dip+=me.dv*h}me.dip=clamp(me.dip,-.22,.1)}
  const by=Math.sin(me.bob)*.032;cam.position.set(me.x+Math.cos(me.yaw)*Math.cos(me.bob)*.012+rnd(-1,1)*me.shake*.4,me.y+me.eye+me.dip-Math.abs(by)+rnd(-1,1)*me.shake*.4,me.z);if(!begun){cam.position.set(-7.4,2.5,.5);cam.rotation.set(-.05,HP-.02+Math.sin(time*.12)*.09,0)}else cam.rotation.set(me.pitch+rnd(-1,1)*me.shake*.1,me.yaw,Math.sin(me.bob)*.0035);if(cctv.view>=0)cctv.pose(cctv.view,cam);if(window.kvota?.free)window.kvota.free(cam);cam.updateMatrixWorld();
  im_n=fm_n=qm_n=0;for(const t of bales)t.nn=t.nf=0;for(const it of items){const p=it.b.translation(),q=it.b.rotation();MX.compose(V.set(p.x,p.y,p.z),Q.set(q.x,q.y,q.z,q.w),ONE);putItem(it.t,MX,V.distanceToSquared(cam.position)>(it.box?5:12))}
@@ -614,8 +614,8 @@ function draw(dt){
  shad.forEach((l,i)=>{const hot=(i<2?stirA:stirB)>0,n=hot?3:held.length?9:45;if((fr+i*(hot?1:held.length?3:15))%n===0)l.shadow.needsUpdate=true});
  if(!window.kvota?.blind)comp?comp.render(dt):ren.render(scene,cam)}
 if(!touch){const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});comp=new EffectComposer(ren,rt);ao=new N8AOPass(scene,cam,innerWidth,innerHeight);ao.beautyRenderTarget.samples=4;Object.assign(ao.configuration,{aoRadius:.55,distanceFalloff:.6,intensity:1.9,gammaCorrection:false,halfRes:true,color:new THREE.Color(0,0,0)});ao.setQualityMode('Medium');comp.addPass(ao);const bl=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.30,.75,1),hp=bl.materialHighPassFilter;
- // one polished pot catching a lamp must not blind the whole screen
- hp.fragmentShader=hp.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 texel.rgb*=min(1.,10./max(1e-4,max(texel.r,max(texel.g,texel.b))));');comp.addPass(bl);comp.addPass(new OutputPass());size()}
+ // one polished pot catching a lamp must not blind the whole screen, and one pixel that is no number must not grow into a black patch
+ hp.fragmentShader=hp.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 if(!(texel.r+texel.g+texel.b<1e6))texel=vec4(0.,0.,0.,1.);texel.rgb*=min(1.,10./max(1e-4,max(texel.r,max(texel.g,texel.b))));');comp.addPass(bl);comp.addPass(new OutputPass());size()}
 // if the machine struggles, step down to a simpler picture
 let slow=0,ql=0;const adapt=ms=>{if(ms>200)return;slow=ms>24?slow+1:Math.max(0,slow-1);if(slow>70&&ql<5){slow=0;ql++;K.setLod(ql<3?8:6);if(ql===1&&ao){ao.setQualityMode('Performance')}else if(ql===2&&comp){comp.dispose();comp=ao=null}else ren.setPixelRatio(Math.max(.6,ren.getPixelRatio()*.8));size()}};
 function frame(n){if(playing)adapt(n-prev);const dt=clamp((n-prev)/1000,0,.05)*(window.kvota?.speed??1);prev=n;if(playing||N.on){if(playing)use(dt);opening(dt);acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}}draw(dt);requestAnimationFrame(frame)}
