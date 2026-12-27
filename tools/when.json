@@ -70,6 +70,7 @@
     "buyBlower": "lombfúvó",
     "buyBelt": "futószalag",
     "buySides": "szalag az oldalsó folyosókon",
+    "buyTape": "ragasztószalag a kosárra (elesésnél nem borul ki)",
     "buySticky": "ragacsos szalag",
     "buyArm": "gombnyomó robotkar",
     "beltStop": "láda áll a szalagon, ezért megállt",
@@ -294,6 +295,8 @@
     "craneDrop": "magasról ejti le a ládát",
     "craneNear": "majdnem eltalál valakit a daruval",
     "craneIdle": "elvette a távirányítót, de nem csinál semmit",
+    "spilled": "ledöntik a lábáról, és kiborul a kosara",
+    "taped": "ledöntik, de a leragasztott kosárból nem esik ki semmi",
     "hang": "belekapaszkodik a markolóba",
     "hangDrop": "magasról engedi el a markolót",
     "hangPress": "a daru a présbe viszi az utast"

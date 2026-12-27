@@ -47,6 +47,7 @@ export const LINES={
  buyCart:['A cart. It will carry anything you put on it, and it never asks how your weekend was. You will become close.','You have bought a cart. Ponies used to pull these in the mines. The ponies had a better union.'],
  buyBelt:['A conveyor belt. It does your job, it does it slowly, and it does it without crying. Please learn from it.','The belt has arrived. It will replace you gradually, so that it does not hurt.'],
  buySides:['There are belts in the side aisles now. Three belts, one hole. It is the only plan we have ever finished.'],
+ buyTape:['There is tape on the basket now. When you are knocked over, the junk stays in. We did ask whether there was something for you as well. There was only the one roll.'],
  buySticky:['There is glue on the belt. Nothing can fall off now. Nothing can leave now. We were so pleased with it that we have used it on the contract.'],
  buyArm:['We have hired a robot arm to press the button. It has no face, no family and no opinions. It will go far.','The arm presses the button from now on. That was the only part of the job that anybody enjoyed.'],
  beltStop:['The belt has stopped. There is something large on it. Please take it off, or marry it.','A crate is lying on the belt. It had a long day. Get it off anyway.'],

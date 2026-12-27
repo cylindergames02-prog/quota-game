@@ -121,6 +121,8 @@ export const SMALL={
  beltEmpty:['The belt is running, and there is nothing on it. It has been going for a while now. It thinks that it did something wrong.','An empty belt. It costs us four dollars an hour. We pay it more than you, and it has earned it.'],
  beltOne:['One single thing on the whole belt. It looks like the last guest at a funeral. Please put something next to it.'],
  beltFast:['The belt is running at full speed. It took a shoe off somebody yesterday. We have not found out what it did with the rest.'],
+ spilled:['You have been knocked over, and so has your basket. Everything in it will have to be picked up again. You will manage by yourself, we hope.','The junk is on the floor. We have already asked how it feels. It has not been hurt.','That was a full basket. Now it is an empty basket and a colleague. We had more use for the full basket.'],
+ taped:['The tape has held. Not one item was lost. We are less sure about your knee, but nobody has put tape on that.'],
  stuckShoe:['You are stuck to the belt. The glue is made from horses. They could not get away either.'],
  firstCube:['Your first cube. That was forty things. Somebody had a favourite among them. It is somewhere in the middle now, being very small.'],
  cubeWatch:['You are watching the press. It is calming. A doctor recommended it to somebody here. He got closer every day.','Things go in and they come out the same size. It is a school, basically.'],

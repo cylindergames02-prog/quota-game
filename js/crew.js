@@ -1,6 +1,6 @@
 /* The other workers, as you see them. Their bodies and the way they move are in men.js; here is what they are doing right now and where their hands belong. */
 import {THREE,HP,TAU,plain,scene,clamp,mix} from './core.js';
-import {tex,cv,text,muv,cbox,basketParts,propParts,btnPos,btnTilt,PHONE} from './world.js';
+import {tex,cv,text,muv,cbox,basketParts,basketTape,propParts,btnPos,btnTilt,PHONE} from './world.js';
 import {makeBroom} from './broom.js';
 import {man,Figure} from './men.js';import {swing} from './fling.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -33,14 +33,14 @@ export function makeWorker(id,name){
  (function call(k){man((id-1)%5).then(m=>{if(!off)fig=o.fig=new Figure(m,hatOf(id))}).catch(e=>{console.warn('No worker yet:',e);if(!off&&k<6)setTimeout(call,4000,k+1)})})(0);
  // the basket, the crowbar and the receiver of the telephone
  const things=[],group=L=>{const q=new THREE.Group();for(const{g:a,mat}of L){const m=new THREE.Mesh(a,mat);m.castShadow=m.receiveShadow=true;q.add(m)}q.visible=false;scene.add(q);things.push(q);return q};
- const bp=basketParts(.52),bas=group(bp.parts),bar=group(propParts('crowbar','c')),rec=group([{g:mergeGeometries([muv(cbox(.034,.20,.026,.010)),...[-1,1].map(s=>muv(cbox(.044,.046,.044,.014)).translate(0,s*.088,.014))]),mat:RED}]);
+ const bp=basketParts(.52),bas=group([...bp.parts,basketTape(bp.size,bp.low)]),tape=bas.children.at(-1),bar=group(propParts('crowbar','c')),rec=group([{g:mergeGeometries([muv(cbox(.034,.20,.026,.010)),...[-1,1].map(s=>muv(cbox(.044,.046,.044,.014)).translate(0,s*.088,.014))]),mat:RED}]);
  const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(cv(512,96,(c,w,h)=>{c.shadowColor='#000';c.shadowBlur=12;text(c,name,w/2,h/2,58,'#f1ece0',{mw:480})})),transparent:true,depthWrite:false,fog:false}));label.scale.set(.96,.18,1);g.add(label);
  const broom=makeBroom(scene);broom.build(0);
  g.userData.nm=name;const o={g,id,name,x:0,y:0,z:0,yaw:0,pitch:0,vx:0,vz:0,fl:0,n:0,bag:[],tx:0,ty:0,tz:0,tyaw:0,tpitch:0,hit:0,shove:0,point:0,job:null,press:0,phone:0,grab:0,toss:0,fling:null,air:0,sx:0,sz:0,low:0,lean:0,side:0,ex:0,ez:0,el:0,reach:.62,ms:Math.random()*9e3,mark:makeMark(id,name),broom,fresh:true,
   /** something heavy has hit him, and he goes down. x, z: which way, p: how hard */
   fall(x,z,p){if(!fig||fig.down)return;const b=bas.visible?{p:bas.position,q:bas.quaternion,h:[bp.size[0]/2,bp.size[1]/2,bp.size[2]/2],y:bp.low-bp.size[1]/2}:null;o.job=null;o.hit=0;o.press=o.phone=o.grab=o.toss=o.point=o.shove=0;o.fling=null;fig.fall({x:clamp(o.vx,-4,4),y:0,z:clamp(o.vz,-4,4)},{x,z,p,spin:(o.ms%1-.5)*2},b)},
   /** what the network said last */
-  set(s){const n=o.n;[o.tx,o.ty,o.tz,o.tyaw,o.tpitch,o.fl,o.n,o.hold]=s;if(o.fresh||Math.hypot(o.tx-o.x,o.tz-o.z)>4){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.yaw=o.tyaw;o.fresh=false;o.sx=o.sz=0}else if(o.n>n&&o.grab<.25)o.grab=.62;else if(o.n<n&&o.toss<.15)o.toss=.5},
+  set(s){const n=o.n;[o.tx,o.ty,o.tz,o.tyaw,o.tpitch,o.fl,o.n,o.hold]=s;if(o.fresh||Math.hypot(o.tx-o.x,o.tz-o.z)>4){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.yaw=o.tyaw;o.fresh=false;o.sx=o.sz=0}else if(o.n>n&&o.grab<.25)o.grab=.62;else if(o.n<n&&o.toss<.15&&!(o.fl&2048))o.toss=.5},
   /** C: what is lying about in the hall (js/coop.js) */
   draw(dt,cam,putItem,foot,C={}){const k=1-Math.exp(-dt*13),px=o.x,pz=o.z;o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*(1-Math.exp(-dt*20));o.z+=(o.tz-o.z)*k;let d=((o.tyaw-o.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;o.yaw+=d*k;o.pitch+=(o.tpitch-o.pitch)*k;
    o.ms+=dt*1e3;if(dt>0){o.vx+=((o.x-px)/dt-o.vx)*.3;o.vz+=((o.z-pz)/dt-o.vz)*.3}for(const q of['point','press','phone','grab','toss'])o[q]=Math.max(0,o[q]-dt);o.shove=Math.max(0,o.shove-dt*4);o.hit*=Math.exp(-dt*7);o.mark.draw(dt,cam);
@@ -48,7 +48,7 @@ export function makeWorker(id,name){
    const H={L:null,R:null},s={x:0,y:o.y,z:0,yaw:ry,vx:o.vx,vz:o.vz,pitch:o.pitch,air,sit:o.fl&1024,hit:o.hit,hands:H,lean:0,twist:0},eye=v3(o.x,o.y+1.62,o.z),cp=Math.cos(o.pitch),see=v3(F.x*cp,Math.sin(o.pitch),F.z*cp);let lo=9,gx=0,gz=0,lean=0,side=0;
    /** he steps closer to what he can not reach, and bends down for what lies low */
    let room=9;const need=(p,far=.62)=>{const dx=p.x-o.x,dz=p.z-o.z,h=Math.hypot(dx,dz),y=p.y-o.y,l=Math.max(0,h-Math.max(.30,Math.sqrt(Math.max(0,far*far-Math.min(.35,Math.max(0,Math.abs(y-SHOULDER)-.45)**2)))));if(l>Math.hypot(gx,gz)){const c=Math.min(l,.75);gx=dx/h*c;gz=dz/h*c}lo=Math.min(lo,y)};
-   const e=o.hold?C.find?.(o.hold):null,carrying=e?.g&&e.T;let basket=o.n>0&&!o.hold&&!(o.fl&20)&&!(o.fl&1024);
+   const e=o.hold?C.find?.(o.hold):null,carrying=e?.g&&e.T;let basket=(o.n>0||!!(fig?.down&&(fig.down.u<0?fig.down.rag.bas:fig.down.bas)))/* it is his even when everything has fallen out */&&!o.hold&&!(o.fl&20)&&!(o.fl&1024);
    broom.on=!!(o.fl&4);broom.busy=!!(o.fl&64);broom.kind=o.fl&128?1:0;broom.air.busy=broom.busy;const beat=o.ms/210;o.reach+=((broom.busy?.98+.30*Math.sin(beat):.62)-o.reach)*(1-Math.exp(-dt*8));broom.d=o.reach;broom.lift=broom.busy?.0:.05;
    if(broom.on||broom.show>.03||broom.air.g.visible)broom.draw(dt,{position:v3(o.x,o.y+(broom.kind?1.44:1.74),o.z)},o,false);
    if(carrying){// both palms on the sides of the crate; on one that is too wide they go under its near edge
@@ -91,7 +91,7 @@ export function makeWorker(id,name){
    // behind one's back and far away he is moved less often
    if(fig){left+=dt;cam.getWorldDirection(V);const ahead=V.x*(o.x-cam.position.x)+V.z*(o.z-cam.position.z);if(skip--<=0||dc<9&&ahead>-2){skip=ahead<-3||dc>38?3:dc>22?1:0;fig.step(Math.min(left,.1),s);left=0;if(fig.down){const h=fig.down.rag.hit;if(h>.6&&fig.down.u<0)foot?.(o,h);fig.stepped=false}else if(fig.stepped)foot?.(o)}}
    rec.visible=!!fig&&o.phone>0&&fig.hand.R.w>.5;if(rec.visible){const p=fig.palm('R');rec.position.copy(p.p).addScaledVector(p.pn,-.012);rec.quaternion.setFromRotationMatrix(MX.makeBasis(v3().crossVectors(p.fd,p.pn).normalize(),v3().crossVectors(p.pn,v3().crossVectors(p.fd,p.pn)).normalize(),p.pn))}
-   bas.visible=basket&&!!fig;if(bas.visible){let i=0;for(const t of o.bag){const a=i*2.4,r=.05+.13*Math.sqrt((i%9)/9);V.set(Math.cos(a)*r*1.15,.02+(i/9|0)*.06+(i%3)*.018,Math.sin(a)*r*.75).applyQuaternion(bas.quaternion).add(bas.position);const z=Math.min(1,.10/t.R);MX.compose(V,Q.setFromEuler(EU.set(a,a*2,a*3)),SV.set(z,z,z));putItem(t,MX,true);i++}}
+   bas.visible=basket&&!!fig;if(bas.visible){tape.visible=!!C.taped;let i=0;for(const t of o.bag){const a=i*2.4,r=.05+.13*Math.sqrt((i%9)/9);V.set(Math.cos(a)*r*1.15,.02+(i/9|0)*.06+(i%3)*.018,Math.sin(a)*r*.75).applyQuaternion(bas.quaternion).add(bas.position);const z=Math.min(1,.10/t.R);MX.compose(V,Q.setFromEuler(EU.set(a,a*2,a*3)),SV.set(z,z,z));putItem(t,MX,true);i++}}
    const ls=clamp(dc/6,.7,2);label.position.set(0,mix(2.06,1.62,o.fl&1024?1:Math.max(o.low*.6,o.fl&512&&o.pitch<-.3?1:0,fig?.down?2.6*(1-Math.max(0,fig.down.u)):0)),0);label.material.opacity=clamp((26-dc)/8,0,1)*.9;label.scale.set(.96*ls,.18*ls,1)},
   gone(){off=true;o.mark.gone();fig?.gone();scene.remove(g);for(const q of things){scene.remove(q);q.traverse(a=>a.geometry?.dispose())}for(const q of broom.parts){scene.remove(q);q.traverse(a=>a.geometry?.dispose())}label.material.map.dispose();label.material.dispose()}};
  return o}

@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 974 mondat 376 helyzetben (ebből új: 601 mondat 246 helyzetben). Felvéve: 0, hiányzik: 974.
+Összesen 979 mondat 379 helyzetben (ebből új: 605 mondat 248 helyzetben). Felvéve: 0, hiányzik: 979.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -434,6 +434,9 @@ Futószalag  (buyBelt; bármelyik)
 
 Szalag az oldalsó folyosókon  (buySides)
    [ ] buySides-01  There are belts in the side aisles now. Three belts, one hole. It is the only plan we have ever finished.
+
+Ragasztószalag a kosárra (elesésnél nem borul ki)  (buyTape)
+   [ ] buyTape-01  There is tape on the basket now. When you are knocked over, the junk stays in. We did ask whether there was something for you as well. There was only the one roll.
 
 Ragacsos szalag  (buySticky)
    [ ] buySticky-01  There is glue on the belt. Nothing can fall off now. Nothing can leave now. We were so pleased with it that we have used it on the contract.
@@ -1214,6 +1217,14 @@ Majdnem eltalál valakit a daruval  (craneNear; ÚJ)
 Elvette a távirányítót, de nem csinál semmit  (craneIdle; ÚJ, bármelyik)
    [ ] craneIdle-01  You have taken the remote control, and you are doing nothing with it. That is exactly how my father ran the living room.
    [ ] craneIdle-02  The crane is hanging there and waiting for you. It is the only one in here that thinks you know what you are doing.
+
+Ledöntik a lábáról, és kiborul a kosara  (spilled; ÚJ, bármelyik, később újra)
+   [ ] spilled-01  You have been knocked over, and so has your basket. Everything in it will have to be picked up again. You will manage by yourself, we hope.
+   [ ] spilled-02  The junk is on the floor. We have already asked how it feels. It has not been hurt.
+   [ ] spilled-03  That was a full basket. Now it is an empty basket and a colleague. We had more use for the full basket.
+
+Ledöntik, de a leragasztott kosárból nem esik ki semmi  (taped; ÚJ)
+   [ ] taped-01  The tape has held. Not one item was lost. We are less sure about your knee, but nobody has put tape on that.
 
 Belekapaszkodik a markolóba  (hang; ÚJ, bármelyik, később újra)
    [ ] hang-01  You are hanging from the crane. The union has asked us not to photograph it this time.

@@ -47,6 +47,8 @@ export const UP=[
  up('crane','AUTOMATIC CRANE','cranes under the roof',[0,1,2,3],27000,3.6,{at:[1,8],req:[['feed',2,'far']],own:0}),
  up('motor','CRANE MOTOR','metres a second',[2,2.6,3.3,4.2,5.2],12000,2.3,{at:[2,8],req:[['crane',1]]}),
  up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],36000,3.2,{at:[3,8],req:[['motor',2]]}),
+ // a joke, and the only thing here for whoever has colleagues
+ up('tape','DUCT TAPE','the basket, when somebody knocks you over',['IT SPILLS','IT HOLDS'],1500,1,{at:[2,5],req:[['carry',4,'far']],own:0}),
  up('hook','HOOK POLE','metres long, pulls crates down',[0,4,5,6,7.5],2000,3.4,{at:[3,0],req:[['reach',2],['strength',4,'far']],own:0})];
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */
