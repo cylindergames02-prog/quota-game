@@ -380,7 +380,7 @@ function carry(dt){const b=heldBox,sz=b.T.s,flat=b.side,hw=Math.max(sz[0],sz[2],
  // the hands follow the eyes, but not faster than arms can
  const m=b.opened?3.4:8;V2.copy(V).multiplyScalar(b.opened?7:11);if(V2.length()>m)V2.setLength(m);V2.x+=me.vx*.85;V2.z+=me.vz*.85;if(sw&&!b.opened)V2.add(sw.v);if(b.opened){V2.sub(b.hv);const a=11*dt;V2.y=clamp(V2.y,-a,a*1.6);const h=Math.hypot(V2.x,V2.z);if(h>a*2.2){V2.x*=a*2.2/h;V2.z*=a*2.2/h}b.hv.add(V2)}else b.hv.lerp(V2,1-Math.exp(-dt*(me.take?.e===b?me.soft():26)));b.at.addScaledVector(b.hv,dt);
  TQ.setFromAxisAngle(UPV,me.yaw+(sw?.turn||0)).multiply(YQ.setFromAxisAngle(RX,lean+(sw&&!b.opened?sw.tilt:0))).multiply(YQ.setFromAxisAngle(UPV,b.hy)).multiply(b.hr);b.hq.rotateTowards(TQ,dt*(b.pour?2.5:b.opened?3.6:7));b.b.setNextKinematicTranslation(b.at);b.b.setNextKinematicRotation(b.hq);
- if(b.side)K.cover(b,b.pour<.45);if(b.ws&&b.sealed!==(b.pour===0))sealIn(b,b.pour===0);
+ if(b.side)K.cover(b,b.pour<.45);if(b.ws)K.slick(b,b.pour>.5);if(b.ws&&b.sealed!==(b.pour===0))sealIn(b,b.pour===0);
  // the last bits are shaken out
  if(b.pour===1&&tallyN%18===0&&b.n<16){V.set(...OUT[b.op]).applyQuaternion(b.hq);for(const it of items)if(it.box===b){const v=it.b.linvel();it.b.setLinvel({x:v.x+V.x*2.2+rnd(-.4,.4),y:v.y+V.y*2.2,z:v.z+V.z*2.2+rnd(-.4,.4)},true)}}}
 const letGo=()=>{if(!cart.on)return;cart.on=false;N.send('cs',cart.x,cart.z,cart.yaw,0);play('iron',.2,{r:.8})};

@@ -158,9 +158,11 @@ const uncol=c=>{if(c.hand){ents.delete(c.hand.handle);c.hand=null}for(const o of
 /** the solid block becomes six walls, so that the junk inside is real and can fall out */
 export const hollow=c=>{if(c.ws)return;const[w,h,d]=c.T.s,[iw,,id]=c.md.in,b0=c.md.y0,t1=h/2-.04,W={},add=(k,x,y,z,a,b,e)=>{const o=W[k]=world.createCollider(R.ColliderDesc.cuboid(a/2,b/2,e/2).setTranslation(x,y,z).setDensity(150).setFriction(.55),c.b);ents.set(o.handle,c)};uncol(c);world.removeCollider(c.c,false);
  const tx=(w-iw)/2,tz=(d-id)/2;add('bottom',0,(b0-h/2)/2,0,w,b0+h/2,d);add('top',0,(t1+h/2)/2,0,w,h/2-t1,d);const H=t1-b0,yc=(t1+b0)/2;for(const q of[-1,1]){add(q>0?'right':'left',q*(w-tx)/2,yc,0,tx,H,d);add(q>0?'front':'back',0,yc,q*(d-tz)/2,iw,H,tz)}c.ws=W;c.wd=Object.fromEntries(Object.entries(W).map(([k,o])=>[k,[o.translationWrtParent(),o.halfExtents()]]));c.cs=Object.values(W);c.c=W.bottom};
+/** tipped over, the boards are smooth: otherwise half of it stays in there, wedged */
+export const slick=(c,on)=>{if(on===!!c.slick)return;c.slick=on;for(const o of c.cs){o.setFriction(on?.04:.55);o.setFrictionCombineRule(on?R.CoefficientCombineRule.Min:R.CoefficientCombineRule.Average)}};
 /** while a crate is being swung about its walls are thicker (outwards), so that nothing slips through them */
 const TH=.14,wide=(k,[t,h],on)=>{const o=OUT[k],e=on?TH:0,cover=on?TH:0,a=['x','y','z'].map((q,i)=>h[q]+(o[i]?e/2:cover)),b=['x','y','z'].map((q,i)=>t[q]+o[i]*e/2);return[b,a]};
-export const thick=(c,on)=>{for(const k in c.ws){const[t,h]=wide(k,c.wd[k],on);c.ws[k].setHalfExtents({x:h[0],y:h[1],z:h[2]});c.ws[k].setTranslationWrtParent({x:t[0],y:t[1],z:t[2]})}};
+export const thick=(c,on)=>{if(!on)slick(c,false);for(const k in c.ws){const[t,h]=wide(k,c.wd[k],on);c.ws[k].setHalfExtents({x:h[0],y:h[1],z:h[2]});c.ws[k].setTranslationWrtParent({x:t[0],y:t[1],z:t[2]})}};
 /** a crate that was opened at the side is carried leaning back, with an arm in front of the opening */
 export const cover=(c,on)=>{if(on&&!c.hand){const[t,h]=wide(c.op,c.wd[c.op],true);OUT[c.op].forEach((v,i)=>t[i]+=v*.05);c.hand=world.createCollider(R.ColliderDesc.cuboid(...h).setTranslation(...t).setDensity(0),c.b);ents.set(c.hand.handle,c)}else if(!on&&c.hand){ents.delete(c.hand.handle);world.removeCollider(c.hand,true);c.hand=null}};
 const unwall=(c,k)=>{const o=c.ws?.[k];if(!o)return;ents.delete(o.handle);world.removeCollider(o,true);delete c.ws[k];c.cs=Object.values(c.ws)};
