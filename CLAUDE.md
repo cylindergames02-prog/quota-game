@@ -37,7 +37,7 @@ First-person co-op incremental game for 1 to 5 players in the browser (Three.js,
 
 ## Things that cost time before
 - Run: `node server.mjs`, then http://localhost:8080. Check syntax with `node --input-type=module --check < js/game.js`.
-- Tests need `npm i`, `npm i -D playwright` and `npx playwright install chromium`. Run at most two browser tests at once.
+- Tests need `npm i`, `npm i -D playwright` and `npx playwright install chromium`. Run at most two browser tests at once. `tests/lib.mjs` switches the captured mouse off, because the browser without a window drowns in it.
 - Never call Rapier's `sleep()` on a body inside a heap: it loses its contacts and falls through. Use `soothe()` and `rouse()` in `js/game.js`.
 - The baked light (`assets/bake.*`) fits exactly this level. After moving anything fixed, bake again (README).
 - `put()`, `box()` and `sign()` in `js/world.js` work only before `buildStatics()`. Never `.clone()` a material made by `lit()` or `plain()`.
