@@ -42,5 +42,5 @@ export function makeBroom(scene){
   /** hand: where the upper hand is, seen from the eyes */
   draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&!!o.kind&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:me.y>-.3?me.y:me.y;
    head.position.set(me.x+fx*o.d,Math.max(fl,me.y)+o.lift-(1-o.show)*.9,me.z+fz*o.d);head.rotation.set(o.busy?-.05:o.lift*.9,me.yaw+(o.busy?0:.06),0,'YXZ');
-   A.set(0,.14,.012).applyQuaternion(head.quaternion).add(head.position);B.set(.30,-.52-(1-o.show)*.5,-.36-.30*(o.d-NEAR)).applyQuaternion(Q.setFromAxisAngle(UP,me.yaw)).add(cam.position);D.copy(B).sub(A).normalize();stick.position.copy(A);stick.quaternion.setFromUnitVectors(UP,D)}};
+   A.set(0,.14,.012).applyQuaternion(head.quaternion).add(head.position);B.set(.30,-.52-(1-o.show)*.5,-.36-.30*(o.d-NEAR)).applyQuaternion(Q.setFromAxisAngle(UP,me.yaw)).add(cam.position);D.copy(B).sub(A);/* far out he needs a longer stick, or his arms would have to be as long as a monkey's */stick.scale.y=clamp((D.length()+.06)/1.26,1,1.22);D.normalize();stick.position.copy(A);stick.quaternion.setFromUnitVectors(UP,D)}};
  return o}
