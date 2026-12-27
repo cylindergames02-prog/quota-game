@@ -38,7 +38,7 @@ export function makeWorker(id,name){
  const broom=makeBroom(scene);broom.build(0);
  g.userData.nm=name;const o={g,id,name,x:0,y:0,z:0,yaw:0,pitch:0,vx:0,vz:0,fl:0,n:0,bag:[],tx:0,ty:0,tz:0,tyaw:0,tpitch:0,hit:0,shove:0,point:0,job:null,press:0,phone:0,grab:0,toss:0,fling:null,air:0,sx:0,sz:0,low:0,lean:0,side:0,ex:0,ez:0,el:0,reach:.62,ms:Math.random()*9e3,mark:makeMark(id,name),broom,fresh:true,
   /** something heavy has hit him, and he goes down. x, z: which way, p: how hard */
-  fall(x,z,p){if(!fig||fig.down)return;const b=bas.visible?{p:bas.position,q:bas.quaternion,h:[bp.size[0]/2,bp.size[1]/2,bp.size[2]/2],y:bp.low-bp.size[1]/2}:null;o.job=null;o.hit=0;o.press=o.phone=o.grab=o.toss=o.point=o.shove=0;o.fling=null;fig.fall({x:clamp(o.vx,-4,4),y:0,z:clamp(o.vz,-4,4)},{x,z,p,spin:(o.ms%1-.5)*2},b)},
+  fall(x,z,p){if(!fig||fig.down)return;const b=bas.visible?{p:bas.position,q:bas.quaternion,h:[bp.size[0]/2,bp.size[1]/2,bp.size[2]/2],y:bp.low-bp.size[1]/2,/* as in js/game.js, where the junk falls out of it */v:{x:-Math.sin(o.yaw)*1.3,z:-Math.cos(o.yaw)*1.3}}:null;o.job=null;o.hit=0;o.press=o.phone=o.grab=o.toss=o.point=o.shove=0;o.fling=null;fig.fall({x:clamp(o.vx,-4,4),y:0,z:clamp(o.vz,-4,4)},{x,z,p,spin:(o.ms%1-.5)*2},b)},
   /** what the network said last */
   set(s){const n=o.n;[o.tx,o.ty,o.tz,o.tyaw,o.tpitch,o.fl,o.n,o.hold]=s;if(o.fresh||Math.hypot(o.tx-o.x,o.tz-o.z)>4){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.yaw=o.tyaw;o.fresh=false;o.sx=o.sz=0}else if(o.n>n&&o.grab<.25)o.grab=.62;else if(o.n<n&&o.toss<.15&&!(o.fl&2048))o.toss=.5},
   /** C: what is lying about in the hall (js/coop.js) */
