@@ -34,7 +34,7 @@ export function makeProps(C){
   /** who else has it in their hands */
   mate:e=>C.coop.other(e)&&[...C.coop.crew.values()].find(w=>w.hold===e.id),
   hint:e=>o.mate(e)?`${o.mate(e).g.userData.nm} is carrying this`:o.strong(e)?null:`${e.word}, ${e.kg} kg<br>Too heavy to lift. Lean on it`,
-  grab(e){if(held||o.mate(e))return false;loose(e);held=e;const p=e.b.translation(),q=e.b.rotation();e.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);e.at=new THREE.Vector3(p.x,p.y,p.z);e.hv=new THREE.Vector3();Q.set(q.x,q.y,q.z,q.w);const y=E.setFromQuaternion(Q).y;e.hy=y-me.yaw;e.hq=Q.clone();noise(e,.6);C.play('grab',.3);return true},
+  grab(e){if(held||o.mate(e))return false;loose(e);held=e;const p=e.b.translation(),q=e.b.rotation();e.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);e.at=new THREE.Vector3(p.x,p.y,p.z);e.hv=new THREE.Vector3();Q.set(q.x,q.y,q.z,q.w);const y=E.setFromQuaternion(Q).y;e.hy=Math.round((y-me.yaw)/HP)*HP/* square to him, as with a crate: then both hands find a place */;e.hq=Q.clone();noise(e,.6);C.play('grab',.3);return true},
   /** let go of it, or throw it */
   drop(v=0){const e=held;if(!e)return;held=null;if(e.own!==C.id()&&C.on())return;e.b.setBodyType(R.RigidBodyType.Dynamic,true);e.vy=0;if(v){v*=1-.5*Math.min(1,e.kg/C.val('strength'));V.set(-Math.sin(me.yaw)*Math.cos(me.pitch),Math.sin(me.pitch),-Math.cos(me.yaw)*Math.cos(me.pitch));e.b.setLinvel({x:V.x*v+me.vx*.5,y:V.y*v+2.2,z:V.z*v+me.vz*.5},true);e.b.setAngvel({x:rnd(-2,2),y:rnd(-2,2),z:rnd(-2,2)},true);e.tossed=1;e.hitw=0;C.play('throw',.5,{r:.75})}else e.b.setLinvel({x:e.hv.x*.4,y:Math.min(0,e.hv.y*.4),z:e.hv.z*.4},true)},
   /** the one in the way of somebody who stands here and wants to go there */
@@ -46,7 +46,7 @@ export function makeProps(C){
   /** before the physics: what is in the hands follows them */
   pre(dt){const e=held;if(!e)return;if(C.on()&&e.own!==C.id()){held=null;C.log('Somebody was quicker');return}
    const h=ext(e,e.hq),hw=Math.min(.75,Math.max(h[0],h[2]));const sw=me.swung(e,dt,.8);let d=.55+hw-(sw?.back||0);const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);Object.assign(ray.origin,{x:me.x,y:me.y+1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});const hit=world.castRay(ray,d+hw,true,undefined,0x00010001,C.body(),e.b,c=>ents.get(c.handle)?.kind!=='item');if(hit)d=Math.max(.3,Math.min(d,hit.timeOfImpact-hw));
-   V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*(me.take?.e===e?me.soft():26)));e.at.addScaledVector(e.hv,dt);
+   d*=Math.max(.6,Math.cos(me.pitch));V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*(me.take?.e===e?me.soft():26)));e.at.addScaledVector(e.hv,dt);
    e.hq.rotateTowards(Q2.setFromAxisAngle(UPV,me.yaw+e.hy+(sw?.turn||0)),dt*6);e.b.setNextKinematicTranslation(e.at);e.b.setNextKinematicRotation(e.hq)},
   /** after the physics: the belt takes it along, the sluice and the press give it back */
   post(dt){let hall=false,room=false;for(const e of list){if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
