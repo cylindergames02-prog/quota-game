@@ -23,7 +23,7 @@ export function makeCoop(C){
  const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','clm','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>clamp(num(a),0,60);
  const pack=(v,m=2000)=>clamp(num(v)|0,0,m),early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
  const SEES={find,/** what comes flying towards somebody who holds his arms up */coming(w){let r=null,bd=4.5;for(const L of[C.boxes,C.props.list])for(const b of L){if(!b.b||!b.g||b.fix||b.ride||b.cont||b.inside||b===C.heldBox||b===C.props.held)continue;const v=o.other(b)?b.tv:b.b.linvel();if(!v||v.x*v.x+v.y*v.y+v.z*v.z<2.9)continue;const p=b.g.position,d=Math.hypot(p.x-w.x,p.y-w.y-1.4,p.z-w.z);if(d<bd){bd=d;r=b}}return r},get cart(){return C.cart},get taped(){return G.S.lv.tape}};
- const o={crew,iid,
+ const o={crew,iid,coming:SEES.coming,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
   other:e=>N.on&&!!e.own&&e.own!==N.id,
   /** may I decide what becomes of it? */
