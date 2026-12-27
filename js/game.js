@@ -66,7 +66,7 @@ const CAP=1500,room=()=>{if(items.size<CAP||!N.lead)return true;let far=null,bd=
 /** o.box: it lies in this crate or container; o.sleep: it does not move until something disturbs it */
 function spawnItem(t,p,v,q,w,o={}){if(!room())return;const far=o.own&&o.own!==N.id;q=q||new THREE.Quaternion().random();w=w||{x:rnd(-6,6),y:rnd(-6,6),z:rnd(-6,6)};const d=(o.hold?R.RigidBodyDesc.fixed():far?R.RigidBodyDesc.kinematicPositionBased():R.RigidBodyDesc.dynamic()).setTranslation(p.x,p.y,p.z).setRotation(q).setAngularDamping(ROUND.has(t.key)?2:t.snd==='soft'?2.2:.9).setLinearDamping(ROUND.has(t.key)?.25:.05).setCcdEnabled(!o.sleep&&!o.cheap);if(o.sleep)d.setSleeping(true);else d.setLinvel(v.x,v.y,v.z).setAngvel(w);
  const b=world.createRigidBody(d),c=world.createCollider(shape(t).setMass(clamp(t.half[0]*t.half[1]*t.half[2]*4.5*t.dens,.25,t.cube?60:6)).setRestitution(BOUNCE[t.snd]).setFriction(SLIDE[t.snd]),b),it={kind:'item',t,b,c,counted:false,py:p.y,vy:v?v.y:0,box:o.box||null,id:o.id||coop.newId(),own:o.own||0};if(t.cube){it.u=o.u||1;it.w=o.w||it.u}if(far)c.setSensor(true);ents.set(c.handle,it);items.add(it);coop.iid.set(it.id,it);if(N.on&&coop.arrived(it)){killItem(it,true);return}if(N.on&&!o.id&&!o.quiet){it.own=N.id;coop.spawned(it,t,p,v,w)}return it}
-const killItem=(it,quiet)=>{if(!items.has(it))return;if(!quiet)N.send('x',it.id);coop.iid.delete(it.id);ents.delete(it.c.handle);world.removeRigidBody(it.b);items.delete(it)};
+const killItem=(it,quiet)=>{if(!items.has(it))return;if(!quiet)N.send('x',it.id);coop.iid.delete(it.id);ents.delete(it.c.handle);world.removeRigidBody(it.b);items.delete(it);/* a colleague was quicker: nothing to point at any more */if(target===it)target=null};
 
 /* ============ CRATES (built and stacked in stock.js) ============ */
 /* What is inside was packed ahead of time with the real shapes (tools/cram.mjs), so every piece already lies where it would.
@@ -316,9 +316,9 @@ const rare=t=>t.worth||1;
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1,late=0)=>{basket.add(t,from,q,k,late)};
 /** with bigger arms one grab takes more: this piece and what lies closest to it, in the same crate or loose on the floor */
-const scoop=t=>{const n=Math.min(val('grip'),val('carry')-held.length);if(n<2||t.t.cube)return take(t);const p=t.b.translation(),L=[];for(const it of items){if(it===t||it.counted||it.t.cube||it.box!==t.box)continue;const q=it.b.translation(),d=Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z);if(d<1.25&&Math.hypot(q.x-me.x,q.y-me.y-1.2,q.z-me.z)<3.4)L.push([d,it])}
+const scoop=t=>{if(!items.has(t))return;const n=Math.min(val('grip'),val('carry')-held.length);if(n<2||t.t.cube)return take(t);const p=t.b.translation(),L=[];for(const it of items){if(it===t||it.counted||it.t.cube||it.box!==t.box)continue;const q=it.b.translation(),d=Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z);if(d<1.25&&Math.hypot(q.x-me.x,q.y-me.y-1.2,q.z-me.z)<3.4)L.push([d,it])}
  L.sort((a,b)=>a[0]-b[0]);take(t);L.slice(0,n-1).forEach(([,it],i)=>take(it,i+1));if(L.length>5){play('junkfall',.25,{r:1.2});me.dip-=.015}};
-const take=(it,i=0)=>{broom.on=false;if(it.counted)return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w),1,i*.018);if(i<4){strike(it.t,.3/(1+i));play('grab',.16/(1+i))}if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
+const take=(it,i=0)=>{broom.on=false;if(it.counted||!items.has(it))return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w),1,i*.018);if(i<4){strike(it.t,.3/(1+i));play('grab',.16/(1+i))}if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
 /** the first time you hold a special thing it gets a card, and a place on the board */
 const cards=[],card=(a,b,c,q)=>cards.push({a,b,c,q}),have=()=>Object.keys(G.S.found).filter(k=>KEYS.has(k)).length;let cardT=0,dug=[],dugT=0,dugGap=0;
 /** a new find: by hand it gets its card at once. What the press digs up is saved up for a few seconds and shown together; only the rarest do not wait */
