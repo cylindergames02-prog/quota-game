@@ -46,7 +46,7 @@ export function makeProps(C){
   /** before the physics: what is in the hands follows them */
   pre(dt){const e=held;if(!e)return;if(C.on()&&e.own!==C.id()){held=null;C.log('Somebody was quicker');return}
    const h=ext(e,e.hq),hw=Math.min(.75,Math.max(h[0],h[2]));const sw=me.swung(e,dt,.8);let d=.55+hw-(sw?.back||0);const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);Object.assign(ray.origin,{x:me.x,y:me.y+1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});const hit=world.castRay(ray,d+hw,true,undefined,0x00010001,C.body(),e.b,c=>ents.get(c.handle)?.kind!=='item');if(hit)d=Math.max(.3,Math.min(d,hit.timeOfImpact-hw));
-   V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*26));e.at.addScaledVector(e.hv,dt);
+   V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*(me.take?.e===e?me.soft():26)));e.at.addScaledVector(e.hv,dt);
    e.hq.rotateTowards(Q2.setFromAxisAngle(UPV,me.yaw+e.hy+(sw?.turn||0)),dt*6);e.b.setNextKinematicTranslation(e.at);e.b.setNextKinematicRotation(e.hq)},
   /** after the physics: the belt takes it along, the sluice and the press give it back */
   post(dt){let hall=false,room=false;for(const e of list){if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
