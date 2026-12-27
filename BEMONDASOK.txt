@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 982 mondat 380 helyzetben (ebből új: 608 mondat 249 helyzetben). Felvéve: 0, hiányzik: 982.
+Összesen 989 mondat 383 helyzetben (ebből új: 615 mondat 252 helyzetben). Felvéve: 0, hiányzik: 989.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -1222,6 +1222,19 @@ Ledöntik a lábáról, és kiborul a kosara  (spilled; ÚJ, bármelyik, későb
    [ ] spilled-01  You have been knocked over, and so has your basket. Everything in it will have to be picked up again. You will manage by yourself, we hope.
    [ ] spilled-02  The junk is on the floor. We have already asked how it feels. It has not been hurt.
    [ ] spilled-03  That was a full basket. Now it is an empty basket and a colleague. We had more use for the full basket.
+
+Ketten vagy többen közösen felemelnek valamit, ami egynek túl nehéz  (together; ÚJ, bármelyik, később újra)
+   [ ] together-01  Two people, one crate. That is what we call a department.
+   [ ] together-02  You are lifting it together. Please decide on a direction before you start walking. We have seen what happens otherwise.
+   [ ] together-03  Look at you. Several people, one weight, no plan. Management works exactly like this.
+
+Megfog valami túl nehezet, és várja a másikat  (waitHold; ÚJ, bármelyik, később újra)
+   [ ] waitHold-01  You have taken hold of something that you can not lift. Now you wait for somebody. We have been doing that for years.
+   [ ] waitHold-02  Stay like that. Somebody will come. Nobody has said when.
+
+Közös cipelés közben valaki elengedi, és leesik  (letDown; ÚJ, bármelyik, később újra)
+   [ ] letDown-01  Somebody has let go. It is nobody's fault. We have noted the name anyway.
+   [ ] letDown-02  The crate has come down. So has the mood. We only have a form for the crate.
 
 Ledöntik, de a leragasztott kosárból nem esik ki semmi  (taped; ÚJ)
    [ ] taped-01  The tape has held. Not one item was lost. We are less sure about your knee, but nobody has put tape on that.

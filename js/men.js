@@ -62,7 +62,7 @@ export class Figure{
   this.calm=(1-go)*rest;const n=x=>this.t/C[x].dur;this.mix([['Idle',rest*(1-go),n('Idle')],['Walk',rest*go*(1-r),this.ph],['Jog',rest*go*r*(1-q),this.ph],['Sprint',rest*go*r*q,this.ph],['Crouch_Idle',W.crouch*(1-W.sit),n('Crouch_Idle')],['Jump',W.air*(1-W.sit)*(1-W.crouch),n('Jump')],['Sitting_Idle',W.sit,n('Sitting_Idle')]]);
   // knees give way when he lands
   if(this.wasAir>.25&&!s.air)this.dv-=Math.min(2.6,1+this.wasAir*2);this.wasAir=s.air?(this.wasAir||0)+dt:0;{const N=Math.ceil(dt/.008);for(let i=0;i<N;i++){const h=dt/N;this.dv+=(-this.dip*170-this.dv*19)*h;this.dip+=this.dv*h}}this.dip=clamp(this.dip,-.3,.05);
-  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),/* the knee goes down first, only then does he sink any lower */reach=s.kneel&&v<.5?mix(Math.min(.3,s.low||0),s.low||0,this.kh||0):s.low||0,low=Math.min(1,reach),deep=Math.max(0,reach-1);this.lowNow=low;
+  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),/* the knee goes down first, only then does he sink any lower */reach=s.kneel&&v<.5?mix(Math.min(Math.max(.3,this.l0||0),s.low||0),s.low||0,this.kh||0):this.l0=s.low||0,low=Math.min(1,reach),deep=Math.max(0,reach-1);this.lowNow=low;
   this.hip.y+=.025*this.calm+this.dip-.36*low-.34*deep+(W.sit?W.sit*(s.seat??0):0);this.hip.z-=.10*low+.08*deep+.05*(s.lean||0);
   // what lies low is worked on from one knee: the right one goes down, the left foot stays in front, and that is how he gets up again
   {const want=!s.air&&!s.sit&&v<.5&&s.kneel;this.kl=want?Math.min(.1,this.kl+dt):0;if(want&&this.kl>=.1){this.kn=true;this.kw=.45}else if(!want&&(this.kw-=dt)<0||v>.5||s.air||s.sit)this.kn=false;
