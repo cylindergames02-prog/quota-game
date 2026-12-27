@@ -4,7 +4,7 @@ import {LINES} from './lines.js';import {N} from './net.js';
 import {THREE,G,UP,clamp,rnd,fmt,usd,HP} from './core.js';
 import {R,PX,PR} from './world.js';
 import * as K from './stock.js';
-import {makeWorker,makeMark} from './crew.js';
+import {makeWorker,makeMark,expect} from './crew.js';
 import {todo} from './awards.js';
 const r3=v=>Math.round(v*1000),ok=(...L)=>L.every(Number.isFinite),V=new THREE.Vector3(),Q=new THREE.Quaternion(),TQ=new THREE.Quaternion(),DYN=R.RigidBodyType.Dynamic,KIN=R.RigidBodyType.KinematicPositionBased,FIX=R.RigidBodyType.Fixed;
 export function makeCoop(C){
@@ -22,6 +22,7 @@ export function makeCoop(C){
  /** what comes over the wire is only taken as numbers and plain words */
  const num=v=>Number.isFinite(v)?v:0,tidy=s=>{const o={};if(s?.lv)o.lv=Object.fromEntries(UP.map(u=>[u.key,clamp(num(s.lv[u.key])|0,0,u.v.length-1)]));for(const k of['count','cash'])if(s&&k in s)o[k]=num(s[k]);for(const k of['found','got','clm','stat'])if(s?.[k]&&typeof s[k]==='object'){o[k]={};for(const q in s[k])if(/^\w{1,24}$/.test(q))o[k][q]=num(s[k][q])}return o},call=a=>clamp(num(a),0,60);
  const pack=(v,m=2000)=>clamp(num(v)|0,0,m),early=new Map(),claims=[],ZERO={x:0,y:0,z:0},spots=[],hush=(p,r,t=20)=>{spots.push([p.x,p.y,p.z,r*r,n+t]);if(spots.length>400)spots.shift()},hushed=p=>{for(const s of spots){const x=p.x-s[0],y=p.y-s[1],z=p.z-s[2];if(x*x+y*y+z*z<s[3])return true}return false},round=b=>hush(b.b?b.b.translation():b,1+Math.hypot(...b.T.s)/2,30);
+ const SEES={find,get cart(){return C.cart}};
  const o={crew,iid,
   get ready(){return ready},newId:()=>`${N.id}:${++seq}`,
   other:e=>N.on&&!!e.own&&e.own!==N.id,
@@ -74,7 +75,7 @@ export function makeCoop(C){
   shove(w){N.tell(w.id,'sh',r3(-Math.sin(me.yaw)),r3(-Math.cos(me.yaw)));N.send('ge');w.hit=.35;C.tick('shove')},
   /** show the others something */
   point(p,k=1,e=null){if(!N.on)return false;mine??=makeMark(N.id,N.names.get(N.id));mine.show(p,k,e);N.send('pt',r3(p.x),r3(p.y),r3(p.z),k,e?.nid||0);C.tick('point');return true},get mark(){return mine},
-  draw(dt,cam,put){mine?.draw(dt,cam);if(!crew.size)return;for(const w of crew.values())w.draw(dt,cam,put,C.foot);},
+  draw(dt,cam,put){mine?.draw(dt,cam);if(!crew.size)return;for(const w of crew.values())w.draw(dt,cam,put,C.foot,SEES);},
   /** everything that is not the way it was on the first day */
   world(){const S=G.S,gone=[],cr=[],it=[];K.cols.forEach((c,i)=>c.spec.forEach((s,k)=>{const id=`s${i}.${k}.${c.gen}`,e=K.ids.get(id);if(!e){gone.push(id);return}if(e.still&&e.col||!e.still&&e.fix&&e.col&&!e.opened)return;cr.push(desc(e))}));
    const done=new Set(cr.map(c=>c[0]));for(const e of[...K.crates,...C.boxes])if(!e.cont&&!done.has(e.nid)&&!(e.col&&(e.still||e.fix&&!e.opened)))cr.push(desc(e));
@@ -88,7 +89,7 @@ export function makeCoop(C){
    C.belt.set(G.S.lv);C.press.set(G.S.lv);C.press.list.forEach((m,i)=>m.load=m.worth=pack(w.load?.[i],1e6));for(const[id,t,...a]of w.it){const ty=C.all[t];if(!ty)continue;const i=C.spawnItem(ty,{x:a[0]/1000,y:a[1]/1000,z:a[2]/1000},null,Q.set(a[3],a[4],a[5],a[6]).normalize().clone(),null,{id,sleep:true,quiet:true,box:a[12]?K.ids.get(a[12])||null:null,u:pack(a[14]),w:num(a[15])});if(!i)continue;i.ver=a[8];i.counted=!!a[9];if(a[11]){i.fix=true;i.b.setBodyType(FIX,false)}if(a[13]&&C.belt.ride(i))continue;if(a[7]){i.own=a[7];if(i.own!==N.id)puppet(i)}}
    for(const d of w.cr){const e=K.ids.get(d[0]),[fl,own]=e.want;if(fl&2)K.settle(e);else calm(e);if(own&&own!==N.id){e.own=own;puppet(e)}}
    const[x,z,yaw,rid]=w.cart,c=C.cart;C.levels();c.x=x;C.belt.state(String(w.belt||''));if(Array.isArray(w.slide)&&w.slide.length===6&&ok(...w.slide))C.slide.put(w.slide.slice(0,3),w.slide.slice(3));c.z=z;c.yaw=yaw;for(const[id,a,b,d,ry]of rid){const e=K.ids.get(id);if(!e)continue;if(e.fix)K.loosen(e,null,true);real(e,false);c.ride(e,a,b,d,ry,true)}if(c.w)c.put(true);C.props.load(w.pr);C.props.list.forEach((e,i)=>{const v=w.pv?.[i];if(!Array.isArray(v))return;e.ver=num(v[1]);if(v[0]&&v[0]!==N.id){e.own=e.by=num(v[0]);puppet(e)}});C.recount();C.phone.put(call(w.ph));quiet=60;ready=true},
-  begin(){document.body.classList.add('team');ready=N.lead;n=0;lastS=lastBag=lastPh='';claims.length=0;crew.clear();for(const[id,nm]of N.names)if(id!==N.id)crew.set(id,makeWorker(id,nm));if(N.lead)for(const L of LISTS())for(const e of L)e.own=0},
+  begin(){expect();document.body.classList.add('team');ready=N.lead;n=0;lastS=lastBag=lastPh='';claims.length=0;crew.clear();for(const[id,nm]of N.names)if(id!==N.id)crew.set(id,makeWorker(id,nm));if(N.lead)for(const L of LISTS())for(const e of L)e.own=0},
   /** the host started all over again */
   restart(){if(N.on&&N.lead){for(const id of N.names.keys())if(id!==N.id)N.tell(id,'w',o.world())}},
   end(){document.body.classList.remove('team');for(const w of crew.values())w.gone();crew.clear();K.hook.eyes=[]}};
@@ -108,7 +109,7 @@ export function makeCoop(C){
  on('r',(f,L)=>{for(let i=0;i<L.length;i+=9){const e=find(L[i]);if(!e){const q=early.get(L[i]);if(q)q.r=L.slice(i+1,i+9);continue}if(e.own&&e.own!==f||e.ride||isBox(e)&&(e.fix||!e.b))continue;calm(e,L.slice(i+1,i+8),L[i+8]);hush(e.b.translation(),isBox(e)?1.6:.4)}});
  on('x',(f,id)=>{const i=iid.get(id);if(!i){if(early.size<3000)early.set(id,{x:true});return}hush(i.b.translation(),.5);if(i.box)i.box.n--;C.killItem(i,true);if(i.counted)C.recount()});
  on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted){C.dropped(i);C.seen('in',f,i.u??i.t.units)}});
- on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}const h=b===C.heldBox;if(h)C.letFall();C.beginOpen(b,seed,fk,op,f);if(h)puppet(b)});
+ on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}const h=b===C.heldBox;if(h)C.letFall();C.beginOpen(b,seed,fk,op,f);{const w=crew.get(f);if(w)w.job=b}if(h)puppet(b)});
  on('ad',(f,id)=>{const b=K.ids.get(id);if(b&&b.opened&&!b.moving&&b.cur<3)C.advance(b)});
  on('va',(f,id)=>{const b=K.ids.get(id);if(b){round(b);C.vanish(b)}});
  on('lo',(f,id,v)=>{const b=K.ids.get(id);if(!b||b.cont||!yields(b,f,Number.isInteger(v)?v:(b.ver||0)+1))return;K.loosen(b,null,true);b.own=b.by=f;puppet(b);round(b)});
@@ -118,7 +119,7 @@ export function makeCoop(C){
  on('cl',(f,id,x,y,z,ry)=>{const b=K.ids.get(id);if(!b||b.ride||!ok(x,y,z,ry))return;if(b===C.heldBox)C.letFall();if(b.fix)K.loosen(b,null,true);real(b,false);b.own=0;C.cart.ride(b,x,y,z,ry)});
  on('cx',(f,id)=>{const b=K.ids.get(id);if(b)C.cart.leave(b)});
  on('cs',(f,x,z,yaw,by)=>{const c=C.cart;if(!ok(x,z,yaw))return;if(by&&c.on&&N.id>f)C.letGo();c.by=by?f:0;c.to=[x,z,yaw];if(!by){c.x=x;c.z=z;c.yaw=yaw;if(c.w)c.put()}});
- on('fl',(f,jam)=>{if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
+ on('fl',(f,jam)=>{const w=crew.get(f);if(w)w.press=1;if(C.flush.t<=0)C.startFlush(!!jam)});on('uj',(f,who)=>C.unjam(!!who,true));
  on('bl',(f,id,...a)=>{const i=iid.get(id);if(!i||i.counted||i.belt||!ok(...a)||!C.belt.lv)return;setPose(i,a);C.belt.ride(i)});on('be',lead((_,w)=>C.belt.state(String(w))));
  on('pi',(f,u,w,t,id)=>{if(!N.lead||!ok(u,w,t)||!C.payOnce(id))return;const i=iid.get(id);if(i)i.paid=true;C.credit(clamp(u|0,0,2000),clamp(w,0,2000*150*7),t)});
  on('pd',lead((_,u,s,b)=>C.paidOut(u,s,b)));
@@ -126,7 +127,7 @@ export function makeCoop(C){
  on('tk',(f,o)=>{if(N.lead)for(const k in o)if(/^\w{1,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)C.tick(k,Math.min(o[k],500),true)});
  on('fd',(f,k,eaten)=>{const t=C.relics.find(r=>r.key===k);if(!t)return;const was=G.S.found[k];G.S.found[k]=1;if(!was){if(eaten)C.novel(t,true);else C.log(`${N.names.get(f)} found: ${t.name}`)}C.dirty()});
  on('by',(f,i)=>{if(N.lead)C.buy(i|0,f)});on('bt',lead((_,i,s)=>{Object.assign(G.S,tidy(s));C.bought(i)}));on('aw',(f,i)=>{if(N.lead)C.claim(i|0,f)});on('ap',lead((_,i,s,m)=>{Object.assign(G.S,tidy(s));C.claimed(i|0,pack(m,1e7))}));
- on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{if(N.lead)C.advise(f)});on('td',(f,k)=>{if(N.lead)C.tips.did(String(k),f)});on('pl',lead((_,id)=>{if(id!==N.id&&N.names.has(id))C.log(`${N.names.get(id)} is on the telephone`)}));
+ on('ph',lead((_,s)=>C.phone.put(call(s))));on('an',f=>{const w=crew.get(f);if(w)w.phone=5;if(N.lead)C.advise(f)});on('td',(f,k)=>{if(N.lead)C.tips.did(String(k),f)});on('pw',lead((_,id)=>{if(typeof id==='number'&&crew.get(id))crew.get(id).phone=5;if(id!==N.id&&N.names.has(id))C.log(`${N.names.get(id)} is on the telephone`)}));
  on('tp',lead((_,k,n,m)=>{if(C.tips.has(k)&&Number.isInteger(n)&&LINES[k][n])C.hear(k,n,String(m??'').replace(/[<>&]/g,'').slice(0,140))}));
  on('sy',lead((_,s,k)=>C.say(String(s).slice(0,300),k|0)));on('cd',lead((_,a,b,c,q)=>C.card(String(a),String(b),String(c),q|0)));
  on('ey',(f,g,i)=>{if(N.lead)C.asked(String(g),i)});on('gk',()=>C.gateKick(true));on('sg',(f,id)=>{const b=K.ids.get(id);if(b?.b)C.springShow(b)});on('en',lead(()=>C.theEnd()));

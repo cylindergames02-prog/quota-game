@@ -10,6 +10,11 @@ All models were simplified and their textures packed into one atlas (tools/pack.
 
 The other special finds are built in code (js/relics.js). They and many names refer to films and games owned by others: fine among friends, to be checked before any public release.
 
+## The workers
+
+- **Microsoft Rocketbox** (github.com/microsoft/Microsoft-Rocketbox), MIT License: the five workers (Construction_Male_02, 03, 04, 05, 08), simplified and repacked by tools/men.mjs. Copyright (c) 2020 Microsoft. The licence text is in LICENSE-ROCKETBOX.md.
+- **Universal Animation Library** by Quaternius (quaternius.com), CC0: standing, walking, running, crouching, jumping and sitting (tools/moves.mjs). What the hands do is worked out in code (js/men.js).
+
 ## Sounds
 
 All sounds are recordings released under CC0 (free for any use, no credit required). `tools/sounds.json` names the file behind every take.

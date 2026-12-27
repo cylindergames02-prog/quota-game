@@ -217,7 +217,7 @@ const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position
 /** the advice of the office, in short, for whoever has answered */
 let memo='',memoT=0;const hear=(k,n,m)=>{memo=String(m).replace(/[<>&]/g,'');memoT=m?50:0;play('bell',.22,{i:1});say(LINES[k][n],2)},
 /** somebody has picked up: only this one hears it */
-advise=id=>{const k=phone.answer();if(!k)return false;const w=tips.words(k);tick('calls');N.send('ph',phone.state());const who=N.names.get(id);if(N.on&&who){N.send('pl',id);if(id!==N.id)log(`${who} is on the telephone`)}if(id===N.id)hear(...w);else N.tell(id,'tp',...w);return true};
+advise=id=>{const k=phone.answer();if(!k)return false;const w=tips.words(k);tick('calls');N.send('ph',phone.state());const who=N.names.get(id);if(N.on&&who){N.send('pw',id);if(id!==N.id)log(`${who} is on the telephone`)}if(id===N.id)hear(...w);else N.tell(id,'tp',...w);return true};
 /** bare concrete, or the grating around the sluice */
 const footstep=(x,z,v)=>{const d=Math.hypot(x-PX,z);if(d>PR+.55&&d<PR+1.55)play('grate',.26*v,{r:rnd(.9,1.2),lp:5000});play('step',.32*v,{r:.92});play('grit',.10*v)};
 hearing(me);
