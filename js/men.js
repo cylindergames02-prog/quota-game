@@ -35,7 +35,7 @@ export class Figure{
   this.hand={};for(const s of'LR'){const w=p['ha'+s],g=n=>wp(by(s+'_Finger'+n)),fd=g(2).sub(w),len=fd.length();fd.normalize();const ix=g(1).sub(g(4));ix.addScaledVector(fd,-ix.dot(fd)).normalize();const pn=s==='L'?V().crossVectors(fd,ix):V().crossVectors(ix,fd);
    this.hand[s]={fd,pn,len,ax:V().crossVectors(fd,pn),Bi:basis(fd,pn).invert(),fing:[0,1,2,3,4].map(i=>['','1','2'].map(j=>{const o=by(s+'_Finger'+i+j);return{o,q:wq(o)}})),grip:.25,point:0,g:-1,w:0,at:V(),n:V(0,-1),key:'',d:V()};this.ref['ha'+s]=this.bq['ha'+s].clone().premultiply(basis(DIR['ha'+s],DOWN).multiply(this.hand[s].Bi))}
   this.lids=['L','R'].map(s=>{const o=by(s+'EyeBlinkTop'),u=by(s+'EyeBlinkBottom');return o&&u?{o,a:o.position.clone(),d:u.position.clone().sub(o.position)}:null}).filter(Boolean);
-  this.d={};for(const l of LIMBS)this.d[l]=Q();this.hip=V();this.ph=Math.random();this.t=Math.random()*9;this.wait=2;this.W={idle:1,walk:0,jog:0,run:0,crouch:0,air:0,sit:0};this.foot={L:{w:0,at:V()},R:{w:0,at:V()}};this.dip=0;this.dv=0;this.turn=0;this.root=V();this.yaw=0;this.fw=V()}
+  this.d={};for(const l of LIMBS)this.d[l]=Q();this.hip=V();this.ph=Math.random();this.t=Math.random()*9;this.wait=2;this.W={idle:1,walk:0,jog:0,run:0,crouch:0,air:0,sit:0};this.foot={L:{w:0,at:V()},R:{w:0,at:V()}};this.dip=0;this.dv=0;this.kn=false;this.kt=0;this.kw=0;this.kl=0;this.ka={};this.lt=p.thL.distanceTo(p.caL);this.lc=p.caL.distanceTo(p.ftL);this.lf=p.ftL.distanceTo(p.toL);this.turn=0;this.root=V();this.yaw=0;this.fw=V()}
  // ---- bones: whoever writes one keeps what hangs on it up to date only as far as it is needed next
  set(l,q){const o=this.b[l];o.quaternion.copy(q0.setFromRotationMatrix(o.parent.matrixWorld).invert().multiply(q));o.updateMatrix();o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix)}
  pos(l){return wp(this.b[l])}rot(l){return wq(this.b[l])}
@@ -48,18 +48,23 @@ export class Figure{
  step(dt,s){const W=this.W,v=Math.hypot(s.vx,s.vz),e=k=>1-Math.exp(-dt*k),Yq=Q().setFromAxisAngle(Y,s.yaw),fw=this.fw.set(Math.sin(s.yaw),0,Math.cos(s.yaw));this.root.set(s.x,s.y,s.z);this.yaw=s.yaw;this.t+=dt;
   // which way he goes, seen from where he looks: backwards the steps run backwards, sideways the hips turn half of the way
   let a=v>.4?Math.atan2(s.vx*fw.z-s.vz*fw.x,s.vx*fw.x+s.vz*fw.z):0,dir=1;if(Math.abs(a)>1.9||this.dir<0&&Math.abs(a)>1.4){dir=-1;a-=Math.sign(a)*Math.PI}this.dir=dir;this.turn+=(clamp(a,-1.6,1.6)-this.turn)*e(9);const hy=this.turn*.55,st=this.turn-hy;
-  const gr=s.air?0:1,go=ss(.15,.9,v),r=ss(1.9,3.4,v),q=ss(6.2,8.2,v),T={sit:s.sit?1:0,crouch:s.squat||0,air:s.air?1:0};for(const k in T)W[k]+=(T[k]-W[k])*e(k==='air'?14:8);const rest=(1-W.sit)*(1-W.crouch)*(1-W.air);
+  const gr=s.air?0:1,go=ss(.15,.9,v),r=ss(1.9,3.4,v),q=ss(6.2,8.2,v),T={sit:s.sit?1:0,crouch:0,air:s.air?1:0};for(const k in T)W[k]+=(T[k]-W[k])*e(k==='air'?14:8);const rest=(1-W.sit)*(1-W.crouch)*(1-W.air);
   // how far two steps take him: the faster, the further. The stride of the recording is stretched or cut to that
   const C=this.m.M.clips,len=v<1.2?1.35:v<4.4?mix(1.35,3.6,(v-1.2)/3.2):mix(3.6,4.7,Math.min(1,(v-4.4)/3.5)),own=mix(mix(C.Walk.speed*C.Walk.dur,C.Jog.speed*C.Jog.dur,r),C.Sprint.speed*C.Sprint.dur,q)*this.leg,was=this.ph;this.len=go>.01?clamp(len/own,.45,1.3):1;if(gr)this.ph+=dir*dt*v/len;
   this.stepped=gr&&go>.5&&(Math.floor((was-.07)*2)!==Math.floor((this.ph-.07)*2));
   this.calm=(1-go)*rest;const n=x=>this.t/C[x].dur;this.mix([['Idle',rest*(1-go),n('Idle')],['Walk',rest*go*(1-r),this.ph],['Jog',rest*go*r*(1-q),this.ph],['Sprint',rest*go*r*q,this.ph],['Crouch_Idle',W.crouch*(1-W.sit),n('Crouch_Idle')],['Jump',W.air*(1-W.sit)*(1-W.crouch),n('Jump')],['Sitting_Idle',W.sit,n('Sitting_Idle')]]);
   // knees give way when he lands
   if(this.wasAir>.25&&!s.air)this.dv-=Math.min(2.6,1+this.wasAir*2);this.wasAir=s.air?(this.wasAir||0)+dt:0;{const N=Math.ceil(dt/.008);for(let i=0;i<N;i++){const h=dt/N;this.dv+=(-this.dip*170-this.dv*19)*h;this.dip+=this.dv*h}}this.dip=clamp(this.dip,-.3,.05);
-  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),low=Math.min(1,s.low||0),deep=Math.max(0,(s.low||0)-1);
+  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),/* the knee goes down first, only then does he sink any lower */reach=s.kneel&&v<.5?mix(Math.min(.3,s.low||0),s.low||0,this.kh||0):s.low||0,low=Math.min(1,reach),deep=Math.max(0,reach-1);this.lowNow=low;
   this.hip.y+=.025*this.calm+this.dip-.36*low-.34*deep+(W.sit?W.sit*(s.seat??0):0);this.hip.z-=.10*low+.08*deep+.05*(s.lean||0);
+  // what lies low is worked on from one knee: the right one goes down, the left foot stays in front, and that is how he gets up again
+  {const want=!s.air&&!s.sit&&v<.5&&s.kneel;this.kl=want?Math.min(.1,this.kl+dt):0;if(want&&this.kl>=.1){this.kn=true;this.kw=.45}else if(!want&&(this.kw-=dt)<0||v>.5||s.air||s.sit)this.kn=false;
+   this.kt=clamp(this.kt+(this.kn?dt/.55:-dt/(v>.5||s.air?.28:.65)),0,1);const u=this.kt,a=this.kf=ss(0,.62,u),h=this.kh=ss(.18,1,u);
+   if(u>0){const kz=.05+.24*deep,jy=.058+Math.sqrt(this.lt**2-kz*kz),y=jy-this.th.R.y;this.hip.y=mix(this.hip.y,y,h);this.hip.z=mix(this.hip.z,-.15-.08*deep,h);
+    const sl=1.25,ay=this.toe+this.lf*Math.sin(sl);this.pitchR=(sl-Math.asin(clamp((this.ank-this.toe)/this.lf,0,1)))*a;this.kR=V(this.th.R.x*1.05,ay,this.hip.z+this.th.R.z+kz-Math.sqrt(Math.max(0,this.lc**2-(ay-.058)**2)));this.kL=V(this.th.L.x*1.15,this.ank,.09)}else this.ka={}}
   // hips to where he goes, shoulders to where he looks
   if(Math.abs(hy)>.01){this.bend(LIMBS,Q().setFromAxisAngle(Y,hy));for(const[l,k]of[['sp1',.25],['sp2',.55],['sp3',1]])d[l].premultiply(Q().setFromAxisAngle(Y,-hy*k));this.bend(UPPER.slice(3),Q().setFromAxisAngle(Y,-hy))}
-  const lean=(s.lean||0)+.62*low+.38*deep;if(lean){d.sp1.premultiply(F(lean*.45));d.sp2.premultiply(F(lean*.75));this.bend(UPPER.slice(2),F(lean))}if(lean)this.bend(['neck','head'],F(-lean*.55));
+  const lean=(s.lean||0)+mix(.62*low+.38*deep,.36*low+.72*deep,this.kh);if(lean){d.sp1.premultiply(F(lean*.45));d.sp2.premultiply(F(lean*.75));this.bend(UPPER.slice(2),F(lean))}if(lean)this.bend(['neck','head'],F(-lean*.55));
   if(s.twist){const t=Q().setFromAxisAngle(Y,s.twist);d.sp2.premultiply(Q().setFromAxisAngle(Y,s.twist*.5));this.bend(UPPER.slice(2),t)}
   if(s.hit>.01){this.bend(['sp2','sp3','clL','clR'],F(-s.hit*.35));this.bend(['neck','head'],F(-s.hit*.75));d.head.premultiply(Q().setFromAxisAngle(Z,s.hit*.4))}
   {const p=clamp(-s.pitch,-.9,.9)+(s.nod||0);d.sp3.premultiply(F(p*.10));d.neck.premultiply(F(p*.35));d.head.premultiply(F(p*.72));if(s.look)for(const[l,k]of[['neck',.4],['head',1]])d[l].premultiply(Q().setFromAxisAngle(Y,s.look*k))}
@@ -81,10 +86,12 @@ export class Figure{
   if(on&&!f.on){f.at.set(toe.x,fl,toe.z);f.on=true;f.st=null}if(!on){f.on=false;f.st=null}
   if(f.on){const e=Math.hypot(toe.x-f.at.x,toe.z-f.at.z),o=this.foot[k==='L'?'R':'L'],v=Math.hypot(s.vx,s.vz);if(v>.6){if(e>.14)f.at.lerp(t0.set(toe.x,fl,toe.z),1-.14/e)}else if(!f.st&&(e>.32||e>.09&&!o.st))f.st={a:f.at.clone(),u:0};f.at.y=fl}
   if(f.st){const q=f.st;q.u=Math.min(1,q.u+dt/.30);const u=q.u*q.u*(3-2*q.u);f.at.set(mix(q.a.x,toe.x,u),fl+Math.sin(Math.PI*q.u)*.06,mix(q.a.z,toe.z,u));if(q.u>=1)f.st=null}
-  f.w=clamp(f.w+(f.on?dt/.09:-dt/.12),0,1);const g=toe.clone();g.y=Math.max(g.y,fl);g.lerp(f.at,f.w*f.w*(3-2*f.w));const a=ank.add(g).sub(toe);a.y=Math.max(a.y,y0+this.ank*.85);this.leg2(k,a)}
- leg2(k,a){const q=this.rot('ft'+k);this.two('th'+k,'ca'+k,'ft'+k,a,V(0,0,1).applyQuaternion(this.d.hips).applyAxisAngle(Y,this.yaw));this.set('ft'+k,q);this.chain('to'+k)}
+  f.w=clamp(f.w+(f.on?dt/.09:-dt/.12),0,1);const g=toe.clone();g.y=Math.max(g.y,fl);g.lerp(f.at,f.w*f.w*(3-2*f.w));const a=ank.add(g).sub(toe);a.y=Math.max(a.y,y0+this.ank*.85);
+  if(this.kt>0){/* kneeling: the feet are set down once, and follow only when he moves away from them */const w=(k==='L'?this.kL:this.kR).clone().applyQuaternion(Yq).add(c),q=this.ka[k]??=w.clone(),e=Math.hypot(w.x-q.x,w.z-q.z),u=this.kf;if(e>.07||u<.98)q.lerp(w,u<.98?1:1-.07/e);q.y=w.y;const up=Math.sin(Math.PI*u)*(k==='R'?.07:.03);a.lerp(q,u);a.y+=up;if(u>.5)f.w=0}
+  this.leg2(k,a,k==='R'&&this.kt>0?this.pitchR:0)}
+ leg2(k,a,pitch=0){const q=this.rot('ft'+k),t=pitch?this.rot('to'+k):null,fw=V(0,0,1).applyQuaternion(this.d.hips).applyAxisAngle(Y,this.yaw);this.two('th'+k,'ca'+k,'ft'+k,a,fw,.03+Math.max(this.kf||0,Math.min(1,this.lowNow||0))*.8);if(pitch)q.premultiply(q1.setFromAxisAngle(t1.set(Math.cos(this.yaw),0,-Math.sin(this.yaw)),pitch));this.set('ft'+k,q);this.chain('to'+k);if(t)this.set('to'+k,t)}
  /** two bones and a joint that bends towards pole */
- two(A,B,C,to,pole){const a=this.pos(A),b=this.pos(B),c=this.pos(C),l1=a.distanceTo(b),l2=b.distanceTo(c),d=to.clone().sub(a),L=clamp(d.length(),Math.abs(l1-l2)+.02,(l1+l2)*.997);d.normalize();const e=b.clone().sub(a),p=e.addScaledVector(d,-e.dot(d));if(pole)p.addScaledVector(pole.addScaledVector(d,-pole.dot(d)).normalize(),.03);p.normalize();
+ two(A,B,C,to,pole,pw=.03){const a=this.pos(A),b=this.pos(B),c=this.pos(C),l1=a.distanceTo(b),l2=b.distanceTo(c),d=to.clone().sub(a),L=clamp(d.length(),Math.abs(l1-l2)+.02,(l1+l2)*.997);d.normalize();const e=b.clone().sub(a),p=e.addScaledVector(d,-e.dot(d));if(pole)p.addScaledVector(pole.addScaledVector(d,-pole.dot(d)).normalize(),pw);p.normalize();
   const x=(l1*l1-l2*l2+L*L)/(2*L),y=Math.sqrt(Math.max(0,l1*l1-x*x)),el=a.clone().addScaledVector(d,x).addScaledVector(p,y),end=a.clone().addScaledVector(d,L);
   this.set(A,this.rot(A).premultiply(Q().setFromUnitVectors(b.clone().sub(a).normalize(),el.clone().sub(a).normalize())));this.chain(B,C);const b2=this.pos(B),c2=this.pos(C);this.set(B,this.rot(B).premultiply(Q().setFromUnitVectors(c2.sub(b2).normalize(),end.sub(b2).normalize())));this.chain(C)}
  /** t: {key, at: where the palm lies, pn: which way it looks, fd: the fingers (left out: straight on from the arm), grip, point, along, depth, el: elbow}. null: the arm swings as it was recorded */
