@@ -3,7 +3,7 @@
    A part's rotation is its turn away from a man who stands with his arms down; js/men.js puts the body on it, js/game.js the camera. */
 import {THREE,clamp} from './core.js';
 import {R,world,ents,quick} from './world.js';
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1),Y=V(0,1),Z=V(0,0,1),t0=V(),q0=Q();
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),X=V(1),Y=V(0,1),Z=V(0,0,1),t0=V(),t1=V(),q0=Q();
 /** the arms of the skeleton point sideways at rest; here they hang */
 export const HANG={L:Q().setFromAxisAngle(Z,-1.35),R:Q().setFromAxisAngle(Z,1.35)};
 /** an average man, for whoever has no body to see: his own */
@@ -36,15 +36,17 @@ export function makeFall(dim,p,D,v,hit,bas=null){
    if(!m){const b=w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(p.x,p.y,p.z).setRotation(q)),d=new R.ColliderDesc(k.shape);d.setFriction(.8).setRestitution(0).setCollisionGroups(0x0002ffff);w.createCollider(d,b);m={b,p:V(p.x,p.y,p.z),q:Q().copy(q),a:V().copy(p),r:Q().copy(q),go:false};seen.set(k.handle,m)}
    else{m.a.copy(m.p);m.r.copy(m.q);m.p.copy(p);m.q.copy(q);m.go=m.a.distanceToSquared(m.p)>1e-8||Math.abs(m.r.dot(m.q))<.99999}return true});
   for(const[h,m]of seen)if(!now.has(h)){w.removeRigidBody(m.b);seen.delete(h)}};
- let calm=0,was=null,dead=false;
+ let calm=0,was=null,dead=false,side=0;
  const o={t:0,hit:0,/** he has come to rest */done:false,
   /** to: where he is on his own computer, for those who only watch */
   step(dt,to=null){if(dead||!(dt>0))return;o.t+=dt;o.hit=0;/* on his own computer he fell past that crate, here it holds him back: then it does not */if(to){const c=B.pel.translation(),l=Math.hypot(to.x-c.x,to.z-c.z);far=l>.5?far+dt:0;if(far>.15)thin=true;else if(l<.2)thin=false}look();const n=Math.max(1,Math.ceil(dt*120-.01)),h=w.timestep=dt/n;
    for(let i=0;i<n;i++){for(const m of seen.values())if(m.go){const u=(i+1)/n;m.b.setNextKinematicTranslation(t0.lerpVectors(m.a,m.p,u));m.b.setNextKinematicRotation(q0.copy(m.r).slerp(m.q,u))}
     if(to){const c=B.pel.translation(),e=t0.set(to.x-c.x,0,to.z-c.z),l=e.length(),k=l>.12?(1-Math.exp(-h*12))*clamp(o.t*2.5-.2,0,1):0,s=Math.min(4,3/(l||1));if(k)for(const n in B){const v=B[n].linvel();B[n].setLinvel({x:v.x+(e.x*s-v.x)*k,y:v.y,z:v.z+(e.z*s-v.z)*k},true)}}
+    /* a limp body stays neither sitting nor squatting: whatever is still up tips over sideways */
+    if(o.t>.35&&o.high){const y=t1.set(1,0,0).applyQuaternion(q0.copy(B.pel.rotation())),l=Math.hypot(y.x,y.z)||1,a=B.hea.translation(),c=B.pel.translation();side||=(a.x-c.x)*y.x+(a.z-c.z)*y.z<0?-1:1;for(const[n,f]of[['hea',9],['che',9],['pel',5]]){const v=B[n].linvel(),k=side*f*(1+o.t*1.5)*h/l;B[n].setLinvel({x:v.x+y.x*k,y:v.y,z:v.z+y.z*k},true)}}
     w.step();for(const n in B){const b=B[n],v=b.linvel(),s=Math.hypot(v.x,v.y,v.z),a=b.angvel(),r=Math.hypot(a.x,a.y,a.z);if(s>11)b.setLinvel({x:v.x*11/s,y:v.y*11/s,z:v.z*11/s},true);if(r>16)b.setAngvel({x:a.x*16/r,y:a.y*16/r,z:a.z*16/r},true)}}
-   const c=B.che.linvel(),q=B.pel.linvel();if(was)o.hit=Math.max(0,Math.hypot(c.x-was.x,c.y-was.y,c.z-was.z)-1.1);was=c;calm=Math.hypot(c.x,c.y,c.z)+Math.hypot(q.x,q.y,q.z)<.5?calm+dt:0;if(o.t>1&&calm>.22||o.t>3.4)o.done=true;const y=B.pel.translation();if(!Number.isFinite(y.x+y.y+y.z)){o.done=o.lost=true}},
-  at:(n,v=V())=>v.copy(B[n].translation()),rot:(n,q=Q())=>q.copy(B[n].rotation()),/** how low the lower one of his feet is */get sole(){return Math.min(...['caL','caR'].map(n=>t0.set(0,-dim.cl-.08,0).applyQuaternion(q0.copy(B[n].rotation())).y+B[n].translation().y))},get bas(){return bs&&{p:V().copy(bs.translation()),q:Q().copy(bs.rotation())}},B,w,
+   const c=B.che.linvel(),q=B.pel.linvel();if(was)o.hit=Math.max(0,Math.hypot(c.x-was.x,c.y-was.y,c.z-was.z)-1.1);was=c;calm=Math.hypot(c.x,c.y,c.z)+Math.hypot(q.x,q.y,q.z)<.5?calm+dt:0;if(o.t>1&&calm>.22&&(o.t>2.4||!o.high)||o.t>3.4)o.done=true;const y=B.pel.translation();if(!Number.isFinite(y.x+y.y+y.z)){o.done=o.lost=true}},
+  at:(n,v=V())=>v.copy(B[n].translation()),rot:(n,q=Q())=>q.copy(B[n].rotation()),/** how low the lower one of his feet is */get sole(){return Math.min(...['caL','caR'].map(n=>t0.set(0,-dim.cl-.08,0).applyQuaternion(q0.copy(B[n].rotation())).y+B[n].translation().y))},/** some of him is still up: his head, or his backside */get high(){const y=o.sole;return B.hea.translation().y-y>.42||B.pel.translation().y-y>.34},get bas(){return bs&&{p:V().copy(bs.translation()),q:Q().copy(bs.rotation())}},B,w,
   gone(){if(!dead){dead=true;w.free()}}};
  look();return o}
 /** how a man stands who looks along yaw (as the camera has it) */
