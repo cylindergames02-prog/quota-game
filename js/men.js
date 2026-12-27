@@ -55,11 +55,11 @@ export class Figure{
   this.calm=(1-go)*rest;const n=x=>this.t/C[x].dur;this.mix([['Idle',rest*(1-go),n('Idle')],['Walk',rest*go*(1-r),this.ph],['Jog',rest*go*r*(1-q),this.ph],['Sprint',rest*go*r*q,this.ph],['Crouch_Idle',W.crouch*(1-W.sit),n('Crouch_Idle')],['Jump',W.air*(1-W.sit)*(1-W.crouch),n('Jump')],['Sitting_Idle',W.sit,n('Sitting_Idle')]]);
   // knees give way when he lands
   if(this.wasAir>.25&&!s.air)this.dv-=Math.min(2.6,1+this.wasAir*2);this.wasAir=s.air?(this.wasAir||0)+dt:0;{const N=Math.ceil(dt/.008);for(let i=0;i<N;i++){const h=dt/N;this.dv+=(-this.dip*170-this.dv*19)*h;this.dip+=this.dv*h}}this.dip=clamp(this.dip,-.3,.05);
-  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),low=s.low||0;
-  this.hip.y+=.025*this.calm+this.dip-.36*low+(W.sit?W.sit*(s.seat??0):0);this.hip.z-=.10*low+.05*(s.lean||0);
+  const d=this.d,side=X,F=l=>Q().setFromAxisAngle(side,l),low=Math.min(1,s.low||0),deep=Math.max(0,(s.low||0)-1);
+  this.hip.y+=.025*this.calm+this.dip-.36*low-.34*deep+(W.sit?W.sit*(s.seat??0):0);this.hip.z-=.10*low+.08*deep+.05*(s.lean||0);
   // hips to where he goes, shoulders to where he looks
   if(Math.abs(hy)>.01){this.bend(LIMBS,Q().setFromAxisAngle(Y,hy));for(const[l,k]of[['sp1',.25],['sp2',.55],['sp3',1]])d[l].premultiply(Q().setFromAxisAngle(Y,-hy*k));this.bend(UPPER.slice(3),Q().setFromAxisAngle(Y,-hy))}
-  const lean=(s.lean||0)+.62*low;if(lean){d.sp1.premultiply(F(lean*.45));d.sp2.premultiply(F(lean*.75));this.bend(UPPER.slice(2),F(lean))}if(lean)this.bend(['neck','head'],F(-lean*.55));
+  const lean=(s.lean||0)+.62*low+.38*deep;if(lean){d.sp1.premultiply(F(lean*.45));d.sp2.premultiply(F(lean*.75));this.bend(UPPER.slice(2),F(lean))}if(lean)this.bend(['neck','head'],F(-lean*.55));
   if(s.twist){const t=Q().setFromAxisAngle(Y,s.twist);d.sp2.premultiply(Q().setFromAxisAngle(Y,s.twist*.5));this.bend(UPPER.slice(2),t)}
   if(s.hit>.01){this.bend(['sp2','sp3','clL','clR'],F(-s.hit*.35));this.bend(['neck','head'],F(-s.hit*.75));d.head.premultiply(Q().setFromAxisAngle(Z,s.hit*.4))}
   {const p=clamp(-s.pitch,-.9,.9)+(s.nod||0);d.sp3.premultiply(F(p*.10));d.neck.premultiply(F(p*.35));d.head.premultiply(F(p*.72));if(s.look)for(const[l,k]of[['neck',.4],['head',1]])d[l].premultiply(Q().setFromAxisAngle(Y,s.look*k))}
