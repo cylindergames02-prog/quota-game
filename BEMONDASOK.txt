@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1010 mondat 387 helyzetben (ebből új: 636 mondat 256 helyzetben). Felvéve: 0, hiányzik: 1010.
+Összesen 1015 mondat 392 helyzetben (ebből új: 641 mondat 261 helyzetben). Felvéve: 0, hiányzik: 1015.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -993,6 +993,21 @@ Kinyitotta a kopogó ládát, és csak egy sisak van benne  (hatBox; ÚJ, sorban
    [ ] hatBox-02  Only a hat. According to the label there was a complete worker in there. We will complain about the weight.
    [ ] hatBox-03  A hard hat, size medium. That was Dennis. He always wanted to work in logistics.
    [ ] hatBox-04  Another empty hat. Throw it in with the rest. It counts as one item. So did he.
+
+Haszontalan luxus 1: arany gomb  (extra1; ÚJ)
+   [ ] extra1-01  The button is gold now. It does exactly what it did before. So does the management, for considerably more.
+
+Haszontalan luxus 2: kifényesített sisakok  (extra2; ÚJ)
+   [ ] extra2-01  Your hard hats have been polished. They protect you no better, but from now on the crates will see themselves coming.
+
+Haszontalan luxus 3: a hónap dolgozója (a daru portréja)  (extra3; ÚJ)
+   [ ] extra3-01  The employee of the month hangs in the sluice room. It has never been late, it has never been ill, and it has never asked for its coat back.
+
+Haszontalan luxus 4: konfetti minden leengedésnél  (extra4; ÚJ)
+   [ ] extra4-01  There will be confetti whenever the sluice opens. Please do not sweep it up. It has been counted, and it does not count.
+
+Haszontalan luxus 5: egy köszönöm (a legdrágább)  (extra5; ÚJ)
+   [ ] extra5-01  Thank you.
 
 A daru felborít egy egész konténert, és ömlik belőle a kacat  (tipped; ÚJ, bármelyik, később újra)
    [ ] tipped-01  The crane is emptying a container. It has the bedside manner of our company doctor.

@@ -1,4 +1,4 @@
-// The coffee machine, what knocks in a crate, crouching, and what money buys at the very end:  node tests/extras.mjs coffee|crouch|knock|tip|drive|look
+// The coffee machine, what knocks in a crate, crouching, and what money buys at the very end:  node tests/extras.mjs coffee|crouch|knock|tip|drive|luxury|look
 import {open} from './lib.mjs';
 const part=process.argv[2]||'coffee',g=await open(part==='look'?{w:960,h:540,blind:'late'}:{w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':x)};
 await J(()=>{kvota.speed=0;kvota.begun=true;kvota.jack=0;kvota.phone.wait=1e9;const{me}=kvota;window.run=(s,f)=>{for(let i=0;i<s*60;i++){if(f&&f(i)===false)return;kvota.step(1/60)}};
@@ -20,6 +20,9 @@ if(part==='knock'){
  await J(()=>{kvota.S.stat.time=800;run(22)});ok('and the missing pieces come out of the pipe',await J(()=>Math.abs(kvota.books.owed()-kvota.books.there())<=0),await J(()=>[kvota.books.owed(),kvota.books.there()]))}
 /** the crane on row 0 goes for container i; f runs once a second */
 await J(()=>{window.gear=lv=>{Object.assign(kvota.S.lv,{depth:9,belt:4,press:3,feed:2,crane:2,motor:2,tipper:1,tool:4},lv);kvota.levels()};window.look=k=>{const g=kvota.W.scene,parts=k.tag.parts.map(p=>{const a=p.mesh.geometry.attributes.position.array;let s=0;for(let i=p.start*3;i<(p.start+p.count)*3;i++)s+=Math.abs(a[i]);return s});return parts.map(v=>Math.round(v)).join()}});
+if(part==='luxury'){
+ const r=await J(()=>{const{S,tree,extras,W}=kvota,o={},i=kvota.UPi('extras'),u=tree.UP[i],c=()=>W.btn.material.color.getHexString();o.miss=tree.missing(u,S.lv).length;S.lv.belt=1;S.lv.press=1;S.cash=1e6;o.early=(kvota.buy(i),S.lv.extras);S.lv.press=2;const red=c(),before={...S.lv};o.said=[];kvota.eyes.test=true;for(let k=0;k<5;k++){kvota.buy(i);run(.2);kvota.levels();o.said.push([S.lv.extras,c()!==red,extras.group.visible].join())}o.full=(kvota.buy(i),S.lv.extras);o.same=Object.keys(before).every(k=>k==='extras'||S.lv[k]===before[k]);S.lv.extras=0;kvota.levels();o.red=c()===red&&!extras.group.visible;o.paid=1e6-S.cash;return o});
+ ok('not at the beginning',r.miss>0&&!r.early,[r.miss,r.early]);ok('one silly thing after the other',r.said.join(' ')==='1,true,false 2,true,false 3,true,true 4,true,true 5,true,true',r.said);ok('and that is all',r.full===5);ok('nothing else gets better',r.same);ok('a new game has none of it',r.red);ok('dear',r.paid>2e5&&r.paid<4e5,r.paid)}
 if(part==='tip'){
  const r=await J(()=>{const{tipper,W,K,press,items,boxes,books,me}=kvota,k=W.conts[5],e=k.e,o={};at(k.x+5,6);gear({belt:0,tipper:0});o.no=tipper.next();run(1);gear({tipper:1});run(21);const own=tipper.next();o.self=own&&W.conts[own.i].x;const t0=books.there(),a0=look(k),q0=e.g.quaternion.toArray().join();
   const c=press.cranes[0];if(c.trip)c.home(0);c.tip(tipper.spot(5),0);let i=0;for(;i<25&&!tipper.on;i++)run(1);o.begun=i<25;run(3);if(!e.opened)kvota.openBox(e);o.gone=look(k);
