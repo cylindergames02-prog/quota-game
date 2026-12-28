@@ -1,6 +1,6 @@
 // the special finds and the achievements: node tests/finds.mjs fill|play|earn|pace|card|look|floor|scans
 import {open} from './lib.mjs';
-const part=process.argv[2]||'fill',g=await open({w:1120,h:630,blind:part==='earn'}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
+const part=process.argv[2]||'fill',g=await open({w:1120,h:630,blind:part==='earn'||'late'}),{J,p}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
 if(part==='look'){
  await J(()=>{for(const i of['say','vig','log','tip'])document.getElementById(i).style.display='none';kvota.relics.forEach((r,i)=>{if(i%5<2)kvota.S.found[r.key]=1});for(const k of['first','hundred','find1','find10','open25','pour'])kvota.S.got[k]=1;kvota.S.clm.first=kvota.S.clm.find1=1;kvota.S.count=640;kvota.S.stat.open=31;kvota.S.stat.run=2100;kvota.hud()});
  await g.place(3.6,5.4,Math.PI/2,.05);await g.shot('f-wall',3);await g.place(1.9,6.4,Math.PI/2,.10);await g.shot('f-aw',2)}
