@@ -1,8 +1,8 @@
-// the junk press, its cubes, the crane, the one layer on the belt and what comes back: node tests/press.mjs cube|full|throat|hands|container|layer|crane|claw|rails|three|fork|end|back|save|numbers
+// the junk press, its cubes, the crane, the one layer on the belt and what comes back: node tests/press.mjs cube|full|mill|throat|hands|container|layer|crane|claw|rails|three|fork|end|back|save|numbers
 import {open} from './lib.mjs';const part=process.argv[2]||'cube';let bad=0;const ok=(n,v,...x)=>{console.log(v?'  ok ':'FAIL',n,...x.map(a=>typeof a==='string'?a:JSON.stringify(a)));if(!v)bad++};
-const g=await open({w:320,h:180,blind:true}),{J}=g;
+const RIM=1.16,g=await open({w:320,h:180,blind:true}),{J}=g;
 await J(()=>{kvota.speed=0;window.run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)};window.at=(x,z=0,y=0)=>Object.assign(kvota.me,{x,z,y,vx:0,vz:0,vy:0});at(-8,3);
- window.lv=o=>{Object.assign(kvota.S.lv,o);kvota.levels();run(120)};window.HX=-64.02;
+ window.lv=o=>{Object.assign(kvota.S.lv,o);kvota.levels();run(120)};window.HX=-64.02;window.RIM=1.16;
  window.pour=(n,x=HX,z=0,y=1.6)=>{const L=[];for(let i=0;i<n;i++)L.push(kvota.spawnItem(kvota.types[(i*7)%kvota.types.length],{x:x+Math.sin(i*2.4)*.7,y:y+(i%8)*.12,z:z+Math.cos(i*2.4)*.7},{x:0,y:0,z:0}));return L};
  window.cubes=()=>[...kvota.items].filter(i=>i.t.cube)});
 if(part==='cube'){
@@ -20,6 +20,17 @@ if(part==='full'){
   // a crate goes into an empty press, but not into a full one
   press.eat(1490,1490);const c=[...K.crates].find(c=>c.ti===0&&!K.above(c).length&&c.x<-20),u=K.unitsOf(c);K.loosen(c);c.b.setTranslation({x:HX,y:2.6,z:0},true);c.b.setLinvel({x:0,y:0,z:0},true);run(40);o.waits=K.ids.has(c.nid);let t=0;while(K.ids.has(c.nid)&&t<60*60){run(1);t++}o.in=!K.ids.has(c.nid);o.t=t/60;o.u=u;o.top=T.load;return o});
  ok('it holds 500 at first, 1500 with cubes of a hundred',r.cap===500&&r.cap2===1500,r);ok('what does not fit stays lying in the hopper, nothing is lost',r.full<=500&&r.full>440&&r.lies>=1&&r.sum===0,r.full,r.lies,r.sum);ok('and goes in when there is room',r.after===0,r.after);ok('a crate waits as well until it fits',r.waits&&r.in&&r.top<=1500,r)}
+// what goes in sinks slowly between rolls that never stand still, crates break on the way, and the crane keeps out of the hopper (the owner's wishes)
+if(part==='mill'){
+ const r=await J(()=>{const{press,K,S,cam}=kvota,o={},m=press.list[0];lv({depth:11,belt:7,press:3,feed:3});let T=0,seen=0;const go=(s,f)=>{for(let i=0;i<s*60;i++){run(1);T+=1/60;let n=0;press.sift(1/60,()=>n++,cam.position);seen=n;m.draw(1/60,T);f?.()}};
+  const t0=m.turns;go(2);o.idle=(m.turns-t0)/2;
+  pour(60);go(.9);o.in=m.load;o.seen=seen;go(1.5);o.later=seen;let t=0;while(seen&&t<20){go(.1);t+=.1}o.gone=t+2.4;
+  const put=(ti,hi)=>{const c=[...K.crates].find(c=>c.ti===ti&&!K.above(c).length&&c.x<-20);K.loosen(c);c.hi=hi;c.b.setTranslation({x:HX,y:RIM+c.T.s[1]/2+(hi?1.4:.3),z:0},true);c.b.setLinvel({x:0,y:0,z:0},true)};
+  o.box=[];for(const[ti,hi]of[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1]]){const l=m.load;put(ti,hi);let a=0,b=0,most=0,i=0;while(i<60*14){go(1/60);i++;if(m.load!==l&&!a)a=i;if(m.mush&&!b)b=i;most=Math.max(most,m.wood);if(b&&!m.mush&&!m.wood)break}o.box.push([ti,hi,(b-a)/60,most,i/60])}
+  Object.assign(S.lv,{feed:2,crane:1,claw:1,motor:4});press.set(S.lv);const c=press.cranes[0];o.low=9;o.hang=9;o.broke=0;go(35,()=>{const T=c.trip;if(T&&T.t>T.P.back-.5){o.low=Math.min(o.low,c.at.y-c.arms.deep);if(!T.done)for(const b of c.load)o.hang=Math.min(o.hang,b.b.translation().y-b.T.s[1]/2)}o.broke=Math.max(o.broke,m.wood)});return o});
+ ok('the rolls turn all the time',r.idle>.6,r.idle);ok('what is thrown in is counted and then sinks slowly',r.in>=45&&r.seen>=45&&r.later>=20&&r.gone>2.5&&r.gone<10,r.in,r.seen,r.later,r.gone);
+ ok('a crate breaks while it goes down',r.box.filter(b=>!b[1]).every(b=>b[2]>.25&&b[3]>=5&&b[4]<13),r.box);ok('one dropped from above bursts as soon as it lands',r.box.filter(b=>b[1]).every(b=>b[2]<.5&&b[3]>=5&&b[4]<13),r.box);
+ ok('the crane stops well above the hopper and lets go there',r.low>RIM+1&&r.hang>RIM+1&&r.hang<RIM+2,r.low,r.hang);ok('and what it drops breaks in there',r.broke>=5,r.broke)}
 if(part==='throat'){
  const r=await J(()=>{const{K,press,S}=kvota,o={};lv({depth:8,belt:1,press:3});const put=ti=>{const c=[...K.crates].find(c=>c.ti===ti&&!K.above(c).length&&c.x<-20);const u=K.unitsOf(c);K.loosen(c);c.b.setTranslation({x:HX,y:2.6,z:0},true);c.b.setLinvel({x:0,y:0,z:0},true);return[c,u]};
   let[c]=put(1);let hi=0;for(let i=0;i<200;i++){run(1);if(c.b)hi=Math.max(hi,Math.abs(c.b.translation().z))}o.out=[K.ids.get(c.nid)===c,hi,press.load];
