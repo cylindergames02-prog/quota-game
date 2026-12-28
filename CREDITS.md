@@ -24,3 +24,9 @@ All sounds are recordings released under CC0 (free for any use, no credit requir
 - **game-sound-effects** (npm): CC0 sounds by Kenney, from OpenGameArt and from Freesound.
 - **SFX Kit** by Wyzowl (npm @fastmotion/sfx), CC0.
 - **MechaGame** (github.com/Llayon/MechaGame, industrial-v1): CC0 Freesound recordings of hydraulics, debris and a step on metal.
+
+## Music and programmes
+
+- "Please Hold" and "Unpaid Overtime" were written for this game; "Prelude for a Hole" is J. S. Bach's Prelude in C (BWV 846), in the public domain. All three are made from notes by `tools/songs.py` and played with the instruments of **FluidR3 GM** (c) 2000-2002, 2008 Frank Wen, MIT License.
+- The three channels on the screens are drawn in code (`js/tv.js`).
+- Songs and films added later (`assets/music.json`, `assets/tv.json`): this repository and the game's link are public, so only what may be shared freely belongs here. Note the source and licence of each one in this list.

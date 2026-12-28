@@ -3,7 +3,7 @@ import fs from 'fs';
 let pw;for(const from of[import.meta.url,'/'])try{pw=createRequire(from)('playwright');break}catch{}
 if(!pw)throw Error('Install the test browser first: npm i -D playwright, then npx playwright install chromium');
 export const {chromium,devices}=pw;
-const MIME={js:'text/javascript',html:'text/html',json:'application/json',bin:'application/octet-stream',webp:'image/webp',jpg:'image/jpeg'};
+const MIME={js:'text/javascript',html:'text/html',json:'application/json',bin:'application/octet-stream',webp:'image/webp',jpg:'image/jpeg',mp3:'audio/mpeg',webm:'video/webm'};
 const face=(f,d,w)=>`@font-face{font-family:"${f}";font-weight:${w};src:url(https://fonts.test/${d}/files/${d}-latin-${w}-normal.woff2) format("woff2")}`;
 const FONTS=[500,600,700].map(w=>face('Barlow Condensed','barlow-condensed',w)).join('')+face('Saira Stencil One','saira-stencil-one',400)+face('Permanent Marker','permanent-marker',400);
 export const launch=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests']});

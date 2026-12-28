@@ -34,13 +34,13 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   pour:lv.strength>1?o*.12:0,sweep:m*.06,flushed:m/25,full:Math.min(m*.5,count/at(lv,'depth')),run:m*.09,long:m*.2,jobs:m/15,plumber:m/30,cart:lv.cart,press:from.throat/UNITS[Math.min(1,k)],maxed:UP.filter(u=>lv[u.key]===u.v.length-1).length,props:m/20}};
  const got={},curve=[],claims=[];let earned=0;const claim=()=>{const D=done();for(const k in D){const[,,G,P]=GOALS[k];got[k]??=0;while(got[k]<G.length&&D[k]>=G[got[k]]){cash+=P[got[k]];claims.push([t,k,got[k]+1,P[got[k]],P[got[k]]/pay(lv)/60]);earned+=P[got[k]++]}}};
  while(count<1e6&&t<until){const f=flow(lv),r=f.hand+f.throat+f.crane,m=pay(lv);cash+=m;count+=r;for(const k in from)from[k]+=f[k];took=from.crane;t++;if(t%60===0){claim();curve.push([t,count,m])}for(const k of[100,1e3,1e4,1e5,5e5])if(count>=k&&!miles[k])miles[k]=t;
-  for(;;){let best=null;for(const u of UP){if(u.key==='extras')continue;/* nobody needs them */const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
+  for(;;){let best=null;for(const u of UP){if(u.fun)continue;/* nobody needs them */const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others
     if(UP.some(o=>!lv[o.key]&&o.req.some(([k,q])=>k===u.key&&lv[k]+u.own<q)))g=Math.max(g,m*.05);
     if(['press','feed','crane','belt','presses','motor','claw','sides','fork'].includes(u.key))g=Math.max(g,m*.15);                       // the machines are what everybody is saving for
     if(g<=0)continue;const p=c/g+Math.max(0,c-cash)/m;if(!best||p<best.p)best={u,c,p}}
    // whoever saves up for something big takes a small thing on the way, if it hardly delays it
-   if(best&&cash<best.c){let sm=null;for(const u of UP){if(u.key==='extras')continue;const c=price(u,lv,n);if(c!=null&&c<=cash&&c<best.c*.12&&!missing(u,lv).length&&(!sm||c<sm.c))sm={u,c}}if(sm)best=sm}
+   if(best&&cash<best.c){let sm=null;for(const u of UP){if(u.fun)continue;const c=price(u,lv,n);if(c!=null&&c<=cash&&c<best.c*.12&&!missing(u,lv).length&&(!sm||c<sm.c))sm={u,c}}if(sm)best=sm}
    if(!best||cash<best.c)break;cash-=best.c;lv[best.u.key]++;gaps.push([t-last,t,best.u.key]);last=t;log.push([t,best.u.key,lv[best.u.key]])}}
  gaps.push([t-last,t,'the end']);return{t,cash,count,from,earned,got,curve,claims,miles,gaps,log,lv,rate:rate(lv),max:UP.reduce((s,u)=>s+u.v.length-1,0)}}
 /** is there a way round the work? What an achievement pays for a minute to somebody who does nothing else, against what honest work brings when it first can be done */

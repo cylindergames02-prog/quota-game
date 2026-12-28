@@ -2,11 +2,14 @@
 // Nothing to install: static files over HTTP, and a relay over WebSocket that passes messages between the people in a room.
 import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import crypto from 'crypto';import {fileURLToPath} from 'url';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),PORT=+(process.argv[2]||process.env.PORT||8080),MAX=5,BIG=4<<20;
-const MIME={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',md:'text/plain; charset=utf-8',woff2:'font/woff2'},OPEN=/^(index\.html|sounds\.html|CREDITS\.md|js\/[\w.-]+\.js|assets\/[\w.-]+)$/;
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',md:'text/plain; charset=utf-8',woff2:'font/woff2',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',mp4:'video/mp4',webm:'video/webm'},OPEN=/^(index\.html|sounds\.html|CREDITS\.md|js\/[\w.-]+\.js|assets\/[\w.-]+)$/;
 const srv=http.createServer((q,r)=>{let f;try{f=decodeURIComponent(q.url.split('?')[0]).slice(1)||'index.html'}catch{f=''}
  // only the game itself is served, nothing else that lies in this folder
  if(!OPEN.test(f)||f.includes('..')){r.writeHead(404).end('Not found');return}
- fs.stat(path.join(ROOT,f),(e,s)=>{if(e||!s.isFile()){r.writeHead(404).end('Not found');return}const tag=`"${s.size}-${s.mtimeMs|0}"`;if(q.headers['if-none-match']===tag){r.writeHead(304).end();return}r.writeHead(200,{'content-type':MIME[f.split('.').pop()]||'application/octet-stream','content-length':s.size,'cache-control':'no-cache',etag:tag,'x-quota':'1'});if(q.method==='HEAD')r.end();else fs.createReadStream(path.join(ROOT,f)).pipe(r)})});
+ fs.stat(path.join(ROOT,f),(e,s)=>{if(e||!s.isFile()){r.writeHead(404).end('Not found');return}const tag=`"${s.size}-${s.mtimeMs|0}"`;if(q.headers['if-none-match']===tag){r.writeHead(304).end();return}const head={'content-type':MIME[f.split('.').pop()]||'application/octet-stream','content-length':s.size,'cache-control':'no-cache',etag:tag,'x-quota':'1','accept-ranges':'bytes'};
+  // a film is sent in pieces, or nobody could start in the middle of it
+  const m=/^bytes=(\d+)-(\d*)$/.exec(q.headers.range||''),a=m?+m[1]:0,b=m&&m[2]?Math.min(+m[2],s.size-1):s.size-1;if(m&&a>b){r.writeHead(416,{'content-range':`bytes */${s.size}`}).end();return}if(m){head['content-length']=b-a+1;head['content-range']=`bytes ${a}-${b}/${s.size}`}
+  r.writeHead(m?206:200,head);if(q.method==='HEAD')r.end();else fs.createReadStream(path.join(ROOT,f),{start:a,end:b}).on('error',()=>r.destroy()).pipe(r)})});
 
 /* rooms: the one who has been there longest is the host, whose game counts */
 const rooms=new Map();

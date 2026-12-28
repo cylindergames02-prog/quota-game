@@ -3,7 +3,7 @@
      at:  [column, row] on the board,
      req: [[key, level]] all of these have to be reached first; the board draws a line from each (none when marked 'far'),
      own: the first level is there from the start (else it starts with nothing),
-     pct, usd: how the number is written })
+     pct, usd: how the number is written, fun: nobody needs it to reach the quota (tools/balance.mjs leaves it out) })
    Every piece of junk brings the same, one dollar at first; only a better wage raises that, half a dollar at a time up to five (the owner's numbers).
    The rest comes from special finds and from what is achieved (js/goals.js) */
 /** how dear everything is: raises all prices, the high ones more. This sets how long the whole game takes (tools/balance.mjs) */
@@ -20,6 +20,9 @@ export const UP=[
  up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.73,{at:[0,3]}),
  up('cart','CRATE CART','small crates fit on it',[0,4,8,12,18,24,30],800,4.42,{at:[2,2],req:[['strength',3],['legs',2]],own:0}),
  up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,3.12,{at:[0,5]}),
+ // for the ears and the eyes of everybody (js/music.js, js/tv.js): they bring nothing, and nothing else depends on them
+ up('radio','RADIO','music at work',['SILENCE','SMALL RADIO','SOUND SYSTEM'],1100,13,{at:[1,0],req:[['wage',2]],own:0,fun:1}),
+ up('screens','SCREENS','screens in the hall',[0,1,3,5],1650,4.6,{at:[2,0],req:[['radio',1]],own:0,fun:1}),
  // only for the eyes: it counts nothing twice, and nothing else depends on it
  up('show','CREATIVE COUNTING','how the numbers are shown',['PLAIN','POP UP','ADD UP','ROLL','PER MINUTE','TIME LEFT'],60,3.2,{at:[0,6]}),
  // one press of the button takes this many: what lies next to the first piece comes along
@@ -49,7 +52,7 @@ export const UP=[
  up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],36000,3.2,{at:[3,9],req:[['motor',2]]}),
  up('tipper','CONTAINER TIPPER','the crane empties whole containers',['NO','YES'],90000,1,{at:[3,7],req:[['crane',2,'far'],['tool',5,'far']],own:0}),
  // for whoever has more money than sense: none of it does anything (js/extras.js)
- up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0}),
+ up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0,fun:1}),
  // a joke, and the only thing here for whoever has colleagues
  up('tape','DUCT TAPE','the basket, when somebody knocks you over',['IT SPILLS','IT HOLDS'],1500,1,{at:[2,6],req:[['carry',4,'far']],own:0}),
  up('hook','HOOK POLE','metres long, pulls crates down',[0,4,5,6,7.5],2000,3.4,{at:[2,1],req:[['reach',2],['strength',4,'far']],own:0})];

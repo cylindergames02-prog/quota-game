@@ -37,7 +37,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
  for(const k of['said','stat','got','clm','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */
-export const SET={mouse:1,vol:.8,say:1,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
+export const SET={mouse:1,vol:.8,say:1,mus:.7,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
 export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
 /** the hall as it was left, beside the shift itself: a long text, so it is written only where the whole of it is known (keep in js/game.js) */
 export const HALL=KEY+'-hall';

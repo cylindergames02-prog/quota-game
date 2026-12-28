@@ -16,7 +16,7 @@ const AGAIN={coffee:500,knock:700,hatBox:0,gazing:4000,below:4000,order:5000,til
 const USED=new Set('KeyW KeyA KeyS KeyD ArrowUp ArrowDown ArrowLeft ArrowRight Space ShiftLeft ShiftRight KeyE KeyF KeyQ KeyG KeyR KeyX KeyC KeyH Escape Tab Enter AltLeft AltRight ControlLeft ControlRight MetaLeft MetaRight F5 F11 F12 PrintScreen CapsLock'.split(' '));
 export function makeWatch(C){
  const me=C.me,last={},dw={},late=[],spoken=[],thrown=[],opens=[],buys=[],points=[],warns=[],placed=new Set(),mine=new Map(),work=new Map(),types=new Map(),gone=new Set(),rates=[],falls=[],jumps={run:0,t:-9};
- let T=0,leanT=-9,acc=0,sec=0,peak=0,air=false,noFall=false,f=[0,0,-1],px=0,pz=0,pv=0,yaw0=0,turn=0,walked=0,idle=0,still=0,moved=0,side=null,cross=[],bag=0,bagT=0,backT=0,hold0=null,holdT=0,spill=[],press=-9,visits=0,wasDoor=false,dayT=rnd(35,60),num=null,ownFlush=0,lowN=0,carryT=0,carry0=0,mess=0,near=null,onBelt=-9,pitT=0,wasPit=false,crushT=-9,keysT=[],hush=0,back=null,story=-300,call=9,cart0=0,cartUse=0,shove={},hits={},lastGive=null,pour=null,hook=null,lastToss=null,claw=null,minute=60,count0=null,took=-9,wrong=0,jobs=null;
+ let flips=0,T=0,leanT=-9,acc=0,sec=0,peak=0,air=false,noFall=false,f=[0,0,-1],px=0,pz=0,pv=0,yaw0=0,turn=0,walked=0,idle=0,still=0,moved=0,side=null,cross=[],bag=0,bagT=0,backT=0,hold0=null,holdT=0,spill=[],press=-9,visits=0,wasDoor=false,dayT=rnd(35,60),num=null,ownFlush=0,lowN=0,carryT=0,carry0=0,mess=0,near=null,onBelt=-9,pitT=0,wasPit=false,crushT=-9,keysT=[],hush=0,back=null,story=-300,call=9,cart0=0,cartUse=0,shove={},hits={},lastGive=null,pour=null,hook=null,lastToss=null,claw=null,minute=60,count0=null,took=-9,wrong=0,jobs=null;
  const S=()=>G.S,H=()=>G.S.heard??={},stat=k=>G.S.stat[k]||0,said=g=>H()[g]||[],done=g=>said(g).length>=LINES[g].length,next=g=>{const h=said(g);for(let i=0;i<LINES[g].length;i++)if(!h.includes(i))return i;return -1};
  const mark=(g,i)=>{const h=H();h[g]=[...(h[g]||[]),i]};
  /** which line of the group comes now? */
@@ -58,7 +58,7 @@ export function makeWatch(C){
   fast(dt){fast(dt)},
   step(dt){T+=dt;acc+=dt;if(acc<.2)return;const d=acc;acc=0;for(let i=late.length;i--;){const[g,a,t]=late[i];if(T>t){late.splice(i,1);continue}late.splice(i,1);if(!o.tell(g,{...a,wait:0}))late.push([g,a,t])}see(d);sec+=d;if(sec>=1){slow(sec);sec=0}}};
  /** what the whole team hears: how much silence it needs */
- const TEAM={tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,propPress:.5};
+ const TEAM={tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
  const steps=(g,t,L,a)=>{const n=next(g);return n>=0&&t>=L[Math.min(n,L.length-1)]&&o.tell(g,{cool:6,...a})},
   /** seconds for which something has been so without a break */
   dwell=(n,is,dt)=>dw[n]=is?(dw[n]||0)+dt:0,
@@ -87,7 +87,7 @@ export function makeWatch(C){
   drop(it){if(it.far==null)return;for(const e of thrown)if(e.it===it)e.in=true;if(it.lost&&it.far>=2.5||it.far>=10)o.tell('lucky',{q:.5,cool:240});},
   in(id,u){const w=work.get(id)||{u:0,t:T};w.u+=u;w.t=T;work.set(id,w);if(id!==N.id&&N.on)return;if(C.broom.busy){mess++;if(mess>=6&&o.tell(C.broom.kind?'blowIn':'sweepIn',{q:1}))mess=0}},
   locked(){o.tell('locked',{q:1,cool:50,p:.75})},covered(){o.tell('covered',{q:1,cool:50,p:.75})},heavy(){o.tell('tooHeavy',{q:1,cool:50,p:.75})},
-  sit(){first('sitDown',{q:2})||o.tell('sitDown',{q:3,cool:400})},mic(){o.tell('micUse',{q:3,wait:20,cool:150})},propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},propPipe(e){o.tell('propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
+  sit(){first('sitDown',{q:2})||o.tell('sitDown',{q:3,cool:400})},mic(){o.tell('micUse',{q:3,wait:20,cool:150})},propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},song(i){if(i==null)return;if(i<0){flips=0;o.tell('radioOff',{q:1})}else if(++flips>=5&&o.tell('songFlip',{q:1}))flips=0},channel(){},propPipe(e){o.tell(e.num===49?'radioPipe':'propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
   shoved1(e){if(dwell('lean',e.kg>40&&T-leanT<.5,1/60)>5){dw.lean=0;o.tell('propLean',{q:2,cool:300})}leanT=T},
   lift(b){first('firstLift',{q:1.5});carryT=0;carry0=walked;placed.delete(b.nid)},
   drop1(b,v){placed.add(b.nid);if(placed.size>60)placed.delete(placed.values().next().value);if(v){lastToss=[b,T];if(me.y>1.2){if(!mates(9).length&&o.tell('tossNobody',{q:.5,p:.6}))return;first('firstToss',{q:.4,team:N.on})}}},
@@ -192,6 +192,8 @@ export function makeWatch(C){
   // the board
   if(t?.kind==='shop'&&me.x<0){H()['@board']=1;steps('browse',dwell('board',true,dt),[24,46,72,104],{q:2});const u=UP[t.i];if(dwell('shut'+t.i,u&&missing(u,L).length>0,dt)>4.5)o.tell('lockedUp',{q:2,cool:160})}else{dw.board=Math.max(0,(dw.board||0)-dt*4);for(const k in dw)if(k.startsWith('shut'))delete dw[k]}
   if(SET.vol===0)hush+=dt;else if(hush){const h=hush;hush=0;if(h>8)o.tell('muted',{q:0,cool:0,wait:6})}
+  // somebody who watches instead of working
+  if(C.tv?.deck.now&&dwell('tv',!go&&C.tv.sets.some(q=>q.visible&&sees(q.position.x,q.position.y,q.position.z,22,.965)),dt)>16){dw.tv=0;o.tell('tvLong',{q:3,cool:500})}
   // colleagues
   if(N.on&&N.lead){const P=[{x:me.x,y:me.y,z:me.z,a:!me.ground},...crew().map(w=>({x:w.tx,y:w.ty,z:w.tz,a:!!(w.fl&2)}))],n=P.length;if(n>1){const pits=P.filter(p=>inPit(p.x,p.y,p.z)).length;if(pits===n&&C.flush.t<=0)o.tell('allIn',{q:0,cool:30,team:true});if(P.every(p=>Math.hypot(p.x-PX,p.z)<PR+.1&&p.y<-1.2)&&C.flush.drop&&C.flush.t>0)o.tell('allGone',{q:0,cool:60,wait:5,team:true});if(dwell('leap',P.every(p=>p.a&&p.y<2&&p.y>-.2&&Math.hypot(p.x-PX,p.z)>PR),dt)>.25)o.tell('allJump',{q:.5,team:true})}
    if(n>2){const D=[];for(let i=0;i<n;i++)for(let j=0;j<i;j++)D.push(Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z));if(dwell('meet',Math.max(...D)<3.8&&v<1&&crew().every(w=>Math.hypot(w.vx,w.vz)<1),dt)>14)o.tell('meeting',{q:1,cool:400,team:true});if(dwell('apart',Math.min(...D)>21,dt)>15)o.tell('apart',{q:4,team:true})}}

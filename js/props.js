@@ -2,6 +2,7 @@
    goes down the sluice stands in its old place again, the press spits it out. Where it stands at first is in world.js (LOOSE). For the others in the team it travels the same way
    as loose junk does (own, by, ver in coop.js). */
 import {THREE,HP,clamp,rnd,scene} from './core.js';
+import {radioParts} from './music.js';
 import {R,M,world,ents,propParts,LOOSE,XW,XE,PX,PR,SP} from './world.js';
 const V=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),E=new THREE.Euler(0,0,0,'YXZ'),ray=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});
 const DIRS=Array.from({length:30},(_,i)=>{const y=1-(i+.5)/15,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]}).concat([[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[1,-1,1],[1,-1,-1],[-1,-1,1],[-1,-1,-1],[1,1,1],[1,1,-1],[-1,1,1],[-1,1,-1]]);
@@ -11,7 +12,7 @@ const SOUND={barrel:['iron',.5,.7],metal:['iron',.35,1.1],wood:['wood',.6,.9],so
 export function makeProps(C){
  const me=C.me,list=[];let held=null,scrape=0;
  for(const[id,name,x,y,z,ry,s,kg,word,snd,o={}]of LOOSE){
-  const g=new THREE.Group(),G=[],parts=propParts(name,'c');if(o.dim)for(const p of parts)p.mat.color.setScalar(o.dim);let size;
+  const g=new THREE.Group(),G=[],parts=name==='~radio'?radioParts():propParts(name,'c');if(o.dim)for(const p of parts)p.mat.color.setScalar(o.dim);let size;
   // the plant came without a pot: it stands in a bucket, and the bucket is all that bumps into things
   if(o.pot){const h=.44,r=.25,y=-h/2;size=[r*2,h,r*2];const pot=new THREE.LatheGeometry([[0,0],[r*.76,0],[r*.98,h-.03],[r*1.05,h-.03],[r*1.05,h],[r*.94,h],[r*.92,h-.07],[0,h-.05]].map(p=>new THREE.Vector2(...p)),28).translate(0,y,0);const m=new THREE.Mesh(pot,M[o.pot]);m.castShadow=m.receiveShadow=true;g.add(m);for(const p of parts){p.g.scale(s,s,s).translate(o.dx*s,p.size[1]*s/2+h/2-.09,o.dz*s);const m=new THREE.Mesh(p.g,p.mat);m.castShadow=m.receiveShadow=true;g.add(m)}}else for(const p of parts){p.g.scale(s,s,s);size=p.size.map(v=>v*s);G.push(p.g);const m=new THREE.Mesh(p.g,p.mat);m.castShadow=m.receiveShadow=true;g.add(m)}scene.add(g);
   const q=new THREE.Quaternion().setFromEuler(E.set(o.rx||0,ry,o.rz||0)),[hx,hy,hz]=size.map(v=>v/2),rz=o.round==='z',pts=o.hull?hull(G):new Float32Array([-1,1].flatMap(a=>[-1,1].flatMap(b=>[-1,1].flatMap(c=>[a*hx*.97,b*hy,c*hz*.97])))),wide=k=>{let m=0;for(let i=k;i<pts.length;i+=3)m=Math.max(m,Math.abs(pts[i]));return m*2},low=()=>{let l=0;for(let i=0;i<pts.length;i+=3)l=Math.min(l,V.set(pts[i],pts[i+1],pts[i+2]).applyQuaternion(q).y);return l},Y=o.hang?y:y-low()+.004;
@@ -21,7 +22,7 @@ export function makeProps(C){
  /** half extents of the space it takes up right now */
  const ext=(e,q=e.b.rotation())=>{const{x,y,z,w}=q,[a,b,c]=e.size;return[(Math.abs(1-2*(y*y+z*z))*a+Math.abs(2*(x*y-w*z))*b+Math.abs(2*(x*z+w*y))*c)/2,(Math.abs(2*(x*y+w*z))*a+Math.abs(1-2*(x*x+z*z))*b+Math.abs(2*(y*z-w*x))*c)/2,(Math.abs(2*(x*z-w*y))*a+Math.abs(2*(y*z+w*x))*b+Math.abs(1-2*(x*x+y*y))*c)/2]};
  /** is this point of the floor under it, m around it? Upright things are taken as they are turned */
- const over=(e,x,z,m)=>{const p=e.b.translation(),q=e.b.rotation(),dx=x-p.x,dz=z-p.z,h=ext(e,q);if(Math.abs(dx)>h[0]+m+.35||Math.abs(dz)>h[2]+m+.35)return null;const up=1-2*(q.x*q.x+q.z*q.z);
+ const over=(e,x,z,m)=>{if(e.off)return null;const p=e.b.translation(),q=e.b.rotation(),dx=x-p.x,dz=z-p.z,h=ext(e,q);if(Math.abs(dx)>h[0]+m+.35||Math.abs(dz)>h[2]+m+.35)return null;const up=1-2*(q.x*q.x+q.z*q.z);
   if(up>.93){const a=2*Math.atan2(q.y,q.w),c=Math.cos(a),s=Math.sin(a);if(Math.abs(dx*c-dz*s)>e.wide[0]/2+m||Math.abs(dx*s+dz*c)>e.wide[1]/2+m)return null}else if(Math.abs(dx)>h[0]*.9+m||Math.abs(dz)>h[2]*.9+m)return null;return[p.y-h[1],p.y+h[1],Math.hypot(dx,dz)]};
  const noise=(e,k=1)=>{const[s,v,r]=SOUND[e.snd]||SOUND.metal,p=e.b.translation();C.from(p.x,p.z,()=>C.play(s,Math.min(1,v*k),{r:r*rnd(.92,1.08)}))};
  const loose=e=>{C.coop.claim(e);if(e.fix){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}e.b.wakeUp()};
@@ -49,7 +50,7 @@ export function makeProps(C){
    d*=Math.max(.6,Math.cos(me.pitch));V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*(me.take?.e===e?me.soft():26)));e.at.addScaledVector(e.hv,dt);
    e.hq.rotateTowards(Q2.setFromAxisAngle(UPV,me.yaw+e.hy+(sw?.turn||0)),dt*6);e.b.setNextKinematicTranslation(e.at);e.b.setNextKinematicRotation(e.hq)},
   /** after the physics: the belt takes it along, the press gives it back */
-  post(dt){let hall=false,room=false;for(const e of list){if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
+  post(dt){let hall=false,room=false;for(const e of list){if(e.off)continue;if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
     const p=e.b.translation();if(e.b.isSleeping()){e.tossed=0;const f=C.belt.pace&&C.belt.inn(p.x,p.z)&&p.y<1.4;if(f)e.b.wakeUp();continue}if(p.x<.3)hall=true;else room=true;const v=e.b.linvel(),dv=v.y-e.vy,w0=e.b.angvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z+(w0.x*w0.x+w0.y*w0.y+w0.z*w0.z)*.2<.012;
     // what only trembles any more is held a little until it falls asleep
     if(slow!==e.calm>0||e.calm===40){e.calm=slow?e.calm+1:0;const k=e.calm>40;e.b.setLinearDamping(k?9:.12);e.b.setAngularDamping(k?14:e.roll)}else if(slow)e.calm++;if(dv>1.5)noise(e,clamp(dv/6,.15,1));e.vy=v.y;if(!C.coop.auth(e))continue;
@@ -60,6 +61,8 @@ export function makeProps(C){
    return[hall,room]},
   wake(){for(const e of list)if(!e.fix&&!C.coop.other(e)&&Math.hypot(e.b.translation().x-PX,e.b.translation().z)<PR+1)e.b.wakeUp()},
   draw(){for(const e of list){const p=e.b.translation(),q=e.b.rotation();e.g.position.set(p.x,p.y,p.z);e.g.quaternion.set(q.x,q.y,q.z,q.w)}},
+  /** some things have to be bought first: until then they are not there */
+  show(num,on){const e=list.find(e=>e.num===num);if(e.off===!on)return;e.off=!on;if(!on){if(e===held)held=null;place(e,e.home,true)}e.g.visible=on;e.b.setEnabled(on)},
   /** what has been moved: number and place */
   state:()=>list.flatMap(e=>atHome(e)?[]:[[e.num,...pose(e)]]),
   load(L){held=null;const m=new Map((Array.isArray(L)?L:[]).filter(a=>Array.isArray(a)&&a.length>7&&a.every(Number.isFinite)).map(a=>[a[0],a.slice(1,8)]));list.forEach(e=>{const a=m.get(e.num);place(e,a||e.home,true);if(a&&e.hang){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}if(!e.fix&&a)e.b.wakeUp()})}};
