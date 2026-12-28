@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 997 mondat 384 helyzetben (ebből új: 623 mondat 253 helyzetben). Felvéve: 0, hiányzik: 997.
+Összesen 1005 mondat 386 helyzetben (ebből új: 631 mondat 255 helyzetben). Felvéve: 0, hiányzik: 1005.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -981,6 +981,18 @@ Megiszik egy kávét  (coffee; ÚJ, bármelyik, később újra)
    [ ] coffee-06  We tested that coffee on a rat. The rat is a shift supervisor now.
    [ ] coffee-07  Coffee does not count as a break if you cry into it while walking.
    [ ] coffee-08  There is something at the bottom of the cup. Do not chew.
+
+Kopog valami egy ládában  (knock; ÚJ, sorban, később újra)
+   [ ] knock-01  That knocking is not knocking. Crates do that. Wood is alive. It says so in the invoice.
+   [ ] knock-02  Somebody is knocking. We have counted everybody, and everybody is here. So it is nobody. Nobody is quite persistent.
+   [ ] knock-03  Do not knock back. The last time it took that as a conversation.
+   [ ] knock-04  There is that sound again. Maintenance says that it is the pipes. There are no pipes in a crate. Maintenance has stopped answering.
+
+Kinyitotta a kopogó ládát, és csak egy sisak van benne  (hatBox; ÚJ, sorban, később újra)
+   [ ] hatBox-01  One hard hat. Still warm. It was packed as fragile, and that turned out to be correct.
+   [ ] hatBox-02  Only a hat. According to the label there was a complete worker in there. We will complain about the weight.
+   [ ] hatBox-03  A hard hat, size medium. That was Dennis. He always wanted to work in logistics.
+   [ ] hatBox-04  Another empty hat. Throw it in with the rest. It counts as one item. So did he.
 
 Leül a megfigyelőpultnál a képernyők elé  (sitDown; ÚJ, bármelyik)
    [ ] sitDown-01  You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.
