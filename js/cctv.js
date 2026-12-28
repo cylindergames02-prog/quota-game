@@ -4,7 +4,7 @@
    (js/office.js): one small picture after the other, so that it costs next to nothing, and only while somebody can see the screens. */
 import {THREE,HP,TAU,clamp,ren,scene,paint,plain,lit,touch,rnd} from './core.js';
 import {M,muv,cbox,cylG,cv,tex,text,camsM,XW,XE,PX} from './world.js';
-import {SCREENS,GLASS} from './office.js';
+import {SCREENS,GLASS} from './office.js';import {GHOST} from './stranger.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const UPV=new THREE.Vector3(0,1,0),ZV=new THREE.Vector3(0,0,1),V=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),M2=new THREE.Matrix4(),NONE=new THREE.Matrix4().makeScale(0,0,0),ONE=new THREE.Vector3(1,1,1),TURN=new THREE.Quaternion().setFromAxisAngle(UPV,Math.PI),HOT=new THREE.Color();
 const N_=[0,0,-1],S_=[0,0,1],E_=[1,0,0],W_=[-1,0,0],D_=[0,-1,0],ZS=11.1;
@@ -83,6 +83,7 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
  #include <colorspace_fragment>
 }`});
  const glassG=mergeGeometries(SCREENS.map((s,i)=>{const g=new THREE.PlaneGeometry(GLASS[0],GLASS[1],10,8),p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)/GLASS[0]*2,y=p.getY(j)/GLASS[1]*2;p.setZ(j,.010*(1-.5*x*x)*(1-.5*y*y)-.002)}g.computeVertexNormals();g.setAttribute('c',new THREE.BufferAttribute(new Float32Array(p.count).fill(i),1));return g.applyMatrix4(s.m)})),glass=new THREE.Mesh(glassG,mat);glass.userData.skip=true;scene.add(glass);
+ const stare={x:0,y:-.15,z:0,t:0,who:null};eye.layers.enable(GHOST);
  const INV=SCREENS.map(s=>s.m.clone().invert()),sees=[];
  const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
  const pose=(c,to)=>{c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);to.position.set(0,-.004,.19).applyMatrix4(MX);to.quaternion.copy(c.p.quaternion).multiply(TURN)};
@@ -100,13 +101,20 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
   near(x,z,d){if(x<.3)return 0;V.set(13.6-x,0,7.45-z);const l=V.length();return l>1.5&&V.x*d.x+V.z*d.z<l*.25?0:l<4.5?1:.2},
   /** which screen is looked at from here in this direction */
   look(p,d,far=3){let b=-1,bd=far;for(let i=0;i<NS;i++){const s=SCREENS[i],k=d.dot(s.n);if(k>=-.05)continue;const t=V.copy(s.p).sub(p).dot(s.n)/k;if(t<0||t>bd)continue;V.copy(d).multiplyScalar(t).add(p).applyMatrix4(INV[i]);if(Math.abs(V.x)<GLASS[0]/2+.05&&Math.abs(V.y)<GLASS[1]/2+.05){b=i;bd=t}}return sel=b},
+  /** this camera comes up on some screen, if none shows it yet, and stays there */
+  put(i,s=HOLD){let j=show.indexOf(i);if(j<0){do j=Math.random()*NS|0;while(j===sel);show[j]=i;snow[j]=1}kept[j]=Math.max(kept[j],s)},
+  flicker(i){const j=show.indexOf(i);if(j>=0)snow[j]=1.6;if(i===view)C.flash?.()},
+  /** hold it on this place, unless somebody turns it by hand */
+  aim(i,x,y,z){const c=L[i],p=c.p.position;if(i===view||c.hold>1)return;V.set(x,y,z).sub(p);const a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;c.man={y:c.yaw+clamp(a,-c.lim,c.lim),p:clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),UPW,DOWN)};c.hold=.5},
+  /** all of them look at one empty spot for t seconds; whoever steps onto it has them all on himself for a while */
+  stare(x,z,t){stare.x=x;stare.z=z;stare.t=t;stare.who=null},get staring(){return stare.t>0?stare:null},
   /** the next camera, or the one before, on this screen; it stays there for a while */
   flip(i,d=1){next(i,d);kept[i]=HOLD;return NAMES[show[i]]},
   /** the cameras turn. people: everybody who is here, as {x, y, z} */
   draw(dt,time,people){
-   let was=false;for(const c of L)if(c.when){const v=!!c.when(C);if(v!==c.live){c.live=c.p.on=v;was=true}}if(was)plates();
+   let was=false;for(const c of L)if(c.when){const v=!!c.when(C);if(v!==c.live){c.live=c.p.on=v;was=true}}if(was)plates();if(stare.t>0){stare.t-=dt;if(!stare.who){const w=people.find(w=>Math.hypot(w.x-stare.x,w.z-stare.z)<1.8);if(w){stare.who=w;stare.t=7}}}
    for(const c of L){if(!c.live){for(const q of parts)q.setMatrixAt(c.i,NONE);yoke.setMatrixAt(c.i,NONE);continue}const p=c.p.position;let T=null;
-    if(c.on){const a=c.on(C);T=a}else{let bd=c.who?1e9:26*26;sees.length=0;for(const w of people){if(!free(w.x,w.z,c))continue;const dx=w.x-p.x,dz=w.z-p.z,d2=dx*dx+dz*dz;let a=((Math.atan2(dx,dz)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(d2>30*30||Math.abs(a)>c.lim+.12&&d2>.5)continue;const k=d2*(w===c.who?.6:1);if(k<bd){bd=k;T=w}}c.who=T}
+    if(c.on){const a=c.on(C);T=a}else{let bd=c.who?1e9:26*26;sees.length=0;for(const w of people){if(!free(w.x,w.z,c))continue;const dx=w.x-p.x,dz=w.z-p.z,d2=dx*dx+dz*dz;let a=((Math.atan2(dx,dz)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(d2>30*30||Math.abs(a)>c.lim+.12&&d2>.5)continue;const k=d2*(w===c.who?.6:1);if(k<bd){bd=k;T=w}}c.who=T;if(stare.t>0)T=stare.who||stare}
     let ty=c.yaw+Math.sin(time*.21+c.ph)*c.lim*.62,tp=c.pit+Math.sin(time*.13+c.ph*2)*.06;if(T){V.set(T.x,(T.y||0)+(c.on?0:1.15),T.z).sub(p);let a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;ty=c.yaw+clamp(a,-c.lim,c.lim);tp=clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),UPW,DOWN)}
     const mine=c.hold>0;if(mine){ty=c.man.y;tp=c.man.p;if(c.i!==view)c.hold-=dt}const s=mine?MOTOR:T?1.5:.5,r=c.p.rotation;r.y+=clamp((ty-r.y)*2.2,-s,s)*Math.min(.05,dt);r.x+=clamp((tp-r.x)*2.2,-s,s)*Math.min(.05,dt);
     c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);for(const q of parts)q.setMatrixAt(c.i,c.i===view?NONE:MX);parts[2].setColorAt(c.i,HOT.setScalar(c.i===loud?1.2+1.6*Math.abs(Math.sin(time*7)):1));yoke.setMatrixAt(c.i,c.up>0?c.p.matrix:M2.multiplyMatrices(c.p.matrix,flip))}

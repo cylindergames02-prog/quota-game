@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1015 mondat 392 helyzetben (ebből új: 641 mondat 261 helyzetben). Felvéve: 0, hiányzik: 1015.
+Összesen 1029 mondat 396 helyzetben (ebből új: 655 mondat 265 helyzetben). Felvéve: 0, hiányzik: 1029.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -993,6 +993,28 @@ Kinyitotta a kopogó ládát, és csak egy sisak van benne  (hatBox; ÚJ, sorban
    [ ] hatBox-02  Only a hat. According to the label there was a complete worker in there. We will complain about the weight.
    [ ] hatBox-03  A hard hat, size medium. That was Dennis. He always wanted to work in logistics.
    [ ] hatBox-04  Another empty hat. Throw it in with the rest. It counts as one item. So did he.
+
+Valaki áll az egyik kamera képén, aki a raktárban nincs ott  (stranger; ÚJ, sorban)
+   [ ] stranger-01  There is a man on camera nine. We do not employ him. He is still more punctual than you are.
+   [ ] stranger-02  He has moved on to another camera. It is one that hangs closer. We call that initiative. You could learn from it.
+   [ ] stranger-03  There is nobody in that place. We have checked. We looked through the camera, of course. We are not going down there.
+   [ ] stranger-04  Maintenance has cleaned the lens. He is still there. Maintenance is not.
+   [ ] stranger-05  Do not turn round. It is nothing. He just does not like it.
+
+Minden kamera ugyanarra az üres helyre fordul  (gazing; ÚJ, sorban, később újra)
+   [ ] gazing-01  All cameras are now looking at the same spot. There is nothing there. They all agree on that.
+   [ ] gazing-02  The cameras have found something. We have asked what. They have asked us to be quiet.
+   [ ] gazing-03  Please do not step into that spot. It is taken.
+
+Valami kopog a bezárt zsilip alatt  (below; ÚJ, sorban, később újra)
+   [ ] below-01  That was the sluice, settling. It settles in a steady rhythm, and it can count.
+   [ ] below-02  Somebody down there has knocked. We have put up a sign that says closed. It is on our side, so that may take a while.
+   [ ] below-03  Do not answer it. Whatever has gone down there has been counted, and we are not going to count it again.
+
+A kávégép magától főz egy kávét, amit senki nem kért  (order; ÚJ, sorban, később újra)
+   [ ] order-01  Your coffee is ready. Nobody has ordered it. It has been paid for since nineteen eighty-four.
+   [ ] order-02  The machine has made a cup for Dennis. We have told it about Dennis. It said that he is on his way.
+   [ ] order-03  Another one for Dennis. He takes it black. He takes everything black now.
 
 Haszontalan luxus 1: arany gomb  (extra1; ÚJ)
    [ ] extra1-01  The button is gold now. It does exactly what it did before. So does the management, for considerably more.
