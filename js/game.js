@@ -1,5 +1,5 @@
 // Gameplay: junk, boxes, sound, player, sluice, input, frame loop.
-import {THREE,$,U,T,G,KEY,HALL,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,DEPTHS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
+import {THREE,$,U,T,G,KEY,HALL,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,team as crowd,DEPTHS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
 import * as W from './world.js';
 import * as K from './stock.js';
 import {makeBales,putBale,flushBale} from './bales.js';
@@ -7,7 +7,7 @@ import {makeBasket} from './basket.js';
 import {makeBelt} from './belt.js';import {makeArm} from './arm.js';import {makeCart} from './cart.js';
 import {makeBooks} from './books.js';
 import {makeBroom} from './broom.js';import {cone} from './blower.js';import {makePole} from './pole.js';import {makePress,makeCubes,cubes,unitsOfItem as uOf,around4,roomOver,turnOf,leans,square,HX,RIM_Y,X1 as PX1} from './press.js';import {makeTeam} from './team.js';import {makeFirst} from './first.js';import {makeSlide} from './slide.js';import {makeShow} from './show.js';import {makeCoffee,BREW,QUICK,BREATH} from './coffee.js';import {makeHaunt} from './haunt.js';import {makeTipper} from './tipper.js';import {makeExtras} from './extras.js';
-import {throat} from './tree.js';import {makePhone} from './phone.js';import {makeCctv} from './cctv.js';import {makeMic} from './mic.js';import {makeStranger,GHOST} from './stranger.js';import {within,SEAT,FACE,UP as RISE} from './office.js';import {makeTips} from './tips.js';
+import {throat,wageOf} from './tree.js';import {makePhone} from './phone.js';import {makeCctv} from './cctv.js';import {makeMic} from './mic.js';import {makeStranger,GHOST} from './stranger.js';import {within,SEAT,FACE,UP as RISE} from './office.js';import {makeTips} from './tips.js';
 import {N,connect,newCode,way,stale,taken,nobody} from './net.js';
 import {makeCoop} from './coop.js';import {makeFall,DIM,stand} from './fall.js';import {RISE as RISING} from './men.js';import {windUp,path,settle,give} from './fling.js';import {makeMine} from './mine.js';import {makeHaul} from './haul.js';
 import {LINES,line,idOf,AT} from './lines.js';
@@ -324,7 +324,7 @@ const onCart=t=>t&&(t.kind==='cart'||t.ride);
 const bub=$('bub');let bubT='',bubW=0,bubH=0;
 const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award'?target.i:-1,u=(shop?UP:AWARDS)[i];if(!u){/* it does not blink while the eye goes from one box to the next */if(bubT){if(performance.now()<bubOff)hangBub();else{bubT=bubAt.k='';bub.className=''}}return}
  if(!shop)return speech(prize(u),s=>awardEdge(i,s,V));
- const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.unit}</p>`
+ const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.key==='wage'&&crowd()>1?'on top of the dollar for every piece, less the more you are':u.unit}</p>`
   +(m.length?`<ul>${u.req.map(([q,n])=>{const ok=levelOf(node(q),L[q])>=n;return`<li class="${ok?'ok':'no'}">${ok?'\u2713':'\u2717'} ${ok?'':'Needs '}${node(q).name.toLowerCase()} level ${n}</li>`}).join('')}</ul>`:'')
   +(c==null?'<p class="ok">As good as it gets</p>':`<p class="c${can?' ok':''}"><b>${usd(c)}</b>${m.length?'':can?`<span>${touch?'Use to buy':'<kbd>E</kbd> Buy'}</span>`:`<span>${usd(Math.ceil(c-G.S.cash))} short</span>`}</p>`);
   speech(h,s=>W.shopEdge(i,s,V))};
@@ -374,7 +374,7 @@ function hint(){if(cctv.view>=0)return mic.mine?'You are speaking through this c
  if(t.kind==='flush')return flush.t>0?'Flushing…':k('E')+(pitN?`Open sluice (+${usd(wages(pitU,pitW))})`:'Open sluice');
  return''}
 /** what a thing is worth in ordinary pieces: one, unless it is a special find. That never changes; what a better wage brings on top is the same for every piece */
-const rare=t=>t.worth||1,wages=(units,w)=>w+units*(val('wage')-1);
+const rare=t=>t.worth||1,wages=(units,w)=>w+units*(wageOf(G.S.lv.wage,crowd())-1);
 // --- picking up: the piece flies from where it was into the basket and drops in
 const grab=(t,from,q,k=1,late=0)=>{basket.add(t,from,q,k,late)};
 /** with bigger arms one grab takes more: this piece and what lies closest to it, in the same crate or loose on the floor */

@@ -66,6 +66,9 @@ export const CUBE=[[.34,3],[.34,3],[.40,4],[.47,6],[.56,9],[.66,13],[.78,20]],ST
 ROWS=[0,-11.1,11.1];
 /** which of its conditions are still open */
 export const missing=(u,lv)=>lv[u.key]?[]:u.req.filter(([k,n])=>shown(node(k),lv[k])<n);
-/** more hands bring in more money, so everything costs a team more; far less than by the head, because in the end the machines do most of it */
-export const TEAM=[1,1,1.12,1.32,1.47,1.62];
+/** what everything costs a team, against one who works alone: less, because their wage hardly rises (RAISE); more the more they are. It makes all of them need about two and a half hours (tools/balance.mjs) */
+export const TEAM=[1,1,.64,.69,.80,.86];
+/** alone a better wage pays half a dollar more at every step. In a team everybody gets the raise and everybody carries, so there it is a few per cent a step, fewer the more they are (the owner's wish) */
+export const RAISE=[0,.5,.08,.05,.035,.025];
+export const wageOf=(l,n=1)=>n>1?1+RAISE[Math.min(5,n)]*l:node('wage').v[l];
 export const price=(u,lv,n=1)=>{const c=u.cost[lv[u.key]];return c==null?null:Math.round(c*TEAM[Math.max(1,Math.min(5,n))])};

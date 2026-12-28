@@ -3,7 +3,7 @@
 // (the robot players of tests/shift.mjs and crew.mjs came nowhere near .7, so .55 alone and .5 in a pair).
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {goal} from '../js/lot.js';
-import {UP,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
+import {UP,TEAM,wageOf,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
 export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
@@ -11,7 +11,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const v2=l=>l||0,clamp1=x=>Math.max(.45,Math.min(.92,x));let took=0;const flow=L=>{const v=k=>at(L,k),carry=v('carry'),hands=v('hands'),cart=L.cart>0,shoe=v('shoes')/100,items=[1,1.7,2,2.1,2.4][L.tool];
   const per=[43,61,80,170,250][L.tool],open=[2.6,3,3.6,5,8][L.tool]*(1-.05*L.hook); // pieces in a crate, seconds to get at them
   const far=(13-(cart?(2.9+.25*L.cart)*(1+(v('wheels')/100-1)*.4):0)-(L.tool>3?1:0))+Math.min(14,count/90000*9); // the nearest crates are used up first
-  const run=Math.min(.88,v('legs')/12*(1+.12*(v('wind')/100-1))),speed=(4.4+2.9*run)*shoe,walk=2*far/speed+1.2-.25*(v('throw')/100-1)-.35*(v('reach')/100-1);
+  const run=Math.min(.88,v('legs')/12*(1+.12*(v('wind')/100-1))),speed=(4.4+2.9*run)*shoe,walk=2*far/speed+1.2-.05-.35*(v('reach')/100-1);
   const work=w=>carry/(w+carry/(hands*.8*Math.min(v('grip'),1+v('grip')*.7))+/* tipping the basket over (js/game.js, pour) */.62+carry*Math.min(.042,Math.max(.0167,.17/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep+.03*L.blower);
   // the belt: only a few steps to the middle aisle, but its trough takes no more than about 40 loose pieces on a metre
   let r=n*work(walk);if(L.belt){const b=n*work(2*4.5/speed+.8),q=v('belt')/100*40;r=Math.max(r,Math.min(b,q)+Math.max(0,1-q/b)*r)}
@@ -28,7 +28,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   // whoever feeds the press does not carry junk by hand; everybody does what brings in more
   const best=throat*k>hand;return{hand:best?0:hand,throat:best?throat*k:0,crane:best?crane*k:Math.min(crane,line),all:0}};
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};
- const pay=L=>{const v=k=>at(L,k);return rate(L)*(v('wage')+find*(.4+.6*v('luck')/100))};
+ const pay=L=>{const v=k=>at(L,k);return rate(L)*(wageOf(L.wage,n)+find*(.4+.6*v('luck')/100))};
  /** what has been done by now, roughly: how far everybody is with each goal. Not everybody bothers with everything */
  const done=()=>{const h=from.hand,o=h/60,k=Math.max(0,kinds(lv)-1),m=t/60,F=183*goal(count*at(lv,'luck')/100);return{first:count,hundred:count,thousand:count,tenk:count,hundredk:count,million:count,find1:F,find10:F,find50:F,find100:F,legend:F*.1,sunk:F*.1,open25:o,open250:o,colossal:lv.tool>2?(m-60)/9:0,container:lv.tool>3?(m-110)/8:0,
   pour:lv.strength>1?o*.12:0,sweep:m*.06,flushed:m/25,full:Math.min(m*.5,count/at(lv,'depth')),run:m*.09,long:m*.2,jobs:m/15,plumber:m/30,cart:lv.cart,press:from.throat/UNITS[Math.min(1,k)],maxed:UP.filter(u=>lv[u.key]===u.v.length-1).length,props:m/20}};

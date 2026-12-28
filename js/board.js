@@ -1,6 +1,6 @@
 /* The development plan: a chalkboard with every upgrade drawn on it, and lines from what has to come first (js/tree.js).
    Everything is in metres from the top left corner of the board; the picture is redrawn only when something on it changes. */
-import {TEAM} from './tree.js';
+import {TEAM,RAISE} from './tree.js';
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
 export const BW=4.36,BH=2.40,PPM=520;
@@ -11,7 +11,7 @@ export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+T
 export const nodeBox=i=>[tx(UP[i].at[0]),tx(UP[i].at[0])+TW,ty(UP[i].at[1])+TH/2];
 export const nodeSpot=i=>[tx(UP[i].at[0])+TW/2,ty(UP[i].at[1])+TH/2];
 /** a level as it is written: $4, 125%, 12, HEAVY */
-export const lvl=(u,l)=>u.usd?usd(u.v[l]):u.pct?u.v[l]+'%':typeof u.v[l]==='number'?fmt(u.v[l]):u.v[l];
+export const lvl=(u,l)=>u.key==='wage'&&team()>1?`+${+(RAISE[Math.min(5,team())]*l*100).toFixed(1)}%`:u.usd?usd(u.v[l]):u.pct?u.v[l]+'%':typeof u.v[l]==='number'?fmt(u.v[l]):u.v[l];
 const short=u=>u.name.split(' ').pop(),O=(x,y,r)=>`M${x} ${y-r}A${r} ${r} 0 1 0 ${x+.1} ${y-r}`;
 // little chalk drawings, 40 by 40
 const ICON=Object.fromEntries(Object.entries({
@@ -48,7 +48,7 @@ export function drawBoard(out,w,h){base??=wood(w,h);layer??=cv(w,h,()=>{});grain
  const g=layer.getContext('2d'),P=PPM,L=G.S.lv;g.clearRect(0,0,w,h);rs=11;g.lineCap=g.lineJoin='round';
  const pen=(c,lw)=>{g.strokeStyle=c;g.lineWidth=lw},stroke=(p,c,lw)=>{pen(c,lw);for(let k=0;k<2;k++){g.beginPath();p.forEach(([x,y],i)=>{const X=x*P+rr(-1.3,1.3),Y1=y*P+rr(-1.3,1.3);i?g.lineTo(X,Y1):g.moveTo(X,Y1)});g.globalAlpha=k?.45:1;g.stroke()}g.globalAlpha=1},
   t=(s,x,y,sz,c,o={})=>text(g,s,x*P,y*P,sz*P,c,{font:MARK,wt:400,...o,mw:o.mw&&o.mw*P}),icon=(p,x,y,s,c,lw=2.6)=>{g.save();g.translate(x*P,y*P);g.scale(s*P/40,s*P/40);pen(c,lw);g.stroke(p);g.restore()};
- t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`everything costs ${TEAM[Math.min(5,team())]} times as much: there are ${team()} of you`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
+ t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`${team()} of you: ${Math.round((1-TEAM[Math.min(5,team())])*100)}% off everything, but small raises`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
  // what comes first: solid once it is reached
  for(const u of UP)for(const[k,n,no]of u.req){if(no)continue;const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
   if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2}
