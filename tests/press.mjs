@@ -74,9 +74,9 @@ if(part==='fork'){
   o.big=cart.stackUp([1,1,0,0,2]).map(q=>[q[0],+q[2].toFixed(2)]);return o});
  ok('the fork takes a whole pile',r.seen?.length>=2&&r.on===r.seen.length,r.seen,r.on);ok('nothing lost',r.sum1===0&&r.sum2===0,r.sum1,r.sum2);ok('it can be tipped into the press',r.at&&r.in===r.u&&r.left===0,r);ok('big ones at the bottom',r.big[0][0]===4,r.big)}
 if(part==='back'){
- const r=await J(()=>{const{books,S}=kvota,o={};run(30);o.a=books.there()+S.count;const L=[...kvota.K.crates].find(c=>!kvota.K.above(c).length&&c.ti===0),u=kvota.K.unitsOf(L);kvota.K.destroy(L);o.lost=1e6-books.there()-S.count;run(60*8);o.wait=kvota.items.size;run(60*25);o.back=[books.there()+S.count,kvota.items.size,u];const p=[...kvota.items].map(i=>i.b.translation());o.where=[Math.min(...p.map(p=>p.x)),Math.max(...p.map(p=>p.x))];
+ const r=await J(()=>{const{books,S}=kvota,o={};run(30);o.a=books.there()+S.count;const L=[...kvota.K.crates].find(c=>!kvota.K.above(c).length&&c.ti===0),u=kvota.K.unitsOf(L);kvota.K.destroy(L);o.lost=1e6-books.there()-S.count;run(60*33);o.back=[books.there()+S.count,kvota.items.size,u];
   lv({depth:8,belt:1,press:2});const c=[...kvota.K.crates].find(c=>!kvota.K.above(c).length&&c.ti===1);kvota.K.destroy(c);run(60*20);o.press=books.there()+S.count;return o});
- ok('what got lost comes out of the pipe, to the piece',r.a===1e6&&r.lost===r.back[2]&&r.wait===0&&r.back[0]===1e6&&r.back[1]>=3,r);ok('on the hall side of the gate',r.where[1]<-.2,r.where);ok('or goes into the press once there is one',r.press===1e6,r.press)}
+ ok('what got lost is not thrown back at anybody',r.a===1e6&&r.lost===r.back[2]&&r.back[0]===1e6-r.lost&&r.back[1]===0,r);ok('it turns up in the press once there is one, to the piece',r.press===1e6,r.press)}
 if(part==='end'){
  const r=await J(()=>{const{books,S,K,press}=kvota,o={};S.count=978000;books.settle();lv({depth:11,belt:7,press:6,feed:3,sides:2,presses:2,crane:3,motor:4,claw:3,arm:4,flush:4,sticky:1,wide:3});o.left=books.there();const t0=performance.now();let t=0;const go=(until,max)=>{while(!until()&&t<max&&performance.now()-t0<130000){run(60);t+=60;
    // somebody still has to throw in what lies about

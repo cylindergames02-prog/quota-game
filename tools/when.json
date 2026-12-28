@@ -28,7 +28,7 @@
   {
    "theme": "Ládák, kacatok, dobások",
    "groups": {
-    "returns": "elveszett kacat visszajön a csőből",
+    "returns": "elveszett kacat előkerült, és a présbe került",
     "burst": "egy ledobott láda széttörik",
     "empty": "teljesen kiürült a raktár",
     "vanish": "az első üres láda eltűnésekor",
@@ -241,7 +241,7 @@
     "propBarrel": "elvisz egy hordót",
     "propExt": "leveszi a poroltót a falról",
     "propThrow": "berendezést dobál",
-    "propPipe": "berendezést enged le a zsilipen, a cső visszaadja",
+    "propPipe": "berendezést enged le a zsilipen, újra a régi helyén áll",
     "propPress": "berendezést dob a présbe, az kiköpi",
     "propLean": "hosszan tol valamit, ami neki túl nehéz",
     "neat": "szépen egymásra pakol néhány ládát",

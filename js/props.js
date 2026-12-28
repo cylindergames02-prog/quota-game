@@ -1,5 +1,5 @@
-/* Everything that stands about and is not stock: barrels, the wet floor sign, the sofa. All of it can be lifted, thrown and pushed. It is no junk: the sluice
-   gives it back through the pipe, the press spits it out. Where it stands at first is in world.js (LOOSE). For the others in the team it travels the same way
+/* Everything that stands about and is not stock: barrels, the wet floor sign, the sofa. All of it can be lifted, thrown and pushed. It is no junk: what
+   goes down the sluice stands in its old place again, the press spits it out. Where it stands at first is in world.js (LOOSE). For the others in the team it travels the same way
    as loose junk does (own, by, ver in coop.js). */
 import {THREE,HP,clamp,rnd,scene} from './core.js';
 import {R,M,world,ents,propParts,LOOSE,XW,XE,PX,PR,SP} from './world.js';
@@ -48,14 +48,14 @@ export function makeProps(C){
    const h=ext(e,e.hq),hw=Math.min(.75,Math.max(h[0],h[2]));const sw=me.swung(e,dt,.8);let d=.55+hw-(sw?.back||0);const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);Object.assign(ray.origin,{x:me.x,y:me.y+1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});const hit=world.castRay(ray,d+hw,true,undefined,0x00010001,C.body(),e.b,c=>ents.get(c.handle)?.kind!=='item');if(hit)d=Math.max(.3,Math.min(d,hit.timeOfImpact-hw));
    d*=Math.max(.6,Math.cos(me.pitch));V.set(me.x+fx*d,Math.max(h[1]+.04,me.y+.95+Math.sin(me.pitch)*.9),me.z+fz*d);if(sw){V.add(sw.p);V.y=Math.max(V.y,h[1]+.04)}V.sub(e.at).multiplyScalar(11);if(V.length()>8)V.setLength(8);V.x+=me.vx*.85;V.z+=me.vz*.85;if(sw)V.add(sw.v);e.hv.lerp(V,1-Math.exp(-dt*(me.take?.e===e?me.soft():26)));e.at.addScaledVector(e.hv,dt);
    e.hq.rotateTowards(Q2.setFromAxisAngle(UPV,me.yaw+e.hy+(sw?.turn||0)),dt*6);e.b.setNextKinematicTranslation(e.at);e.b.setNextKinematicRotation(e.hq)},
-  /** after the physics: the belt takes it along, the sluice and the press give it back */
+  /** after the physics: the belt takes it along, the press gives it back */
   post(dt){let hall=false,room=false;for(const e of list){if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
     const p=e.b.translation();if(e.b.isSleeping()){e.tossed=0;const f=C.belt.pace&&C.belt.on(p.x,p.z)&&p.y<1.4;if(f)e.b.wakeUp();continue}if(p.x<.3)hall=true;else room=true;const v=e.b.linvel(),dv=v.y-e.vy,w0=e.b.angvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z+(w0.x*w0.x+w0.y*w0.y+w0.z*w0.z)*.2<.012;
     // what only trembles any more is held a little until it falls asleep
     if(slow!==e.calm>0||e.calm===40){e.calm=slow?e.calm+1:0;const k=e.calm>40;e.b.setLinearDamping(k?9:.12);e.b.setAngularDamping(k?14:e.roll)}else if(slow)e.calm++;if(dv>1.5)noise(e,clamp(dv/6,.15,1));e.vy=v.y;if(!C.coop.auth(e))continue;
     const low=p.y-ext(e)[1],w=C.belt.pace?C.belt.flow(p.x,p.z):null;if(w&&low<C.belt.top(p.x)+.12){const k=1-Math.exp(-dt*8);e.b.setLinvel({x:v.x+(w.ux*C.belt.pace-v.x)*k,y:v.y,z:v.z+(w.uz*C.belt.pace-v.z)*k},true)}
     if(C.press.lv&&e.back<=0&&C.press.inside(p.x,p.z,.1)&&low<.95){e.back=1;C.coop.claim(e);const m=C.press.at(p.z);e.b.setLinvel(m.row?{x:4.6,y:7.4,z:rnd(-.3,.3)}:{x:rnd(-.4,.4),y:7,z:(p.z<0?-1:1)*3.4},true);C.from(p.x,p.z,()=>{C.play('spring',.5);C.play('iron',.4,{r:.6})});C.eyes('propPress',e)}
-    if(p.y<-C.depth()-1.3&&Math.hypot(p.x-PX,p.z)<PR+1){C.coop.claim(e);e.back=1;e.b.setTranslation({x:-1.5-e.size[0]/2,y:SP[1],z:SP[2]},true);e.b.setLinvel({x:rnd(-6.5,-4.5),y:1.2,z:rnd(-.4,1.6)},true);e.b.setAngvel({x:rnd(-3,3),y:rnd(-3,3),z:rnd(-3,3)},true);e.vy=1.2;C.from(-1.5,SP[2],()=>{C.play('air',.6);C.play('thud',.6)});C.eyes('propPipe',e)}
+    if(p.y<-C.depth()-1.3&&Math.hypot(p.x-PX,p.z)<PR+1){C.coop.claim(e);place(e,e.home);e.own=C.on()?C.id():0;e.b.wakeUp();C.eyes('propPipe',e)}
     else if(p.y<-9||p.y>14||p.x>XE+.4||p.x<XW-.4||Math.abs(p.z)>22.4){C.coop.claim(e);place(e,e.home);e.own=C.on()?C.id():0;e.b.wakeUp()}}
    return[hall,room]},
   wake(){for(const e of list)if(!e.fix&&!C.coop.other(e)&&Math.hypot(e.b.translation().x-PX,e.b.translation().z)<PR+1)e.b.wakeUp()},

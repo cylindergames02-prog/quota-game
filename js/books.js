@@ -1,6 +1,6 @@
 /* The books. There are exactly a million pieces in the hall and nothing new ever comes; every piece counts once. So whatever gets lost on the way
-   (a special find took its place in a crate, it fell where nobody can reach it) has to turn up again, or the quota could never be met: it comes
-   out of the pipe above the gate, or goes straight into the press. Only the computer in charge decides (N.lead). */
+   (a special find took its place in a crate, it fell where nobody can reach it) has to turn up again, or the quota could never be met: it goes
+   straight into the press, without a word (without a press it waits until there is one). Only the computer in charge decides (N.lead). */
 import {G,QUOTA,cam,rnd} from './core.js';
 import * as K from './stock.js';
 const LATE=9,HIGH=.9; // seconds something has to be missing; what lies higher than this in the empty hall is out of reach
@@ -17,7 +17,7 @@ export function makeBooks({items,boxes,held,bags,extra,auth,tell,burn,sweepOut,b
   order(){if(!plan){plan=[];for(const c of K.cols){const r=c.x+K.toss('w'+c.id)()*7+(Math.abs(c.z)>11?0:1.5);c.spec.forEach((s,k)=>plan.push({id:`s${c.id}.${k}.${c.gen}`,r,y:s.y}))}for(const b of boxes)if(b.cont)plan.push({id:b.nid,r:b.x+5,y:0});plan.sort((a,b)=>a.r-b.r||b.y-a.y)}return plan},
   /** at once and without a show: a hall that somebody comes back to */
   settle(){let D=o.there()-o.owed();const P=o.order(),gone=[];let best=null,bu=1e9;for(const e of P){const c=K.ids.get(e.id);if(!c||c.opened||!c.still&&!c.cont)continue;const u=K.unitsOf(c);if(u<=D){D-=u;gone.push(e.id);o.drop(c,true)}else if(u<bu){bu=u;best=c}}
-   // a few too many are left: one more small crate goes, and what is missing then comes out of the pipe
+   // a few too many are left: one more small crate goes, and what is missing then turns up later
    if(D>0&&best){gone.push(best.nid);o.drop(best,true)}return gone},
   /** this one goes. Out of sight it is simply not there any more */
   drop(c,quiet){leave(c);if(c.cont){K.hollowOut(c);return}if(quiet||K.unseen(c.x,c.z)||K.going.length>14||Math.hypot(c.x-cam.position.x,c.z-cam.position.z)>46){K.destroy(c);return}burn(c)},
