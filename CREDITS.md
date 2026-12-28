@@ -14,6 +14,7 @@ The other special finds are built in code (js/relics.js). They and many names re
 
 - **Microsoft Rocketbox** (github.com/microsoft/Microsoft-Rocketbox), MIT License: the five workers (Construction_Male_02, 03, 04, 05, 08), simplified and repacked by tools/men.mjs. Copyright (c) 2020 Microsoft. The licence text is in LICENSE-ROCKETBOX.md.
 - **Universal Animation Library** by Quaternius (quaternius.com), CC0: standing, walking, running, crouching, jumping and sitting (tools/moves.mjs). What the hands do is worked out in code (js/men.js).
+- **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu; as BVH by B. Hahne), free for all uses, only the data itself may not be resold: how the body moves while sweeping (143_28), tossing (124_12) and heaving (15_12), repacked by tools/acts.mjs. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 ## Sounds
 
