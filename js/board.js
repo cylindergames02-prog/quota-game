@@ -3,15 +3,15 @@
 import {TEAM} from './tree.js';
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
-export const BW=4.36,BH=2.20,PPM=520;
-const TW=.76,TH=.178,GX=.36,GY=.036,X0=.12,Y0=.262,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
+export const BW=4.36,BH=2.40,PPM=520;
+const TW=.76,TH=.178,GX=.36,GY=.036,X0=.12,Y0=.25,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
 /** which upgrade is at this place? -1: none */
 export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+TW+.012&&y>=ty(u.at[1])-.012&&y<=ty(u.at[1])+TH+.012);
 /** its left edge, right edge and middle height */
 export const nodeBox=i=>[tx(UP[i].at[0]),tx(UP[i].at[0])+TW,ty(UP[i].at[1])+TH/2];
 export const nodeSpot=i=>[tx(UP[i].at[0])+TW/2,ty(UP[i].at[1])+TH/2];
 /** a level as it is written: $4, 125%, 12, HEAVY */
-export const lvl=(u,l)=>u.usd?'$'+u.v[l]:u.pct?u.v[l]+'%':typeof u.v[l]==='number'?fmt(u.v[l]):u.v[l];
+export const lvl=(u,l)=>u.usd?usd(u.v[l]):u.pct?u.v[l]+'%':typeof u.v[l]==='number'?fmt(u.v[l]):u.v[l];
 const short=u=>u.name.split(' ').pop(),O=(x,y,r)=>`M${x} ${y-r}A${r} ${r} 0 1 0 ${x+.1} ${y-r}`;
 // little chalk drawings, 40 by 40
 const ICON=Object.fromEntries(Object.entries({
@@ -19,7 +19,7 @@ const ICON=Object.fromEntries(Object.entries({
  hands:'M13 36V25L7 18C6 14 9 13 11 15L14 19V8C14 5 18 5 18 8V17V5C18 2 22 2 22 5V17V7C22 4 26 4 26 7V18V11C26 8 30 8 30 11V26C30 31 28 33 27 36Z',
  grip:'M4 20C4 32 12 37 20 37C28 37 36 32 36 20M4 20L9 17M36 20L31 17M10 24H18V16H10ZM21 24H29V16H21ZM15 14H24V5H15Z',
  depth:'M5 10C5 4 35 4 35 10C35 16 5 16 5 10ZM5 10V28C5 36 35 36 35 28V10M20 18V30M16 26L20 30L24 26',
- value:O(20,20,15)+'M26 15C24 11 14 11 15 16C16 21 26 18 26 24C26 29 15 30 13 25M20 9V31',
+ wage:O(20,20,15)+'M26 15C24 11 14 11 15 16C16 21 26 18 26 24C26 29 15 30 13 25M20 9V31',
  tool:'M10 36L27 11C30 4 37 8 34 14M27 11L23 8M10 36L6 33',strength:'M3 20H37M8 12V28M12 8V32M28 8V32M32 12V28',
  legs:'M20 4V18M20 18C17 13 13 11 10 16C5 23 4 36 9 36C14 36 17 32 17 26V20M20 18C23 13 27 11 30 16C35 23 36 36 31 36C26 36 23 32 23 26V20',
  cart:'M4 8H10L14 26H33L36 13H12'+O(17,32,2.6)+O(30,32,2.6),broom:'M32 4L20 21M13 18L27 25L22 36L6 28ZM12 27L10 30M17 29L15 33',

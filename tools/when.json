@@ -56,6 +56,7 @@
    "groups": {
     "broke": "nincs elég pénz",
     "buy": "bármelyik fejlesztésnél",
+    "buyWage": "jobb fizetés",
     "buyCarry": "nagyobb kosár",
     "buyHands": "gyorsabb kéz",
     "buyGrip": "nagy marék (egyszerre több kacat)",

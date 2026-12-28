@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1029 mondat 396 helyzetben (ebből új: 655 mondat 265 helyzetben). Felvéve: 0, hiányzik: 1029.
+Összesen 1032 mondat 397 helyzetben (ebből új: 655 mondat 265 helyzetben). Felvéve: 0, hiányzik: 1032.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -379,6 +379,11 @@ Bármelyik fejlesztésnél  (buy; bármelyik)
    [ ] buy-04  Sold. There is no refund, no warranty, and no trace of the previous owner.
    [ ] buy-05  You have bought a tool, so that you can work more, so that you can buy a tool. Some people need a god for that.
    [ ] buy-06  The company is grateful. It has asked me to read that out. It could not come itself.
+
+Jobb fizetés  (buyWage; bármelyik)
+   [ ] buyWage-01  You will be paid more for every piece. We have told nobody. Please do not smile in the corridors.
+   [ ] buyWage-02  A better wage. You are still poor, but now it takes longer to explain why.
+   [ ] buyWage-03  More money for the same junk. This is what your grandparents called hope. They are dead.
 
 Nagyobb kosár  (buyCarry; bármelyik)
    [ ] buyCarry-01  A bigger basket. You can now be disappointed in larger portions.
@@ -888,7 +893,7 @@ Tele kosárral ácsorog  (basketWait; ÚJ, bármelyik, később újra)
 
 Egyetlen kacattal a kosárban megy a zsiliphez  (basketOne; ÚJ, bármelyik)
    [ ] basketOne-01  One item. You are walking across the whole hall for one item. We buried a president with less ceremony.
-   [ ] basketOne-02  You have twelve places in that basket, and you have brought one thing. It is like your birthday parties.
+   [ ] basketOne-02  You have eighteen places in that basket, and you have brought one thing. It is like your birthday parties.
 
 A földre ömlik a kosár tartalma  (spill; ÚJ, bármelyik, később újra)
    [ ] spill-01  You have dropped everything. Leave it for a moment. Let us all look at it. Yes. That is what I hear when I think of you.

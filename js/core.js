@@ -44,7 +44,7 @@ export const val=k=>node(k).v[G.S.lv[k]];
 export const $=i=>document.getElementById(i);
 export const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-export const fmt=n=>Math.floor(n).toLocaleString('en-US'),usd=n=>'$'+fmt(n);
+export const fmt=n=>Math.floor(n).toLocaleString('en-US'),usd=n=>'$'+(n<1000&&Math.abs(n%1)>.004?n.toFixed(2):fmt(n));
 /** short form for panels: $4.6M */
 export const big=n=>n<1e6?usd(n):'$'+(n/(n<1e9?1e6:1e9)).toFixed(n<1e7||n>=1e9&&n<1e10?2:1)+(n<1e9?'M':'B');
 export const HP=Math.PI/2,TAU=Math.PI*2;
