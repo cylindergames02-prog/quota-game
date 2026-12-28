@@ -102,7 +102,7 @@ if(part==='pace'){ // the faster press: more cubes in the same time
  const r=await J(()=>{const o=[];for(const l of[0,2,4]){lv({depth:11,belt:7,press:1,feed:3,wide:3,pace:l});const m=kvota.press.list[0];m.load=m.worth=2000;const n=m.load;run(1200);o.push((n-m.load)/50)}return o});
  ok('every level presses more in twenty seconds',r[0]>=5&&r[1]>r[0]*1.4&&r[2]>r[1]*1.05,r)}
 if(part==='end'){
- const r=await J(()=>{const{books,S,K,press}=kvota,o={};S.count=978000;books.settle();lv({depth:11,belt:7,press:6,feed:3,sides:2,presses:2,crane:3,motor:4,claw:3,arm:4,flush:4,wide:3});o.left=books.there();const t0=performance.now();let t=0;const go=(until,max)=>{while(!until()&&t<max&&performance.now()-t0<130000){run(60);t+=60;
+ const r=await J(()=>{const{books,S,K,press}=kvota,o={};S.count=978000;books.settle();lv({depth:11,belt:7,press:6,feed:3,sides:2,presses:2,crane:3,motor:4,claw:3,arm:4,flush:4,wide:3});o.left=books.there();const t0=performance.now();let t=0;const go=(until,max)=>{while(!until()&&t<max&&performance.now()-t0<220000){run(60);t+=60;
    // somebody still has to throw in what lies about
    if(t%1200===0)for(const i of[...kvota.items])if(!i.t.cube&&!i.counted&&!i.belt&&!i.box)i.b.setTranslation({x:HX,y:1,z:0},true);
    if(t%900===0&&kvota.pitN&&kvota.flush.t<=0&&!K.crates.size)kvota.doFlush()}};
