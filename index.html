@@ -41,9 +41,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #log{position:absolute;left:24px;bottom:20px;font-size:20px}
 #log div{animation:f 3s forwards}@keyframes f{70%{opacity:1}to{opacity:0}}
 #tip em{font-style:normal;color:var(--y)}
-#card{position:absolute;left:50%;top:18px;width:min(88vw,460px);transform:translate(-50%,-150%);opacity:0;transition:transform .3s,opacity .3s;padding:12px 20px 14px;text-align:center;background:#16150ff0;border-bottom:4px solid var(--k,#c3c9bd);border-radius:3px;text-shadow:none}
-#card.on{transform:translate(-50%,0);opacity:1}#card small,#card b,#card span{display:block}#card small{font-size:17px;color:var(--k,#c3c9bd)}#card b{font-size:30px;line-height:1.1;font-weight:700;margin:2px 0 4px;text-wrap:balance}#card span{font-size:18px}
-#card canvas{display:none;margin:8px auto 6px;max-width:100%}#card.pics canvas{display:block}#card.q1{--k:#6fb7e8}#card.q2{--k:#c58bf0}#card.q3{--k:#f0b93a}
+#gets{position:absolute;right:24px;top:98px;text-align:right;font-size:17px;line-height:1.35;font-weight:600;white-space:nowrap}#gets b{color:var(--y);font-variant-numeric:tabular-nums}#gets div{transition:opacity .4s}#gets .off{opacity:0}
 #menu{position:fixed;inset:0;display:grid;align-content:safe center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
 h1{margin:0;font:400 clamp(56px,min(12vw,15vh),138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
 #menu p{max-width:40em;margin:14px 0;font-size:21px}
@@ -84,7 +82,7 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
   <div id="pops" aria-hidden="true"></div>
   <div id="stat"><div id="cnt">0</div><div id="rate"></div><div id="job" aria-live="off"></div></div><div id="cash">$0</div><div id="due"></div>
   <div id="dot"></div><div id="tip"></div><div id="bub"></div><div id="sta"><i></i></div><div id="buzz"></div>
-  <div id="card"><small></small><b></b><canvas></canvas><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
+  <div id="gets" aria-live="polite"></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Pour</button><button id="tO">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button><button id="tC">Hand</button><button id="tG">Point</button></div>
 </div>
 <div id="menu">

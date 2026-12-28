@@ -12,9 +12,9 @@ import {N,connect,newCode,way,stale,taken,nobody} from './net.js';
 import {makeCoop} from './coop.js';import {makeFall,DIM,stand} from './fall.js';import {RISE as RISING} from './men.js';import {windUp,path,settle,give} from './fling.js';import {makeMine} from './mine.js';import {makeHaul} from './haul.js';
 import {LINES,line,idOf,AT} from './lines.js';
 import {makeVoice} from './voice.js';import {horn,wake as audio,volume,hearing,from,play,hum,hush,strike,crash,creak,listen,state as soundState} from './sound.js';
-import {WORTH,TIER,relicFrag,hardHat} from './relics.js';import {goal,lot} from './lot.js';
+import {WORTH,relicFrag,hardHat} from './relics.js';import {goal,lot} from './lot.js';
 import {makeWatch} from './watch.js';import {makeHunter} from './hunter.js';import {makeProps} from './props.js';import {NUMBERS} from './small.js';
-import {FINDS,KEYS,AWARDS,tick as counted,check,drawAwards,photograph,reached,due,waiting,collect,meant,picture,wording,lookAward,awardEdge,markAward} from './awards.js';
+import {FINDS,KEYS,AWARDS,tick as counted,check,drawAwards,photograph,reached,due,waiting,collect,meant,wording,lookAward,awardEdge,markAward} from './awards.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -365,15 +365,16 @@ const grab=(t,from,q,k=1,late=0)=>{basket.add(t,from,q,k,late)};
 const scoop=t=>{if(!items.has(t))return;const n=Math.min(val('grip'),val('carry')-held.length);if(n<2||t.t.cube)return take(t);const p=t.b.translation(),L=[];for(const it of items){if(it===t||it.counted||it.t.cube||it.box!==t.box)continue;const q=it.b.translation(),d=Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z);if(d<1.25&&Math.hypot(q.x-me.x,q.y-me.y-1.2,q.z-me.z)<3.4)L.push([d,it])}
  L.sort((a,b)=>a[0]-b[0]);take(t);L.slice(0,n-1).forEach(([,it],i)=>take(it,i+1));if(L.length>5){play('junkfall',.25,{r:1.2});me.dip-=.015}};
 const take=(it,i=0)=>{broom.on=false;if(it.counted||!items.has(it))return;eyes.on('take',it);const p=it.b.translation(),r=it.b.rotation();if(!i)mine.touch(p,0);grab(it.t,V.set(p.x,p.y,p.z),Q.set(r.x,r.y,r.z,r.w),1,i*.018);if(i<4){strike(it.t,.3/(1+i));play('grab',.16/(1+i))}if(it.t.relic)meet(it.t);if(it.box)it.box.n--;killItem(it);if(target===it)target=null};
-/** the first time you hold a special thing it gets a card, and a place on the board */
-const cards=[],card=(a,b,c,q)=>cards.push({a,b,c,q}),have=()=>Object.keys(G.S.found).filter(k=>KEYS.has(k)).length;let cardT=0,dug=[],dugT=0,dugGap=0;
-/** a new find: by hand it gets its card at once. What the press digs up is saved up for a few seconds and shown together; only the rarest do not wait */
-const novel=(t,eaten)=>(eaten&&t.tier<3?dug:cards).push({t,eaten,n:have()});
-/** the next card. Several finds that are waiting become one, so that the screen never fills up */
+/** the first time you hold a special thing its name and what it brings stand for a moment under the money, small, and it gets a place on the board */
+const cards=[],card=(b,m,q)=>cards.push({b,m,q}),have=()=>Object.keys(G.S.found).filter(k=>KEYS.has(k)).length;let cardT=0,dug=[],dugT=0,dugGap=0;
+/** a new find: by hand it is shown at once. What the press digs up is saved up for a few seconds and shown together; only the rarest do not wait */
+const novel=(t,eaten)=>(eaten&&t.tier<3?dug:cards).push({t,eaten});
+/** the next line. Several finds that are waiting become one, so that they never pile up */
 const nextCard=()=>{const c=cards.shift();if(!c?.t)return c;const top=c.t.tier===3,like=cards.filter(e=>e.t&&e.t.tier===3===top),L=[c];if(like.length>=(top?3:c.eaten?1:2)){L.push(...like);for(const e of like)cards.splice(cards.indexOf(e),1)}
- if(L.length<2)return{a:`${TIER[c.t.tier]} find, ${c.n} of ${relics.length}`,b:c.t.name,c:c.eaten?`Dug up by the press. Worth ${usd(c.t.worth)}`:`Worth ${usd(c.t.worth)}. Ordinary junk is worth $1`,q:c.t.tier,L:c.eaten?L:[]};
- return{a:`Not quite junk, ${have()} of ${relics.length}`,b:`${L.length} new finds`,c:`Worth ${usd(L.reduce((s,e)=>s+e.t.worth,0))} together`,q:Math.max(...L.map(e=>e.t.tier)),L,eaten:L.some(e=>e.eaten)}};
-const showCards=dt=>{dugGap-=dt;if(dug.length&&(dugT+=dt)>6&&dugGap<=0){cards.push(...dug);dug=[];dugT=0;dugGap=25}if((cardT-=dt)>0)return;const e=$('card');if(e.className){e.className='';cardT=.35;return}const c=nextCard();if(!c)return;e.children[0].textContent=c.a;e.children[1].textContent=c.b;e.children[3].textContent=c.c;e.className='on q'+c.q+(c.L?.length&&picture(e.children[2],c.L.map(l=>l.t.id-400))?' pics':'');cardT=c.L?.length>1?5.5:3.8;if(c.L?.length>2&&(!c.eaten||N.lead))eyes.on('bunch',c.L.length,!!c.eaten);play('award',.4,{r:.86+c.q*.07})};let findSay=-1e9;
+ return{b:L.length<2?c.t.name.split(',')[0]:`${L.length} new finds`,m:L.reduce((s,e)=>s+e.t.worth,0),q:Math.max(...L.map(e=>e.t.tier)),L,eaten:L.some(e=>e.eaten)}};
+/** at most three at a time, each gone after four seconds */
+const showCards=dt=>{dugGap-=dt;if(dug.length&&(dugT+=dt)>6&&dugGap<=0){cards.push(...dug);dug=[];dugT=0;dugGap=25}const l=$('gets');for(const e of[...l.children])if((e.t-=dt)<=0)e.remove();else if(e.t<.4)e.className='off';if((cardT-=dt)>0||l.children.length>2)return;const c=nextCard();if(!c)return;
+ const e=document.createElement('div'),b=document.createElement('b');e.textContent=c.b+' ';b.textContent='+'+usd(c.m);e.append(b);e.t=4;l.append(e);cardT=.6;if(c.L?.length>2&&(!c.eaten||N.lead))eyes.on('bunch',c.L.length,!!c.eaten);play('award',.22,{r:.86+c.q*.07})};let findSay=-1e9;
 /** somebody has this one in their hands, or (eaten) the press has it between its teeth. The announcer talks about one at a time */
 const meet=(t,eaten)=>{if(!eaten)play('gem',.22);if(G.S.found[t.key])return;G.S.found[t.key]=1;N.send('fd',t.key,eaten?1:0);novel(t,eaten);const now=performance.now(),quiet=now-findSay<25e3,told=eyes.on('meet',t,quiet,!!eaten),tell=eaten?announce:say;if(!G.S.said.find){G.S.said.find=1;setTimeout(()=>tell(line('find'),2),2600)}else if(t.tier===3&&!told&&!quiet)setTimeout(()=>tell(line('legend')),1600);if(t.tier===3&&!quiet)findSay=now;dirty=true};
 const no=s=>{log(s);play('deny',.22)};
@@ -674,7 +675,7 @@ function draw(dt){
  {const on=playing&&(me.run||me.spent&&(keys.ShiftLeft||keys.ShiftRight));if(on!==staOn){staOn=on;$('sta').style.opacity=on?1:0}if(on){$('sta').firstElementChild.style.width=me.sta*100+'%';$('sta').className=me.spent?'out':''}const f=cctv.view>=0?62:me.lean?SET.fov*.46:SET.fov+(me.run&&Math.hypot(me.vx,me.vz)>5?6:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-dt*7));cam.updateProjectionMatrix()}}
  voice.step(dt);if((saveT-=dt)<0){saveT=4;if(begun)keep()}
  if(tipper.draw())stirA=9;phone.draw(dt,time);coffee.draw(dt,time,cam,begun&&cctv.view<0);guide.draw(dt,cam);{const b=playing?Math.ceil(me.buzz||0):0;if(b!==buzzS){if(!b!==!buzzS)$('buzz').style.opacity=b?1:0;buzzS=b;if(b)$('buzz').textContent='Coffee '+mmss(b)}}
- if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){const n=reached(a),c=['Achievement',a.title,`${wording(a,n-1)}. ${usd(due(a))} to collect`,2];card(...c);N.send('cd',...c);dirty=true;if(!G.S.said.award||Math.random()<.14){G.S.said.award=1;announce(line('award'))}}drawAwards()}
+ if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){const c=[a.title,due(a),2];card(...c);N.send('cd',...c);dirty=true;if(!G.S.said.award||Math.random()<.14){G.S.said.award=1;announce(line('award'))}}drawAwards()}
   // special things catch the light, so that they can be spotted in a heap
   for(const it of items)if(it.t.relic&&!it.counted&&(!it.box||it.box.opened)&&Math.random()<dt*2.2){const p=it.b.translation();if((p.x-cam.position.x)**2+(p.z-cam.position.z)**2<64)puff(p.x+rnd(-1,1)*it.t.half[0]*.8,p.y+it.t.R*rnd(.2,.8),p.z+rnd(-1,1)*it.t.half[2]*.8,0,.10,0,.55,['#ffffff','#9fd4ff','#dcb0ff','#ffd060'][it.t.tier],0)}
   slide.draw(dt);hunter.draw(dt);if(cctv.view<0)aim();else{target=null;lookShop();lookAward();markAward(-1)}drawShops(cam.position);const t=hint();if(t!==lastTip){$('tip').innerHTML=lastTip=t}bubble();const hd=`<p><b>${heldBox||props.held?'1':held.length}</b><i>/ ${heldBox?'1 crate':props.held?'1 '+props.held.word.toLowerCase():val('carry')+' in basket'+(held.some(h=>h.t.units>1)?` (${fmt(held.reduce((n,h)=>n+h.t.units,0))} items)`:'')}</i></p><p><b>${Math.min(pitN,val('depth'))}</b><i>/ ${val('depth')} in sluice${pitU>pitN?` (${fmt(pitU)} items)`:''}</i></p>`;if(hd!==lastHand)$('hands').innerHTML=lastHand=hd}

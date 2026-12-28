@@ -38,10 +38,6 @@ export function photograph(){const n=FINDS.length,W=NX*TW,H=Math.ceil(n/NX)*TW,r
  // what has not been found yet is only a dark shape
  const q=document.createElement('canvas');q.width=W;q.height=H;const h=q.getContext('2d');h.drawImage(c,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#1c241f';h.fillRect(0,0,W,H);shots.c=c;shots.q=q}
 
-/** the pictures of these finds (their places in FINDS) on the canvas c, at most sixteen; false if there are none */
-export function picture(c,L){if(!shots.c)return false;const n=Math.min(L.length,16),nx=n<7?n:Math.min(8,Math.ceil(n/(n>8?2:1))),w=n<7?66:50,s=2;c.width=nx*w*s;c.height=Math.ceil(n/nx)*w*s;c.style.width=nx*w+'px';const g=c.getContext('2d');
- for(let i=0;i<n;i++){const y=(i/nx|0)*w*s,x=(i%nx+Math.max(0,nx-(n-(i/nx|0)*nx))/2)*w*s,k=L[i];if(i===15&&L.length>16){text(g,'+'+(L.length-15),x+w,y+w,w*.8,INK);continue}g.fillStyle='rgba(236,228,205,.14)';g.fillRect(x+4,y+4,w*s-8,w*s-8);g.fillStyle=TC[FINDS[k].tier];g.fillRect(x+4,y+w*s-8,w*s-8,4);g.drawImage(shots.c,k%NX*TW,(k/NX|0)*TW,TW,TW,x+4,y+2,w*s-8,w*s-8)}return true}
-
 /* ---- the board ---- */
 const{y:Y,h:HT,w:BW,z:ZL,x:F}=BOARD,INK='#e9e2cf',DIM='#77806f',GOLD='#f0b93a',TC=['#a9b0a4','#6fb7e8','#c58bf0','#f0b93a'];
 const back=(g,w,h,title,right)=>{g.fillStyle='#20302a';g.fillRect(0,0,w,h);const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,240,200,.10)');q.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#c8961f';g.fillRect(0,0,w,h*.092);text(g,title,w*.018,h*.05,h*.062,'#201c14',{al:'left',ls:2});text(g,right,w*.982,h*.05,h*.056,'#201c14',{al:'right'})};
