@@ -38,7 +38,7 @@ export function makeCart(scene){
   free(x,z,yaw,hits){const s=Math.sin(yaw),k=Math.cos(yaw),nx=Math.max(2,Math.ceil(c.w/.4)),nz=Math.max(2,Math.ceil(c.l/.4));for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){if(i%nx&&j%nz)continue;const a=(i/nx-.5)*(c.w+.09),b=(j/nz-.5)*(c.l+.09);if(hits(x+a*k+b*s,z-a*s+b*k))return false}return true},
   ride(b,x,y,z,ry,snap){const p=b.b.translation(),q=b.b.rotation();b.ride=true;b.falling=false;b.idle=0;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);c.riders.push({b,x,y,z,ry,t:snap?1:0,v:c.slow,p0:new THREE.Vector3(p.x,p.y,p.z),q0:new THREE.Quaternion(q.x,q.y,q.z,q.w)})},
   /** a crate that came to rest on the cart by itself */
-  adopt(b){const p=b.b.translation();if(!c.inside(p.x,p.z)||p.y-b.T.s[1]/2<BED-.03)return false;const[x,z]=c.local(p.x,p.z),q=b.b.rotation();c.ride(b,x,p.y,z,wrap(new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w),'YXZ').y-c.yaw),true);return true},
+  adopt(b){const p=b.b.translation();const l=K.lying(b.b.rotation());if(!l.up||l.a>.1)return c.inside(p.x,p.z)&&p.y-K.reach(b,b.b.rotation())[1]>=BED-.06&&c.load(b);if(!c.inside(p.x,p.z)||p.y-b.T.s[1]/2<BED-.03)return false;const[x,z]=c.local(p.x,p.z),q=b.b.rotation();c.ride(b,x,p.y,z,wrap(new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q.x,q.y,q.z,q.w),'YXZ').y-c.yaw),true);return true},
   /** taken off again; whatever stood on top of it drops */
   /** it is no longer there (a crane had it first, or it is gone): the rest stays as it is */
   forget(b){const i=c.riders.findIndex(r=>r.b===b);if(i>=0){c.riders.splice(i,1);b.ride=false}},
