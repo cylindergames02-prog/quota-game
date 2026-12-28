@@ -12,7 +12,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   const per=[43,61,80,170,250][L.tool],open=[2.6,3,3.6,5,8][L.tool]*(1-.05*L.hook); // pieces in a crate, seconds to get at them
   const far=(13-(cart?(2.9+.25*L.cart)*(1+(v('wheels')/100-1)*.4):0)-(L.tool>3?1:0))+Math.min(14,count/90000*9); // the nearest crates are used up first
   const run=Math.min(.88,v('legs')/12*(1+.12*(v('wind')/100-1))),speed=(4.4+2.9*run)*shoe,walk=2*far/speed+1.2-.25*(v('throw')/100-1)-.35*(v('reach')/100-1);
-  const work=w=>carry/(w+carry/(hands*.8*Math.min(v('grip'),1+v('grip')*.7))+carry*Math.min(.13,Math.max(.045,.75/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep+.03*L.blower);
+  const work=w=>carry/(w+carry/(hands*.8*Math.min(v('grip'),1+v('grip')*.7))+/* tipping the basket over (js/game.js, pour) */.62+carry*Math.min(.042,Math.max(.0167,.17/hands))*1.15+.5+open*carry/per*(cart?1.12:1))*eff*(1+.015*L.broom+.02*L.sweep+.03*L.blower);
   // the belt: only a few steps to the middle aisle, but loose it takes no more than one layer (about 35 pieces on a metre)
   let r=n*work(walk);if(L.belt){const b=n*work(2*4.5/speed+.8),q=v('belt')/100*35;r=Math.max(r,Math.min(b,q)+Math.max(0,1-q/b)*r)}
   const pit=v('depth'),cyc=400/v('flush')/100*100/100+1.6+(n>1||L.arm?0:1.5),lets=(room,u)=>1/((cyc+(L.arm?v('arm'):4))/(pit/room*u));  // how fast the sluice lets things through

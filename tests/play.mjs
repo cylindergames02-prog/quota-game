@@ -11,8 +11,8 @@ if(part==='a'){
  ok('crate found',await J(()=>!!reach(0)));await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Open'),null,{timeout:9000}).catch(()=>{});ok('hint',(await p.textContent('#tip')).includes('Open small crate'),await p.textContent('#tip'));
  await p.keyboard.press('e',{delay:250});await p.waitForFunction(()=>c0.opened,null,{timeout:20000}).catch(()=>{});ok('one press opens it',await J(()=>c0.opened),await J(()=>c0.op+' '+c0.n+' pieces'));
  await p.keyboard.down('e');await p.waitForFunction(()=>kvota.held.length>=5,null,{timeout:25000}).catch(()=>{});await p.keyboard.up('e');ok('junk taken with E',await J(()=>kvota.held.length>=5&&c0.opened),await J(()=>kvota.held.length+' '+c0.op));
- await place(3.4,0,-Math.PI/2,-Math.atan2(1.5,3.2));await p.waitForTimeout(300);const n=await J(()=>{const n=kvota.held.length;kvota.inp.thr=true;return n});await p.waitForFunction(()=>!kvota.held.length,null,{timeout:15000});await J(()=>kvota.inp.thr=false);await adv(120);
- ok('thrown junk is in the sluice, no pay yet',await J(n=>kvota.pitN===n&&kvota.S.count===0&&kvota.S.cash===0,n),await J(()=>kvota.pitN));
+ await place(4.45,0,-Math.PI/2,-.5);await p.waitForTimeout(300);const n=await J(()=>{const n=kvota.held.length;kvota.inp.thr=true;return n});await p.waitForFunction(()=>!kvota.held.length,null,{timeout:15000});await J(()=>kvota.inp.thr=false);await adv(120);
+ ok('junk that is tipped in is in the sluice, no pay yet',await J(n=>kvota.pitN===n&&kvota.S.count===0&&kvota.S.cash===0,n),await J(()=>kvota.pitN));
  await J(()=>{for(let i=0;i<55;i++)kvota.spawnItem(kvota.types[i%200],{x:7.6+Math.sin(i)*1.4,y:1.2+i*.12,z:Math.cos(i)*1.4},{x:0,y:0,z:0})});await adv(500);
  ok('full at 40, spits out the rest',await J(()=>kvota.pitN===40&&kvota.S.count===0),await J(()=>[kvota.pitN,kvota.items.size]+''));
  await place(3.15,2.7,-Math.PI/2,-.45);ok('button hint',await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Open sluice'),null,{timeout:8000}).then(()=>true,()=>false));

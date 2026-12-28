@@ -51,7 +51,7 @@ if(part==='junk'){
  await S('basketOne',()=>{bag(1);at(-10,3);run(8);at(4.6,-.4);run(2)});
  }
 if(part==='throw'){
- const toss=(n,yaw,pitch,x,z)=>`()=>{kvota.basket.clear();bag(${n});at(${x},${z},0,${yaw},${pitch});kvota.cam.position.set(${x},1.62,${z});kvota.cam.rotation.set(${pitch},${yaw},0,'YXZ');kvota.cam.updateMatrixWorld();run(.3);kvota.inp.thr=true;for(let i=0;i<${n}*25;i++){kvota.hands(1/60);kvota.step(1/60)}kvota.inp.thr=false;run(2.5)}`;
+ const toss=(n,yaw,pitch,x,z)=>`()=>{kvota.basket.clear();bag(${n});at(${x},${z},0,${yaw},${pitch});kvota.cam.position.set(${x},1.62,${z});kvota.cam.rotation.set(${pitch},${yaw},0,'YXZ');kvota.cam.updateMatrixWorld();run(.3);kvota.inp.toss=true;for(let i=0;i<${n}*32;i++){kvota.hands(1/60);kvota.step(1/60)}kvota.inp.toss=false;run(2.5)}`;
  await S('throwUp',toss(3,0,1.5,-10,3));await S('headHit',()=>{at(-10,3,0,0,1.5);run(.3);for(let i=0;i<4;i++){const it=kvota.spawnItem(kvota.types[5],{x:-10,y:2.3,z:3},{x:0,y:5,z:0});kvota.eyes.on('thrown',it);run(1.5)}});
  await S('spill',toss(12,1.57,-.5,-6,-.5));await S('missed*',()=>{for(let k=0;k<5;k++){at(3.2,0,0,-Math.PI/2,0);const it=kvota.spawnItem(kvota.types[5],{x:4,y:.5,z:0},{x:0,y:0,z:0});kvota.eyes.on('thrown',it);run(17)}});
  await S('cameraHit',()=>{const c=kvota.W.camsM[1].position;at(10,-3);for(let i=0;i<4;i++){const it=kvota.spawnItem(kvota.types[5],{x:c.x-.05,y:c.y+.7,z:c.z},{x:0,y:-1,z:0});kvota.eyes.on('thrown',it);run(1)}});

@@ -122,7 +122,7 @@ export function makeWatch(C){
   if(K.panels.length)for(const q of K.panels){if(q.end||q.t<.08||q.hit||!q.b)continue;const p=q.b.translation();if(Math.hypot(p.x-m.x,p.z-m.z)<.55&&p.y>m.y+1.2&&p.y<m.y+2.05&&q.b.linvel().y<-.8){q.hit=1;o.tell('lidHead',{q:0})}}}
  function fall(h){falls.push(T);while(falls.length&&T-falls[0]>240)falls.shift();if(falls.length>=3&&h>1.9&&o.tell('fallAgain',{q:0}))return;if(h>=3)h<3.5||h>4.7?o.tell('bigFall',{i:[1,2,3].find(i=>!said('bigFall').includes(i))??null,q:0,cool:25,team:false}):o.tell('bigFall',{q:0,cool:25});else if(h>1.7)o.tell('smallFall',{q:.5,cool:100,p:.5})}
  /* five times a second */
- function see(dt){const s=S(),L=s.lv,t=C.target,held=C.held,v=Math.hypot(me.vx,me.vz),go=going(),cp=Math.cos(me.pitch),d=pit(),hall=me.x<-.4,up=me.y>.5,use=C.inp.use||C.inp.thr;f=[-Math.sin(me.yaw)*cp,Math.sin(me.pitch),-Math.cos(me.yaw)*cp];
+ function see(dt){const s=S(),L=s.lv,t=C.target,held=C.held,v=Math.hypot(me.vx,me.vz),go=going(),cp=Math.cos(me.pitch),d=pit(),hall=me.x<-.4,up=me.y>.5,use=C.inp.use||C.inp.thr||C.inp.toss;f=[-Math.sin(me.yaw)*cp,Math.sin(me.pitch),-Math.cos(me.yaw)*cp];
   const step=Math.hypot(me.x-px,me.z-pz);if(step<3)walked+=step;px=me.x;pz=me.z;still=step<.05&&!go?still+dt:0;const calm=still>1.2&&me.ground;
   // the very first moments
   if(s.count<1&&!said('firstStep').length){if(walked>1.2&&stat('time')>3)first('firstStep',{q:.8});else if(stat('time')<400)steps('frozen',dwell('frozen',still>0,dt),[20,37,56,78,104,120],{q:2})}

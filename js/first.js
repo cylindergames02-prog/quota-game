@@ -5,7 +5,7 @@ import {N} from './net.js';
 import * as K from './stock.js';
 import {PX,RIM,btnPos,GH,BOARD} from './world.js';import {waiting} from './awards.js';
 import {makeMark} from './crew.js';
-const SAYS=['OPEN THIS','TAKE THIS','THROUGH HERE','THROW IT IN','PRESS THIS','UPGRADES','YOUR MONEY'];
+const SAYS=['OPEN THIS','TAKE THIS','THROUGH HERE','POUR IT IN','PRESS THIS','UPGRADES','YOUR MONEY'];
 export function makeFirst(C){
  const me=C.me,mark=makeMark(0,'THE OFFICE',SAYS,'#e0a81c'),o={on:false,now:''};let acc=9,crate=null,box=null,thrown=false,text='',carry=false,room=0,lid=0,near=false;
  const cheapest=()=>Math.min(...UP.filter(u=>cost(u)!=null&&!missing(u,G.S.lv).length).map(cost)),far=(x,z)=>Math.hypot(me.x-x,me.z-z);
@@ -16,14 +16,14 @@ export function makeFirst(C){
  /** the crate the arrow stands over stays the same until it is open, gone, covered or far behind. While its lid comes off the arrow waits */
  const pick=()=>{if(crate?.opened&&!crate.empty&&lid++<15)return crate;lid=0;if(crate&&(!K.crates.has(crate)||crate.opened||crate.auto||K.above(crate).length||far(crate.x,crate.z)>26))crate=null;return crate||=find()};
  const has=q=>C.boxes.has(q)&&q.opened&&!q.cont&&q.n>0,full=()=>{if(box&&has(box)&&far(box.g.position.x,box.g.position.z)<16)return box;let b=null,bd=8;for(const q of C.boxes){if(!has(q))continue;const p=q.g.position,d=far(p.x,p.z);if(d<bd){bd=d;b=q}}return b};
- const use=C.touch?'the Use button':'E',thr=C.touch?'the Throw button':'the left button';
+ const use=C.touch?'the Use button':'E',thr=C.touch?'the Pour button':'the left button';
  const next=()=>{const n=C.held.length,cap=val('carry'),price=cheapest(),pay=G.S.cash+C.pitU+waiting();box=full();if(me.x<-1.2)room=0;else if(me.x>-.2)room=1;if(n>=cap*.9||n&&room)carry=true;else if(!n)carry=false;
   if(G.S.cash>=price)return'buy';if(C.flush.t>0)return'wait';if(waiting()&&!n)return'collect';if(C.pitN>=val('depth')||C.pitU>0&&!n&&(!G.S.count||pay>=price||C.pitN>=val('depth')*.8))return'press';
   if(carry)return'throw';if(n||box&&(near=far(box.g.position.x,box.g.position.z)<(near?8:6)))return'fill';if(!box)pick();return G.S.count||box?'more':'open'};
  const W={
   open:()=>['Open a small crate',`Walk up to it and press ${use}`],
   fill:()=>['Fill your basket',`Look into the open crate and hold ${use}`],
-  throw:()=>['Throw it into the sluice',`${!room?'Through the blue gate':'Look at the hole'}, then hold ${thr}`],
+  throw:()=>['Pour it into the sluice',`${!room?'Through the blue gate, up to the edge':'Right up to the edge'}, then hold ${thr}`],
   press:()=>['Press the red button','You are paid for what goes down, not for what you carry'],
   more:()=>['Bring more junk',`${usd(Math.ceil(cheapest()-G.S.cash))} short of your first upgrade`],
   collect:()=>['Collect your reward',`${usd(waiting())} for an achievement, at the board beside the gate`],
