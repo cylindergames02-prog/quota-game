@@ -2,7 +2,7 @@
    cubes, and the cubes ride to the sluice. A wider throat also eats whole crates. Later a crane under the roof brings crates by itself, always
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
-import {throat} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt,DITCH} from './core.js';
+import {throat,HOPPER} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt,DITCH} from './core.js';
 import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -54,6 +54,8 @@ function machine(scene,C,row){
   set(lv){if(lv&&!built){built=true;make()}const was=o.lv;o.lv=lv;g.visible=lv>0;if(lv&&!was)solids();else if(!lv&&was){unsolid();o.load=o.worth=0;out=null;phase=9}return lv>0&&!was},
   /** something falls in: how many pieces, and what they are worth */
   eat(u,w){o.load+=u;o.worth+=w;quiet=0},
+  /** as much as fits; a crate that holds more than the whole press goes into an empty one */
+  get cap(){return HOPPER[o.lv]||0},room:(u=1)=>o.lv>0&&(o.load+u<=o.cap||u>o.cap&&o.load<val('press')),
   /** what is on its way but in no crate and in no cube yet */
   held:()=>o.load+(out?out.u:0),
   /** the same with what it is worth, for the saved game */
@@ -65,7 +67,7 @@ function machine(scene,C,row){
   step(dt){if(!o.lv)return;phase+=dt;quiet+=dt;
    if(C.lead()){
     // whatever falls in is on its way for a quarter of a second: every fourth step is enough
-    if((++look&3)===(row&3))for(const it of C.items){if(it.counted||it.belt||it.held||it.box||it.t.cube)continue;const p=it.b.translation();if(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)){o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
+    if((++look&3)===(row&3))for(const it of C.items){if(it.counted||it.belt||it.held||it.box||it.t.cube)continue;const p=it.b.translation();if(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)&&o.room(unitsOfItem(it))){o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
     if(out&&phase>STROKE*.62&&C.clear(out.t.edge,row)){const c=out;out=null;C.born(c.t,{x:X0+.02+c.t.edge/2,y:DITCH.y+c.t.edge/2+.004,z:Z},c.u,c.w)}
     if(!out&&phase>=STROKE&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
    }
@@ -75,7 +77,7 @@ function machine(scene,C,row){
     if(!b.opened&&b.ti<throat(G.S.lv)&&low>RIM_Y-.35&&low<RIM_Y+.35&&inside(p.x,p.z,-b.T.s[0]/2-.15)&&!inside(p.x,p.z,.25)){const v=b.b.linvel();if(v.x*v.x+v.y*v.y+v.z*v.z<.5){const x=HX-p.x,z=Z-p.z,l=Math.hypot(x,z)||1;b.b.setLinvel({x:x/l*2,y:2.4,z:z/l*2},true)}continue}
     if(!inside(p.x,p.z,.25)||p.y-b.T.s[1]/2>RIM_Y+(b.ti>2?.12:-.10))continue;
     if(b.opened){if(!b.n)continue}
-    if(b.ti<throat(G.S.lv)&&!b.opened)C.eatBox(b);else if(!b.opened)C.spit(b,row)}},
+    if(b.ti<throat(G.S.lv)&&!b.opened){if(o.room(K.unitsOf(b)))C.eatBox(b);else b.idle=0/* full: it waits in there */}else if(!b.opened)C.spit(b,row)}},
   /** a crate goes down between the rolls */
   gulp(m,x,y,z,h,delay=0){scene.add(m);m.position.set(x,y,z);const far=Math.abs(x-HX)>HALF||Math.abs(z-Z)>HALF;sink.push({m,x:clamp(x,HX-.5,HX+.5),y:far?RIM_Y+.9+h/2:y,z:clamp(z,Z-.5,Z+.5),h,t:-delay-(far?FLY:0),far:far?[x,y,z]:null})},
   draw(dt,t){if(!o.lv)return;const work=phase<STROKE||sink.length>0||o.load>0,sp=sink.length?2.6:phase<STROKE?1.2:0;shake=Math.max(0,shake-dt*3);teeth.forEach((r,i)=>r.rotation.x+=(i?1:-1)*sp*dt);
@@ -85,8 +87,8 @@ function machine(scene,C,row){
    for(const s of strips)s.rotation.z+=((phase<STROKE&&p>.6?.55:0)-s.rotation.z)*Math.min(1,dt*(3+s.userData.k));
    for(let i=sink.length;i--;){const s=sink[i];s.t+=dt;if(s.t<0){if(s.far){const k=clamp(1+s.t/FLY,0,1),[a,b,c]=s.far;s.m.position.set(a+(s.x-a)*k,b+(s.y-b)*k+Math.sin(k*Math.PI)*1.3,c+(s.z-c)*k);s.m.rotation.x=Math.sin(k*Math.PI)*.35}continue}const k=s.t;const y=Math.max(s.y-3.2*k*k,s.y-6);const top=y+s.h/2,sl=top<RIM_Y+.5?1:0;if(!s.hit&&y-s.h/2<.5){s.hit=true;s.y1=y;s.t1=k;C.sound('crunch',HX,Z)}
     const yy=s.hit?s.y1-(k-s.t1)*(s.h+.9)/.8:y;s.m.position.set(s.x+(s.hit?Math.sin(t*47)*.014:0),yy,s.z+(s.hit?Math.sin(t*53)*.014:0));if(s.hit&&Math.random()<dt*30)C.dust(s.x+rnd(-.6,.6),RIM_Y+.05,s.z+rnd(-.6,.6));if(s.hit&&k-s.t1>.8){scene.remove(s.m);s.m.dispose?.();sink.splice(i,1)}}
-   {const s=`${Math.min(o.load,99999)}/${val('press')}`;if(s!==shown){shown=s;paint()}}}};
- const paint=()=>{const q=map.image.getContext('2d'),w=map.image.width,h=map.image.height;q.fillStyle='#120603';q.fillRect(0,0,w,h);text(q,fmt(o.load),w/2,h*.40,h*.62,'#ff6a2a',{wt:700,mw:w-30});text(q,`${fmt(val('press'))} IN A CUBE`,w/2,h*.83,h*.20,'#c9511f',{wt:600,mw:w-24});map.needsUpdate=true};
+   {const s=`${Math.min(o.load,99999)}/${o.lv}`;if(s!==shown){shown=s;paint()}}}};
+ const paint=()=>{const q=map.image.getContext('2d'),w=map.image.width,h=map.image.height;q.fillStyle='#120603';q.fillRect(0,0,w,h);const full=o.load>=o.cap*.98&&o.cap;text(q,fmt(o.load),w/2,h*.36,h*.56,full?'#ff3018':'#ff6a2a',{wt:700,mw:w-30});text(q,full?'FULL':`OF ${fmt(o.cap)}`,w/2,h*.70,h*.19,full?'#ff3018':'#c9511f',{wt:700,mw:w-24});text(q,`${fmt(val('press'))} IN A CUBE`,w/2,h*.89,h*.16,'#c9511f',{wt:600,mw:w-24});map.needsUpdate=true};
  const obs=[];
  const solids=()=>{body=world.createRigidBody(R.RigidBodyDesc.fixed());const add=(x0,x1,y0,y1,z0,z1,show=true)=>{const c=world.createCollider(R.ColliderDesc.cuboid((x1-x0)/2,(y1-y0)/2,(z1-z0)/2).setTranslation((x0+x1)/2,(y0+y1)/2,(z0+z1)/2+Z).setFriction(.4),body);ents.set(c.handle,o.ent);cols.push(c.handle);if(show){const b=[x0,x1,y0,y1,z0+Z,z1+Z];obst.push(b);obs.push(b)}};
   const h=HALF,w=.16,a=HX;add(a-h-w,a-h,0,RIM_Y,-h-w,h+w);add(a+h,a+h+w,0,RIM_Y,-h-w,h+w);add(a-h,a+h,0,RIM_Y,-h-w,-h);add(a-h,a+h,0,RIM_Y,h,h+w);add(a-h,a+h,-.1,.38,-h,h);
@@ -246,10 +248,10 @@ function makeCrane(scene,C,P,no){
    else if(far)to=b.c??=!man?CROSS[0]:CROSS.reduce((p,q)=>Math.abs(q-b.x)+Math.abs(q-wx)*.6<Math.abs(p-b.x)+Math.abs(p-wx)*.6?q:p);else{b.c=null;to=wx}
    const k=b.on?'z':'x',e=to-b[k],want=Math.sign(e)*Math.min(vm,Math.sqrt(50*Math.abs(e)),Math.abs(e)*14);if(b.k!==k){b.k=k;b.v=0}b.v+=clamp(want-b.v,-45*dt,45*dt);const n=b.v*dt;if(Math.abs(e)<.03&&Math.abs(b.v)<2||e*n>0&&Math.abs(n)>Math.abs(e)&&Math.abs(b.v)<2){b[k]=to;b.v*=.8}else b[k]+=n},
   step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(T.tip!=null){if(T.t<T.P.at)return;if(C.hook(no)){T.seen=true;T.late=0}else if(T.seen||C.lead()&&T.asked||(T.late=(T.late||0)+dt)>12)c.home(T.to);else if(C.lead()){T.asked=true;C.tipBegin(T.tip,no)}if(trip===T)T.t=T.P.at;return}if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
-     const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].load<Math.max(val('press')*3,2500)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
+     const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].room(T.u||0)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
     else if(!T.done&&T.t>=T.P.back+1.75&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.back+1.76);
     if(T.done&&T.t>=T.P.end)trip=null;else if(T.t>90){drop();trip=null}return}
-   if(!n||!C.lead()||(wait-=dt)>0)return;const lim=Math.max(val('press')*3,2500),own=P.list[no],m=own.lv&&own.load+own.due<lim*.5?own:P.least();if(m.load+m.due>lim){wait=1;return}
+   if(!n||!C.lead()||(wait-=dt)>0)return;const own=P.list[no],m=own.lv&&own.load+own.due<own.cap*.5?own:P.least();/* a crate of the kind it takes holds some ninety pieces at most */if(m.load+m.due+n*90>m.cap){wait=1;return}
    {const q=P.cranes.some(k=>k!==c&&k.trip?.tip!=null)?null:C.tipNext();if(q){wait=.25;c.tip(q,m.row);C.tellGo(no,q.x,q.z,q.y,m.row,q.i);return}}
    const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const vis=no<val('crane')&&P.lv>0||!!trip||!!man;if(vis&&!built){built=true;make()}g.visible=vis;if(!vis)return;

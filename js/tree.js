@@ -58,6 +58,8 @@ export const UP=[
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */
 export const shown=(u,l)=>l+u.own;
+/** how many pieces a press holds, for every size of its cubes (the owner's numbers for the first two). What does not fit stays lying in the hopper until there is room */
+export const HOPPER=[0,500,1500,4000,10000,24000,50000];
 /** a press eats small crates from the first day; every wider throat takes a bigger kind. How many kinds fit */
 export const throat=L=>L.press?L.feed+1:0;
 /** edge of a cube in metres and the room it takes in the sluice, for every level of the press; seconds the press needs for one */
