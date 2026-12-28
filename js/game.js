@@ -255,7 +255,7 @@ function tumble(dt){const d=me.down,g=d.rag;d.t+=dt;if(d.up){d.up=Math.min(1,d.u
 const FLIP=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI),faint=dt=>{const d=me.down;if(!d?.h)return;if(!d.up){d.w=Math.min(1,d.w+dt/.12);d.q.slerp(Q.copy(d.h).multiply(FLIP),1-Math.exp(-dt*16))}else d.w=1-ss(0,1,d.up);cam.position.lerp(d.c,d.w);cam.quaternion.slerp(d.q,d.w)};
 /** C: down on one's haunches, for what lies low and for gaps. Whoever has something over his head stays down until he is out from under it */
 const TALL=1.75,LOWLY=1.12,roof=()=>{for(const o of obst)if(me.x>o[0]-.24&&me.x<o[1]+.24&&me.z>o[4]-.24&&me.z<o[5]+.24&&o[2]<me.y+TALL&&o[2]>me.y+LOWLY-.08)return true;let r=false;K.around(me.x-.24,me.x+.24,me.z-.24,me.z+.24,c=>{if(!c.cont&&c.y0<me.y+TALL&&c.y0>me.y+LOWLY-.08)r=true});return r};
-function movePlayer(dt){me.tough=Math.max(0,(me.tough||0)-dt);{const c=!me.down&&!me.sit&&!me.hang&&!me.climb&&!me.duo&&!cart.on&&!remote&&(!!(keys.KeyC||inp.duck)||me.low&&roof());if(c!==!!me.low){me.low=c;if(me.ground)play('grit',.12,{r:c?.8:1.1})}}
+function movePlayer(dt){me.tough=Math.max(0,(me.tough||0)-dt);{const c=!me.down&&!me.sit&&!me.hang&&!me.climb&&!me.duo&&!cart.on&&!remote&&!!(keys.KeyC||inp.duck||me.low&&roof());if(c!==!!me.low){me.low=c;if(me.ground)play('grit',.12,{r:c?.8:1.1})}}
  const tall=me.low?LOWLY:TALL;
  if(mic.stream&&!within(me.x,me.z,1))mic.away();
  if(me.down&&tumble(dt))return;
