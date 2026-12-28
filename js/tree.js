@@ -43,6 +43,7 @@ export const UP=[
  // the way to a million: at the far end everything is pressed into cubes, first one press, then one at every belt
  up('press','JUNK PRESS','items in one cube',[0,50,100,200,400,800,1500],7000,2.5,{at:[3,4],req:[['belt',1,'far']],own:0}),
  up('feed','WIDER THROAT','the press eats, wood and all',['SMALL CRATES','CRATES','HEAVY CRATES','COLOSSAL'],9000,2.8,{at:[3,5],req:[['press',1]]}),
+ up('pace','FASTER PRESS','seconds for one cube',[3,2.4,1.9,1.5,1.2],16000,2.9,{at:[3,8],req:[['press',2,'far']]}),
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,6],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones, which no crane can lift
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
@@ -63,8 +64,8 @@ export const shown=(u,l)=>l+u.own;
 export const HOPPER=[0,500,1500,4000,10000,24000,50000];
 /** a press eats small crates from the first day; every wider throat takes a bigger kind. How many kinds fit */
 export const throat=L=>L.press?L.feed+1:0;
-/** edge of a cube in metres and the room it takes in the sluice, for every level of the press; seconds the press needs for one */
-export const CUBE=[[.34,3],[.34,3],[.40,4],[.47,6],[.56,9],[.66,13],[.78,20]],STROKE=3,
+/** edge of a cube in metres and the room it takes in the sluice, for every level of the press */
+export const CUBE=[[.34,3],[.34,3],[.40,4],[.47,6],[.56,9],[.66,13],[.78,20]],
 /** where the presses stand: at the middle belt, then at the two side belts */
 ROWS=[0,-11.1,11.1];
 /** which of its conditions are still open */

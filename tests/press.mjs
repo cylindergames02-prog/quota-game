@@ -98,6 +98,9 @@ if(part==='back'){
  const r=await J(()=>{const{books,S}=kvota,o={};run(30);o.a=books.there()+S.count;const L=[...kvota.K.crates].find(c=>!kvota.K.above(c).length&&c.ti===0),u=kvota.K.unitsOf(L);kvota.K.destroy(L);o.lost=1e6-books.there()-S.count;run(60*33);o.back=[books.there()+S.count,kvota.items.size,u];
   lv({depth:8,belt:1,press:2});const c=[...kvota.K.crates].find(c=>!kvota.K.above(c).length&&c.ti===1);kvota.K.destroy(c);run(60*20);o.press=books.there()+S.count;return o});
  ok('what got lost is not thrown back at anybody',r.a===1e6&&r.lost===r.back[2]&&r.back[0]===1e6-r.lost&&r.back[1]===0,r);ok('it turns up in the press once there is one, to the piece',r.press===1e6,r.press)}
+if(part==='pace'){ // the faster press: more cubes in the same time
+ const r=await J(()=>{const o=[];for(const l of[0,2,4]){lv({depth:11,belt:7,press:1,feed:3,wide:3,pace:l});const m=kvota.press.list[0];m.load=m.worth=2000;const n=m.load;run(1200);o.push((n-m.load)/50)}return o});
+ ok('every level presses more in twenty seconds',r[0]>=5&&r[1]>r[0]*1.4&&r[2]>r[1]*1.05,r)}
 if(part==='end'){
  const r=await J(()=>{const{books,S,K,press}=kvota,o={};S.count=978000;books.settle();lv({depth:11,belt:7,press:6,feed:3,sides:2,presses:2,crane:3,motor:4,claw:3,arm:4,flush:4,wide:3});o.left=books.there();const t0=performance.now();let t=0;const go=(until,max)=>{while(!until()&&t<max&&performance.now()-t0<130000){run(60);t+=60;
    // somebody still has to throw in what lies about

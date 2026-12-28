@@ -13,7 +13,7 @@ export const TYPES=[
  {name:'Colossal crate',s:[2.3,2.3,1.9],kg:2900,hold:.8,tool:3},
  {name:'Container',     s:[2.4,2.55,6], kg:28000,hold:.9,tool:4}];
 // upgrades, their prices and what has to come before what: js/tree.js
-import {UP,node,shown,missing,price,CUBE,STROKE,ROWS} from './tree.js';export {UP,node,shown,missing,CUBE,STROKE,ROWS};
+import {UP,node,shown,missing,price,CUBE,ROWS} from './tree.js';export {UP,node,shown,missing,CUBE,ROWS};
 /** how many share the work, and what the next level costs them */
 export const team=()=>N.on?Math.max(1,N.names.size):1,cost=u=>price(u,G.S.lv,team());
 export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];

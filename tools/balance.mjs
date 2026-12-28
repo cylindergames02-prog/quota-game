@@ -3,7 +3,7 @@
 // (the robot players of tests/shift.mjs and crew.mjs came nowhere near .7, so .55 alone and .5 in a pair).
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {goal} from '../js/lot.js';
-import {UP,TEAM,wageOf,price,missing,node,throat as kinds,CUBE,STROKE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
+import {UP,TEAM,wageOf,price,missing,node,throat as kinds,CUBE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
 const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
 export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
@@ -18,7 +18,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   const pit=v('depth'),cyc=400/v('flush')/100*100/100+1.6+(n>1||L.arm?0:1.5),lets=(room,u)=>1/((cyc+(L.arm?v('arm'):4))/(pit/room*u));  // how fast the sluice lets things through
   let hand=r*items;hand=1/(1/hand+1/(lets(1,items)*(n>1?2.2:1.25)));
   if(!L.press)return{hand,throat:0,crane:0,all:hand};
-  const size=v('press'),[edge,room]=CUBE[L.press],mach=1+Math.min(v2(L.presses),L.sides),line=Math.min(mach*size/STROKE,v('belt')/100/(edge+.12)*size,lets(room,size));
+  const size=v('press'),[edge,room]=CUBE[L.press],mach=1+Math.min(v2(L.presses),L.sides),line=Math.min(mach*size/v('pace'),v('belt')/100/(edge+.12)*size,lets(room,size));
   // whole crates: the best kind the throat takes and the back can lift (two can carry a heavier one)
   let throat=0;for(let k=0;k<kinds(L);k++)if(v('strength')*(n>1?1.6:1)>=KG[k]){const d=4+Math.min(16,count/60000*3),T=2*d/(speed*.8)+2.2+k*.6-.15*L.hook;throat=Math.max(throat,n*eff*UNITS[k]/T*(k&&n>1&&v('strength')<KG[k]?.6:1))}
   // the cranes: slow, a few crates at a time, and never the colossal ones; those (and the containers) are left to the people
@@ -37,7 +37,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   for(;;){let best=null;for(const u of UP){if(u.fun)continue;/* nobody needs them */const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others
     if(UP.some(o=>!lv[o.key]&&o.req.some(([k,q])=>k===u.key&&lv[k]+u.own<q)))g=Math.max(g,m*.05);
-    if(['press','feed','crane','belt','presses','motor','claw','sides','fork'].includes(u.key))g=Math.max(g,m*.15);                       // the machines are what everybody is saving for
+    if(['press','pace','feed','crane','belt','presses','motor','claw','sides','fork'].includes(u.key))g=Math.max(g,m*.15);                       // the machines are what everybody is saving for
     if(g<=0)continue;const p=c/g+Math.max(0,c-cash)/m;if(!best||p<best.p)best={u,c,p}}
    // whoever saves up for something big takes a small thing on the way, if it hardly delays it
    if(best&&cash<best.c){let sm=null;for(const u of UP){if(u.fun)continue;const c=price(u,lv,n);if(c!=null&&c<=cash&&c<best.c*.12&&!missing(u,lv).length&&(!sm||c<sm.c))sm={u,c}}if(sm)best=sm}

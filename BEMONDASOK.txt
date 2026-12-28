@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1030 mondat 395 helyzetben (ebből új: 654 mondat 264 helyzetben). Felvéve: 0, hiányzik: 1030.
+Összesen 1042 mondat 402 helyzetben (ebből új: 660 mondat 268 helyzetben). Felvéve: 0, hiányzik: 1042.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -440,6 +440,14 @@ Futószalag  (buyBelt; bármelyik)
 Szalag az oldalsó folyosókon  (buySides)
    [ ] buySides-01  There are belts in the side aisles now. Three belts, one hole. It is the only plan we have ever finished.
 
+Rádió vagy hangrendszer  (buyRadio; bármelyik)
+   [ ] buyRadio-01  There is music in the sluice room now. It is known to raise the output of cows. We had no other study.
+   [ ] buyRadio-02  You bought a radio. It gets three stations. We know what you did with the time, so we have deducted it already.
+
+Képernyők a csarnokban  (buyScreens; bármelyik)
+   [ ] buyScreens-01  There is a screen in the hall now. It shows what you would be missing if you had somewhere else to be.
+   [ ] buyScreens-02  We have given you television. Please watch it with your back, and work with the front.
+
 Ragasztószalag a kosárra (elesésnél nem borul ki)  (buyTape)
    [ ] buyTape-01  There is tape on the basket now. When you are knocked over, the junk stays in. We did ask whether there was something for you as well. There was only the one roll.
 
@@ -461,6 +469,10 @@ Szélesebb garat a présen  (buyFeed; bármelyik)
 Önműködő daru  (buyCrane; bármelyik)
    [ ] buyCrane-01  We have a crane. It works alone and in the dark, and it does not know what a person is. Please do not teach it.
    [ ] buyCrane-02  The crane brings the crates by itself. You still have to work. We looked for a way around that, and it was you.
+
+Gyorsabb prés  (buyPace; bármelyik)
+   [ ] buyPace-01  The press is faster now. Please count your fingers before you start, so that we have something to compare with.
+   [ ] buyPace-02  A faster press. It no longer has time to look at what it is pressing. We envy it.
 
 Két újabb prés az oldalsó szalagokra  (buyPresses)
    [ ] buyPresses-01  Two more presses. That makes three mouths in the dark at the end of the hall. We sleep somewhere else now.
@@ -1078,6 +1090,20 @@ Leveszi a poroltót a falról  (propExt; ÚJ)
 Berendezést dobál  (propThrow; ÚJ, bármelyik)
    [ ] propThrow-01  You are throwing the furniture now. That is a normal stage. It comes after hope.
    [ ] propThrow-02  Company property has learned to fly. It will be deducted from something.
+
+A rádiót engedik le a zsilipen, újra a helyén áll  (radioPipe; ÚJ, bármelyik)
+   [ ] radioPipe-01  The radio has been down the pipe and is back in its place. It has seen things. It only plays slow songs now.
+   [ ] radioPipe-02  You have flushed the music. It came back. That is what the song is about.
+
+Valaki ötször vált dalt egymás után  (songFlip; ÚJ)
+   [ ] songFlip-01  That is every song we have, and you did not like one of them. We feel the same about the staff.
+
+Valaki kikapcsolja a rádiót  (radioOff; ÚJ)
+   [ ] radioOff-01  Quiet. That is better. Now we can hear you not working.
+
+Valaki sokáig nézi a képernyőt  (tvLong; ÚJ, bármelyik)
+   [ ] tvLong-01  You have been watching for a while. Nothing happens in it. We checked, before we allowed it.
+   [ ] tvLong-02  The programme is over soon. It then begins again. Compare this with your own situation.
 
 Berendezést enged le a zsilipen, újra a régi helyén áll  (propPipe; ÚJ, bármelyik)
    [ ] propPipe-01  That was not junk. It stands in its old place again. Do not ask who carried it. He does not want to talk about it.

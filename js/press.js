@@ -2,13 +2,15 @@
    cubes, and the cubes ride to the sluice. A wider throat also eats whole crates. Later a crane under the roof brings crates by itself, always
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
-import {throat,HOPPER} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,STROKE,ROWS,fmt,DITCH} from './core.js';
+import {throat,HOPPER} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,ROWS,fmt,DITCH} from './core.js';
 import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /** the hopper: middle, half width inside, how high its rim is; X1: where the housing ends and the cubes come out */
 export const HX=-64.02,HALF=1.24,RIM_Y=1.16,X1=-61.10,HZ=1.06,HY=1.56;
 /** as high as the rolls lie: what falls in lands on them and is drawn down between them, slowly. PIT: below this nothing can be seen any more */
+/** seconds the press needs for one cube */
+const stroke=()=>val('pace');
 const BED=.72,PIT=.36,OPEN=1.45,MUSH=170,X0=-62,FLY=.75,CID=900,ROOF=8.42,UPV=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),ONE=new THREE.Vector3(1,1,1),ZV=new THREE.Vector3(0,0,1),B1=new THREE.Vector3(),B2=new THREE.Vector3(),E1=new THREE.Euler();
 
 /* ---- the cubes ---- */
@@ -51,7 +53,7 @@ function machine(scene,C,row){
  const inside=(x,z,m=0)=>Math.abs(x-HX)<HALF-m&&Math.abs(z-Z)<HALF-m;g.position.z=Z;
  let look=0,pace=0;
  const o={lv:0,row,z:Z,g,load:0,worth:0,inside,/** does somebody or something big stand here? */near:(x,z,m=0)=>o.lv>0&&x<X1+m&&x>HX-HALF-m&&Math.abs(z-Z)<HALF+m,
-  get busy(){return phase<STROKE},/** how hard it works: 0 to 1 */get toil(){return clamp((pace-1.3)/1.9,0,1)},
+  get busy(){return phase<stroke()},/** how hard it works: 0 to 1 */get toil(){return clamp((pace-1.3)/1.9,0,1)},
   set(lv){if(lv&&!built){built=true;make()}const was=o.lv;o.lv=lv;g.visible=lv>0;if(lv&&!was)solids();else if(!lv&&was){unsolid();o.load=o.worth=0;out=null;phase=9}return lv>0&&!was},
   /** something falls in: how many pieces, and what they are worth */
   eat(u,w){o.load+=u;o.worth+=w;quiet=0},
@@ -71,8 +73,8 @@ function machine(scene,C,row){
     if((++look&3)===(row&3))for(const it of C.items){if(it.counted||it.belt||it.held||it.box||it.t.cube)continue;const p=it.b.translation();if(!(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)))continue;/* full: it lies on the rolls and is shaken */if(!o.room(unitsOfItem(it))){if(Math.random()<.05)it.b.setLinvel({x:rnd(-.3,.3),y:rnd(.3,.7),z:rnd(-.3,.3)},true);continue}
      // it has to lie on the rolls first; from there on it only looks as if it were there (mash)
      if(p.y>BED+it.t.R+.12||(it.mill=(it.mill||0)+dt*4)<.2)continue;{o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
-    if(out&&phase>STROKE*.62&&C.clear(out.t.edge,row)){const c=out;out=null;C.born(c.t,{x:X0+.02+c.t.edge/2,y:DITCH.y+c.t.edge/2+.004,z:Z},c.u,c.w)}
-    if(!out&&phase>=STROKE&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
+    if(out&&phase>stroke()*.62&&C.clear(out.t.edge,row)){const c=out;out=null;C.born(c.t,{x:X0+.02+c.t.edge/2,y:DITCH.y+c.t.edge/2+.004,z:Z},c.u,c.w)}
+    if(!out&&phase>=stroke()&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
    }
    // whole crates: what is not too big for the throat goes in, wood and all. What is too big comes out again
    for(const b of[...C.boxes]){if(b.cont||!b.b||b.fix||b.ride||b===C.hand()||b.held||b.auto||!C.auth(b))continue;const p=b.b.translation(),low=p.y-b.T.s[1]/2;
@@ -89,11 +91,11 @@ function machine(scene,C,row){
   /** draw them; the rolls pull everything to the middle */
   sift(dt,put,eye){for(let i=mush.length;i--;){const g=mush[i],R=g.t.R;if(!g.on){g.v+=9.81*dt;g.p.y-=g.v*dt;if(g.p.y<g.top){g.p.y=g.top;g.on=true}}else{g.s+=((.13+.07*g.r)*(1+R*2.4)*(1+mush.length/170)-g.s)*Math.min(1,dt*1.6);g.p.y-=g.s*dt;const d=HX-g.p.x;g.p.x+=clamp(d*.5,-.13,.13)*dt+Math.sin(turns*17+i)*.05*dt;g.q.premultiply(Q.setFromAxisAngle(ZV,-Math.sign(-d||1)*(.35+g.r*.8)*dt));if(g.p.y<PIT-R){mush.splice(i,1);continue}}
     put(g.t,MX.compose(g.p,g.q,ONE),g.p.distanceToSquared(eye)>16)}},
-  draw(dt,t){if(!o.lv)return;const work=phase<STROKE||sink.length>0||o.load>0,sp=sink.length||boards.length?3.2:mush.length?2.4:1.3;shake=Math.max(0,shake-dt*3);/* they never stand still, and turn inwards */pace+=(sp-pace)*Math.min(1,dt*3);turns+=pace*dt;teeth.forEach((r,i)=>r.rotation.x=(i?-1:1)*turns);
+  draw(dt,t){if(!o.lv)return;const work=phase<stroke()||sink.length>0||o.load>0,sp=sink.length||boards.length?3.2:mush.length?2.4:1.3;shake=Math.max(0,shake-dt*3);/* they never stand still, and turn inwards */pace+=(sp-pace)*Math.min(1,dt*3);turns+=pace*dt;teeth.forEach((r,i)=>r.rotation.x=(i?-1:1)*turns);
    // the ram: down hard, up slowly
-   const p=clamp(phase/STROKE,0,1),d=phase>=STROKE?0:p<.22?ss(0,.22,p):p<.42?1:1-ss(.42,.95,p);ram.position.y=-d*.52;g.position.y=(phase<STROKE&&p>.2&&p<.42||sink.length?Math.sin(t*70)*.0022:0);
+   const p=clamp(phase/stroke(),0,1),d=phase>=stroke()?0:p<.22?ss(0,.22,p):p<.42?1:1-ss(.42,.95,p);ram.position.y=-d*.52;g.position.y=(phase<stroke()&&p>.2&&p<.42||sink.length?Math.sin(t*70)*.0022:0);
    lampA.emissiveIntensity=work?2.4+Math.sin(t*12)*.8:.06;lampB.emissiveIntensity=work?.05:2.2;
-   for(const s of strips)s.rotation.z+=((phase<STROKE&&p>.6?.55:0)-s.rotation.z)*Math.min(1,dt*(3+s.userData.k));
+   for(const s of strips)s.rotation.z+=((phase<stroke()&&p>.6?.55:0)-s.rotation.z)*Math.min(1,dt*(3+s.userData.k));
    for(let i=sink.length;i--;){const s=sink[i];s.t+=dt;if(s.t<0){if(s.far){const k=clamp(1+s.t/FLY,0,1),[a,b,c]=s.far;s.m.position.set(a+(s.x-a)*k,b+(s.y-b)*k+Math.sin(k*Math.PI)*1.3,c+(s.z-c)*k);s.m.rotation.x=Math.sin(k*Math.PI)*.35}continue}if(!s.hit){s.v+=9.81*dt;s.y-=s.v*dt;if(s.y-s.h/2<=BED){s.y=BED+s.h/2;s.hit=true;s.y1=s.y;C.sound(s.hard?'crunch':'gnaw',HX,Z)}}
     else{s.y-=(.20+.20*s.h)*dt;if(Math.random()<dt*22)C.dust(s.x+rnd(-.5,.5)*Math.min(1,s.h),RIM_Y+.05,s.z+rnd(-.5,.5)*Math.min(1,s.h))}
     const w=s.hit?Math.min(1,(s.y1-s.y)/.1):0;s.m.position.set(s.x+Math.sin(t*47)*.012*w,s.y+Math.sin(t*61)*.006*w,s.z+Math.sin(t*53)*.012*w);s.m.quaternion.copy(s.q);if(w)s.m.quaternion.premultiply(Q.setFromAxisAngle(ZV,(Math.sin(t*9)*.03+.10*(s.y1-s.y)/s.h)*w));
