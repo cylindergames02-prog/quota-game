@@ -47,7 +47,7 @@ export function makeTips(C){
   {k:'Cube',is:()=>C.press.lv>0&&T-lastCube>420,hold:0,memo:()=>'Throw junk into the press at the far end of the hall'},
   {k:'Pour',is:()=>st('open')>=40&&!st('pour'),hold:20,memo:()=>'Lift an open crate with F and hold E to tip it out'},
   {k:'Catch',is:()=>crew().size>0&&!st('caught')&&st('time')>1500,hold:60,memo:()=>'Hold F with empty hands to catch a crate that somebody throws'},
-  {k:'Boost',is:()=>crew().size>0&&!st('boost')&&st('time')>2400,hold:60,memo:()=>'Hold C on top of a pile to pull a colleague up'},
+  {k:'Boost',is:()=>crew().size>0&&!st('boost')&&st('time')>2400,hold:60,memo:()=>'Hold H on top of a pile to pull a colleague up'},
   {k:'Slide',is:()=>!st('slid')&&st('time')>2700&&K.crates.size>800,hold:60,memo:()=>'Press R on top of a pile to put up a slide'},
   {k:'Crane',is:()=>C.press.lv>0&&lv('crane')>0&&T-lastCrane>900,hold:0,memo:()=>'Press X to drive a crane yourself'},
   {k:'Hook',is:()=>lv('hook')>0&&!st('hook'),hold:480,memo:()=>'Look up at the crate on top of a pile and pull it down with the hook'},

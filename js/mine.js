@@ -51,5 +51,5 @@ export function makeMine(C){
      go.out-=dt;go.w+=((go.out>0?1:0)-go.w)*(1-Math.exp(-dt*(go.out>0?24:12)));if(go.to)go.p.lerp(go.to,1-Math.exp(-dt*30));
      if(go.w>.03&&!(hurl.t>0)){const d=go.p.clone().sub(eye),l=d.length();d.divideScalar(l||1);const h=go.how,z=has?.715:1,far=eye.clone().addScaledVector(d,clamp(l-(h?.01:.04),.30,(h===2?.95:h?.66:.80)*z)),home=has?bas.g.position.clone().addScaledVector(vd(0,1,0),.10):vw(.22,-.42,.25);if(!has)big=1;H.R={key:'go'+h,at:home.lerp(far,go.w),pn:h===2?d.clone():h===1?perp(vd(-.15,-.6,.8),vd(-.25,.75,.8)):perp(v3(0,-1,0).addScaledVector(vd(-1,0,0),.35),d),fd:h===2?perp(vd(0,1,0),d):h===1?vd(-.25,.75,.8):d,point:h===1?1:0,el:v3(-.9,-.7,-.2),grip:h===1?.9:h===2?.04:go.out>0?.22:.8,along:h===1?1.7:.9,quick:30,fast:30}}}}}
    if(!on){arms.mesh.visible=false;return}
-   k+=(big-k)*(1-Math.exp(-dt*14));arms.pose(dt,eye,Q.copy(cq).multiply(HALF),H,Math.tan(cam.fov*Math.PI/360),k)}};
+   k+=(big-k)*(1-Math.exp(-dt*14));arms.pose(dt,eye,Q.copy(cq).multiply(HALF),H,Math.tan(cam.fov*Math.PI/360),k);/* just loaded: not before all its joints have been in place once */if((arms.age=(arms.age||0)+1)<4)arms.mesh.visible=false}};
  return o}

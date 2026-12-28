@@ -153,7 +153,7 @@ if(part==='team'){
  await S('warnFalse',()=>{at(-10,3);kvota.eyes.on('point',2,{x:-12,y:0,z:3});later(8)});await S('warned',()=>{at(-10,6);kvota.eyes.on('point',2,{x:-12,y:0,z:0});run(.5);const c=free(0);let_(c,-12,4.5,0);run(.8)});
  await S('phoneRace',()=>{const P=kvota.W.PHONE;alone();mate(2,-6,P[2],{fl:1});at(-8,P[2]);kvota.phone.ringing=25;keyed('KeyD',true);keyed('ShiftLeft');run(.7);kvota.phone.ringing=0})}
 if(part==='crew'){
- await S('handIgnored',()=>{at(-10,3);mate(2,-40,3);run(.3);keyed('KeyC');run(9.5)});await S('boost',()=>{alone();at(-12,0,1.7);mate(2,-12,0);kvota.me.ground=false;run(.25)});
+ await S('handIgnored',()=>{at(-10,3);mate(2,-40,3);run(.3);keyed('KeyH');run(9.5)});await S('boost',()=>{alone();at(-12,0,1.7);mate(2,-12,0);kvota.me.ground=false;run(.25)});
  await S('sweepMan',()=>{alone();fresh();at(-12,0,0,Math.PI/2);mate(2,-13.3,0);if(!kvota.broom.on)kvota.doQ();kvota.inp.thr=true;run(1.5);kvota.inp.thr=false;kvota.doQ()});
  await S('cartHit',()=>{alone();Object.assign(kvota.S.lv,{cart:4,strength:6,crane:3,press:3,feed:3,belt:1});kvota.levels();const c=kvota.cart;at(-12,0,0,Math.PI/2);c.x=-13.6;c.z=0;c.yaw=Math.PI/2;c.put(true);kvota.cart.on=true;const w=mate(2,-16,0);keyed('KeyW');keyed('ShiftLeft');run(3)});
  await S('cartRide',()=>{alone();const c=kvota.cart;at(-12,0,0,Math.PI/2);c.x=-13.6;c.z=0;c.yaw=Math.PI/2;c.put(true);c.on=true;const w=mate(2,-14,0);keyed('KeyW');run(2,()=>move(w,c.x,c.z,.24));c.on=false});
