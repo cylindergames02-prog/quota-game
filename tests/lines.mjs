@@ -46,7 +46,7 @@ if(part==='junk'){
  await S('relic*',()=>{for(const t of kvota.relics)if(t.tier===3)kvota.eyes.on('meet',t)});await S('relicMany',()=>{for(const r of kvota.relics.slice(0,50))kvota.S.found[r.key]=1;kvota.eyes.on('meet',kvota.relics[49])});await S('relicAll',()=>{for(const r of kvota.relics)kvota.S.found[r.key]=1;kvota.eyes.on('meet',kvota.relics[0])});await S('relicLost',()=>kvota.eyes.tick('sunk',1));
  await S('relicTally*',()=>{for(const n of[25,75,100,137,165]){kvota.S.found={};for(const r of kvota.relics.slice(0,n))kvota.S.found[r.key]=1;kvota.eyes.on('meet',kvota.relics[0],true)}});
  await S('bunch',()=>kvota.eyes.on('bunch',4,false));await S('haul',()=>kvota.eyes.on('bunch',9,false));await S('dugUp',()=>{for(let i=0;i<4;i++)kvota.eyes.on('bunch',3,true)});await S('dugFirst',()=>{kvota.S.found={[kvota.relics[0].key]:1};kvota.eyes.on('meet',kvota.relics[0],false,true)});
- await S('basketFull basketWait',()=>{at(-10,3);bag(12);run(14)});await S('holdLong*',()=>{kvota.basket.clear();bag(1);kvota.S.count=20;at(-10,3);run(140)});
+ await S('basketFull basketWait',()=>{at(-10,3);bag(18);run(14)});await S('holdLong*',()=>{kvota.basket.clear();bag(1);kvota.S.count=20;at(-10,3);run(140)});
  await S('roundTrip',()=>{kvota.basket.clear();bag(6);at(-2,0);run(1);at(2,0);run(4);at(-2,0);run(1)});await S('gateDance*',()=>{kvota.basket.clear();run(27);for(let i=0;i<9;i++){at(2,0);run(.6);at(-2,0);run(.6)}});await S('gateClean',()=>{kvota.S.stat.gate=0;for(let i=0;i<60;i++){at(2,0);run(.25);at(-2,0);run(.25)}});
  await S('basketOne',()=>{bag(1);at(-10,3);run(8);at(4.6,-.4);run(2)});
  }
