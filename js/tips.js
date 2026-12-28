@@ -54,7 +54,7 @@ export function makeTips(C){
   {k:'Any',is:()=>st('time')-(done()['@']??0)>1500,hold:0,again:1500,max:4,memo:()=>''}];
  /** the upgrade that helps most, of those there is money for */
  const best=()=>{const c=can();return(BEST.map(k=>c.find(u=>u.key===k)).find(Boolean)||c[0]||{name:'something'}).name};
- const count=()=>{floor=onBelt=0;let f=null;for(const i of C.items){if(i.counted||i.box||i.held)continue;const p=i.b.translation();if(i.belt||C.belt.lv&&C.belt.on(p.x,p.z,.05)&&p.y<C.belt.top(p.x)+.6){onBelt++;continue}if(p.y<1.2&&p.y>-.2){floor++;if(i.t.relic&&!f)f=[i.t.name,p.x,p.z]}}find=f};
+ const count=()=>{floor=onBelt=0;let f=null;for(const i of C.items){if(i.counted||i.box||i.held)continue;const p=i.b.translation();if(i.belt||C.belt.lv&&C.belt.inn(p.x,p.z,.04)&&p.y<C.belt.top(p.x)+.6){onBelt++;continue}if(p.y<1.2&&p.y>-.2){floor++;if(i.t.relic&&!f)f=[i.t.name,p.x,p.z]}}find=f};
  const o={L,held,late:s=>{T+=s},
   /** somebody does something that will not work: everybody's own machine notices, the host remembers */
   did(k,id=N.id){if(!KINDS.has(k))return;if(!N.lead){if(id===N.id)N.tell(N.host,'td',k);return}const q=k+' '+(k==='early'?0:id),l=seen.get(q)||[];l.push(T);if(l.length>12)l.shift();seen.set(q,l);if(k==='stare'){held.Stare=1;if(o.due()==='Stare')C.phone.hurry()}},

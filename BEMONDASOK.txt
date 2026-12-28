@@ -347,7 +347,7 @@ Valakit elfújnak a lombfúvóval  (blown; bármelyik)
    [ ] blown-03  A member of staff has been removed by air. On the form that counts as natural causes.
 
 Túl sok kacat egy helyen a futószalagon  (heap; bármelyik)
-   [ ] heap-01  The belt only carries one layer. You have piled it up like laundry after a divorce. The rest is on the floor.
+   [ ] heap-01  The belt is full there. You have piled it up like laundry after a divorce. The rest is on the floor.
    [ ] heap-02  Too much in one place. It is falling off. Press it into cubes, or enjoy bending down.
 
 A prés kidob egy túl nagy ládát  (spit; bármelyik)

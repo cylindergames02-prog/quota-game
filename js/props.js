@@ -50,10 +50,10 @@ export function makeProps(C){
    e.hq.rotateTowards(Q2.setFromAxisAngle(UPV,me.yaw+e.hy+(sw?.turn||0)),dt*6);e.b.setNextKinematicTranslation(e.at);e.b.setNextKinematicRotation(e.hq)},
   /** after the physics: the belt takes it along, the press gives it back */
   post(dt){let hall=false,room=false;for(const e of list){if(e.back>0)e.back-=dt;if(e===held){if(e.b.translation().x<.3)hall=true;else room=true;continue}if(e.fix||C.coop.other(e)){if(e.tp){if(e.b.translation().x<.3)hall=true;else room=true}continue}
-    const p=e.b.translation();if(e.b.isSleeping()){e.tossed=0;const f=C.belt.pace&&C.belt.on(p.x,p.z)&&p.y<1.4;if(f)e.b.wakeUp();continue}if(p.x<.3)hall=true;else room=true;const v=e.b.linvel(),dv=v.y-e.vy,w0=e.b.angvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z+(w0.x*w0.x+w0.y*w0.y+w0.z*w0.z)*.2<.012;
+    const p=e.b.translation();if(e.b.isSleeping()){e.tossed=0;const f=C.belt.pace&&C.belt.inn(p.x,p.z)&&p.y<1.4;if(f)e.b.wakeUp();continue}if(p.x<.3)hall=true;else room=true;const v=e.b.linvel(),dv=v.y-e.vy,w0=e.b.angvel(),slow=v.x*v.x+v.y*v.y+v.z*v.z+(w0.x*w0.x+w0.y*w0.y+w0.z*w0.z)*.2<.012;
     // what only trembles any more is held a little until it falls asleep
     if(slow!==e.calm>0||e.calm===40){e.calm=slow?e.calm+1:0;const k=e.calm>40;e.b.setLinearDamping(k?9:.12);e.b.setAngularDamping(k?14:e.roll)}else if(slow)e.calm++;if(dv>1.5)noise(e,clamp(dv/6,.15,1));e.vy=v.y;if(!C.coop.auth(e))continue;
-    const low=p.y-ext(e)[1],w=C.belt.pace?C.belt.flow(p.x,p.z):null;if(w&&low<C.belt.top(p.x)+.12){const k=1-Math.exp(-dt*8);e.b.setLinvel({x:v.x+(w.ux*C.belt.pace-v.x)*k,y:v.y,z:v.z+(w.uz*C.belt.pace-v.z)*k},true)}
+    const low=p.y-ext(e)[1],w=C.belt.pace?C.belt.flow(p.x,p.z):null;if(w&&Math.abs(w.o)<w.w+.05&&low<C.belt.top(p.x)+.32){const k=1-Math.exp(-dt*8);e.b.setLinvel({x:v.x+(w.ux*C.belt.pace-v.x)*k,y:v.y,z:v.z+(w.uz*C.belt.pace-v.z)*k},true)}
     if(C.press.lv&&e.back<=0&&C.press.inside(p.x,p.z,.1)&&low<.95){e.back=1;C.coop.claim(e);const m=C.press.at(p.z);e.b.setLinvel(m.row?{x:4.6,y:7.4,z:rnd(-.3,.3)}:{x:rnd(-.4,.4),y:7,z:(p.z<0?-1:1)*3.4},true);C.from(p.x,p.z,()=>{C.play('spring',.5);C.play('iron',.4,{r:.6})});C.eyes('propPress',e)}
     if(p.y<-C.depth()-1.3&&Math.hypot(p.x-PX,p.z)<PR+1){C.coop.claim(e);place(e,e.home);e.own=C.on()?C.id():0;e.b.wakeUp();C.eyes('propPipe',e)}
     else if(p.y<-9||p.y>14||p.x>XE+.4||p.x<XW-.4||Math.abs(p.z)>22.4){C.coop.claim(e);place(e,e.home);e.own=C.on()?C.id():0;e.b.wakeUp()}}

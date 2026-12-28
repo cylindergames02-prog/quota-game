@@ -31,7 +31,7 @@ export function makeBroom(scene){
   /** one physics step. go: the button is held. Returns how much junk was pushed */
   step(dt,me,go,items,claim){o.busy=false;air.busy=false;if(!o.on)return 0;if(o.kind){const n=air.step(dt,me,go,items,claim,o.belt);o.busy=air.busy;return n}const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,d0=o.d;o.move(dt,go,walk);if(!go){o.v=0;return 0}
    // walls and crates stop the head
-   Object.assign(ray.origin,{x:me.x,y:me.y+.1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});let free=9;for(const s of[-.42,0,.42]){ray.origin.x=me.x-fz*W*s;ray.origin.z=me.z+fx*W*s;const h=world.castRay(ray,FAR+.2,true,undefined,0x00010001,undefined,undefined,c=>{const e=ents.get(c.handle);return e?.kind!=='item'&&(c.collisionGroups()>>>16)!==4&&!c.isSensor()});if(h)free=Math.min(free,h.timeOfImpact-.05)}
+   Object.assign(ray.origin,{x:me.x,y:me.y+.1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});let free=9;for(const s of[-.42,0,.42]){ray.origin.x=me.x-fz*W*s;ray.origin.z=me.z+fx*W*s;const h=world.castRay(ray,FAR+.2,true,undefined,0x00010001,undefined,undefined,c=>{const e=ents.get(c.handle);return e?.kind!=='item'&&(c.collisionGroups()>>>16)!==4&&!c.isSensor()&&!o.belt?.skin.has(c.handle)});if(h)free=Math.min(free,h.timeOfImpact-.05)}
    const near=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),ring=near<PR+.62;if(!ring&&o.d>free){o.d=Math.max(.35,free);if(walk<=1.2&&!o.back)o.back=true}
    // over the sluice there is nothing to sweep: the stroke ends at the rim
    o.v=(o.d-d0)/dt+Math.max(0,walk);if(o.lift>.02||o.back)return 0;o.busy=true;const hx=me.x+fx*o.d-fz*o.side,hz=me.z+fz*o.d+fx*o.side,v=Math.max(0,o.v);let n=0;
@@ -39,12 +39,12 @@ export function makeBroom(scene){
     n++;claim?.(it);const u=it.b.linvel(),ix=(PX-p.x)/(cr||1),iz=-p.z/(cr||1);
     // at the foot of the rim: a flick, and it is over
     if(rim&&ix*fx+iz*fz>.35){const s=2.3+.4*r;if(u.y<1.2)it.b.setLinvel({x:ix*s,y:Math.max(u.y,2.75+r*1.2),z:iz*s},true);continue}
-    // at the foot of a conveyor belt: a flick up onto it
-    const w=p.x<3.2&&o.belt?.flow(p.x,p.z,r+.05);if(w&&Math.abs(w.o)>w.w-.02){const s=-Math.sign(w.o);if((fx*w.nx+fz*w.nz)*s>.35){const k=s*clamp((Math.abs(w.o)-w.w*.3)/.21,.8,3.4);if(u.y<1)it.b.setLinvel({x:w.nx*k+w.ux*.3,y:1.45+r*1.5,z:w.nz*k+w.uz*.3},true);continue}}
+    // at the foot of a conveyor belt: a flick up over its rim
+    const w=p.x<3.2&&o.belt?.flow(p.x,p.z,r+.05);if(w&&Math.abs(w.o)>w.w-.02){const s=-Math.sign(w.o);if((fx*w.nx+fz*w.nz)*s>.35){const k=s*clamp((Math.abs(w.o)-w.w*.35)/.46,.8,2.6);if(u.y<1)it.b.setLinvel({x:w.nx*k+w.ux*.3,y:2.65+r*1.2,z:w.nz*k+w.uz*.3},true);continue}}
     const k=v*1.04+clamp(r*.85+.05-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
    o.n=n;return n},
   /** hand: where the upper hand is, seen from the eyes */
-  draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&!!o.kind&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:me.y>-.3?me.y:me.y;
+  draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&!!o.kind&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:Math.max(me.y,o.belt?.floor(me.x+fx*o.d,me.z+fz*o.d)||0);
    head.position.set(me.x+fx*o.d-fz*o.side,Math.max(fl,me.y)+o.lift-(1-o.show)*.9,me.z+fz*o.d+fx*o.side);head.rotation.set(o.busy?-.05:o.lift*1.6,me.yaw+(o.busy?0:.06)-o.side*.8,0,'YXZ');
    A.set(0,.14,.012).applyQuaternion(head.quaternion).add(head.position);/* the upper hand comes down and goes forward with the shove, and rises when he draws the broom back */const x=clamp((o.d-NEAR)/(FAR-NEAR),0,1);B.set(.30-.06*x,-.44-.21*x-(1-o.show)*.5,-.27-.41*x).applyQuaternion(Q.setFromAxisAngle(UP,me.yaw)).add(cam.position);D.copy(B).sub(A);/* far out he needs a longer stick, or his arms would have to be as long as a monkey's */stick.scale.y=clamp((D.length()+.06)/1.26,1,1.22);D.normalize();stick.position.copy(A);stick.quaternion.setFromUnitVectors(UP,D)}};
  return o}

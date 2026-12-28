@@ -174,7 +174,7 @@ export function makeWatch(C){
   if(claw&&T-claw.t>1){const c=claw;claw=null;if(!c.had&&!c.c.load.length)o.tell('craneMiss',{q:.3,cool:60});else if(c.had&&c.y>3.6)o.tell('craneDrop',{q:.3,cool:60})}
   if(me.hang&&C.press.list.some(m=>m.lv&&Math.hypot(me.x-HX,me.z-m.z)<1.7))o.tell('hangPress',{q:0,team:false});
   // the belt
-  const on=C.belt.lv&&me.ground&&C.belt.on(me.x,me.z,.12)&&me.y<C.belt.top(me.x)+.3,run=on&&C.belt.pace>.02&&!L.soles;if(run)onBelt=T;{const r=dwell('ride',run&&!go,dt),n=next('beltRide'),far=PX-PR-me.x;if(n===2?r>1&&far<9.5&&far>5.5&&Math.abs(me.z)<2:n>=0&&r>[4,11][n]&&far>10)o.tell('beltRide',{q:.8,cool:5})}
+  const on=C.belt.lv&&me.ground&&C.belt.inn(me.x,me.z)&&me.y<C.belt.top(me.x)+.2,run=on&&C.belt.pace>.02&&!L.soles;if(run)onBelt=T;{const r=dwell('ride',run&&!go,dt),n=next('beltRide'),far=PX-PR-me.x;if(n===2?r>1&&far<9.5&&far>5.5&&Math.abs(me.z)<2:n>=0&&r>[4,11][n]&&far>10)o.tell('beltRide',{q:.8,cool:5})}
   if(dwell('against',run&&go&&me.vx<-.5&&C.belt.pace>.3,dt)>4)o.tell('beltAgainst',{q:1});if(run&&L.sticky)o.tell('stuckShoe',{q:1});
   // the press, the arm, the telephone
   const m=C.press.lv?C.press.at(me.z):null;if(dwell('cubes',m&&calm&&sees(HX,1.1,m.z,7,.9)&&m.load>0,dt)>11)o.tell('cubeWatch',{q:3,cool:260});if(dwell('arm',L.arm&&calm&&sees(BTN[0]+.7,1.5,BTN[1]+.2,3.2,.88)&&C.pitN>0,dt)>9)o.tell('armStare',{q:3});
@@ -199,7 +199,7 @@ export function makeWatch(C){
  const team=()=>C.team;
  /* once a second */
  function slow(dt){const s=S(),L=s.lv,n0=o.now(),h=n0.getHours(),mi=n0.getMinutes(),st=stat('time');
-  let floor=0,belt=0,one=0;for(const i of C.items){if(i.counted||i.box||i.held)continue;if(i.belt){belt++;continue}const p=i.b.translation();if(C.belt.lv&&C.belt.on(p.x,p.z,.05)&&p.y<C.belt.top(p.x)+.6)belt++;else if(p.y<1)floor++}
+  let floor=0,belt=0,one=0;for(const i of C.items){if(i.counted||i.box||i.held)continue;if(i.belt){belt++;continue}const p=i.b.translation();if(C.belt.lv&&C.belt.inn(p.x,p.z,.04)&&p.y<C.belt.top(p.x)+.6)belt++;else if(p.y<1)floor++}
   if(N.lead){if(floor>380)o.tell('littered',{k:1,q:5,cool:500,team:true});if(floor>70)one=dw.mess=1;else if(!floor&&dw.mess){if(o.tell('tidy',{q:3,cool:400,team:true}))dw.mess=0}
    const B=C.belt.lv>0&&C.belt.pace>0;if(dwell('bare',B&&!belt,dt)>60)o.tell('beltEmpty',{q:5,cool:900,team:true});if(dwell('single',B&&belt===1,dt)>9)o.tell('beltOne',{q:2,team:true})}
   for(const[b,t]of mine)if(!C.boxes.has(b)||b.cont)mine.delete(b);else{const r=b.n/(b.full||1),p=b.g.position;if(t+25<T&&r>.2&&r<.8&&b!==C.heldBox&&!b.ride&&dist(p.x,p.z)>15&&!mates(99).some(w=>Math.hypot(w.tx-p.x,w.tz-p.z)<5)){mine.delete(b);o.tell('halfEmpty',{q:3,cool:400,p:.6})}}
