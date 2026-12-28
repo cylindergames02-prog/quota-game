@@ -183,12 +183,16 @@ function makeCrane(scene,C,P,no){
   low(){let y=pos.y-HEAD,r=.36;for(const{b}of load){const q=b.b.translation();y=Math.min(y,q.y-b.T.s[1]/2);r=Math.max(r,Math.hypot(q.x-pos.x,q.z-pos.z)*.7+Math.min(b.T.s[0],b.T.s[2])/2)}return[y,r]},
   under(x,z,r){let h=0;K.around(x-r,x+r,z-r,z+r,o=>{if(!o.hung&&o.y1>h)h=o.y1});for(const o of obst)if(o[1]>x-r&&o[0]<x+r&&o[5]>z-r&&o[4]<z+r)h=Math.max(h,o[3]>7?99:o[3]);return h},
   /** close the claw, or open it */
-  act(){if(!man||!C.lead())return;if(load.length){C.tellRelease(no);c.release();return}man.shut=.5;const[,r]=c.low(),L=C.pick(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1});if(L.length){C.tellGrab(no,L);c.grab(L)}},
+  act(){if(!man||!C.lead()||C.hook(no))return;if(load.length){C.tellRelease(no);c.release();return}man.shut=.5;const[,r]=c.low(),L=C.pick(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1});if(L.length){C.tellGrab(no,L);c.grab(L)}else{const q=C.tipUnder(pos);if(q)C.tipBegin(q.i,no)}},
   /** back to work by itself: what hangs in the claw goes to a press first */
   leave(to){if(!man)return;const m=man;by=0;man=null;trip={x:top.x,z:top.z,y:pos.y-HEAD,t:0,to,a:top.z,b:ROWS[to],P:plan(top.x,top.z,pos.y-HEAD,top.z,ROWS[to]),u:0,H:m.H||0,asked:true,got:load.length,yaw,B:{none:1}};trip.t=trip.P.at+.3},
   stop(){drop();man=null;by=0;trip=null;wait=2+no*1.7;g.visible=false;home=ROWS[no];Object.assign(top,{x:HX,z:home,vx:0,vz:0});Object.assign(sw,{x:0,z:0,vx:0,vz:0})},
   /** off it goes, and to which press it will bring what it finds; id: the crate it is after */
   start(x,z,y,to,id){if(!built){built=true;make()}trip={x,z,y,t:0,to,a:home,b:ROWS[to],P:plan(x,z,y,home,ROWS[to]),u:0,H:0,id};C.sound('hoist',x,z)},
+  /** off it goes to tip a whole container over (js/tipper.js). at: where it takes hold of it */
+  tip(at,to){c.start(at.x,at.z,at.y,to);Object.assign(trip,{tip:at.i,yaw:HP,B:{e:[1.20,.44,1.20,.44],f:[1.20,.44,1.20,.44],lo:at.y-.30,H:.30,none:0}})},
+  /** and back to its place, with nothing in the claw */
+  home(to){trip={x:top.x,z:top.z,y:Math.min(pos.y-HEAD,5),t:0,to,a:top.z,b:ROWS[to],P:plan(top.x,top.z,pos.y-HEAD,top.z,ROWS[to]),u:0,H:0,asked:true,got:0,yaw,B:{none:1}};trip.t=trip.P.at+.3},
   /** it has them. L: names of what it takes */
   grab(L){const T=trip||man;if(!T)return;const S=[];for(const id of L){const b=K.ids.get(id);if(b&&!b.cont&&!b.hung&&!b.opened)S.push(b)}T.got=S.length;if(!S.length)return;
    const B=around4(S,pos.x,pos.z,yaw);shape(B,1);T.H=B.H;Q0.copy(rot).invert();
@@ -215,16 +219,18 @@ function makeCrane(scene,C,P,no){
     if(T.t>=W.go-.4&&T.t<W.at&&!T.B){const L=C.look(c.lv||1,T).map(id=>K.ids.get(id)).filter(Boolean);T.B=L.length?around4(L,T.x,T.z,T.yaw=square(turnOf(L[0]))):{none:1}}
     if(T.t<W.back)turn=T.yaw||0;if(T.B&&!T.B.none&&!T.got&&T.t<W.up){want=T.B.e;wf=T.B.f;wd=y-T.B.lo+.02;wd=Math.min(wd,HEAD+T.B.H+.02)}if(T.got&&!T.done){want=null}
     hold=load.length>0||T.t>W.at-.28&&T.t<W.at+.1;calm=T.t>W.go&&T.t<W.at+.35?9:T.t>W.back?3.6:load.length?1.2:1.4}
+   // it holds the end of a container: it goes wherever that goes, and turns with it
+   const H=C.hook(no);if(H){const k=1-Math.exp(-dt*(c.held=(c.held||0)+dt*6));x=pos.x+(H.x-pos.x)*k;y=pos.y+(H.y-pos.y)*k;z=pos.z+(H.z-pos.z)*k;turn=H.yaw;want=wf=[1.20,.44,1.20,.44];wd=HEAD+.30;hold=true;if(man)Object.assign(man,{x,y,z,vx:0,vz:0})}else c.held=0;
    grip+=((hold?1:0)-grip)*(1-Math.exp(-dt*14));yaw+=(turn-yaw)*(1-Math.exp(-dt*2.2));
    // with nothing to take the hooks stand open
    splay+=((want&&want===wf&&!load.length?.5:0)-splay)*(1-Math.exp(-dt*5));
    if(want){const k=1-Math.exp(-dt*6);for(let i=0;i<4;i++){ext[i]+=(want[i]-ext[i])*k;foot[i]+=(wf[i]-foot[i])*k}deep+=(wd-deep)*k}
    // the carriage is pulled along softly, so that it takes the corner in a curve
-   {const k=1-Math.exp(-dt*2.8);(trip||man)&&(x=top.x+(x-top.x)*k,z=top.z+(z-top.z)*k)}
+   if(!H){const k=1-Math.exp(-dt*2.8);(trip||man)&&(x=top.x+(x-top.x)*k,z=top.z+(z-top.z)*k)}
    // the claw hangs from the wrist, and the arm gives
    const l=GIVE,vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
    const m=l*.62,far=(sw.x*sw.x+sw.z*sw.z)/(m*m),pull=9.81/l*(1+far*far*5);sw.vx+=(-pull*sw.x-ax-sw.vx*calm)*dt;sw.vz+=(-pull*sw.z-az-sw.vz*calm)*dt;sw.x+=sw.vx*dt;sw.z+=sw.vz*dt;const r=Math.hypot(sw.x,sw.z);if(r>m){sw.x*=m/r;sw.z*=m/r;sw.vx*=.8;sw.vz*=.8}
-   pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));
+   if(H)sw.x=sw.z=sw.vx=sw.vz=0;pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));if(H)rot.premultiply(H.q);
    c.roll(dt);
    for(let i=load.length;i--;){const{b,p,q}=load[i];if(K.ids.get(b.nid)!==b||!b.b){load.splice(i,1);continue}b.b.setNextKinematicTranslation(V0.copy(p).applyQuaternion(rot).add(pos));b.b.setNextKinematicRotation(Q1.copy(rot).multiply(q))}},
   /** the shoulder never leaves the rails: it runs along one (on 0) or over a cross rail to another one (on 1), and the arm reaches for what is beside it.
@@ -237,11 +243,12 @@ function makeCrane(scene,C,P,no){
    // the cross rail on the shortest way there; it stays with its choice
    else if(far)to=b.c??=!man?CROSS[0]:CROSS.reduce((p,q)=>Math.abs(q-b.x)+Math.abs(q-wx)*.6<Math.abs(p-b.x)+Math.abs(p-wx)*.6?q:p);else{b.c=null;to=wx}
    const k=b.on?'z':'x',e=to-b[k],want=Math.sign(e)*Math.min(vm,Math.sqrt(50*Math.abs(e)),Math.abs(e)*14);if(b.k!==k){b.k=k;b.v=0}b.v+=clamp(want-b.v,-45*dt,45*dt);const n=b.v*dt;if(Math.abs(e)<.03&&Math.abs(b.v)<2||e*n>0&&Math.abs(n)>Math.abs(e)&&Math.abs(b.v)<2){b[k]=to;b.v*=.8}else b[k]+=n},
-  step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
+  step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(T.tip!=null){if(T.t<T.P.at)return;if(C.hook(no)){T.seen=true;T.late=0}else if(T.seen||C.lead()&&T.asked||(T.late=(T.late||0)+dt)>12)c.home(T.to);else if(C.lead()){T.asked=true;C.tipBegin(T.tip,no)}if(trip===T)T.t=T.P.at;return}if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
      const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].load<Math.max(val('press')*3,2500)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
     else if(!T.done&&T.t>=T.P.back+1.75&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.back+1.76);
     if(T.done&&T.t>=T.P.end)trip=null;else if(T.t>90){drop();trip=null}return}
    if(!n||!C.lead()||(wait-=dt)>0)return;const lim=Math.max(val('press')*3,2500),own=P.list[no],m=own.lv&&own.load+own.due<lim*.5?own:P.least();if(m.load+m.due>lim){wait=1;return}
+   {const q=P.cranes.some(k=>k!==c&&k.trip?.tip!=null)?null:C.tipNext();if(q){wait=.25;c.tip(q,m.row);C.tellGo(no,q.x,q.z,q.y,m.row,q.i);return}}
    const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const vis=no<val('crane')&&P.lv>0||!!trip||!!man;if(vis&&!built){built=true;make()}g.visible=vis;if(!vis)return;
    turn2(dt);plat.position.set(base.x,ROOF,base.z);plat.rotation.y=0;tur.rotation.y=base.a;claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;

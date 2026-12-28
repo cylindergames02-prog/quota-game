@@ -50,11 +50,12 @@ export const M={
 const WALLM=new Set([M.wA,M.wB,M.cB]);
 
 /* ---------- geometry helpers: everything static ends up in one mesh per material ---------- */
-let bucket=new Map(),XF=null; // XF: frame in which the next pieces are built (containers)
-export const put=(g,mat,cast=true)=>{if(g.index)g=g.toNonIndexed();for(const k in g.attributes)if(!['position','normal','uv','lm'].includes(k))g.deleteAttribute(k);if(XF)g.applyMatrix4(XF);const k=mat.uuid+cast;if(!bucket.has(k))bucket.set(k,{mat,cast,l:[]});bucket.get(k).l.push(g)};
+/** whose piece it is: a container can be taken out of the still picture and turned (js/tipper.js) */
+let tag=null;let bucket=new Map(),XF=null; // XF: frame in which the next pieces are built (containers)
+export const put=(g,mat,cast=true)=>{if(g.index)g=g.toNonIndexed();for(const k in g.attributes)if(!['position','normal','uv','lm'].includes(k))g.deleteAttribute(k);if(XF)g.applyMatrix4(XF);if(tag)g.tag=tag;const k=mat.uuid+cast;if(!bucket.has(k))bucket.set(k,{mat,cast,l:[]});bucket.get(k).l.push(g)};
 /** collect the pieces made by f into a group of their own (a door that has to move) */
 const group=f=>{const b0=bucket,x0=XF;bucket=new Map();XF=null;f();const o=new THREE.Group();for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;o.add(m)}bucket=b0;XF=x0;return o};
-const buildStatics=()=>{for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}bucket.clear()};
+const buildStatics=()=>{for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);let s=0;for(const g of l){const n=g.attributes.position.count;if(g.tag){const P=g.tag.parts,p=P.at(-1);if(p?.mesh===m&&p.start+p.count===s)p.count+=n;else P.push({mesh:m,start:s,count:n})}s+=n}}bucket.clear()};
 /** texture coordinates in metres, taken from position; offset so neighbouring parts never line up */
 export const muv=(g,o=0)=>{const p=g.attributes.position,n=g.attributes.normal;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.count*2),2));const u=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));if(ay>=ax&&ay>=az)u.setXY(i,p.getX(i)+o,p.getZ(i)+o);else if(ax>=az)u.setXY(i,p.getZ(i)+o,p.getY(i));else u.setXY(i,p.getX(i)+o,p.getY(i))}return g};
 export const solid=(x,y,z,sx,sy,sz,{walk=true,ent,ry=0}={})=>{const d=R.ColliderDesc.cuboid(sx/2,sy/2,sz/2).setTranslation(x,y,z).setFriction(.8);if(ry)d.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)));const c=world.createCollider(d);if(ent)ents.set(c.handle,ent);if(walk){const c1=Math.abs(Math.cos(ry)),s1=Math.abs(Math.sin(ry)),hx=(sx*c1+sz*s1)/2,hz=(sx*s1+sz*c1)/2;obst.push([x-hx,x+hx,y-sy/2,y+sy/2,z-hz,z+hz])}return c};
@@ -282,7 +283,7 @@ const corrU=(L,p=.278)=>{const o=[],n=Math.max(1,Math.round(L/p)),q=L/n;for(let 
 const corrG=(L,H,d,{r,lift=0}={})=>{const P=[],N=[],V=[],c=corrU(L).map(([u,k])=>[u-L/2,-k*d+lift]);const[u0,u1,v0,v1]=r||[-L/2,L/2,-H/2,H/2];for(let i=0;i<c.length-1;i++){let[a,za]=c[i],[b,zb]=c[i+1];if(b<=u0||a>=u1)continue;const cut=u=>za+(zb-za)*(u-a)/(b-a),A=Math.max(a,u0),B=Math.min(b,u1),zA=cut(A),zB=cut(B),l=Math.hypot(b-a,zb-za),n=[-(zb-za)/l,0,(b-a)/l];for(const[u,v,z]of[[A,v0,zA],[B,v0,zB],[B,v1,zB],[A,v0,zA],[B,v1,zB],[A,v1,zA]]){P.push(u,v,z);N.push(...n);V.push(r?(u-u0)/(u1-u0):u,r?(v-v0)/(v1-v0):v)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));return g};
 export const conts=[],contLamp=new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.45,1.1)}),contL=new THREE.PointLight(0xffdcae,0,8,1.6);contL.position.set(-10,1,0);scene.add(contL);
 /** container with doors that open; its door end looks towards the side aisle */
-const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(z),M4=new THREE.Matrix4().makeRotationY(-q0*HP).setPosition(x,0,z),W3=(lx,lz)=>[x+q0*-lz,z+q0*lx];XF=M4;
+const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(z),M4=new THREE.Matrix4().makeRotationY(-q0*HP).setPosition(x,0,z),W3=(lx,lz)=>[x+q0*-lz,z+q0*lx],own={parts:[],walls:[]};XF=M4;tag=own;
  const slv=(lx,y,lz,sx,sy,sz,o)=>{const[a,b]=W3(lx,lz);const c=solid(a,y,b,sz,sy,sx,o);return{c,o:o?.walk===false?null:obst.at(-1)}};
  for(const X of[-hx+p/2,hx-p/2])for(const Z of[-d/2+p/2,d/2-p/2]){box(X,h/2,Z,p,h-.3,p,mat,{b:.01});for(const Y of[.06,h-.06]){box(X,Y,Z,p+.018,.12,p+.018,M.gun,{b:.008});for(const[a,b,r]of[[0,(Z<0?-1:1)*(p/2+.0095),Z<0?Math.PI:0],[(X<0?-1:1)*(p/2+.0095),0,X<0?-HP:HP]])put(at(new THREE.CircleGeometry(.028,12).scale(1.5,1,1),X+a,Y,Z+b,0,r),M.black,false)}}
  for(const Z of[-d/2+.05,d/2-.05]){box(0,.07,Z,L-p*2,.14,.08,mat,{b:.008});box(0,h-.045,Z,L-p*2,.09,.08,mat,{b:.008})}box(0,h-.03,0,L-.1,.03,d-.1,mat);box(0,.1,0,L-.1,.04,d-.1,M.gun);
@@ -293,7 +294,7 @@ const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(
  // door frame
  const X=-hx+.03;box(-hx+.05,.075,0,.09,.13,d-p*2,mat);box(-hx+.05,h-.07,0,.09,.14,d-p*2,mat);for(const q of[-1,1])for(let i=0;i<4;i++)rod([X-.004,.36+i*.6,q*(d/2-p+.004)],[X-.004,.5+i*.6,q*(d/2-p+.004)],.018,mat,10);
  const wL=L-p*2;for(const[Z,r,s1]of[[-d/2+.028,Math.PI,1],[d/2-.028,0,-1]])put(at(corrG(wL,H,.045,{r:s1>0?[wL/2-2.5,wL/2-.35,-.35,.55]:[-wL/2+.35,-wL/2+2.5,-.35,.55],lift:.003}),0,.14+H/2,Z,0,r),decal(tex(cv(768,320,(g,w,h)=>text(g,txt,w/2,h*.5,h*.74,'#d8a22a',{font:STEN,wt:400,mw:w*.96})))),false);
- XF=null;
+ XF=null;tag=null;
  // leaves, each hinged at its outer edge
  const doors=[-1,1].map(q=>{const w=(d-p*2)/2-.012,DH2=h-.32,o=group(()=>{const Z=-q*(w/2);box(0,.16+DH2/2,Z,.04,DH2,w,mat,{b:.008});for(let i=0;i<4;i++)box(-.026,.16+DH2*(.14+i*.24),Z,.022,.3,w-.14,mat,{b:.012});
   for(const e of[-.27,.24]){const zz=Z+e*w;rod([-.065,.03,zz],[-.065,h-.02,zz],.019,M.dirtySteel,12);for(const Y of[.12,.62,1.9,2.4])box(-.05,Y,zz,.05,.07,.09,M.dirtySteel,{b:.006});box(-.07,1.1,zz,.03,.05,.07,M.dirtySteel);beam([-.08,1.1,zz],[-.08,1.02,zz-q*.3],.016,M.dirtySteel,.035)}
@@ -302,8 +303,8 @@ const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(
    g.fillStyle='#d9b021';g.beginPath();g.moveTo(84,400);g.lineTo(150,508);g.lineTo(18,508);g.fill();text(g,'!',84,472,72,'#1a1712');text(g,'HIGH VOLUME',172,470,40,'#d9b021',{al:'left',mw:300})})),{polygonOffset:false}),false)}
   if(q>0){const g=new THREE.PlaneGeometry(.92,.3).rotateY(-HP).translate(-.0385,1.72,Z);put(g,lit(new THREE.MeshStandardMaterial({map:tex(cv(552,180,(g,w,h)=>{g.fillStyle='#b9b29c';g.fillRect(0,0,w,h);const[a,b]=sub.split('  /  ');text(g,a,w/2,h*(b?.34:.54),h*.36,'#23201a',{mw:w*.86});if(b)text(g,b,w/2,h*.72,h*.27,'#7c2415',{wt:600,mw:w*.86});wearSign(g,w,h)})),roughness:.55}),{alb:[.3,.28,.24]}),false)}});
   const pv=new THREE.Group();pv.matrixAutoUpdate=true;const[a,b]=W3(X+.02,q*(d/2-p-.004));pv.position.set(a,0,b);pv.rotation.y=-q0*HP;const inner=new THREE.Group();inner.add(o);pv.add(inner);scene.add(pv);return{o:inner,q}});
- for(const Z of[-1,1])slv(0,h/2,Z*(d/2-.05),L,h,.1);slv(hx-.05,h/2,0,.1,h,d-.2);slv(0,h-.05,0,L,.1,d-.2);slv(0,.068,0,L,.136,d-.2);
- const e={kind:'box'};conts.push({e,x,z,q0,W3,M4,L,h,d,doors,shut:slv(-hx+.04,h/2,0,.12,h,d-.2,{ent:e}),fill:slv(0,1.2,0,L-.5,2.1,d-.3,{ent:e})})};
+ own.walls.push(...[-1,1].map(Z=>slv(0,h/2,Z*(d/2-.05),L,h,.1)),slv(hx-.05,h/2,0,.1,h,d-.2),slv(0,h-.05,0,L,.1,d-.2),slv(0,.068,0,L,.136,d-.2));
+ const e={kind:'box'};conts.push({tag:own,e,x,z,q0,W3,M4,L,h,d,doors,shut:slv(-hx+.04,h/2,0,.12,h,d-.2,{ent:e}),fill:slv(0,1.2,0,L-.5,2.1,d-.3,{ent:e})})};
 [[-18.6,0x1d6478,.44,'KV-09','NET 30,480 KG  /  GROSS REGRET'],[-15.9,0x7c2f22,.42,'KV-10','RETURN TO: NOBODY'],[-34.4,0x2f5a41,.4,'KV-23','DO NOT SHAKE  /  AGAIN'],[-47.2,0xb06a1a,.42,'KV-31','PERISHABLE  /  PERISHED'],[-62.6,0x7c2f22,.5,'KV-44','LIVE CARGO  /  PROBABLY NOT'],[-59.9,0x1d6478,.5,'KV-45','SEE KV-44']].forEach(([x,c,w,t,u])=>cont(x,16.05,paint(c,{wear:w}),t,u));
 [[-26.2,0xb06a1a,.4,'KV-17','LOST PROPERTY  /  YOURS'],[-28.9,0x1d6478,.46,'KV-18','AIR  /  SECOND HAND'],[-42.8,0x2b4d70,.44,'KV-28','FRAGILE  /  WAS'],[-56.4,0x2f5a41,.46,'KV-38','RETURN TO: SENDER  /  SENDER DECLINED']].forEach(([x,c,w,t,u])=>cont(x,-16.05,paint(c,{wear:w}),t,u));
 // two that stand close together: the gap is boarded up, or the last pieces would roll in there and nobody could get them out

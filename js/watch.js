@@ -11,7 +11,7 @@ import {HX} from './press.js';
 import {KEYS} from './awards.js';
 const{PX,PR,XW,XE,ZA,ZW,SP,BTN,PHONE,BOARD,RIM,camsM,POSTERS}=W,SHOP=[-.24,1.66,5.87],DOOR=[XE,1.7,0],DARK=[-36,6.3,11.1];
 /** seconds after which a group that has been used up may start again */
-const AGAIN={coffee:500,knock:700,hatBox:0,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
+const AGAIN={coffee:500,knock:700,hatBox:0,tipped:0,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
 /** keys that do something; anything else is a wrong one */
 const USED=new Set('KeyW KeyA KeyS KeyD ArrowUp ArrowDown ArrowLeft ArrowRight Space ShiftLeft ShiftRight KeyE KeyF KeyQ KeyG KeyR KeyX KeyC KeyH Escape Tab Enter AltLeft AltRight ControlLeft ControlRight MetaLeft MetaRight F5 F11 F12 PrintScreen CapsLock'.split(' '));
 export function makeWatch(C){
