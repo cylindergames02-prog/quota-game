@@ -56,6 +56,8 @@ function machine(scene,C,row){
   eat(u,w){o.load+=u;o.worth+=w;quiet=0},
   /** what is on its way but in no crate and in no cube yet */
   held:()=>o.load+(out?out.u:0),
+  /** the same with what it is worth, for the saved game */
+  sum:()=>[o.held(),o.worth+(out?out.w:0)],
   drop:()=>{o.load=o.worth=0;out=null},
   /** a stroke begins, seen by everybody */
   stroke(u,load){phase=0;if(load!=null&&!C.lead())o.load=load;C.sound('stroke',HX+1.4,Z)},

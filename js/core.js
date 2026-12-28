@@ -37,6 +37,8 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
 /** what the player likes: kept apart from the shift itself */
 export const SET={mouse:1,vol:.8,say:1,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
 export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
+/** the hall as it was left, beside the shift itself: a long text, so it is written only where the whole of it is known (keep in js/game.js) */
+export const HALL=KEY+'-hall';
 export const save=()=>{if(N.guest)return;try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
 export const val=k=>node(k).v[G.S.lv[k]];
 
