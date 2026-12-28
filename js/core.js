@@ -102,18 +102,25 @@ export const LAMPS=[],MAXL=20,HM={x:-66,z:-22,w:660,h:440,s:.1,top:7};
 export const hgtData=new Uint16Array(HM.w*HM.h),hgt=new THREE.DataTexture(hgtData,HM.w,HM.h,THREE.RedFormat,THREE.HalfFloatType);hgt.magFilter=THREE.LinearFilter;hgt.minFilter=(hgt.generateMipmaps=ren.extensions.has('EXT_color_buffer_float'))?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;hgt.needsUpdate=true;
 export const LAMP={ang:1.06,pen:.92,dist:19,decay:1.35,col:new THREE.Color(0xffd6a4)};
 export const U={vA:{value:null},vB:{value:null},lmT:{value:null},envA:{value:null},envB:{value:null},giK:{value:1.1},aMin:{value:V3(-66,-1,-22)},aDim:{value:V3(1,1,1)},bMin:{value:V3(0,-5,-9)},bDim:{value:V3(1,1,1)},cel:{value:new THREE.Vector2(1,.5)},eRef:{value:.6},time:{value:0},
- lampP:{value:Array.from({length:MAXL},()=>new THREE.Vector4(0,-99,0,0))},lampK:{value:new Float32Array(MAXL).fill(1)},lampC:{value:LAMP.col},hT:{value:hgt}};
+ /* the channel of the belts (js/belt.js): half its width, is there one in the left, in the right aisle. A material with CUT is not drawn there */
+ cutU:{value:V3(0,0,0)},lampP:{value:Array.from({length:MAXL},()=>new THREE.Vector4(0,-99,0,0))},lampK:{value:new Float32Array(MAXL).fill(1)},lampC:{value:LAMP.col},hT:{value:hgt}};
 const vol3=(d,x,y,z)=>{const t=new THREE.Data3DTexture(d,x,y,z*3);t.format=THREE.RGBAFormat;t.type=THREE.HalfFloatType;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t};
 if(bake){const h=bake.h;h.vol.forEach((v,i)=>{U[i?'vB':'vA'].value=vol3(new Uint16Array(bake.b,v.off,v.n[0]*v.n[1]*v.n[2]*12),...v.n);U[i?'bMin':'aMin'].value.set(...v.min);U[i?'bDim':'aDim'].value.set(...v.n);U.cel.value.setComponent(i,v.cell)});U.eRef.value=h.eref;
  const l=new THREE.DataTexture(new Uint32Array(bake.b,h.lm.off,h.lm.w*h.lm.h),h.lm.w,h.lm.h,THREE.RGBFormat,THREE.UnsignedInt5999Type);l.internalFormat='RGB9_E5';l.minFilter=l.magFilter=THREE.LinearFilter;l.generateMipmaps=false;l.needsUpdate=true;U.lmT.value=l}
 else{const a=HF(0),w=HF(.22),d=new Uint16Array(96);for(let i=0;i<24;i++)d.set([a,a,a,w],i*4);U.vA.value=U.vB.value=vol3(d,2,2,2);U.aDim.value.set(2,2,2);U.bDim.value.set(2,2,2);U.cel.value.set(40,20);const t=new THREE.DataTexture(new Uint16Array([w,w,w,w]),1,1,THREE.RGBAFormat,THREE.HalfFloatType);t.needsUpdate=true;U.lmT.value=t}
+/** the channel of the conveyor belts, below the floor: how deep the rubber lies (about the height of a small crate), where it begins and ends; the side aisles, where their belts turn, half their width, the middle of the turn */
+export const DITCH={y:-.46,x0:-62,x1:5.54,zs:11.1,xc:-4.97,ws:.47,r:.86};
 const HEAD=`
-varying vec3 vW;uniform highp sampler3D vA,vB;uniform sampler2D lmT,hT;uniform vec3 aMin,aDim,bMin,bDim,lampC;uniform vec2 cel;uniform float eRef,giK,time;uniform vec4 lampP[NL];uniform float lampK[NL];
+varying vec3 vW;uniform highp sampler3D vA,vB;uniform sampler2D lmT,hT;uniform vec3 aMin,aDim,bMin,bDim,lampC;uniform vec2 cel;uniform float eRef,giK,time;uniform vec3 cutU;uniform vec4 lampP[NL];uniform float lampK[NL];
 #ifdef USE_ENVMAP
 uniform samplerCube envB;
 #endif
 #ifdef LM
 varying vec2 vL;
+#endif
+#ifdef CUT
+bool cutF(vec3 p){if(cutU.x<=0.||p.x<${DITCH.x0.toFixed(2)}||p.x>${DITCH.x1.toFixed(2)}||p.y<${(DITCH.y-.12).toFixed(2)})return false;float z=abs(p.z);if(z<cutU.x)return true;if((p.z<0.?cutU.y:cutU.z)<=0.||z>${(DITCH.zs+DITCH.ws).toFixed(2)}||p.x>${(DITCH.xc+DITCH.ws).toFixed(2)})return false;
+ float cx=p.x-(${(DITCH.xc-DITCH.r).toFixed(2)}),cz=z-${(DITCH.zs-DITCH.r).toFixed(2)};return cx<0.?abs(z-${DITCH.zs.toFixed(2)})<${DITCH.ws}:cz<0.?abs(p.x-(${DITCH.xc}))<${DITCH.ws}:abs(length(vec2(cx,cz))-${DITCH.r})<${DITCH.ws};}
 #endif
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -124,7 +131,7 @@ float fb3(vec3 p){return vn3(p)*.55+vn3(p*2.3+5.2)*.29+vn3(p*5.1+1.7)*.16;}
 vec3 giS(highp sampler3D v,vec3 p,vec3 n,vec3 mn,vec3 dm,float c){vec3 q=clamp((p+n*c*.42-mn)/c+.5,vec3(.5),dm-.5)/dm;float z=q.z/3.;vec4 r=texture(v,vec3(q.xy,z)),g=texture(v,vec3(q.xy,z+1./3.)),b=texture(v,vec3(q.xy,z+2./3.));return max(vec3(r.w+dot(r.xyz,n),g.w+dot(g.xyz,n),b.w+dot(b.xyz,n)),0.);}
 vec3 giVol(vec3 p,vec3 n){return p.x<0.?giS(vA,p,n,aMin,aDim,cel.x):giS(vB,p,n,bMin,bDim,cel.y);}
 vec3 boxP(vec3 r){bool a=vW.x<.05;vec3 mn=a?vec3(-66.,0.,-22.):vec3(.2,0.,-9.),mx=a?vec3(-.2,11.,22.):vec3(15.,5.6,9.),c=a?vec3(-6.,2.6,0.):vec3(3.9,2.2,-.6);vec3 k=max((mx-vW)/r,(mn-vW)/r);float t=min(min(k.x,k.y),k.z);return vW+r*max(t,0.)-c;}
-float hs(vec3 p,vec3 q){vec3 d=q-p;float te=min(1.,(HTOP-p.y)/d.y),r=1.;if(te<=0.)return 1.;float n=clamp(ceil(length(d.xz)*te/(HST*(1.+.07*distance(p,cameraPosition)))),3.,HSN),j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float lo=log2(max(1.,length(d.xz)*te/n*13.));for(float k=0.;k<n;k++){float t=te*(k+.45+.18*j)/n;vec3 w=p+d*t;r=min(r,1.-smoothstep(-.04,.14+.9*t,textureLod(hT,(w.xz-aMin.xz)/vec2(HSX,HSZ),lo*min(1.,.35+k*.35)).r-w.y));if(r<.02)break;}return r;}
+float hs(vec3 p,vec3 q){if(p.y<.02)p.y=.02;/* the picture of the heights knows no channel */vec3 d=q-p;float te=min(1.,(HTOP-p.y)/d.y),r=1.;if(te<=0.)return 1.;float n=clamp(ceil(length(d.xz)*te/(HST*(1.+.07*distance(p,cameraPosition)))),3.,HSN),j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float lo=log2(max(1.,length(d.xz)*te/n*13.));for(float k=0.;k<n;k++){float t=te*(k+.45+.18*j)/n;vec3 w=p+d*t;r=min(r,1.-smoothstep(-.04,.14+.9*t,textureLod(hT,(w.xz-aMin.xz)/vec2(HSX,HSZ),lo*min(1.,.35+k*.35)).r-w.y));if(r<.02)break;}return r;}
 mat3 tbnUV(vec3 e,vec3 n,vec2 uv){vec3 a=dFdx(e),b=dFdy(e);vec2 s=dFdx(uv),t=dFdy(uv);vec3 p=cross(b,n),q=cross(n,a);vec3 T=p*s.x+q*t.x,B=p*s.y+q*t.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return mat3(T*k,B*k,n);}
 vec3 nrm(vec4 t){vec2 p=t.rg*2.-1.;return vec3(p,sqrt(max(0.,1.-dot(p,p))));}
 `;
@@ -146,6 +153,7 @@ export function lit(m,o={}){m.defines={...m.defines,NL:MAXL,HSN:touch?'8.':'16.'
    #endif
    ${f.vert||''}`);
   let q=s.fragmentShader.replace('#include <common>','#include <common>'+HEAD+(f.pars||''))
+   .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n#ifdef CUT\nif(cutF(vW))discard;\n#endif')
    .replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replace('vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );','reflectVec=boxP(reflectVec);vec4 envMapColor = vW.x<.05?textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) ):textureLod( envB, envMapRotation * reflectVec, roughnessToMip( roughness ) );'))
    .replace('#include <lights_fragment_begin>',`float mr0=material.roughness;material.roughness=max(mr0,.24);
 #include <lights_fragment_begin>

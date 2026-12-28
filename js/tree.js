@@ -35,7 +35,7 @@ export const UP=[
  up('belt','CONVEYOR BELT','cm a second, all the way to the sluice',[0,12,18,27,40,58,82,115],6000,2.0,{at:[0,8],req:[['depth',9]],own:0}),
  up('wide','WIDER BELT','cm wide',[94,115,140,170],65000,2.6,{at:[1,8],req:[['belt',2]]}),
  up('sides','SIDE BELTS','belts in the side aisles',['NONE','ONE','BOTH'],130000,2.4,{at:[2,8],req:[['wide',2]],own:0}),
- up('sticky','STICKY BELT','junk may pile up higher than the rim',['NO','GLUED'],400000,1,{at:[3,8],req:[['sides',1]],own:0}),
+ up('sticky','STICKY BELT','junk may pile up higher than the floor',['NO','GLUED'],400000,1,{at:[3,8],req:[['sides',1]],own:0}),
  up('arm','AUTOMATIC SUPERVISOR','seconds until it presses the red button',[0,12,6,3,1],60000,2.5,{at:[2,7],req:[['flush',3]],own:0}),
  up('soles','NON-SLIP SOLES','the belt no longer takes you along',['NO','YES'],15000,1,{at:[3,3],req:[['shoes',3,'far'],['belt',1,'far']],own:0}),
  up('blower','LEAF BLOWER','metres of wind',[0,3,3.8,4.7,5.7,7],2500,3.2,{at:[2,5],req:[['sweep',2]],own:0}),
