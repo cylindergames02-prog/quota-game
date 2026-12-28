@@ -4,8 +4,8 @@
    alone hears themselves a moment later. Without a microphone (or without permission) one of the PAGES is read out instead. */
 import {N} from './net.js';
 import {horn} from './sound.js';
+import {PAGES} from './pages.js';
 const RATE=8000,MOST=20,B64=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);return b};
-export const PAGES=['Attention. This is not an emergency. We would have sounded happier.','Would the owner of the left shoe please come to the sluice. We have the rest of you here.','A reminder to all staff: the break has been moved. It is now behind you.','Whoever is standing on the belt: you are going the right way.','Lost property is open. It has lost its key.','To the colleague in the left aisle: we can see that. All nine of us.','There is cake in the canteen. There is no canteen.','Please keep working. I am only testing whether anybody listens.'];
 /** eight bits a sample, finer where it is quiet, as on the telephone */
 export const pack=f=>{const b=new Uint8Array(f.length);for(let i=0;i<f.length;i++){const x=Math.max(-1,Math.min(1,f[i])),y=Math.log(1+255*Math.abs(x))/Math.log(256);b[i]=128+Math.round((x<0?-y:y)*127)}let s='';for(const v of b)s+=String.fromCharCode(v);return btoa(s)};
 export const unpack=s=>{const b=B64(s),f=new Float32Array(b.length);for(let i=0;i<b.length;i++){const y=(b[i]-128)/127;f[i]=Math.sign(y)*(Math.pow(256,Math.abs(y))-1)/255}return f};

@@ -2,7 +2,7 @@
 // Which situation belongs to which group stands in tools/when.json; what is recorded, in assets/voice.json.
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 const here=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(here,f),'utf8'));
-const {LINES}=await import('../js/lines.js'),{SMALL,INORDER,NUMBERS}=await import('../js/small.js'),W=J('tools/when.json'),got=J('assets/voice.json'),src=fs.readFileSync(path.join(here,'js/watch.js'),'utf8');
+const {LINES}=await import('../js/lines.js'),{SMALL,INORDER,NUMBERS}=await import('../js/small.js'),W=J('tools/when.json'),got=J('assets/voice.json').i,src=fs.readFileSync(path.join(here,'js/watch.js'),'utf8');
 const again=new Set([...src.match(/const AGAIN=\{(.*?)\}/s)[1].matchAll(/(\w+):/g)].map(m=>m[1]));
 const id=(g,i)=>`${g}-${String(i+1).padStart(2,'0')}`,hu=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' '),cap=s=>s[0].toUpperCase()+s.slice(1);
 const seen=new Set(),out=[];let all=0,done=0;

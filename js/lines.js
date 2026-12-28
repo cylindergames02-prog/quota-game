@@ -1,6 +1,7 @@
 // Everything the announcer says. Each group is one situation; a line's id is its group and number (gate-03), and so is the name of its recording.
 // Only add at the end of a group: the numbers belong to recordings.
 import {SMALL} from './small.js';
+import {PAGES} from './pages.js';
 export const LINES={
  start:['Welcome to your first day. The quota is one million items. Nobody has asked what happens after that. Please keep it that way.'],
  back:['Welcome back. We had already given your locker to somebody. They do not need it any more either.','You have returned. We had you down as deceased. It was less paperwork.','Good. You are here. Please disregard the letter we have sent to your family.','Your shift continues where you left it. So does everything else you left.','Welcome back. While you were away, nothing got better.','You again. There was a collection for you. We will be keeping it.'],
@@ -187,11 +188,13 @@ export const LINES={
  rageStuck:['What the hell are you doing up there? Nothing has come down for ages! I\'ve had lunch. I\'ve had dinner. I\'ve learned a language, just so that I can insult you in it. Crate! Basket! Hole! Button! Move, you lazy bastards!'],
  callMissed:['Nobody answered. It was good advice. We have given it to the plant.','You let it ring. What they wanted to say will become clear to you. Later. Suddenly.','They have hung up. It would have helped you. We are fine with either.']
 };
-Object.assign(LINES,SMALL);const ID=new Map();for(const g in LINES)LINES[g].forEach((s,i)=>ID.set(s,`${g}-${String(i+1).padStart(2,'0')}`));
+Object.assign(LINES,SMALL);const ID=new Map();for(const g in LINES)LINES[g].forEach((s,i)=>ID.set(s,`${g}-${String(i+1).padStart(2,'0')}`));PAGES.forEach((s,i)=>ID.set(s,`page-${String(i+1).padStart(2,'0')}`));
 /** the name of the recording of a line */
 export const idOf=s=>ID.get(s);
 const bag={};
 /** a line for this situation: none comes back before all the others have been said */
 export const line=g=>{let b=bag[g];if(!b?.length){b=bag[g]=[...LINES[g]];for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}}return b.pop()};
+/** it was not said after all: it may come up again */
+export const unsaid=s=>{const g=(ID.get(s)||'').replace(/-\d+$/,''),b=bag[g];if(b&&!b.includes(s))b.unshift(s)};
 /** the milestones: how many items, and what is said then */
 export const AT=Object.keys(LINES).filter(g=>/^at\d+$/.test(g)).map(g=>[+g.slice(2),g]);
