@@ -126,7 +126,6 @@ export const SMALL={
  waitHold:['You have taken hold of something that you can not lift. Now you wait for somebody. We have been doing that for years.','Stay like that. Somebody will come. Nobody has said when.'],
  letDown:['Somebody has let go. It is nobody\'s fault. We have noted the name anyway.','The crate has come down. So has the mood. We only have a form for the crate.'],
  taped:['The tape has held. Not one item was lost. We are less sure about your knee, but nobody has put tape on that.'],
- stuckShoe:['You are stuck to the belt. The glue is made from horses. They could not get away either.'],
  firstCube:['Your first cube. That was forty things. Somebody had a favourite among them. It is somewhere in the middle now, being very small.'],
  cubeWatch:['You are watching the press. It is calming. A doctor recommended it to somebody here. He got closer every day.','Things go in and they come out the same size. It is a school, basically.'],
  cubeLift:['You are carrying a cube. In there is a teapot, a trumpet and a teddy bear, and they are all the same thickness now. That is what I call equality.'],

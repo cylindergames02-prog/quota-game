@@ -111,7 +111,6 @@ if(part==='belt'){
  await J(()=>{Object.assign(kvota.S.lv,{belt:4,depth:9});kvota.levels();kvota.phone.wait=1e9});
  await S('beltRide*',()=>{at(-40,0,.1);for(let i=0;i<3;i++)run(8);at(-1.4,0,.1);run(4)});await S('beltIn',()=>{at(3.4,0,.1);run(6)});await S('beltAgainst',()=>{at(-20,0,.1,Math.PI/2);keyed('KeyW');run(6)});
  await S('beltEmpty',()=>{fresh();at(-10,4);run(70)});await S('beltOne',()=>{const it=kvota.spawnItem(kvota.types[5],{x:-50,y:.4,z:0},{x:0,y:0,z:0});run(14)});
- await S('stuckShoe',()=>{kvota.S.lv.sticky=1;kvota.levels();at(-30,0,.1);run(1)});
  await S('firstCube crateEaten',()=>{kvota.eyes.tick('cubes',1);kvota.eyes.tick('eaten',1)});
  await S('cubeWatch',()=>{kvota.S.lv.press=1;kvota.levels();kvota.press.list[0].load=20;see(-60,2.2,[-64,1.1,0]);run(1);kvota.press.list[0].load=20;later(14)});await S('cubeLift',()=>kvota.eyes.on('cube'));
  await S('cubeStack',()=>{const t=kvota.press.cubes?.[0]||null;const c=t||null;at(-10,8);const T=[...new Set([400])];const cube=kvota.cubeType(1);for(let i=0;i<2;i++){kvota.spawnItem(cube,{x:-10,y:cube.edge*(.5+i)+.02,z:4},{x:0,y:0,z:0},new kvota.THREE.Quaternion(),{x:0,y:0,z:0},{u:100,w:100});run(3)}run(4)});

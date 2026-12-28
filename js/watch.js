@@ -175,7 +175,7 @@ export function makeWatch(C){
   if(me.hang&&C.press.list.some(m=>m.lv&&Math.hypot(me.x-HX,me.z-m.z)<1.7))o.tell('hangPress',{q:0,team:false});
   // the belt
   const on=C.belt.lv&&me.ground&&C.belt.inn(me.x,me.z)&&me.y<C.belt.top(me.x)+.2,run=on&&C.belt.pace>.02&&!L.soles;if(run)onBelt=T;{const r=dwell('ride',run&&!go,dt),n=next('beltRide'),far=PX-PR-me.x;if(n===2?r>1&&far<9.5&&far>5.5&&Math.abs(me.z)<2:n>=0&&r>[4,11][n]&&far>10)o.tell('beltRide',{q:.8,cool:5})}
-  if(dwell('against',run&&go&&me.vx<-.5&&C.belt.pace>.3,dt)>4)o.tell('beltAgainst',{q:1});if(run&&L.sticky)o.tell('stuckShoe',{q:1});
+  if(dwell('against',run&&go&&me.vx<-.5&&C.belt.pace>.3,dt)>4)o.tell('beltAgainst',{q:1});
   // the press, the arm, the telephone
   const m=C.press.lv?C.press.at(me.z):null;if(dwell('cubes',m&&calm&&sees(HX,1.1,m.z,7,.9)&&m.load>0,dt)>11)o.tell('cubeWatch',{q:3,cool:260});if(dwell('arm',L.arm&&calm&&sees(BTN[0]+.7,1.5,BTN[1]+.2,3.2,.88)&&C.pitN>0,dt)>9)o.tell('armStare',{q:3});
   const ph=C.phone,pd=dist(PHONE[0],PHONE[2]);if(dwell('phone',calm&&ph.ringing<=0&&pd<2.4&&sees(...PHONE,2.6,.9),dt)>4)o.tell('phoneIdle',{q:2,cool:220});if(ph.ringing>0){call=Math.min(call,pd);if(call<2.4&&pd>6.5){call=99;o.tell('phonePass',{q:.5})}

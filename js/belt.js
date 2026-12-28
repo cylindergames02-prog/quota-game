@@ -11,15 +11,15 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const {x0:X0,x1:X1,y:LOW,zs:ZS,xc:XC,ws:WS}=DITCH,IN=DITCH.r-WS,PIT=.5;
 /** the steel edge that lies flush in the floor; where the channel goes through the rim of the sluice its walls are as high as that rim (from x EDGE on) */
 const LIP=.055,UP=.007,EDGE=PX-PR-.49,HEAD=RIM+.014,CHEEK=.05,UND=LOW-.1;
-/** loose junk fills the channel and no more: at most so many pieces on half a metre of a belt this wide, and so high over the rubber (glued: a heap above the floor). Pressed cubes do not count */
-const CELL=.5,most=(w,glue)=>Math.round((glue?92:68)*w/.47),pile=glue=>glue?.56:.42;
+/** loose junk fills the channel and no more: at most so many pieces on half a metre of a belt this wide, and so high over the rubber. Pressed cubes do not count */
+const CELL=.5,most=w=>Math.round(68*w/.47),pile=.42;
 /** yellow, red and blue: the faster, the later in the alphabet */
 const TONE=['#d9a21b','#c8391f','#2f86c9'];
 /** how high the belt lies */
 const top=()=>LOW;
 export function makeBelt(scene,C){
  const g=new THREE.Group(),riders=new Set(),fell=[],Q=new THREE.Quaternion(),QY=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),KIN=R.RigidBodyType.KinematicPositionBased;g.visible=false;scene.add(g);
- let look='',HW=.47,off=0,pace=0,n=0,scan=0,mov=[],frame=null,lines=[],sticky=false,map,lamps={},mat,bins=[],shed=0;
+ let look='',HW=.47,off=0,pace=0,n=0,scan=0,mov=[],frame=null,lines=[],map,lamps={},mat,bins=[],shed=0;
  // a line: at(s) gives the middle of the belt there, its direction and the angle it has turned by; s is the way from its beginning
  const main={sg:0,get w(){return HW},len:X1-X0,at:s=>[X0+s,0,1,0,0]};
  const side=sg=>{const r=WS+IN,a=XC-r-X0,b=r*HP,z=sg*ZS;return{sg,r,a,b,w:WS,len:a+b+(ZS-r-HW*.5),at(s){if(s<a)return[X0+s,z,1,0,0];if(s<a+b){const t=(s-a)/r;return[XC-r+Math.sin(t)*r,z-sg*r*(1-Math.cos(t)),Math.cos(t),-sg*Math.sin(t),sg*t]}return[XC,z-sg*(r+s-a-b),0,-sg,sg*HP]}}};
@@ -43,8 +43,8 @@ export function makeBelt(scene,C){
   /** the floor they take up, as rectangles */
   zones(m=0){const w=WS+m,L=[[X0,X1,-HW-m,HW+m]];for(const{sg}of lines)if(sg)L.push([X0,XC+w,sg*ZS-w,sg*ZS+w],[XC-w,XC+w,Math.min(sg*w,sg*ZS),Math.max(sg*w,sg*ZS)]);return o.lv?L:[]},
   /** make it fit the upgrades; true: there is more of it than before */
-  set(L){const lv=L.belt||0,k=lv?[L.wide||0,L.sides||0,L.sticky||0].join():'';o.lv=lv;g.visible=lv>0;let more=false;
-   if(k!==look){const was=[HW,lines.length,look];look=k;HW=val('wide')/200;sticky=!!L.sticky;for(const b of[...mov.map(m=>m[0]),frame])if(b)world.removeRigidBody(b);mov=[];frame=null;for(const c of floors)c.setEnabled(!lv);U.cutU.value.set(lv?HW:0,(L.sides||0)>0?1:0,(L.sides||0)>1?1:0);notch(lv?HW+CHEEK:0);floorWords(!!lv);for(const m of[...g.children]){g.remove(m);m.geometry.dispose()}
+  set(L){const lv=L.belt||0,k=lv?[L.wide||0,L.sides||0].join():'';o.lv=lv;g.visible=lv>0;let more=false;
+   if(k!==look){const was=[HW,lines.length,look];look=k;HW=val('wide')/200;for(const b of[...mov.map(m=>m[0]),frame])if(b)world.removeRigidBody(b);mov=[];frame=null;for(const c of floors)c.setEnabled(!lv);U.cutU.value.set(lv?HW:0,(L.sides||0)>0?1:0,(L.sides||0)>1?1:0);notch(lv?HW+CHEEK:0);floorWords(!!lv);for(const m of[...g.children]){g.remove(m);m.geometry.dispose()}
     if(!lv){o.clear();o.run=false;lines=[];return false}lines=[main,...[-1,1].slice(0,L.sides||0).map(side)];for(const r of[...riders].map(i=>i.belt)){if(!lines[r.l])r.l=0;r.o=clamp(r.o,-lines[r.l].w,lines[r.l].w)}
     aside(909,make);solids();more=!was[2]||HW>was[0]||lines.length>was[1]}
    if(lv)paint(lv<3?0:lv<6?1:2);return more},
@@ -75,10 +75,8 @@ export function makeBelt(scene,C){
    if(n%4===0)for(const it of C.items){if(it.belt||it.fix||it.counted||it.held||it.box||!C.auth(it))continue;const p=it.b.translation();if(p.x<X0||p.x>X1-.02||p.y>.6)continue;const f=find(p.x,p.z);if(!f)continue;const y=p.y-top(p.x);if(y<-.05||y>.75){it.bq=0;continue}
     const[,,ux,uz]=lines[f.l].at(f.s),v=it.b.linvel(),a=v.x-pace*ux,c=v.z-pace*uz,b=v.y;
     // no room in the channel here: it hops on along the belt, and when there is none anywhere near, out over the edge
-    if(a*a+c*c<1.2&&b*b<.8&&!it.t.cube){const q=bins[f.l],k=Math.max(0,f.s/CELL|0),w=lines[f.l].w,M=most(w,sticky);if(q[k]>=M||y-low(it)>pile(sticky)){it.bq=0;const h=it.hop=(it.hop||0)+1;if(h<=14){const e=((q[k+1]||0)+(q[k+2]||0)<=(q[k-1]||0)+(q[k-2]||0)||k<2?1:-1)*rnd(.7,1.3),i=-f.o*1.2;it.b.setLinvel({x:(pace+e)*ux-uz*i,y:.7,z:(pace+e)*uz+ux*i},true)}
+    if(a*a+c*c<1.2&&b*b<.8&&!it.t.cube){const q=bins[f.l],k=Math.max(0,f.s/CELL|0),w=lines[f.l].w,M=most(w);if(q[k]>=M||y-low(it)>pile){it.bq=0;const h=it.hop=(it.hop||0)+1;if(h<=14){const e=((q[k+1]||0)+(q[k+2]||0)<=(q[k-1]||0)+(q[k-2]||0)||k<2?1:-1)*rnd(.7,1.3),i=-f.o*1.2;it.b.setLinvel({x:(pace+e)*ux-uz*i,y:.7,z:(pace+e)*uz+ux*i},true)}
       else{const e=Math.sign(f.o||it.t.id%2-.5)*2;it.hop=9;it.b.setLinvel({x:pace*ux-uz*e,y:2.5,z:pace*uz+ux*e},true);if((shed+=.12)>9){shed=-60;C.heap?.()}}continue}}
-    // glue: what touches something stays where it is
-    if(sticky&&v.y<1&&a*a+b*b+c*c<.6){if(o.ride(it)){bins[f.l][Math.max(0,f.s/CELL|0)]++;C.rides(it)}continue}
     if(it.b.isSleeping()||a*a+b*b+c*c<.07){if((it.bq=(it.bq||0)+1)>2){it.bq=0;if(o.ride(it)){if(!it.t.cube)bins[f.l][Math.max(0,f.s/CELL|0)]++;C.rides(it)}}}
     else{it.bq=0;
      // a heap spreads along the channel, not out of it
@@ -117,14 +115,12 @@ export function makeBelt(scene,C){
   for(const s of[-1,1]){for(let i=0;i<4;i++){const[a,b]=[Z[i],Z[i+1]],q=(r,...e)=>post([[at(r,a),s*a],[at(r,b),s*b],[e[2]??at(e[0],a),s*a],[e[2]??at(e[0],b),s*b]],e[1],e[3]);post([[at(PR,a),s*a],[at(PR,b),s*b],[4.5,s*a],[4.5,s*b]],-15,0);post([[at(PR,a),s*a],[at(PR,b),s*b],[at(PR+.41,a),s*a],[at(PR+.41,b),s*b]],0,RIM)}
    box(EDGE,X1-.04,UND,HEAD,Math.min(s*HW,s*(HW+CHEEK)),Math.max(s*HW,s*(HW+CHEEK)))}
   for(let i=0;i<4;i++){const a=HW*(i/2-1),b=HW*((i+1)/2-1);post([[at(PR,a),a],[at(PR,b),b],[4.5,a],[4.5,b]],-15,LOW-.14)}};
- let c,arrow,wear,glue,rub,tone='';const w=512,h=272;
- /** dark, dusty rubber with one arrow after the other pointing at the sluice; glue makes it dark and shiny */
- const paint=n=>{const k=n+'/'+sticky;if(k===tone)return;tone=k;const a=arrow.getContext('2d'),q=c.getContext('2d');a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.fillStyle=TONE[n];a.setTransform(1,0,0,-1,0,h);a.beginPath();const T=h*.16,m=w*.17,k1=h*.42,t=h*.27;a.moveTo(w/2,T);a.lineTo(w-m,T+k1);a.lineTo(w-m,T+k1+t);a.lineTo(w/2,T+t);a.lineTo(m,T+k1+t);a.lineTo(m,T+k1);a.closePath();a.fill();a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(rub,0,0);q.drawImage(wear,0,0);q.globalAlpha=.88;q.drawImage(arrow,0,0);q.globalAlpha=1;if(sticky)q.drawImage(glue,0,0);map.needsUpdate=true;mat.roughness=sticky?.30:.84};
+ let c,arrow,wear,rub,tone='';const w=512,h=272;
+ /** dark, dusty rubber with one arrow after the other pointing at the sluice */
+ const paint=n=>{if(n===tone)return;tone=n;const a=arrow.getContext('2d'),q=c.getContext('2d');a.globalCompositeOperation='source-over';a.clearRect(0,0,w,h);a.fillStyle=TONE[n];a.setTransform(1,0,0,-1,0,h);a.beginPath();const T=h*.16,m=w*.17,k1=h*.42,t=h*.27;a.moveTo(w/2,T);a.lineTo(w-m,T+k1);a.lineTo(w-m,T+k1+t);a.lineTo(w/2,T+t);a.lineTo(m,T+k1+t);a.lineTo(m,T+k1);a.closePath();a.fill();a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-out';a.drawImage(rub,0,0);q.drawImage(wear,0,0);q.globalAlpha=.88;q.drawImage(arrow,0,0);q.globalAlpha=1;map.needsUpdate=true};
  const canvases=()=>{c=cv(w,h,()=>{});arrow=cv(w,h,()=>{});map=tex(c,true);
   wear=cv(w,h,q=>{q.fillStyle='#3d3b39';q.fillRect(0,0,w,h);for(let i=0;i<2600;i++){q.fillStyle=`rgba(${i%3?'14,13,12':'150,142,128'},${sr(.03,.15)})`;q.fillRect(sr(0,w),sr(0,h),sr(1,3),sr(1,12))}blots(q,w,h,8,'rgba(12,10,8,.35)',20,80);blots(q,w,h,5,'rgba(160,140,108,.14)',30,90);scuff(q,w,h,34,'rgba(180,170,150,.3)');q.fillStyle='rgba(8,8,8,.5)';q.fillRect(0,0,w,3)});
   rub=cv(w,h,q=>{for(let i=0;i<900;i++){q.fillStyle=`rgba(0,0,0,${sr(.15,.8)})`;q.fillRect(sr(0,w),sr(0,h),sr(1,7),sr(1,5))}scuff(q,w,h,60,'#000')});
-  // strings and puddles of something yellow from a bucket
-  glue=cv(w,h,q=>{q.fillStyle='rgba(60,42,8,.28)';q.fillRect(0,0,w,h);for(let i=0;i<34;i++){const x=sr(0,w),y=sr(20,h-20),r=sr(4,26);q.fillStyle=`rgba(${sr(170,215)|0},${sr(125,160)|0},40,${sr(.25,.5)})`;q.beginPath();q.ellipse(x,y,r*sr(.8,2),Math.min(r*.7,18),sr(-.5,.5),0,7);q.fill();q.fillStyle='rgba(255,236,170,.4)';q.beginPath();q.ellipse(x-r*.3,y-r*.2,r*.25,r*.12,0,0,7);q.fill()}});
   mat=lit(new THREE.MeshStandardMaterial({map,roughness:.84}),{alb:[.07,.065,.06]});for(const[k,e]of[['run',0x35ff66],['stop',0xff2a14]])lamps[k]=new THREE.MeshStandardMaterial({color:0x201c18,emissive:e,emissiveIntensity:.1,roughness:.35})};
  function make(){if(!mat)canvases();
   // plate walls, a painted edge flush with the floor. face: seen from the side that n points to

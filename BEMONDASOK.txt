@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1032 mondat 397 helyzetben (ebből új: 655 mondat 265 helyzetben). Felvéve: 0, hiányzik: 1032.
+Összesen 1030 mondat 395 helyzetben (ebből új: 654 mondat 264 helyzetben). Felvéve: 0, hiányzik: 1030.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -442,9 +442,6 @@ Szalag az oldalsó folyosókon  (buySides)
 
 Ragasztószalag a kosárra (elesésnél nem borul ki)  (buyTape)
    [ ] buyTape-01  There is tape on the basket now. When you are knocked over, the junk stays in. We did ask whether there was something for you as well. There was only the one roll.
-
-Ragacsos szalag  (buySticky)
-   [ ] buySticky-01  There is glue on the belt. Nothing can fall off now. Nothing can leave now. We were so pleased with it that we have used it on the contract.
 
 Gombnyomó robotkar  (buyArm; bármelyik)
    [ ] buyArm-01  We have hired a robot arm to press the button. It has no face, no family and no opinions. It will go far.
@@ -1346,9 +1343,6 @@ Egyetlen kacat utazik rajta  (beltOne; ÚJ)
 
 A szalag a legnagyobb sebességen megy  (beltFast; ÚJ)
    [ ] beltFast-01  The belt is running at full speed. It took a shoe off somebody yesterday. We have not found out what it did with the rest.
-
-Beleragadt a ragasztós szalagba  (stuckShoe; ÚJ)
-   [ ] stuckShoe-01  You are stuck to the belt. The glue is made from horses. They could not get away either.
 
 Az első kocka  (firstCube; ÚJ)
    [ ] firstCube-01  Your first cube. That was forty things. Somebody had a favourite among them. It is somewhere in the middle now, being very small.

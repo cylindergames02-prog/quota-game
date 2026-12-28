@@ -24,18 +24,16 @@ export const UP=[
  up('show','CREATIVE COUNTING','how the numbers are shown',['PLAIN','POP UP','ADD UP','ROLL','PER MINUTE','TIME LEFT'],60,3.2,{at:[0,6]}),
  // one press of the button takes this many: what lies next to the first piece comes along
  up('grip','BIG ARMFUL','pieces at one grab',[1,2,4,8,16,32],90,4.6,{at:[1,6],req:[['hands',3,'far'],['carry',2,'far']]}),
- up('throw','THROWING ARM','throwing power',[100,112,125,140,155],240,3.38,{at:[1,1],req:[['hands',3]],pct:1}),
  up('wheels','GREASED WHEELS','cart speed',[100,115,130,150,175],2400,3.64,{at:[3,2],req:[['cart',1]],pct:1}),
  up('shoes','SAFETY SHOES','walking speed',[100,108,116,125,135,146,158,172],300,3.77,{at:[1,3],req:[['legs',3]],pct:1}),
  up('sweep','QUICK SWEEPING','sweeping speed',[100,125,150,180,215],500,3.38,{at:[1,5],req:[['broom',3]],pct:1}),
- up('reach','LONG ARMS','reach',[100,118,136,155,175],900,3.60,{at:[2,1],req:[['throw',3]],pct:1}),
+ up('reach','LONG ARMS','reach',[100,118,136,155,175],900,3.60,{at:[1,1],req:[['hands',4]],pct:1}),
  up('wind','SECOND WIND','faster to get your breath back',[100,130,165,210,260],450,3.40,{at:[2,3],req:[['shoes',2]],pct:1}),
  up('luck','LUCKY LABELS','special finds in the crates',[100,125,155,190,230],3200,3.90,{at:[1,4],req:[['tool',2]],pct:1}),
  up('flush','FASTER PLUMBING','sluice speed',[100,115,130,145,160],1600,3.60,{at:[1,7],req:[['depth',3]],pct:1}),
  up('belt','CONVEYOR BELT','cm a second, all the way to the sluice',[0,12,18,27,40,58,82,115],6000,2.0,{at:[0,8],req:[['depth',9]],own:0}),
  up('wide','WIDER BELT','cm wide',[94,115,140,170],65000,2.6,{at:[1,8],req:[['belt',2]]}),
  up('sides','SIDE BELTS','belts in the side aisles',['NONE','ONE','BOTH'],130000,2.4,{at:[2,8],req:[['wide',2]],own:0}),
- up('sticky','STICKY BELT','junk may pile up higher than the floor',['NO','GLUED'],400000,1,{at:[3,8],req:[['sides',1]],own:0}),
  up('arm','AUTOMATIC SUPERVISOR','seconds until it presses the red button',[0,12,6,3,1],60000,2.5,{at:[2,7],req:[['flush',3]],own:0}),
  up('soles','NON-SLIP SOLES','the belt no longer takes you along',['NO','YES'],15000,1,{at:[3,3],req:[['shoes',3,'far'],['belt',1,'far']],own:0}),
  up('blower','LEAF BLOWER','metres of wind',[0,3,3.8,4.7,5.7,7],2500,3.2,{at:[2,5],req:[['sweep',2]],own:0}),
@@ -54,7 +52,7 @@ export const UP=[
  up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0}),
  // a joke, and the only thing here for whoever has colleagues
  up('tape','DUCT TAPE','the basket, when somebody knocks you over',['IT SPILLS','IT HOLDS'],1500,1,{at:[2,6],req:[['carry',4,'far']],own:0}),
- up('hook','HOOK POLE','metres long, pulls crates down',[0,4,5,6,7.5],2000,3.4,{at:[3,1],req:[['reach',2],['strength',4,'far']],own:0})];
+ up('hook','HOOK POLE','metres long, pulls crates down',[0,4,5,6,7.5],2000,3.4,{at:[2,1],req:[['reach',2],['strength',4,'far']],own:0})];
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */
 export const shown=(u,l)=>l+u.own;

@@ -21,7 +21,7 @@ export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 export const CARTS=[null,[.70,1.06,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44],[1.36,2.02,1.44],[1.36,2.50,1.44]];
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:7});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:8});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
@@ -32,6 +32,8 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
  if(o.v<6){o.lv.feed=Math.max(0,(o.lv.feed|0)-1);o.v=6}
  // version 7: nothing makes a piece worth more any more, money comes from achievements. What was bought for that is gone, and so is what it brought in; everything achieved so far can be collected
  if(o.v<7){for(const k of Object.keys(o.lv))if(!UP.some(u=>u.key===k))delete o.lv[k];o.cash=Math.max(0,Math.min(+o.cash||0,+o.count||0));o.clm={};o.v=7}
+ // version 8: no sticky belt any more (the channel holds everything anyway) and no throwing arm (everybody throws well). Whoever has them gets the money back
+ if(o.v<8){const L=o.lv;o.cash=(+o.cash||0)+(L.sticky?270000:0)+[0,120,540,2040,7340][Math.min(4,L.throw|0)];delete L.sticky;delete L.throw;o.v=8}
  for(const k of['said','stat','got','clm','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */

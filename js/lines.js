@@ -50,7 +50,6 @@ export const LINES={
  buyBelt:['A conveyor belt. It does your job, it does it slowly, and it does it without crying. Please learn from it.','The belt has arrived. It will replace you gradually, so that it does not hurt.'],
  buySides:['There are belts in the side aisles now. Three belts, one hole. It is the only plan we have ever finished.'],
  buyTape:['There is tape on the basket now. When you are knocked over, the junk stays in. We did ask whether there was something for you as well. There was only the one roll.'],
- buySticky:['There is glue on the belt. Nothing can fall off now. Nothing can leave now. We were so pleased with it that we have used it on the contract.'],
  buyArm:['We have hired a robot arm to press the button. It has no face, no family and no opinions. It will go far.','The arm presses the button from now on. That was the only part of the job that anybody enjoyed.'],
  beltStop:['The belt has stopped. There is something large on it. Please take it off, or marry it.','A crate is lying on the belt. It had a long day. Get it off anyway.'],
  beltFull:['The belt has stopped because the hole is full. Somebody has to press something red. We will wait. The belt will wait. Death will also wait, but it will not say so.'],
