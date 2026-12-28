@@ -1,4 +1,4 @@
-// the junk press, its cubes, the crane, the one layer on the belt and what comes back: node tests/press.mjs cube|full|mill|throat|hands|container|layer|crane|claw|rails|three|fork|end|back|save|numbers
+// the junk press, its cubes, the crane, the one layer on the belt and what comes back: node tests/press.mjs cube|full|mill|throat|hands|container|layer|crane|claw|rails|three|fork|end|back|save|hop|numbers
 import {open} from './lib.mjs';const part=process.argv[2]||'cube';let bad=0;const ok=(n,v,...x)=>{console.log(v?'  ok ':'FAIL',n,...x.map(a=>typeof a==='string'?a:JSON.stringify(a)));if(!v)bad++};
 const RIM=1.16,g=await open({w:320,h:180,blind:true}),{J}=g;
 await J(()=>{kvota.speed=0;window.run=n=>{for(let i=0;i<n;i++)kvota.step(1/60)};window.at=(x,z=0,y=0)=>Object.assign(kvota.me,{x,z,y,vx:0,vz:0,vy:0});at(-8,3);
@@ -104,7 +104,7 @@ if(part==='pace'){ // the faster press: more cubes in the same time
 if(part==='end'){
  const r=await J(()=>{const{books,S,K,press}=kvota,o={};S.count=978000;books.settle();lv({depth:11,belt:7,press:6,feed:3,sides:2,presses:2,crane:3,motor:4,claw:3,arm:4,flush:4,wide:3});o.left=books.there();const t0=performance.now();let t=0;const go=(until,max)=>{while(!until()&&t<max&&performance.now()-t0<220000){run(60);t+=60;
    // somebody still has to throw in what lies about
-   if(t%1200===0)for(const i of[...kvota.items])if(!i.t.cube&&!i.counted&&!i.belt&&!i.box)i.b.setTranslation({x:HX,y:1,z:0},true);
+   if(t%1200===0)for(const i of[...kvota.items])if(i.t.cube&&!i.counted&&!i.belt&&!i.own)i.b.setTranslation({x:7.6,y:.9,z:0},true);else if(!i.t.cube&&!i.counted&&!i.belt&&!i.box)i.b.setTranslation({x:HX,y:1,z:0},true);
    if(t%900===0&&kvota.pitN&&kvota.flush.t<=0&&!K.crates.size)kvota.doFlush()}};
   const small=()=>[...K.crates].filter(c=>c.ti<3).length,conts=()=>[...kvota.boxes].filter(b=>b.cont&&!b.empty);o.was=[small(),K.crates.size-small(),conts().length];go(()=>!small()&&!press.cranes.some(c=>c.trip),60*500);run(60*60);o.alone=[S.count,small(),K.crates.size,conts().length,t/60];
   // people: the colossal ones, and what is in the containers
@@ -115,6 +115,9 @@ if(part==='save'){
  const s=await J(()=>{kvota.start();return[kvota.pitN,kvota.pitU,kvota.press.lv,kvota.books.there()+kvota.S.count]});ok('are still there after a break, and so is the press',s[1]===900&&s[2]===4&&s[0]===r[0],s);
  await J(()=>{document.getElementById('reset').click();document.getElementById('reset').click();for(let i=0;i<30;i++)kvota.step(1/60)});ok('a new start clears it away',await J(()=>[kvota.press.lv,kvota.press.list[0].g.visible,kvota.press.held(),kvota.S.count].join())==='0,false,0,0');
  const o=await J(()=>{const n=kvota.books.there();return n});ok('and the hall is full again',o===1e6,o)}
+if(part==='hop'){
+ const r=await J(()=>{const{S}=kvota,o={};lv({depth:8});const c=kvota.spawnItem(kvota.cubeType(0),{x:7.6,y:1,z:0},{x:0,y:0,z:0},undefined,undefined,{u:50,w:50});run(200);o.in=[kvota.pitN>0,kvota.pitU];c.b.setBodyType(0,true);c.fix=false;c.b.setTranslation({x:4.4,y:.6,z:0},true);run(60);o.out=[kvota.pitN,kvota.pitU,!!c.counted];kvota.doFlush();run(400);o.none=S.count;c.b.setTranslation({x:7.6,y:1,z:0},true);run(200);o.again=kvota.pitU;kvota.doFlush();run(500);o.paid=[S.count,kvota.pitN,kvota.items.size];return o});
+ ok('a cube that got out of the sluice lies there like anything else',r.in.join()==='true,50'&&r.out.join()==='0,0,false'&&r.none===0,r);ok('and is paid once it is in again',r.again===50&&r.paid.join()==='50,0,0',r.paid)}
 if(part==='numbers'){
  const see=()=>J(async()=>{kvota.speed=0;for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);return{pop:[...document.querySelectorAll('#pops b')].filter(e=>e.textContent&&e.style.visibility==='visible').map(e=>e.className+':'+e.textContent),cnt:document.getElementById('cnt').innerText.replace(/\s+/g,' '),w:document.querySelectorAll('#cnt .w').length,rate:document.getElementById('rate').innerText}});
  const put=()=>J(()=>{at(3.4,0);kvota.me.yaw=-Math.PI/2;kvota.me.pitch=-.2;for(let i=0;i<6;i++)kvota.spawnItem(kvota.types[i],{x:7.6,y:1+i*.2,z:0},{x:0,y:0,z:0});run(90)});

@@ -115,7 +115,7 @@ export function makeCoop(C){
  on('wh',(f,L)=>{if(!Array.isArray(L))return;const A=[];for(const id of L.slice(0,60)){const e=find(id);if(e?.b&&!e.held&&!e.ride&&!(isBox(e)&&(e.fix||e.cont))&&e.own!==N.id)A.push(id,e.own||0,e.ver||0,e.by||0,e.fix?1:0,...pose(e))}if(A.length)N.tell(f,'is',A)});
  on('is',(f,L)=>{if(!Array.isArray(L))return;for(let i=0;i<L.length;i+=12){const e=find(L[i]),[own,ver,by,fix,...a]=L.slice(i+1,i+12);if(!e?.b||e.own!==f||e.held||e.ride||isBox(e)&&(e.fix||e.cont)||!ok(own,ver,by,...a)||ver<(e.ver||0))continue;e.ver=ver;e.by=by;if(!own)calm(e,a,fix);else if(own!==N.id)e.own=own;else{o.claim(e)}}});
  on('x',(f,id,down)=>{const i=iid.get(id);if(!i){if(early.size<3000)early.set(id,{x:true});return}hush(i.b.translation(),.5);if(i.box)i.box.n--;/* the press took it */if(down&&!i.t.cube)C.press.mash(i);C.killItem(i,true);if(i.counted)C.recount()},1);
- on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted){C.dropped(i);C.seen('in',f,i.u??i.t.units)}},1);
+ on('dr',(f,id)=>{const i=iid.get(id);if(i&&!i.counted){C.dropped(i);C.seen('in',f,i.u??i.t.units)}},1);on('du',(f,id)=>{const i=iid.get(id);if(i?.counted){i.counted=false;C.recount()}},1);
  on('op',(f,id,seed,fk,op)=>{const b=K.ids.get(id);if(!b||b.opened)return;if(b.auto){if(b.own<=f)return;C.unfill(b)}const h=b===C.heldBox;if(h)C.letFall();C.beginOpen(b,seed,fk,op,f);{const w=crew.get(f);if(w)w.job=b}if(h)puppet(b)},1);
  on('ad',(f,id)=>{const b=K.ids.get(id);if(b&&b.opened&&!b.moving&&b.cur<3)C.advance(b)},1);
  on('va',(f,id)=>{const b=K.ids.get(id);if(b){round(b);C.vanish(b)}},1);

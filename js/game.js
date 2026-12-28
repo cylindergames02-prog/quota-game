@@ -582,6 +582,8 @@ const paidIds=new Set(),payOnce=id=>{if(id==null)return true;if(paidIds.has(id))
 function pay(it){if(it.paid)return;it.paid=true;const w=wOf(it),u=uOf(it);if(!N.lead)N.tell(N.host,'pi',u,w,it.t.tier??-1,it.id);else if(!N.on||payOnce(it.id))credit(u,w,it.t.tier??-1)}
 function credit(units,w,tier){const S=G.S,v=wages(units,w),was=S.count;tick('pieces');if(tier===3)tick('sunk');S.count=Math.min(QUOTA,S.count+units);S.cash=Math.round((S.cash+v)*100)/100;eyes.on('count',was,S.count);paid++;paidU+=units;show.pop(PX,RIM+1.1,0,v,true,'pay');paidSum+=v;fx.ledFlash=.12;dirty=true;const n=performance.now();if(n-payT>45){payT=n;play('coin',.16,{r:.9+Math.min(paid,120)*.003,len:.4})}
  for(const[n,g]of AT)if(was<n&&S.count>=n&&!S.said[n]){S.said[n]=1;flush.line=line(g)}}
+/** what was in and got out again over the rim (a cube that was pushed up) lies on the floor like anything else: it can be taken, swept and pushed, and it counts when it goes in for good */
+function hopped(it){it.counted=false;it.q=0;N.send('du',it.id);recount()}
 const recount=()=>{pitN=pitU=pitW=0;for(const it of items)if(it.counted){pitN+=it.t.room||1;pitU+=uOf(it);pitW+=wOf(it)}};
 const paidOut=(u,s,b)=>{eyes.on('paid');log(`${fmt(u)} items delivered: +${usd(s)}${b?' (a full sluice)':''}`);play('register',.6);dirty=true};
 /** a voice that everybody hears */
@@ -613,6 +615,7 @@ let loadWas='';function step(dt){ // 60 Hz
   if(!it.b.isSleeping()){if(p.x<.3)stirA=9;if(p.x>-.3)stirB=9;const dv=v.y-it.vy;if(dv>2.2)hit(it.t,dv/9,p);if(dv>1.2&&it.far!=null&&!inShaft(p.x,p.z,-.35))it.lost=true;it.vy=v.y}
   if(inShaft(p.x,p.z)){if(!it.counted&&p.y<LY&&it.py>=LY-.8){if(pitN<cap&&flush.t<=0)drop(it);else if(flush.t<=0){it.b.setLinvel({x:rnd(-5,-3.4),y:rnd(5.5,7),z:rnd(-1.5,1.5)},true);redT=.5;play('spring',.2,{len:.4});play('deny',.12);if(fullSay<=0&&say(line('full')))fullSay=25}}
    if(flush.drop&&flush.t>.6&&p.y<.3){const m=it.b.mass()*dt;it.b.applyImpulse({x:-(p.x-PX)*3*m,y:-9*m,z:-p.z*3*m},true)}}
+  if(it.counted&&flush.t<=0&&!it.fix&&!it.paid&&p.y>-.05&&Math.hypot(p.x-PX,p.z)>PR+.12)hopped(it);
   if(it.counted&&!it.fix&&flush.t<=0&&!growing&&p.y<-.2){it.q=v.x*v.x+v.y*v.y+v.z*v.z<.12?(it.q||0)+1:0;if(it.q>35){it.fix=true;it.b.setBodyType(R.RigidBodyType.Fixed,false)}}
   if(flush.t>0&&p.y<-depth-.7&&inShaft(p.x,p.z,-.2))pay(it);
   // thin things sometimes slip through the closed hatch: back on top of it
