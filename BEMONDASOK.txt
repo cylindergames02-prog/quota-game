@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 989 mondat 383 helyzetben (ebből új: 615 mondat 252 helyzetben). Felvéve: 0, hiányzik: 989.
+Összesen 997 mondat 384 helyzetben (ebből új: 623 mondat 253 helyzetben). Felvéve: 0, hiányzik: 997.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -971,6 +971,16 @@ Először emel fel egy ládát  (firstLift; ÚJ)
 Sokáig cipel egy ládát céltalanul  (carryLong; ÚJ, bármelyik)
    [ ] carryLong-01  You have been carrying that around for a while now. Put it down. The two of you have no future.
    [ ] carryLong-02  Where are you going with that. You do not know, do you. Neither does it. You are both just hoping that the other one says something.
+
+Megiszik egy kávét  (coffee; ÚJ, bármelyik, később újra)
+   [ ] coffee-01  You have bought a coffee. It is hot, it is brown, and that is where the resemblance ends.
+   [ ] coffee-02  That machine was a gift from the workers who were here before you. It was not wrapped. They were.
+   [ ] coffee-03  You will feel stronger for a minute. Then you will feel like yourself again. We are sorry.
+   [ ] coffee-04  Your heart is beating faster now. Do not worry, that is not affection.
+   [ ] coffee-05  Another cup. The machine has started to call you by your name. We have not told it your name.
+   [ ] coffee-06  We tested that coffee on a rat. The rat is a shift supervisor now.
+   [ ] coffee-07  Coffee does not count as a break if you cry into it while walking.
+   [ ] coffee-08  There is something at the bottom of the cup. Do not chew.
 
 Leül a megfigyelőpultnál a képernyők elé  (sitDown; ÚJ, bármelyik)
    [ ] sitDown-01  You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.

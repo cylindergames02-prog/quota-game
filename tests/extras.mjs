@@ -1,12 +1,20 @@
-// Crouching:  node tests/extras.mjs crouch
+// The coffee machine, what knocks in a crate, crouching, and what money buys at the very end:  node tests/extras.mjs coffee|crouch|knock|look
 import {open} from './lib.mjs';
-const part=process.argv[2]||'crouch',g=await open(part==='look'?{w:960,h:540,blind:'late'}:{w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':x)};
+const part=process.argv[2]||'coffee',g=await open(part==='look'?{w:960,h:540,blind:'late'}:{w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':x)};
 await J(()=>{kvota.speed=0;kvota.begun=true;kvota.jack=0;kvota.phone.wait=1e9;const{me}=kvota;window.run=(s,f)=>{for(let i=0;i<s*60;i++){if(f&&f(i)===false)return;kvota.step(1/60)}};
  window.at=(x,z,yaw=0,pitch=0,y=0)=>{for(const k in kvota.keys)kvota.keys[k]=false;Object.assign(me,{x,z,y,yaw,pitch,vx:0,vy:0,vz:0,ground:true,run:false,sta:1,spent:false})};
  window.press=()=>{for(let i=0;i<30;i++)kvota.draw(1/60);kvota.look();kvota.inp.use=true;kvota.hands(1/60);run(.1);kvota.inp.use=false;kvota.hands(1/60);run(.1)};window.walk=(s,shift)=>{const x=me.x,z=me.z;kvota.keys.KeyW=true;kvota.keys.ShiftLeft=!!shift;run(s);kvota.keys.KeyW=kvota.keys.ShiftLeft=false;return Math.hypot(me.x-x,me.z-z)}});
+if(part==='coffee'){
+ let r=await J(()=>{const{S,coffee:c,me}=kvota;at(-10,0,Math.PI/2);const slow=walk(3),run0=(walk(3,true),me.sta);at(c.at.x,c.at.z-1.1,Math.PI,-.45);S.cash=3;press();const poor=[S.cash,c.busy];S.cash=12;press();const paid=[S.cash,c.busy];press();run(4);const ready=c.ready;press();const had=[me.buzz,S.cash,c.ready];run(2.5);at(-10,0,Math.PI/2);const fast=walk(3);at(-10,0,Math.PI/2);walk(3,true);const run1=me.sta;run(90);return{slow,run0,poor,paid,ready,had,fast,run1,end:me.buzz}});
+ ok('no money, no coffee',r.poor.join()==='3,false',r.poor);ok('it costs five dollars once',r.paid.join()==='7,true',r.paid);ok('then the cup is ready',r.ready);ok('a cup keeps you going',r.had[0]>70&&r.had[1]===7&&!r.had[2],r.had);ok('a little faster',r.fast/r.slow>1.1&&r.fast/r.slow<1.2,r.fast/r.slow);ok('and out of breath much later',r.run1>r.run0+.3,[r.run0,r.run1]);ok('and then it is over',r.end===0,r.end);
+ ok('the price goes up',await J(()=>{const L=[];for(const n of[0,3e3,6e4,9e5]){kvota.S.count=n;L.push(kvota.coffee.price())}return L.every((v,i)=>!i||v>L[i-1])}))}
 if(part==='crouch'){
  const r=await J(()=>{const{me,keys}=kvota;at(-10,0,Math.PI/2);const up=walk(2);at(-10,0,Math.PI/2);keys.KeyC=true;run(.2);const x=me.x;keys.KeyW=true;run(2);const low=Math.abs(me.x-x),was=me.low;keys.KeyW=false;for(let i=0;i<60;i++)kvota.draw(1/60);const eye=me.eye;keys.KeyC=false;run(.2);for(let i=0;i<60;i++)kvota.draw(1/60);
   // a beam over his head: he stays down until he is out from under it
   const back=[me.eye,me.low],o=[-15,-13,1.3,1.6,-1,1];kvota.W.obst.push(o);at(-14,3,0);const stop=(keys.KeyW=true,run(1.5),me.z);keys.KeyC=true;run(.95);const under=me.z;keys.KeyC=false;keys.KeyW=false;run(.3);const stays=me.low;keys.KeyW=true;run(1.6);const out=[me.z,me.low];keys.KeyW=false;kvota.W.obst.splice(kvota.W.obst.indexOf(o),1);return{up,low,was,eye,after:back[1],back:back[0],stop,under,stays,out}});
  ok('crouched he is slow',r.was&&r.low/r.up>.3&&r.low/r.up<.6,r.low/r.up);ok('and low',r.eye<1.05,r.eye);ok('and up again',!r.after&&r.back>1.6,r.back);ok('standing he bumps into the beam',r.stop>1.2,r.stop);ok('crouched he gets under it',r.under<1.1&&r.under>-1.3,r.under);ok('and cannot stand up there',r.stays);ok('until he is out',r.out[0]<-1.2&&!r.out[1],r.out)}
+if(part==='look'){
+ const face=(c,t)=>J(([c,t])=>{const m=kvota.me;m.x=c[0];m.z=c[2];m.y=c[1];m.yaw=Math.atan2(c[0]-t[0],c[2]-t[2]);m.pitch=Math.atan2(t[1]-c[1]-1.62,Math.hypot(c[0]-t[0],c[2]-t[2]))},[c,t]);
+ await face([3.2,0,5.6],[2.6,1.1,9]);await g.shot('x-room',2);await J(()=>{kvota.S.cash=50;kvota.coffee.use(kvota.N.id);run(2.2)});await face([2.3,0,7.4],[2.3,1.15,8.5]);await g.shot('x-pour',2);await J(()=>run(3));await face([2.3,0,7.7],[2.3,1.0,8.5]);await g.shot('x-cup',2);
+ await J(()=>{const h=kvota.hat;at(-8,2);kvota.spawnItem(h,{x:-9.4,y:.2,z:2},{x:0,y:0,z:0},undefined,{x:0,y:0,z:0});run(1.5)});await face([-8.6,0,2],[-9.4,.1,2]);await g.shot('x-hat',2)}
 await g.b.close();console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0);

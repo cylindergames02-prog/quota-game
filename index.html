@@ -25,6 +25,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #bub .c{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:11px;padding-top:9px;border-top:1px solid #1c1a1533;font-weight:600}#bub .c b{font-size:26px;font-variant-numeric:tabular-nums}#bub kbd{font:inherit;font-weight:700;padding:0 8px;border-radius:3px;background:#235c1e;color:#fff}
 #tip b{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:3px;background:var(--ink);color:#14130f;text-shadow:none;font-weight:700}
 #sta{position:absolute;left:50%;bottom:34px;width:240px;height:7px;margin-left:-120px;background:#000a;border-radius:4px;overflow:hidden;opacity:0;transition:opacity .35s}#sta i{display:block;height:100%;width:100%;background:var(--ink)}#sta.out i{background:#c8412c}
+#buzz{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font-size:18px;font-weight:600;color:#c99a62;opacity:0;transition:opacity .35s}
 #stat{position:absolute;left:24px;top:18px}
 #cnt{font-weight:700;font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
 #cnt small{font-size:20px;font-weight:500;opacity:.75}
@@ -61,7 +62,7 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
 #card2{display:grid;grid-template-columns:1fr auto;margin:0 0 20px;font-size:20px}#card2 dt,#card2 dd{margin:0;padding:5px 0;border-bottom:1px solid #1c1a1540}#card2 dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}#end button{background:#1c1a15;color:#f1ece0}#end button:focus-visible{outline-color:#a3190f}
 #cam{position:absolute;inset:0;display:none;background:radial-gradient(ellipse at center,transparent 55%,#000a)}.oncam #cam{display:block}
 #cam b{position:absolute;left:28px;top:22px;font-size:30px;font-weight:600;white-space:pre}#cam i{position:absolute;right:28px;top:22px;font-style:normal;font-size:26px;font-weight:600}#cam i::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;border-radius:50%;background:#f0301c;animation:rec 1.2s steps(1) infinite}@keyframes rec{55%{opacity:0}}
-#cam canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.oncam :is(#dot,#stat,#cash,#due,#hands,#sta){visibility:hidden}.oncam #tip{top:auto;bottom:26px;width:94vw}
+#cam canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.oncam :is(#dot,#stat,#cash,#due,#hands,#sta,#buzz){visibility:hidden}.oncam #tip{top:auto;bottom:26px;width:94vw}
 #touch{display:none}
 .touch #touch{display:block}.touch #hands{bottom:auto;top:62px;display:block;text-align:right}.touch #hands b{font-size:26px}.touch #log{bottom:auto;top:76px}.touch #keys{display:none}.touch #say{bottom:auto;top:22%;font-size:19px;width:min(60vw,520px)}
 #touch button{position:absolute;pointer-events:auto;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f1ece0cc;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -82,7 +83,7 @@ input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}in
   <div id="cam"><b></b><i>REC</i><canvas id="snow" width="240" height="135"></canvas></div>
   <div id="pops" aria-hidden="true"></div>
   <div id="stat"><div id="cnt">0</div><div id="rate"></div><div id="job" aria-live="off"></div></div><div id="cash">$0</div><div id="due"></div>
-  <div id="dot"></div><div id="tip"></div><div id="bub"></div><div id="sta"><i></i></div>
+  <div id="dot"></div><div id="tip"></div><div id="bub"></div><div id="sta"><i></i></div><div id="buzz"></div>
   <div id="card"><small></small><b></b><canvas></canvas><span></span></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div>
   <div id="touch"><button id="tT">Pour</button><button id="tO">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button><button id="tC">Hand</button><button id="tG">Point</button></div>
 </div>
