@@ -18,7 +18,7 @@ export function makeExtras(C){
  const g=new THREE.Group(),gold=plain(0xe0ad42,.36,{metalness:.45}),add=(geo,m)=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o);return o};g.name='portrait';g.visible=false;
  // hung a little crooked, high up, where everybody has to look up to it
  const W=.96,H=1.24;for(const s of[-1,1]){add(muv(cbox(W+.20,.11,.07,.016)).translate(0,s*(H/2+.045),.035),gold);add(muv(cbox(.11,H,.07,.016)).translate(s*(W/2+.045),0,.035),gold);add(muv(cbox(W+.06,.03,.09,.008)).translate(0,s*(H/2+.01),.045),gold);add(muv(cbox(.03,H,.09,.008)).translate(s*(W/2+.01),0,.045),gold)}
- let done=false;const paint=()=>{if(done)return;done=true;const o=add(new THREE.PlaneGeometry(W,H).translate(0,0,.03),lit(new THREE.MeshStandardMaterial({map:tex(cv(480,620,oil)),roughness:.45}),{alb:[.45,.36,.22]}));o.castShadow=false;add(muv(cbox(W,H,.02,.002)).translate(0,0,.012),plain(0x2a2016,.9))};
+ let done=false;const paint=()=>{if(done)return;done=true;const o=add(new THREE.PlaneGeometry(W,H).translate(0,0,.03),lit(new THREE.MeshStandardMaterial({map:tex(cv(480,640,oil)),roughness:.45}),{alb:[.45,.36,.22]}));o.castShadow=false;add(muv(cbox(W,H,.02,.002)).translate(0,0,.012),plain(0x2a2016,.9))};
  g.position.set(5.75,3.51,ZW-.004);g.rotation.set(0,Math.PI,.025);C.scene.add(g);
  const o={get lv(){return lv},group:g,
   set(v){if(v===lv)return;lv=v;const m=btn.material,k=v>=1;m.color.setHex(k?0xc9962e:red[0]);m.emissive.setHex(k?0x9a5a08:red[1]);m.metalness=k?.85:red[2];m.roughness=k?.20:red[3];if(v>=3)paint();g.visible=v>=3},
