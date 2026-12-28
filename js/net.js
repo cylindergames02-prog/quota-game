@@ -2,15 +2,17 @@
    touched last is theirs to simulate, the others only follow it. The host's saved game counts: money, quota, upgrades.
    This file only carries messages: over the relay in server.mjs, or straight between browsers (PeerJS) when there is no server. */
 export const N={on:false,id:0,host:0,guest:false,names:new Map(),handlers:{},out:[],to:[],
+ /** what goes to everybody travels in numbered bundles: how many I have sent, the last one heard from each, and the one being read now (0: meant for me alone) */
+ sent:0,seen:new Map(),now:0,
  /** am I the one whose game counts? Alone: yes */
  get lead(){return !N.on||N.id===N.host},
  /** queue one message for everybody else */
  send(...m){if(N.on&&N.names.size>1)N.out.push(m)},
  tell(id,...m){if(N.on)N.to.push([id,m])},
- flush(){if(!N.on)return;if(N.out.length){const s=JSON.stringify(N.out);N.out.length=0;N.link.send(0,s)}for(const[id,m]of N.to.splice(0))N.link.send(id,JSON.stringify([m]))}};
-const heard=(from,s)=>{let L;try{L=JSON.parse(s)}catch{return}if(!Array.isArray(L)||!N.names.has(from))return;for(const m of L){const f=Array.isArray(m)&&N.handlers[m[0]];if(f)try{f(from,...m.slice(1))}catch(e){console.warn('net',m[0],e)}}};
+ flush(){if(!N.on)return;if(N.out.length){const s=JSON.stringify([['q',++N.sent],...N.out]);N.out.length=0;N.link.send(0,s)}for(const[id,m]of N.to.splice(0))N.link.send(id,JSON.stringify([m]))}};
+const heard=(from,s)=>{let L;try{L=JSON.parse(s)}catch{return}if(!Array.isArray(L)||!N.names.has(from))return;N.now=0;if(L[0]?.[0]==='q'&&Number.isFinite(L[0][1])){N.now=L.shift()[1];N.seen.set(from,N.now)}for(const m of L){const f=Array.isArray(m)&&N.handlers[m[0]];if(f)try{f(from,...m.slice(1))}catch(e){console.warn('net',m[0],e)}}};
 const clean=s=>String(s??'').replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,16)||'Worker';
-const enter=(o,link,me)=>{Object.assign(N,{on:true,id:o.id,host:o.host,guest:o.id!==o.host,link});N.names.clear();N.names.set(o.id,me);for(const[i,n]of o.peers)N.names.set(i,clean(n))};
+const enter=(o,link,me)=>{Object.assign(N,{on:true,id:o.id,host:o.host,guest:o.id!==o.host,link,sent:0});N.seen.clear();N.names.clear();N.names.set(o.id,me);for(const[i,n]of o.peers)N.names.set(i,clean(n))};
 const event=o=>{if(o.t==='in'){N.names.set(o.id,clean(o.name));N.handlers.in?.(o.id)}else if(o.t==='out'){const n=N.names.get(o.id),was=N.host;N.host=o.host;N.handlers.out?.(o.id,n,was!==o.host);N.names.delete(o.id)}};
 const TAKEN='This code is taken, try again';
 const lost=why=>{if(!N.on)return;N.on=false;N.handlers.lost?.(why)};
