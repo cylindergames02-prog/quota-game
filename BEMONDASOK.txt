@@ -1009,12 +1009,12 @@ Haszontalan luxus 4: konfetti minden leengedésnél  (extra4; ÚJ)
 Haszontalan luxus 5: egy köszönöm (a legdrágább)  (extra5; ÚJ)
    [ ] extra5-01  Thank you.
 
-A daru felborít egy egész konténert, és ömlik belőle a kacat  (tipped; ÚJ, bármelyik, később újra)
-   [ ] tipped-01  The crane is emptying a container. It has the bedside manner of our company doctor.
-   [ ] tipped-02  Please do not stand in front of the doors. There is a gentleman who did. He is in the photograph in the canteen. He is the floor.
-   [ ] tipped-03  Six thousand items, and nobody had to say please. That is what we call progress.
-   [ ] tipped-04  That is how we empty containers. It is also how we let people go.
-   [ ] tipped-05  Whatever does not fall out by itself gets shaken. You have all had an annual review, you know how this works.
+A daru felborít egy egész konténert, és ömlik belőle a kacat  (tilted; ÚJ, bármelyik, később újra)
+   [ ] tilted-01  The crane is emptying a container. It has the bedside manner of our company doctor.
+   [ ] tilted-02  Please do not stand in front of the doors. There is a gentleman who did. He is in the photograph in the canteen. He is the floor.
+   [ ] tilted-03  Six thousand items, and nobody had to say please. That is what we call progress.
+   [ ] tilted-04  That is how we empty containers. It is also how we let people go.
+   [ ] tilted-05  Whatever does not fall out by itself gets shaken. You have all had an annual review, you know how this works.
 
 Leül a megfigyelőpultnál a képernyők elé  (sitDown; ÚJ, bármelyik)
    [ ] sitDown-01  You have sat down in front of the screens. The last one who sat there saw everything. We had to let him go. In sections.

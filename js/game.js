@@ -204,7 +204,7 @@ const tipper=makeTipper({scene,items,boxes,lead:()=>N.lead,may:()=>val('tipper')
   ghosts(e){let n=0;for(const q of e.sec?.[(e.cur||0)+1]||[])if(isCr(q[0])){at(e,q);const s=e.ghosts?.[n++];if(s)K.moveGhost(s,V.x,V.y,V.z,Q)}},
   sound(how,x,z){from(x,z,()=>{if(how==='take'){play('iron',.6,{r:.6});play('hydra',.5,{r:.8,at:.2})}else if(how==='lift'){play('hydra',.6,{r:.55});play('groan',.8,{r:.5,at:.3});play('creak',.5,{r:.5,at:1})}else{play('slam',.6,{r:.7});play('groan',.4,{r:.7})}});if(Math.hypot(x-me.x,z-me.z)<14)me.shake=Math.max(me.shake,how==='jolt'?.05:.02)},
   // whoever stands in front of it when it comes is swept off his feet
-  flood(k){from(k.x,k.z,()=>{play('junkfall',1,{r:.7});play('rumble',.7,{len:3});play('junkfall',.8,{r:.9,at:.7})});const z=k.z-k.q0*4.4;if(!me.down&&me.y<1&&Math.abs(me.x-k.x)<1.5&&Math.abs(me.z-z)<1.5)knock(0,-k.q0,1.2);if(N.lead){tick('tippedc');eyes.tell('tipped',{q:0,cool:0})}},
+  flood(k){from(k.x,k.z,()=>{play('junkfall',1,{r:.7});play('rumble',.7,{len:3});play('junkfall',.8,{r:.9,at:.7})});const z=k.z-k.q0*4.4;if(!me.down&&me.y<1&&Math.abs(me.x-k.x)<1.5&&Math.abs(me.z-z)<1.5)knock(0,-k.q0,1.2);if(N.lead){tick('tippedc');eyes.tell('tilted',{q:0,cool:0})}},
   done(k){from(k.x,k.z,()=>{play('slam',.9,{r:.5});play('iron',.6,{r:.5})});if(Math.hypot(k.x-me.x,k.z-me.z)<16)me.shake=Math.max(me.shake,.10)}});
 /* ---- the coffee machine, and what knocks in the dark ---- */
 const coffee=makeCoffee({me,scene,from:(...a)=>from(...a),play:(...a)=>play(...a),id:()=>N.id,hand:p=>mine.touch(p,0),had(){tick('coffee');eyes.tell('coffee',{q:0,cool:50,p:.75})},

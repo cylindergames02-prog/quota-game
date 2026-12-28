@@ -261,7 +261,7 @@ export const SMALL={
  extra3:['The employee of the month hangs in the sluice room. It has never been late, it has never been ill, and it has never asked for its coat back.'],
  extra4:['There will be confetti whenever the sluice opens. Please do not sweep it up. It has been counted, and it does not count.'],
  extra5:['Thank you.'],
- tipped:['The crane is emptying a container. It has the bedside manner of our company doctor.','Please do not stand in front of the doors. There is a gentleman who did. He is in the photograph in the canteen. He is the floor.','Six thousand items, and nobody had to say please. That is what we call progress.','That is how we empty containers. It is also how we let people go.','Whatever does not fall out by itself gets shaken. You have all had an annual review, you know how this works.'],
+ tilted:['The crane is emptying a container. It has the bedside manner of our company doctor.','Please do not stand in front of the doors. There is a gentleman who did. He is in the photograph in the canteen. He is the floor.','Six thousand items, and nobody had to say please. That is what we call progress.','That is how we empty containers. It is also how we let people go.','Whatever does not fall out by itself gets shaken. You have all had an annual review, you know how this works.'],
 };
 /** these are said one after the other, the rest in any order */
 export const INORDER=new Set('knock hatBox frozen jumps door nothingWall camera holdLong missed gateDance ledge armsUp beltRide emptyPress edge browse hours story numbers hunt'.split(' '));
