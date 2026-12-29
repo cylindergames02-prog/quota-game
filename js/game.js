@@ -767,8 +767,8 @@ const team=makeTeam({me,boxes,held,cart,broom,get heldBox(){return lifted()},get
 const joinFrom=()=>{const a=rnd(0,TAU);Object.assign(me,START,{x:START.x+Math.cos(a)*1.1,z:START.z+Math.sin(a)*1.1})};
 const props=makeProps({me,play,from,val,belt,press,depth:()=>depth,body:()=>mCol,id:()=>N.id,on:()=>N.on,log:s=>log(s),eyes:(e,a)=>{if(e==='propPipe')tick('prop'+a.num);eyes.on(e,a)},get coop(){return coop}});
 /* the radio and the screens: what is on is chosen at the radio itself and at the box beside the gate; the host's word goes */
-const C0={lead:()=>N.lead,ask:(k,i)=>N.tell(N.host,'dq',k,i),tell:(k,i,t)=>{if(N.on)N.send('dk',k,i,Math.round(t*10)/10)},hush:()=>voice.level>=0||mic.on},heardDeck=k=>loud=>{(G.S.deck??=[0,0])[k]=decks[k].i;if(loud)eyes.on(k?'channel':'song',decks[k].i)},
- music=makeMusic({...C0,vol:()=>vol10(),props,changed:heardDeck(0)}),tv=makeTv({...C0,clear:(...a)=>stepAside(...a),quiet:()=>G.S.lv.radio>1&&!!music.deck.now,changed:heardDeck(1)}),decks=[music.deck,tv.deck];
+const C0={lead:()=>N.lead,ask:(k,i)=>N.tell(N.host,'dq',k,i),tell:(k,i,t)=>{if(N.on)N.send('dk',k,i,Math.round(t*10)/10)},hush:()=>voice.level>=0||mic.on},heardDeck=k=>loud=>{(G.S.deck??=[0,0])[k]=decks[k].i;if(loud&&k&&N.lead&&decks[1].now&&!decks[1].now.parts&&decks[0].now)/* a film with a sound of its own: the music makes way, the one chosen last is heard */decks[0].set(-1,0,true);if(loud)eyes.on(k?'channel':'song',decks[k].i)},
+ music=makeMusic({...C0,vol:()=>vol10(),props,changed:heardDeck(0)}),tv=makeTv({...C0,clear:(...a)=>stepAside(...a),quiet:()=>G.S.lv.radio>1&&!!music.deck.now,hall:()=>G.S.lv.radio>1,vol:()=>vol10(),changed:heardDeck(1)}),decks=[music.deck,tv.deck];
 decks.forEach((d,k)=>{const i=G.S.deck?.[k];d.i=Number.isInteger(i)&&i>=-1&&i<90?i:0});
 N.handlers.dq=(f,k,i,t)=>{if(N.lead&&decks[k]&&Number.isFinite(i))decks[k].set(i,Number.isFinite(t)?t:0,true)};N.handlers.dk=(f,k,i,t)=>{if(f===N.host&&decks[k]&&Number.isFinite(i)&&Number.isFinite(t))decks[k].set(i,t)};
 /** how loud the radio and its loudspeakers are, for everybody: whoever turns the knob hears it at once, the host tells the others */

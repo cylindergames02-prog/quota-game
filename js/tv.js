@@ -5,7 +5,7 @@
 import {THREE,HP,TAU,clamp,plain,lit,SET,G,QUOTA,fmt,scene} from './core.js';
 import {M,muv,cbox,cylG,cv,tex,text,STEN,solid,obst,world,WT} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {makeDeck} from './deck.js';import {heard} from './sound.js';
+import {makeDeck} from './deck.js';import {SPOTS,loudness} from './music.js';import {heard} from './sound.js';
 const W=640,H=360,ss=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
 /** where they hang: x, y, z, which way they look, how far they lean down, how wide, whether they have two faces; the first one hangs from the roof, the others have their column between their faces. The crates round the second pair of columns are 4.8 high */
 const EYE=1.88;export const TVS=[[-4.39,4.2,0,-HP,.13,2.5,1],[-4,EYE,9.25,Math.PI,0,1.9,1],[-4,EYE,-9.25,0,0,1.9,1],[-12,5.58,9.25,Math.PI,.27,2.4,1],[-12,5.58,-9.25,0,.27,2.4,1]],MANY=[0,1,3,5];
@@ -55,9 +55,9 @@ export const paintAt=(g,n,t)=>{let i=0;t%=n.s;while(t>=n.parts[i][0]){t-=n.parts
  g.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1.4)};
 
 const strip=g=>{for(const k in g.attributes)if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);return g.index?g.toNonIndexed():g},merged=L=>mergeGeometries(L.map(strip));
-/** C: lead(), ask(), tell(), changed(on), hush(), quiet(): the loudspeakers of the hall play music */
+/** C: lead(), ask(), tell(), changed(on), hush(), quiet(): the loudspeakers of the hall play music, hall(): there are loudspeakers, vol(): as in js/music.js */
 export function makeTv(C){
- let lv=0,n=0,wait=0,film=null,box=null,level=1;const deck=makeDeck({...C,key:1,json:'tv.json',own:OWN,media:()=>Object.assign(document.createElement('video'),{playsInline:true,preload:'auto'}),outs:TVS.map((_,i)=>i?i%2?0:1:2)});
+ let lv=0,n=0,wait=0,film=null,box=null,level=1;const deck=makeDeck({...C,key:1,json:'tv.json',own:OWN,media:()=>Object.assign(document.createElement('video'),{playsInline:true,preload:'auto'}),outs:[...TVS.map((_,i)=>i?i%2?0:1:2),...SPOTS.map((_,i)=>i%2)]});
  const c=cv(W,H,g=>fill(g,'#000')),g=c.getContext('2d'),map=tex(c),face=new THREE.MeshBasicMaterial({map,color:new THREE.Color(1.25,1.25,1.25)}),sets=[],shell=plain(0x17191b,.45),frus=new THREE.Frustum(),MX=new THREE.Matrix4(),ball=new THREE.Sphere(new THREE.Vector3(),1.8);
  const make=([x,y,z,ry,lean,w,two],i)=>{const h=w*H/W,mid=i&&two,G=new THREE.Group(),head=new THREE.Group(),L=[[],[],[]],bx=(k,X,Y,Z,a,b,d,r=.01)=>L[k].push(muv(cbox(a,b,d,r)).translate(X,Y,Z)),b=.045;
   bx(0,0,0,-.045,w+b*2,h+b*2,.07,.014);for(const q of[-1,1]){bx(0,0,q*(h/2+b/2),.004,w+b*2,b,.034,.006);bx(0,q*(w/2+b/2),0,.004,b,h+.01,.034,.006)}if(!mid){bx(0,0,.02,-.115,w*.62,h*.62,.08,.02);for(let k=0;k<9;k++)bx(1,0,-h*.22+k*h*.055,-.157,w*.5,.012,.006,.002);bx(1,0,0,-.175,.36,.36,.03,.006)}bx(1,w/2-.10,-h/2-b/2,.022,.05,.010,.004,.002);
@@ -77,6 +77,8 @@ export function makeTv(C){
   /** how many of them are in the picture of this camera */
   seen(cam){const q=cam.position,room=q.x>.3;if(room&&Math.abs(q.z)>2.1*(q.x+4.2)/4.2+1.4)return 0;frus.setFromProjectionMatrix(MX.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let k=0;for(let i=0;i<(room?Math.min(1,n):n);i++){ball.center.set(...TVS[i]);const[,,,ry]=TVS[i],p=cam.position;if((TVS[i][6]||(p.x-TVS[i][0])*Math.sin(ry)+(p.z-TVS[i][2])*Math.cos(ry)>0)&&frus.intersectsSphere(ball))k++}return k},
   draw(dt,on,cam,near){if(!n){if(deck.el.src)deck.play(false,[]);return}level+=((C.hush()?.3:1)-level)*(1-Math.exp(-dt*(C.hush()?7:1.4)));const N=deck.now,p=[];
-   if(N&&!N.parts){const v=C.quiet()?0:SET.mus*level;for(let i=0;i<TVS.length;i++){if(i>=n){p.push([0,0,9e3]);continue}const h=heard(...TVS[i].slice(0,3),5,1.4);p.push([.42*v*h[0],h[1],h[2]])}}deck.play(on,p);
+   if(N&&!N.parts){const all=C.hall(),v=C.quiet()?0:SET.mus*level*loudness(C.vol());for(let i=0;i<TVS.length;i++){if(i>=n){p.push([0,0,9e3]);continue}const h=heard(...TVS[i].slice(0,3),5,1.4);p.push([(all?.24:.42)*v*h[0],h[1],h[2]])}
+    // with the sound system a film is heard from its loudspeakers all the way down the hall (the owner's wish)
+    for(const[x,y,z]of SPOTS){if(!all){p.push([0,0,9e3]);continue}const h=heard(x,y,z,6.2,1.55);p.push([.36*v*h[0],h[1],h[2]])}}deck.play(on,p);
    if((wait-=dt)>0||!near&&!o.seen(cam))return;wait=N&&!N.parts?1/25:1/12;if(!N)fill(g,'#020303');else if(N.parts)paintAt(g,N,deck.t);else{const e=N.live?deck.pic:deck.el;if(e&&e.readyState>1&&e.videoWidth){const k=Math.min(W/e.videoWidth,H/e.videoHeight),w=e.videoWidth*k,h=e.videoHeight*k;fill(g,'#000');g.drawImage(e,(W-w)/2,(H-h)/2,w,h);film=N.file||N.title}else{fill(g,'#0b1220');text(g,'One moment please.',W/2,H/2-14,44,C1);text(g,N.title,W/2,H/2+34,26,'#8fa4a8',{wt:600,mw:W-80})}}map.needsUpdate=true}};
  return o}
