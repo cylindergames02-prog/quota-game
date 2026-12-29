@@ -193,7 +193,7 @@ let quietGone=0;const books=makeBooks({items,boxes,held:()=>held,auth:e=>coop.au
 const tick=(k,n=1,far)=>{counted(k,n);eyes.tick(k,n,far)};
 let lastHit=0;const hit=(t,v,p)=>{const n=performance.now();if(n-lastHit<35)return;from(p.x,p.z,k=>{if(k*v<.02)return;lastHit=n;strike(t,clamp(v,.05,1))})};
 /** The announcer rings in, speaks and hangs up. The rules stand in js/voice.js. k: 0 small talk, 1 a remark, 2 must be heard, 3 cuts in */
-const voice=makeVoice({el:$('say'),live:()=>mic.on,ring:()=>phone.ringing>0,at:(id,spot)=>spot?'spot':/^(tip|rage)/.test(id)&&Math.hypot(me.x-phone.g.position.x,me.z-phone.g.position.z)<3}),say=(s,k=1,spot)=>voice.say(s,k,spot);
+const voice=makeVoice({el:$('say'),live:()=>mic.on,ring:()=>phone.ringing>0,at:(id,spot)=>spot?'spot':/^(tip|rage|callFirst)/.test(id)&&Math.hypot(me.x-phone.g.position.x,me.z-phone.g.position.z)<3}),say=(s,k=1,spot,next)=>voice.say(s,k,spot,next);
 const log=s=>{const d=document.createElement('div');d.textContent=s;const l=$('log');l.append(d);while(l.children.length>5)l.firstChild.remove();setTimeout(()=>d.remove(),3000)};
 
 /* ============ PLAYER ============ */
@@ -256,8 +256,8 @@ const sit=()=>{if(me.sit)return;if(lifted()||cart.on){no('Put that down first');
 const rise=()=>{if(!me.sit)return;peer(-1);quietQ();me.sit=me.lean=0;me.x=RISE[0];me.z=RISE[1];play('creak',.12,{r:1.2});play('step',.3)};
 const seated=dt=>{const k=1-Math.exp(-dt*9),a=me.sit;me.sit+=dt;me.x+=(SEAT[0]-me.x)*k;me.z+=(SEAT[1]-me.z)*k;me.y=0;if(a<.5){const d=((FACE-me.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(d)>.9)me.yaw+=d*k*.8}if(me.lean&&cctv.sel<0)me.lean=0;if(a>.3&&(keys.Space||keys.KeyW||keys.KeyS||keys.ArrowUp||keys.ArrowDown||Math.abs(inp.my)>.6)){keys.Space=false;rise()}};
 const phone=makePhone(scene,{say:s=>announce(s,2),ring:()=>from(phone.g.position.x,phone.g.position.z,()=>{play('ring',.8)}),due:()=>tips.due(),over:(k,ok)=>tips.over(k,ok)});
-/** the advice of the office, in short, for whoever has answered */
-let memo='',memoT=0;const hear=(k,n,m)=>{memo=String(m).replace(/[<>&]/g,'');memoT=m?50:0;play('bell',.22,{i:1});say(LINES[k][n],3)||say(LINES[k][n],2)},
+/** the advice of the office, in short, for whoever has answered. The first time the supervisor says who she is, before anything else */
+let memo='',memoT=0,met=false;const hear=(k,n,m)=>{memo=String(m).replace(/[<>&]/g,'');memoT=m?60:0;play('bell',.22,{i:1});const s=LINES[k][n];if(N.lead?!G.S.said.hello:!met){if(say(LINES.callFirst[0],3,undefined,s)){met=true;G.S.said.hello=1;return}}say(s,3)||say(s,2)},
 /** somebody has picked up: only this one hears it */
 advise=id=>{const k=phone.answer();if(!k)return false;const w=tips.words(k);tick('calls');N.send('ph',phone.state());const who=N.names.get(id);if(N.on&&who){N.send('pw',id);if(id!==N.id)log(`${who} is on the telephone`)}if(id===N.id)hear(...w);else N.tell(id,'tp',...w);return true};
 /** bare concrete, or the grating around the sluice */

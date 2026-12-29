@@ -139,6 +139,7 @@
     "rageBreath": "MÉRGES, a végén lecsapja a telefont: megint kifulladásig futnak",
     "rageButton": "MÉRGES, a végén lecsapja a telefont: megint nem nyomja meg senki a piros gombot",
     "rageStuck": "MÉRGES, a végén lecsapja a telefont: megint nem megy le semmi",
+    "callFirst": "az első felvett hívás: a supervisor bemutatkozik, utána mondja a tanácsot",
     "callMissed": "senki nem vette fel"
    }
   },

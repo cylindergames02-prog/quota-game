@@ -76,15 +76,15 @@ let talk=null;
 export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)down(t.bus,0)};
 const down=(bus,at)=>{play('hangup',.5,{bus,at,i:0});play('hook',.26,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
 /** say a line; returns how long it takes. slam: the receiver is slammed down at the end. late(s): it takes s seconds longer, the recording had to be fetched first.
-    Without a recording only the line is heard, for as long as it takes to read */
-export function speak(id,text,atEar,slam,late){const r=recs[id],len=r?r[3]:1.1+text.length*.055,T0=.62,all=T0+len+.35;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+.4}loud(SET.say);
+    Without a recording only the line is heard, for as long as it takes to read. more: somebody goes on talking after it, so nobody hangs up; cont: this is what comes after */
+export function speak(id,text,atEar,slam,late,{more,cont}={}){const r=recs[id],len=r?r[3]:1.1+text.length*.055,T0=cont?.2:.62,all=T0+len+(more?.1:.35),gap=more?0:.4;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+gap}loud(SET.say);
  const bus=atEar==='spot'?spk:atEar?ear2:pa,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
- play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on});
- const h=bank['~static']?.[0];let hiss=null;if(h){const s=hiss=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;g.gain.setValueAtTime(0,t+.2);g.gain.linearRampToValueAtTime(r?.05:.09,t+.3);s.connect(g).connect(bus);s.start(t+.2,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
- const fin=()=>{if(talk===me){talk=null;down(bus,0);if(slam){play('handset',1,{bus,i:1});play('thud',.7,{bus,at:.02});play('bell',.3,{bus,i:1,at:.05})}}},till=s=>{clearTimeout(me.id);me.id=setTimeout(fin,s*1000)};till(all);
+ if(!cont){play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on})}
+ const h=bank['~static']?.[0];let hiss=null;if(h){const s=hiss=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;const a=cont?0:.2;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(r?.05:.09,t+a+.1);s.connect(g).connect(bus);s.start(t+a,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
+ const fin=()=>{if(talk===me){talk=null;if(more)return;down(bus,0);if(slam){play('handset',1,{bus,i:1});play('thud',.7,{bus,at:.02});play('bell',.3,{bus,i:1,at:.05})}}},till=s=>{clearTimeout(me.id);me.id=setTimeout(fin,s*1000)};till(all);
  if(r)part(r[0]).then(b=>b&&talk===me&&ctx.currentTime<t+T0+WAIT?ctx.decodeAudioData(b.slice(r[1],r[1]+r[2]).buffer):null).then(a=>{if(!a||talk!==me)return;const n=ctx.currentTime,d=Math.max(0,n-t-T0);
    if(d>.05){me.end+=d;till(me.end-n);hiss?.stop(me.end+.04);late?.(d)}const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(t+T0+d);on.push(s);log?.push(['spoken:'+id,+d.toFixed(2)])}).catch(()=>{});
- return all+.4}
+ return all+gap}
 
 /** somebody else at the microphone: the same horns, but their own voice, piece by piece. at(): from now on it comes out of one camera only (x, z, here(): am I
     looking through that one?), or with null out of all the horns again */
