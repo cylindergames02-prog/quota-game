@@ -1,11 +1,14 @@
 """The announcer's recordings:  python3 -I tools/voices.py <folder with the recordings> <assets> [who speaks]
 A file named after a group (gate.m4a) holds all lines of that group in order, with about two seconds of silence between them; one named after a line
-(gate-03.m4a) holds that line alone and wins over the group. Silence is cut off, the levels are made equal; the loudspeaker effect is added in the game.
+(gate-03.m4a) holds that line alone and wins over the group. Silence is cut off, the levels are made equal, and the sound the owner chose is put on right here
+(tools/horn.py): the facility manager out of the old horns of the hall, the supervisor (tip…, rage…, callFirst) out of the receiver. Record without any effect.
 Lines that are not in the folder keep the recording they have: a generated voice can be packed first, own recordings later replace it one by one.
 assets/voice.json {n: files, i: {line: [file, from, bytes, seconds]}}; what is said at the very beginning lies in the first file. tools/voiced.json remembers
 who has spoken each line and which words, so that a changed line is noticed (node tests/voice.mjs files)."""
 import sys,os,re,json,base64,subprocess,hashlib
 import numpy as np
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from horn import announce,receiver
 from concurrent.futures import ThreadPoolExecutor
 SR=24000;src,out=sys.argv[1],sys.argv[2];who=sys.argv[3] if len(sys.argv)>3 else 'own';here=os.path.dirname(os.path.abspath(__file__))
 def lines(root):
@@ -22,9 +25,10 @@ def speech(x,gap):
         if o and i-o[-1][1]<=gap*50:o[-1][1]=i
         else:o.append([i,i])
     return [(max(0,a*h-int(.07*SR)),min(len(x),(b+1)*h+int(.16*SR))) for a,b in o if b-a>=6]
+PHONE=re.compile(r'(tip|rage|callFirst)')
 def level(x,much=1):
     n=len(x)//640;e=np.sqrt((x[:n*640].reshape(n,640)**2).mean(1));x=x*(.13/max(1e-4,np.sqrt((e[e>e.max()*.15]**2).mean())));x=np.tanh(x*1.05*much);f=int(.02*SR);r=np.linspace(0,1,f);x[:f]*=r;x[-f:]*=r[::-1];return x
-def mp3(x):return subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','32k','-map_metadata','-1','-write_xing','0','-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
+def mp3(x):return subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','24k','-map_metadata','-1','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
 got={};bad=0
 files=sorted(f for f in os.listdir(src) if f.lower().endswith(('.m4a','.mp3','.wav','.ogg','.opus','.aac','.flac','.webm','.mp4')))
 def load(f):
@@ -50,7 +54,11 @@ for k,(f,at,n,sec) in old.get('i',{}).items():
         if f not in files:files[f]=base64.b64decode(json.load(open(f'{out}/voice{f}.b64.json'))[0])
         piece[k]=(files[f][at:at+n],sec)
 new=sorted(got)
-for k,p in zip(new,ThreadPoolExecutor(4).map(lambda k:mp3(level(got[k][1],1.5 if k.startswith('rage') else 1)),new)):piece[k]=(p,round(len(got[k][1])/SR,2));voiced[k]=[mark(TEXT[k]),who]
+def make(k):
+    x=level(got[k][1]);seed=int(mark(TEXT[k]),16)
+    y,sec=receiver(x,seed,k.startswith('rage')) if PHONE.match(k) else announce(x,seed,k=='start-01')
+    return mp3(y),round(sec,2)
+for k,p in zip(new,ThreadPoolExecutor(4).map(make,new)):piece[k]=p;voiced[k]=[mark(TEXT[k]),who]
 early=re.compile(r'(start|back|frozen|first\w+|pay|gate|vanish|broom|full|flush|numbers|locked|covered|tooHeavy|buy\w*|jumps|spin|wallWalk|smallFall|tired)-')
 order=sorted(piece,key=lambda k:(not early.match(k),k.startswith('page'),list(TEXT).index(k)))
 box=[[]];idx={};size=0

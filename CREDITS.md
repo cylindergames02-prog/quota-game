@@ -25,6 +25,10 @@ All sounds are recordings released under CC0 (free for any use, no credit requir
 - **SFX Kit** by Wyzowl (npm @fastmotion/sfx), CC0.
 - **MechaGame** (github.com/Llayon/MechaGame, industrial-v1): CC0 Freesound recordings of hydraulics, debris and a step on metal.
 
+## Voices
+
+- The facility manager and the supervisor are nobody's real voices: both were made up and spoken by **Qwen3-TTS** (Alibaba, Apache License 2.0). The words were written for this game.
+
 ## Music and programmes
 
 - "Please Hold" and "Unpaid Overtime" were written for this game; "Prelude for a Hole" is J. S. Bach's Prelude in C (BWV 846), in the public domain. All three are made from notes by `tools/songs.py` and played with the instruments of **FluidR3 GM** (c) 2000-2002, 2008 Frank Wen, MIT License.

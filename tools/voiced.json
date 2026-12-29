@@ -1,0 +1,518 @@
+{
+"award-02": [
+"d09723fc",
+"made"
+],
+"award-04": [
+"023de687",
+"made"
+],
+"back-01": [
+"a7316958",
+"made"
+],
+"back-02": [
+"d4e4c002",
+"made"
+],
+"back-04": [
+"bbc720bb",
+"made"
+],
+"back-05": [
+"83b509b3",
+"made"
+],
+"beltStop-02": [
+"0c7e7943",
+"made"
+],
+"brim-01": [
+"500f5233",
+"made"
+],
+"brim-03": [
+"bfc8b73b",
+"made"
+],
+"brim-04": [
+"054a92fa",
+"made"
+],
+"broke-01": [
+"62319db8",
+"made"
+],
+"broke-03": [
+"df7b167f",
+"made"
+],
+"broke-04": [
+"84003c78",
+"made"
+],
+"bulk-04": [
+"4f1875a8",
+"made"
+],
+"bulk-05": [
+"345675ea",
+"made"
+],
+"burst-01": [
+"ee56d00d",
+"made"
+],
+"burst-03": [
+"73781bb5",
+"made"
+],
+"buy-01": [
+"8e0083c1",
+"made"
+],
+"buy-04": [
+"157de3d4",
+"made"
+],
+"buy-06": [
+"2a559a28",
+"made"
+],
+"buyBelt-02": [
+"f8b00a20",
+"made"
+],
+"buyCarry-02": [
+"f58ddeca",
+"made"
+],
+"buyCart-01": [
+"4184168b",
+"made"
+],
+"buyClaw-01": [
+"7173caa2",
+"made"
+],
+"buyDepth-01": [
+"7a3acf99",
+"made"
+],
+"buyGrip-02": [
+"89ddd08a",
+"made"
+],
+"buyHands-01": [
+"33b3713a",
+"made"
+],
+"buyLegs-02": [
+"477eeeb4",
+"made"
+],
+"buyPace-02": [
+"80b2ca69",
+"made"
+],
+"buyScreens-01": [
+"4c8aa0e5",
+"made"
+],
+"buyShow-03": [
+"78f257c2",
+"made"
+],
+"buyStrength-01": [
+"aea5db97",
+"made"
+],
+"buyStrength-02": [
+"f6a886c9",
+"made"
+],
+"buyTool-01": [
+"e5e2434f",
+"made"
+],
+"buyTool-02": [
+"9c1b0926",
+"made"
+],
+"buyWage-02": [
+"0ff31ebd",
+"made"
+],
+"buyWage-03": [
+"a566c9f5",
+"made"
+],
+"chat-02": [
+"6786c6a2",
+"made"
+],
+"chat-03": [
+"6ac2ee62",
+"made"
+],
+"chat-04": [
+"f47b6441",
+"made"
+],
+"chat-08": [
+"1d919b3e",
+"made"
+],
+"chat-09": [
+"30d5ae89",
+"made"
+],
+"chat-11": [
+"39e25761",
+"made"
+],
+"chat-12": [
+"f74dcfef",
+"made"
+],
+"chat-13": [
+"f627681f",
+"made"
+],
+"chat-14": [
+"c2c4f8db",
+"made"
+],
+"chat-18": [
+"44c94173",
+"made"
+],
+"chat-19": [
+"4425b1f9",
+"made"
+],
+"chat-21": [
+"a5734ebb",
+"made"
+],
+"chat-22": [
+"81e9c204",
+"made"
+],
+"chat-23": [
+"41df14b4",
+"made"
+],
+"chat-25": [
+"9b7566a8",
+"made"
+],
+"chat-27": [
+"67a53883",
+"made"
+],
+"chat-28": [
+"263dee07",
+"made"
+],
+"chat-31": [
+"2e344745",
+"made"
+],
+"chat-34": [
+"cea83249",
+"made"
+],
+"chat-35": [
+"1a17ef0a",
+"made"
+],
+"chat-37": [
+"6f13cd2c",
+"made"
+],
+"chewed-02": [
+"c07ff842",
+"made"
+],
+"colossal-02": [
+"174fa23c",
+"made"
+],
+"container-02": [
+"023b79bd",
+"made"
+],
+"container-04": [
+"66df26c8",
+"made"
+],
+"crush-02": [
+"955c410c",
+"made"
+],
+"crush-04": [
+"cfe05fe0",
+"made"
+],
+"crush-07": [
+"b58e6322",
+"made"
+],
+"empty-02": [
+"265a4bfb",
+"made"
+],
+"flush-01": [
+"df830adb",
+"made"
+],
+"flush-02": [
+"22f3a5a5",
+"made"
+],
+"flush-03": [
+"39a29bdf",
+"made"
+],
+"flush-05": [
+"41588f9e",
+"made"
+],
+"flush-06": [
+"6e6d8e6f",
+"made"
+],
+"flush-07": [
+"89f6f025",
+"made"
+],
+"flush-08": [
+"e3e045a8",
+"made"
+],
+"flush-12": [
+"06361868",
+"made"
+],
+"flush-13": [
+"a58b4ec6",
+"made"
+],
+"full-03": [
+"2eeead87",
+"made"
+],
+"full-04": [
+"b6684c65",
+"made"
+],
+"full-06": [
+"52e51856",
+"made"
+],
+"gate-02": [
+"aec919ea",
+"made"
+],
+"gate-03": [
+"547481ef",
+"made"
+],
+"gate-04": [
+"e0eb4485",
+"made"
+],
+"gate-05": [
+"f8411d3b",
+"made"
+],
+"gate-07": [
+"aa20a37e",
+"made"
+],
+"gate-08": [
+"84cd2a02",
+"made"
+],
+"gate-09": [
+"d203308a",
+"made"
+],
+"hit-03": [
+"e391707e",
+"made"
+],
+"human-02": [
+"19068acf",
+"made"
+],
+"human-04": [
+"035a7cb2",
+"made"
+],
+"human-06": [
+"1aaadfa5",
+"made"
+],
+"idle-05": [
+"07f4c8f2",
+"made"
+],
+"idle-06": [
+"0f03862d",
+"made"
+],
+"idle-07": [
+"9093365f",
+"made"
+],
+"idle-08": [
+"6ad247a8",
+"made"
+],
+"join-02": [
+"e57bb2a3",
+"made"
+],
+"join-03": [
+"7d90d488",
+"made"
+],
+"join-04": [
+"1f6da9b1",
+"made"
+],
+"leave-01": [
+"36397dcf",
+"made"
+],
+"leave-02": [
+"ade9ba07",
+"made"
+],
+"leave-03": [
+"654fb30b",
+"made"
+],
+"legend-03": [
+"64e6d08f",
+"made"
+],
+"legend-04": [
+"5745f97f",
+"made"
+],
+"legend-05": [
+"b02c99f9",
+"made"
+],
+"legend-06": [
+"d4f423a4",
+"made"
+],
+"long-01": [
+"6fa37c00",
+"made"
+],
+"pay-01": [
+"8eb321c8",
+"made"
+],
+"pipe-02": [
+"75ee4bf2",
+"made"
+],
+"pipe-03": [
+"ba465fe0",
+"made"
+],
+"pipe-04": [
+"32fcfa06",
+"made"
+],
+"shove-04": [
+"b89038de",
+"made"
+],
+"spit-02": [
+"3bf4d3a3",
+"made"
+],
+"spring-01": [
+"360577f7",
+"made"
+],
+"spring-02": [
+"1a3bd42e",
+"made"
+],
+"spring-03": [
+"423fc74b",
+"made"
+],
+"spring-06": [
+"0d25ed01",
+"made"
+],
+"start-01": [
+"20dc655d",
+"made"
+],
+"streak-01": [
+"9cdba8c4",
+"made"
+],
+"streak-02": [
+"8f20e3f7",
+"made"
+],
+"streak-03": [
+"019234d4",
+"made"
+],
+"streak-04": [
+"074b7a59",
+"made"
+],
+"swept-01": [
+"20408a9a",
+"made"
+],
+"swept-03": [
+"b177a1b4",
+"made"
+],
+"tired-01": [
+"3b6ee275",
+"made"
+],
+"tired-02": [
+"fa5141af",
+"made"
+],
+"tired-03": [
+"e6a8da48",
+"made"
+],
+"tired-05": [
+"dc048096",
+"made"
+],
+"unclog-01": [
+"1e9bf089",
+"made"
+],
+"unclog-02": [
+"1f07d539",
+"made"
+],
+"unclog-03": [
+"9786eb45",
+"made"
+],
+"unclog-04": [
+"84019263",
+"made"
+]
+}

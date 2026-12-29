@@ -57,12 +57,13 @@ export const heard=(x,y,z,near,fall)=>{const dx=x-ear.x,dy=y-ear.y-1.6,dz=z-ear.
    one that is wanted sooner is fetched at once (WAIT: for so long he may be late, after that only the words are shown). */
 const voices=fetch('assets/voice.json').then(r=>r.json()).catch(()=>({n:0,i:{}})),box=[],WAIT=3;
 const part=f=>box[f]??=(async()=>{for(let k=0;k<3;k++)try{const r=await fetch(`assets/voice${f}.b64.json`+(k?'?'+k:''));if(!r.ok)throw 0;const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);return b}catch{await new Promise(r=>setTimeout(r,900*(k+1)))}box[f]=null;return null})();
-let recs={},pa=null,ear2=null,spk=null,spot=null,spG,spP,ends=[];voices.then(v=>{recs=v.i||{};if(v.n)part(0)});
-/** fetch everything he may ever say, in the background */
-let fetched=false;const fetchAll=async()=>{if(fetched)return;fetched=true;const v=await voices;for(let f=0;f<v.n;f++)await part(f)};
+let recs={},done=null,pa=null,ear2=null,spk=null,spot=null,spG,spP,ends=[];voices.then(v=>{recs=v.i||{};if(v.n)part(0)});
+/** fetch everything he may ever say, in the background, without hurry: colleagues may be on the same line */
+let fetched=false;const fetchAll=async()=>{if(fetched)return;fetched=true;const v=await voices;for(let f=0;f<v.n;f++){await part(f);await new Promise(r=>setTimeout(r,f<3?100:1200))}};
 /** how loud he is (a setting); a colleague at the microphone is always as loud as before */
 const loud=v=>{for(const[g,k]of ends)g.gain.value=k*v};
-/** pa: old horn loudspeakers all over the hall, but close by and clear: a loudspeaker colours the voice, next to no echo (the owner found more of it too much). ear2: the same line, but in the receiver at your ear. spk: the little loudspeaker of one camera */
+/** pa: old horn loudspeakers all over the hall, but close by and clear: a loudspeaker colours the voice, next to no echo (the owner found more of it too much). ear2: the same line, but in the receiver at your ear. spk: the little loudspeaker of one camera.
+    done: for the recordings of the announcer and the supervisor, which have the sound of the horns or of the receiver in them already (tools/horn.py) */
 function tannoy(){const bq=(type,f,q=.7,g=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},gn=v=>{const g=ctx.createGain();g.gain.value=v;return g},
   bend=k=>{const w=ctx.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;c[i]=Math.tanh(x*k+.12)-Math.tanh(.12)}w.curve=c;w.oversample='2x';return w},chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n},
   line=()=>[bq('highpass',430,.8),bq('highpass',330),bq('peaking',1250,.9,5),bq('lowpass',3300,.8)];
@@ -70,17 +71,18 @@ function tannoy(){const bq=(type,f,q=.7,g=0)=>{const b=ctx.createBiquadFilter();
  pa=gn(1);const L=chain(pa,bq('highpass',85),bq('peaking',165,.8,5),bq('peaking',500,2.4,3),bq('peaking',760,1.6,-4),c,gn(1.6),bend(2),bq('peaking',3000,.9,4),bq('lowpass',7000,.7),gn(.24)),end=L.at(-1);end.connect(out);ends.push([end,.24]);
  chain(end,gn(.14),wet);
  const e2=gn(.42),e3=gn(.29);ends.push([e2,.42],[e3,.29]);spk=gn(1);spG=gn(0);spP=ctx.createStereoPanner?.()||gn(1);chain(spk,bq('highpass',360,.8),bq('highpass',260),bq('peaking',1400,1,7),bend(2.4),bq('lowpass',3900,.8),e2,spG,spP,out);chain(spG,gn(.55),wet);
+ const c1=gn(.42),c2=gn(.38);ends.push([c1,.42],[c2,.38]);c1.connect(out);c2.connect(out);done={pa:c1,ear:c2};
  ear2=gn(1);chain(ear2,...line(),bend(1.7),bq('lowpass',3400),e3,out)}
 let talk=null;
 /** put the receiver down now, whatever is being said */
-export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)down(t.bus,0)};
-const down=(bus,at)=>{play('hangup',.5,{bus,at,i:0});play('hook',.26,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
+export const hangUp=()=>{const t=talk;talk=null;if(!t||!ctx)return;clearTimeout(t.id);const n=ctx.currentTime;for(const s of t.on)try{s.stop(n+.03)}catch{}if(n<t.end)if(t.bus===done?.pa)play('squelch',.3,{len:.12});else down(t.bus,0)};
+const down=(bus,at)=>{if(bus===done?.pa)return;if(bus===done?.ear)return play('hangup',1.1,{bus,at,i:0});play('hangup',.5,{bus,at,i:0});play('hook',.26,{bus,at:at+.05});play('squelch',.22,{bus,at:at+.10,len:.16})};
 /** say a line; returns how long it takes. slam: the receiver is slammed down at the end. late(s): it takes s seconds longer, the recording had to be fetched first.
     Without a recording only the line is heard, for as long as it takes to read. more: somebody goes on talking after it, so nobody hangs up; cont: this is what comes after */
-export function speak(id,text,atEar,slam,late,{more,cont}={}){const r=recs[id],len=r?r[3]:1.1+text.length*.055,T0=cont?.2:.62,all=T0+len+(more?.1:.35),gap=more?0:.4;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+gap}loud(SET.say);
- const bus=atEar==='spot'?spk:atEar?ear2:pa,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
- if(!cont){play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on})}
- const h=bank['~static']?.[0];let hiss=null;if(h){const s=hiss=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;const a=cont?0:.2;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(r?.05:.09,t+a+.1);s.connect(g).connect(bus);s.start(t+a,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
+export function speak(id,text,atEar,slam,late,{more,cont}={}){const r=recs[id],len=r?r[3]:1.1+text.length*.055,T0=r&&!atEar?.05:cont?.2:.62,all=T0+len+(more?.1:.35),gap=more?0:.4;if(!ctx||!bank){log?.push(['say:'+id,1]);return all+gap}loud(SET.say);
+ const bus=atEar==='spot'?spk:atEar?r?done.ear:ear2:r?done.pa:pa,own=bus===done?.pa||bus===done?.ear,on=[],t=ctx.currentTime,me={bus,on,end:t+all};talk=me;log?.push([(r?'voice:':'say:')+id,1]);
+ if(own){if(atEar&&!cont)play('pickup',1.2,{bus,keep:on})}else if(!cont){play('pickup',.42,{bus,keep:on});play('hook',.24,{bus,at:.16,keep:on});play('squelch',.3,{bus,at:.24,len:.22,keep:on})}
+ const h=own?null:bank['~static']?.[0];let hiss=null;if(h){const s=hiss=ctx.createBufferSource(),g=ctx.createGain();s.buffer=h.a;s.loop=true;s.loopStart=.06;s.loopEnd=.06+h.loop;const a=cont?0:.2;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(r?.05:.09,t+a+.1);s.connect(g).connect(bus);s.start(t+a,rnd(0,h.loop));s.stop(t+all+.04);on.push(s)}
  const fin=()=>{if(talk===me){talk=null;if(more)return;down(bus,0);if(slam){play('handset',1,{bus,i:1});play('thud',.7,{bus,at:.02});play('bell',.3,{bus,i:1,at:.05})}}},till=s=>{clearTimeout(me.id);me.id=setTimeout(fin,s*1000)};till(all);
  if(r)part(r[0]).then(b=>b&&talk===me&&ctx.currentTime<t+T0+WAIT?ctx.decodeAudioData(b.slice(r[1],r[1]+r[2]).buffer):null).then(a=>{if(!a||talk!==me)return;const n=ctx.currentTime,d=Math.max(0,n-t-T0);
    if(d>.05){me.end+=d;till(me.end-n);hiss?.stop(me.end+.04);late?.(d)}const s=ctx.createBufferSource();s.buffer=a;s.connect(bus);s.start(t+T0+d);on.push(s);log?.push(['spoken:'+id,+d.toFixed(2)])}).catch(()=>{});
