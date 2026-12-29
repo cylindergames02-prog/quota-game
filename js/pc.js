@@ -13,7 +13,7 @@ const mm=s=>Number.isFinite(s)&&s>0?`${Math.floor(s/60)}:${String(Math.floor(s%6
 const strip=g=>{for(const k in g.attributes)if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);return g.index?g.toNonIndexed():g},merged=L=>mergeGeometries(L.map(strip));
 /** C: me, decks [songs, films], tv, choose(k,i,t): for everybody; many(): somebody else is here; taken(n): seat n (1, 2) has somebody on it; play, no(text); own: {can(), add(k), busy()} files of one's own (js/mine-files) */
 export function makePc(C){
- const{me,decks}=C;let lv=0,g=null,body=null,two=null,chairs=[],cols=[],app=0,over=-1,sig='',hits=[],lean=0,back=false,wait=0,shot=0;const roll=[0,0],cur={x:W*.55,y:H*.5},glassAt=new THREE.Vector3(),glassN=new THREE.Vector3(),V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Matrix4(),UPV=new THREE.Vector3(0,1,0);
+ const{me,decks}=C;let lv=0,g=null,body=null,two=null,chairs=[],cols=[],app=0,over=-1,sig='',hits=[],loud=7,lean=0,back=false,wait=0,shot=0;const roll=[0,0],cur={x:W*.55,y:H*.5},glassAt=new THREE.Vector3(),glassN=new THREE.Vector3(),V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Matrix4(),UPV=new THREE.Vector3(0,1,0);
  const can=cv(W,H,q=>{q.fillStyle=INK;q.fillRect(0,0,W,H)}),q=can.getContext('2d'),map=tex(can);let arrow=null;
 
  /* ---- the furniture. x to the right of whoever sits there, z towards him, the wall at 0 ---- */
@@ -62,7 +62,10 @@ export function makePc(C){
  const player=(k,col)=>{const d=decks[k],e=d.now,y=H-BAR-PLAY,n=d.list.length,s=e&&d.long();box(0,y,W,PLAY,'#181d1b');box(0,y,W,1,'#2c3431');if(e){cover(22,y+16,72,e,k);text(q,e.title,112,y+40,29,PAPER,{al:'left',wt:600,mw:270});text(q,e.by||'',112,y+70,21,DIM,{al:'left',wt:500,mw:270})}else text(q,k?C.tv.lv?'The screens are off':'No screen connected':'Silence, by nobody',30,y+PLAY/2,27,DIM,{al:'left',wt:600,mw:350});
   const go=(x,r,g0,f)=>{const h=hit(x-r-6,y+36-r-4,r*2+12,r*2+8,f);if(g0==='play'||g0==='stop'){q.fillStyle=h?PAPER:col;q.beginPath();q.arc(x,y+36,r,0,TAU);q.fill();glyph(g0,x,y+36,r*.95,INK)}else glyph(g0,x,y+36,r*1.1,h?PAPER:'#b9c2bc')};go(W/2-74,20,'prev',()=>n&&pick(k,((d.i<0?0:d.i)-1+n)%n));go(W/2,27,e?'stop':'play',()=>pick(k,e?-1:Math.max(0,last[k]<n?last[k]:0)));go(W/2+74,20,'next',()=>n&&pick(k,(d.i+1)%n));
   const X=W/2-210,w=420,u=e&&s?clamp(d.t/s,0,1):0,h=hit(X,y+72,w,24,()=>e&&s&&pick(k,d.i,clamp((cur.x-X)/w,0,.98)*s));box(X,y+82,w,6,'#39423e',3);box(X,y+82,w*u,6,h?col:PAPER,3);if(h&&e){q.fillStyle=PAPER;q.beginPath();q.arc(X+w*u,y+85,8,0,TAU);q.fill()}text(q,e?mm(d.t):'',X-14,y+85,20,DIM,{al:'right',wt:500});text(q,e?mm(s):'',X+w+14,y+85,20,DIM,{al:'left',wt:500});
-  text(q,k?'Everybody sees it.':'Everybody hears it.',W-28,y+38,22,DIM,{al:'right',wt:500});text(q,'That includes the office.',W-28,y+66,22,DIM,{al:'right',wt:500})};
+  if(k){text(q,'Everybody sees it.',W-28,y+38,22,DIM,{al:'right',wt:500});text(q,'That includes the office.',W-28,y+66,22,DIM,{al:'right',wt:500});return}
+  // the volume: a click on the line, the wheel over it, or a click on the loudspeaker for silence and back
+  const v=C.vol(),X0=W-236,w0=170,mute=hit(X0-42,y+14,38,44,()=>{if(v)loud=v;C.setVol(v?0:loud)}),on=hit(X0-4,y+14,w0+8,44,()=>C.setVol(Math.round(clamp((cur.x-X0)/w0,0,1)*10)),'vol'),lx=X0-24,ly=y+36;q.fillStyle=q.strokeStyle=mute?PAPER:'#b9c2bc';q.beginPath();q.moveTo(lx-12,ly-5);q.lineTo(lx-6,ly-5);q.lineTo(lx+2,ly-12);q.lineTo(lx+2,ly+12);q.lineTo(lx-6,ly+5);q.lineTo(lx-12,ly+5);q.fill();q.lineWidth=2.5;if(v)for(let i=0;i<(v>6?2:1);i++){q.beginPath();q.arc(lx+2,ly,7+i*6,-.8,.8);q.stroke()}else{q.beginPath();q.moveTo(lx+6,ly-6);q.lineTo(lx+15,ly+6);q.moveTo(lx+15,ly-6);q.lineTo(lx+6,ly+6);q.stroke()}
+  box(X0,ly-3,w0,6,'#39423e',3);box(X0,ly-3,w0*v/10,6,on?col:PAPER,3);q.fillStyle=PAPER;q.beginPath();q.arc(X0+w0*v/10,ly,on?9:7,0,TAU);q.fill();text(q,String(v),W-28,ly,24,PAPER,{al:'right',wt:600});text(q,'Everybody hears it. So does the office.',W-28,y+78,19,DIM,{al:'right',wt:500,mw:290})};
  const last=[0,0],button=(x,y,w,s,f,col)=>{const h=hit(x,y,w,46,f);box(x,y,w,46,h?col:'#2a332f',23);text(q,s,x+w/2,y+24,23,h?INK:PAPER,{wt:600,mw:w-28})};
  const junkify=()=>{const n=decks[0].list.length;box(0,0,W,H,INK);box(0,0,284,H,'#0a0c0b');box(24,36,48,40,LIME,4);q.fillStyle=INK;q.fillRect(24,48,48,4);for(let i=0;i<5;i++)q.fillRect(31+i*8,71-[7,13,9,15,6][i],5,[7,13,9,15,6][i]);q.save();q.translate(26,34);q.rotate(-.3);box(0,-8,48,8,LIME,3);q.restore();text(q,'Junkify',86,54,42,PAPER,{al:'left',wt:700});
   text(q,'YOUR LIBRARY',28,128,20,DIM,{al:'left',wt:700,ls:1});box(16,150,252,50,'#1d2420',8);text(q,'All songs',34,176,26,PAPER,{al:'left',wt:600});text(q,String(n),250,176,24,DIM,{al:'right',wt:600});text(q,'Made for you',34,226,24,DIM,{al:'left',wt:600});text(q,'(nothing was)',34,254,20,'#5f6a64',{al:'left',wt:500});if(C.own?.can())own(0,LIME);
@@ -81,7 +84,7 @@ export function makePc(C){
   seat:i=>[SEATX,seats()[Math.min(i,seats().length)-1]],back(){back=!back},
   sat(){back=false;lean=0;last.forEach((_,k)=>{if(decks[k].i>=0)last[k]=decks[k].i})},
   move(dx,dy){cur.x=clamp(cur.x+dx*W/2.3,2,W-6);cur.y=clamp(cur.y+dy*W/2.3,2,H-8)},
-  wheel(d){if(o.near)roll[app]+=d},
+  wheel(d){if(!o.near)return;if(hits[at()]?.s==='vol')C.setVol(C.vol()-d);else roll[app]+=d;sig=''},
   /** the finger on the mouse */
   click(){if(!o.near)return;const h=hits[at()];if(h)h.f();else C.play('button',.10,{r:1.9});sig=''},
   /** the eye goes to the glass, and back again when he leans back */
@@ -89,7 +92,7 @@ export function makePc(C){
   /** every frame. who: the way everybody looks who sits there, by seat */
   draw(dt,time,cam,who){if(!lv)return;const m=C.many();if(m!==two){two=m;stand()}
    chairs.forEach((c,i)=>{const w=who(i+1);if(w!=null){const d=((w+Math.PI-c.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;c.rotation.y+=d*(1-Math.exp(-dt*7))}});decks.forEach((d,k)=>{if(d.i>=0)last[k]=d.i});
-   const here=o.near;arrow.visible=here;if(here)arrow.position.set((cur.x/W-.5)*SW,(.5-cur.y/H)*SH,.0016);const p=cam.position,see=here||p.x<.2&&V.copy(p).sub(glassAt).dot(glassN)>0&&V.length()<7;if(!see)return;const v=here?at():-1;wait-=dt;const mov=here&&(app?!!decks[1].now:!!decks[0].now),s=[app,v,decks.map(d=>[d.i,Math.floor(d.t),d.list.length].join()).join(),roll.join(),C.tv.lv,G.S.lv.radio,Math.floor((G.S.stat.time||0)/60),C.own?.busy()||''].join('|');if(v!==over)wait=0;
+   const here=o.near;arrow.visible=here;if(here)arrow.position.set((cur.x/W-.5)*SW,(.5-cur.y/H)*SH,.0016);const p=cam.position,see=here||p.x<.2&&V.copy(p).sub(glassAt).dot(glassN)>0&&V.length()<7;if(!see)return;const v=here?at():-1;wait-=dt;const mov=here&&(app?!!decks[1].now:!!decks[0].now),s=[app,v,decks.map(d=>[d.i,Math.floor(d.t),d.list.length].join()).join(),roll.join(),C.tv.lv,C.vol(),G.S.lv.radio,Math.floor((G.S.stat.time||0)/60),C.own?.busy()||''].join('|');if(v!==over)wait=0;
    if(wait>0||s===sig&&!mov)return;wait=here?mov?1/(app?20:8):1/30:.5;sig=s;shot=time;paint();over=here?at():-1},
   /** does the film have to be drawn even if nobody sees the big screens? */
   get film(){return lv>0&&o.near&&app===1},hint:(k,sp,touch)=>o.near?(touch?k('T')+'Choose':'<b>Click</b>Choose')+sp+k('F')+'Lean back'+sp+(touch?k('J'):'<b>Space</b>')+'Get up':k('F')+'Lean in'+sp+(touch?k('J'):'<b>Space</b>')+'Get up'};
