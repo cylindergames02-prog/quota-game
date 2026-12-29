@@ -323,7 +323,7 @@ const weigh=b=>b.opened?b.T.kg*(.25+.75*Math.min(1,b.n/(b.full||1))):b.T.kg,/** 
 power=b=>val('strength')*(1+coop.hands(b)),strong=b=>weigh(b)<=power(b),alone=b=>weigh(b)<=val('strength'),mate=b=>coop.other(b)&&[...coop.crew.values()].find(w=>w.hold===b.nid);
 const onCart=t=>t&&(t.kind==='cart'||t.ride);
 /** the bubble next to the upgrade somebody looks at */
-const bub=$('bub');let bubT='',bubW=0,bubH=0;
+const bub=$('bub'),[bubD,bubC]=bub.children;let bubT='',bubW=0,bubH=0;
 const bubble=()=>{const shop=target?.kind==='shop',i=shop||target?.kind==='award'?target.i:-1,u=(shop?UP:AWARDS)[i];if(!u){/* it does not blink while the eye goes from one box to the next */if(bubT){if(performance.now()<bubOff)hangBub();else{bubT=bubAt.k='';bub.className=''}}return}
  if(!shop)return speech(prize(u),s=>awardEdge(i,s,V));
  const L=G.S.lv,l=L[u.key],c=cost(u),m=missing(u,L),can=!m.length&&c!=null&&G.S.cash>=c,h=`<small>LEVEL ${levelOf(u,l)} OF ${u.v.length-1+u.own}</small><h3>${u.name}</h3><p class="v">${c==null?`<b>${lvl(u,l)}</b>`:`${lvl(u,l)} <i>\u2192</i> <b>${lvl(u,l+1)}</b>`}</p><p>${u.key==='wage'&&crowd()>1?'on top of the dollar for every piece, less the more you are':u.unit}</p>`
@@ -336,8 +336,14 @@ const prize=a=>{const n=reached(a),N=a.goals.length,m=due(a),end=n===N||m>0,q=en
 /** write into the bubble and nail it to the board, next to the box at(side) finds. It is a sheet in the room, not on the screen: whoever looks round or
     walks sees it stay where it is. Its size and its side are chosen once, when it comes up, so that it can be read from there. */
 const A=new THREE.Vector3(),B=new THREE.Vector3(),M4=new THREE.Matrix4(),bubAt={k:'',s:1};let bubOff=0;
+document.fonts?.addEventListener('loadingdone',()=>{bubT=''});
+/** The browser loses letters when it draws text that is turned in space. So the sheet is written flat, copied onto a picture from there, line, box and word, and only the picture is turned */
+const inkBub=()=>{const r=Math.min(3,Math.max(1,devicePixelRatio)*1.5),q=bubC.getContext('2d'),o=bub.getBoundingClientRect(),g=document.createRange();bubC.width=Math.ceil(bubW*r);bubC.height=Math.ceil(bubH*r);bubC.style.width=bubW+'px';bubC.style.height=bubH+'px';q.scale(r,r);
+ const ink=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect(),x=b.left-o.left,y=b.top-o.top,line=parseFloat(c.borderTopWidth);
+  if(c.backgroundColor!=='rgba(0, 0, 0, 0)'){q.fillStyle=c.backgroundColor;q.beginPath();q.roundRect(x,y,b.width,b.height,parseFloat(c.borderTopLeftRadius)||0);q.fill()}if(line){q.fillStyle=c.borderTopColor;q.fillRect(x,y,b.width,line)}
+  for(const n of e.childNodes)if(n.nodeType===1)ink(n);else if(n.nodeType===3){q.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;q.fillStyle=c.color;for(const m of n.data.matchAll(/\S+/g)){g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const w=g.getBoundingClientRect();q.fillText(m[0],w.left-o.left,w.top-o.top+q.measureText(m[0]).fontBoundingBoxAscent)}}};ink(bubD)};
 const speech=(h,at)=>{bubOff=performance.now()+250;
- if(h!==bubT){bub.innerHTML=bubT=h;bubW=bub.offsetWidth;bubH=bub.offsetHeight}
+ if(h!==bubT){bubD.innerHTML=bubT=h;bub.style.transform='none';bubW=bub.offsetWidth;bubH=bub.offsetHeight;inkBub()}
  A.copy(at(-1));B.copy(at(1));const vh=innerHeight,k=[B.x,B.y,B.z].map(v=>v.toFixed(2)).join();
  // Metres for one pixel of the sheet: as large as it is written. To the right, or to the left if only there all of it can be seen, or else smaller
  // Nailed anew only for another box, or for somebody who has walked on and cannot read it from there.
