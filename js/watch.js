@@ -58,7 +58,7 @@ export function makeWatch(C){
   fast(dt){fast(dt)},
   step(dt){T+=dt;acc+=dt;if(acc<.2)return;const d=acc;acc=0;for(let i=late.length;i--;){const[g,a,t]=late[i];if(T>t){late.splice(i,1);continue}late.splice(i,1);if(!o.tell(g,{...a,wait:0}))late.push([g,a,t])}see(d);sec+=d;if(sec>=1){slow(sec);sec=0}}};
  /** what the whole team hears: how much silence it needs */
- const TEAM={tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
+ const TEAM={pcBoth:2,tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
  const steps=(g,t,L,a)=>{const n=next(g);return n>=0&&t>=L[Math.min(n,L.length-1)]&&o.tell(g,{cool:6,...a})},
   /** seconds for which something has been so without a break */
   dwell=(n,is,dt)=>dw[n]=is?(dw[n]||0)+dt:0,
@@ -87,6 +87,8 @@ export function makeWatch(C){
   drop(it){if(it.far==null)return;for(const e of thrown)if(e.it===it)e.in=true;if(it.lost&&it.far>=2.5||it.far>=10)o.tell('lucky',{q:.5,cool:240});},
   in(id,u){const w=work.get(id)||{u:0,t:T};w.u+=u;w.t=T;work.set(id,w);if(id!==N.id&&N.on)return;if(C.broom.busy){mess++;if(mess>=6&&o.tell(C.broom.kind?'blowIn':'sweepIn',{q:1}))mess=0}},
   locked(){o.tell('locked',{q:1,cool:50,p:.75})},covered(){o.tell('covered',{q:1,cool:50,p:.75})},heavy(){o.tell('tooHeavy',{q:1,cool:50,p:.75})},
+  /** at the computer (js/pc.js): k 0 a song, 1 a film */
+  pcSit(){dw.pc=0;first('pcSit',{q:2})||o.tell('pcSit',{q:3,cool:500})},pcPick(k,i){if(i<0)return;if(k&&!S().lv.screens){o.tell('pcNoScreen',{q:1,cool:60});return}if(T-(last.pcSong??-999)<150||T-(last.pcFilm??-999)<150)return;o.tell(k?'pcFilm':'pcSong',{q:2.5,cool:300,p:said(k?'pcFilm':'pcSong').length?.5:1})},ownFiles(){o.tell('ownFiles',{q:2,cool:200})},
   sit(){first('sitDown',{q:2})||o.tell('sitDown',{q:3,cool:400})},mic(){o.tell('micUse',{q:3,wait:20,cool:150})},propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},song(i){if(i==null)return;if(i<0){flips=0;o.tell('radioOff',{q:1})}else if(++flips>=5&&o.tell('songFlip',{q:1}))flips=0},channel(){},propPipe(e){o.tell(e.num===49?'radioPipe':'propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
   shoved1(e){if(dwell('lean',e.kg>40&&T-leanT<.5,1/60)>5){dw.lean=0;o.tell('propLean',{q:2,cool:300})}leanT=T},
   lift(b){first('firstLift',{q:1.5});carryT=0;carry0=walked;placed.delete(b.nid)},
@@ -145,6 +147,7 @@ export function makeWatch(C){
   if(dwell('gap',!held.length&&calm&&dist(W.PX-W.RR,0)<1.5&&!hall,dt)>7)o.tell('gapDoor',{q:3,cool:240});
   if(dwell('ext',calm&&(sees(-.37,.7,2.78,2.4,.9)||sees(.37,.7,3.35,2.4,.9)),dt)>3)o.tell('extinguisher',{q:2,cool:200});if(dwell('wet',calm&&sees(-7.3,.35,3.3,2.8,.88),dt)>3)o.tell('wetSign',{q:2,cool:200});
   if(dwell('led',calm&&(hall?sees(-.2,7,0,16,.93):sees(XE,4.02,0,14,.955)),dt)>7)o.tell('counterLook',{q:2.5,cool:220});if(dwell('awards',calm&&!hall&&BOARD.z.some(z=>sees(BOARD.x,BOARD.y,z,3.6,.86)),dt)>8)o.tell('awardsLook',{q:3,cool:260});
+  if(dwell('pc',!!me.pc,dt)>70){dw.pc=-140;o.tell('pcLong',{q:2,cool:300})}if(dwell('pc2',!!me.pc&&crew().some(w=>w.fl&16384),dt)>9){dw.pc2=-400;o.tell('pcBoth',{q:2,cool:500,team:true})}
   if(dwell('screens',me.sit>0&&!me.pc,dt)>45){dw.screens=0;o.tell('screens',{q:3,cool:100})}
   if(dwell('gen',calm&&sees(13.7,.5,7.9,3,.85),dt)>3.5)o.tell('generator',{q:2});if(dwell('pipe',calm&&sees(SP[0]-.3,SP[1],SP[2],7,.965),dt)>3)o.tell('pipeLook',{q:2});if(me.x>-2.4&&hall&&Math.abs(me.z-SP[2])<1.2&&me.y>2.2)o.tell('pipeIn',{q:.5});
   if(me.x<XW+4)o.tell('farEnd',{q:2,cool:900});if(dwell('alone',me.x<-46&&!mates(14).length&&stat('time')>240,dt)>75)o.tell('halfAlone',{q:6,cool:600});
