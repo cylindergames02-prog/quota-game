@@ -50,14 +50,13 @@ export const M={
 const WALLM=new Set([M.wA,M.wB,M.cB]);
 
 /* ---------- geometry helpers: everything static ends up in one mesh per material ---------- */
-/** whose piece it is: a container can be taken out of the still picture and turned (js/tipper.js) */
-let tag=null;let bucket=new Map(),XF=null; // XF: frame in which the next pieces are built (containers)
+let bucket=new Map(),XF=null; // XF: frame in which the next pieces are built (containers)
 /** while this is set, what is built gives way to the channel of the belts */
 let cutting=false;const cuts=new Map(),cutOf=m=>{if(!cuts.has(m)){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.defines={...m.defines,CUT:''};cuts.set(m,c)}return cuts.get(m)};
-export const put=(g,mat,cast=true)=>{if(cutting&&!('CUT'in(mat.defines||{})))mat=cutOf(mat);if(g.index)g=g.toNonIndexed();for(const k in g.attributes)if(!['position','normal','uv','lm'].includes(k))g.deleteAttribute(k);if(XF)g.applyMatrix4(XF);if(tag)g.tag=tag;const k=mat.uuid+cast;if(!bucket.has(k))bucket.set(k,{mat,cast,l:[]});bucket.get(k).l.push(g)};
+export const put=(g,mat,cast=true)=>{if(cutting&&!('CUT'in(mat.defines||{})))mat=cutOf(mat);if(g.index)g=g.toNonIndexed();for(const k in g.attributes)if(!['position','normal','uv','lm'].includes(k))g.deleteAttribute(k);if(XF)g.applyMatrix4(XF);const k=mat.uuid+cast;if(!bucket.has(k))bucket.set(k,{mat,cast,l:[]});bucket.get(k).l.push(g)};
 /** collect the pieces made by f into a group of their own (a door that has to move) */
 const group=f=>{const b0=bucket,x0=XF;bucket=new Map();XF=null;f();const o=new THREE.Group();for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;o.add(m)}bucket=b0;XF=x0;return o};
-const buildStatics=()=>{for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);let s=0;for(const g of l){const n=g.attributes.position.count;if(g.tag){const P=g.tag.parts,p=P.at(-1);if(p?.mesh===m&&p.start+p.count===s)p.count+=n;else P.push({mesh:m,start:s,count:n})}s+=n}}bucket.clear()};
+const buildStatics=()=>{for(const{mat,cast,l}of bucket.values()){const m=new THREE.Mesh(mergeGeometries(l),mat);m.castShadow=cast;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);}bucket.clear()};
 /** texture coordinates in metres, taken from position; offset so neighbouring parts never line up */
 export const muv=(g,o=0)=>{const p=g.attributes.position,n=g.attributes.normal;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.count*2),2));const u=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));if(ay>=ax&&ay>=az)u.setXY(i,p.getX(i)+o,p.getZ(i)+o);else if(ax>=az)u.setXY(i,p.getZ(i)+o,p.getY(i));else u.setXY(i,p.getX(i)+o,p.getY(i))}return g};
 export const solid=(x,y,z,sx,sy,sz,{walk=true,ent,ry=0}={})=>{const d=R.ColliderDesc.cuboid(sx/2,sy/2,sz/2).setTranslation(x,y,z).setFriction(.8);if(ry)d.setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)));const c=world.createCollider(d);if(ent)ents.set(c.handle,ent);if(walk){const c1=Math.abs(Math.cos(ry)),s1=Math.abs(Math.sin(ry)),hx=(sx*c1+sz*s1)/2,hz=(sx*s1+sz*c1)/2;obst.push([x-hx,x+hx,y-sy/2,y+sy/2,z-hz,z+hz])}return c};
@@ -297,7 +296,7 @@ const corrU=(L,p=.278)=>{const o=[],n=Math.max(1,Math.round(L/p)),q=L/n;for(let 
 const corrG=(L,H,d,{r,lift=0}={})=>{const P=[],N=[],V=[],c=corrU(L).map(([u,k])=>[u-L/2,-k*d+lift]);const[u0,u1,v0,v1]=r||[-L/2,L/2,-H/2,H/2];for(let i=0;i<c.length-1;i++){let[a,za]=c[i],[b,zb]=c[i+1];if(b<=u0||a>=u1)continue;const cut=u=>za+(zb-za)*(u-a)/(b-a),A=Math.max(a,u0),B=Math.min(b,u1),zA=cut(A),zB=cut(B),l=Math.hypot(b-a,zb-za),n=[-(zb-za)/l,0,(b-a)/l];for(const[u,v,z]of[[A,v0,zA],[B,v0,zB],[B,v1,zB],[A,v0,zA],[B,v1,zB],[A,v1,zA]]){P.push(u,v,z);N.push(...n);V.push(r?(u-u0)/(u1-u0):u,r?(v-v0)/(v1-v0):v)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));return g};
 export const conts=[],contLamp=new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.45,1.1)}),contL=new THREE.PointLight(0xffdcae,0,8,1.6);contL.position.set(-10,1,0);scene.add(contL);
 /** container with doors that open; its door end looks towards the side aisle */
-const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(z),M4=new THREE.Matrix4().makeRotationY(-q0*HP).setPosition(x,0,z),W3=(lx,lz)=>[x+q0*-lz,z+q0*lx],own={parts:[],walls:[]};XF=M4;tag=own;
+const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(z),M4=new THREE.Matrix4().makeRotationY(-q0*HP).setPosition(x,0,z),W3=(lx,lz)=>[x+q0*-lz,z+q0*lx];XF=M4;
  const slv=(lx,y,lz,sx,sy,sz,o)=>{const[a,b]=W3(lx,lz);const c=solid(a,y,b,sz,sy,sx,o);return{c,o:o?.walk===false?null:obst.at(-1)}};
  for(const X of[-hx+p/2,hx-p/2])for(const Z of[-d/2+p/2,d/2-p/2]){box(X,h/2,Z,p,h-.3,p,mat,{b:.01});for(const Y of[.06,h-.06]){box(X,Y,Z,p+.018,.12,p+.018,M.gun,{b:.008});for(const[a,b,r]of[[0,(Z<0?-1:1)*(p/2+.0095),Z<0?Math.PI:0],[(X<0?-1:1)*(p/2+.0095),0,X<0?-HP:HP]])put(at(new THREE.CircleGeometry(.028,12).scale(1.5,1,1),X+a,Y,Z+b,0,r),M.black,false)}}
  for(const Z of[-d/2+.05,d/2-.05]){box(0,.07,Z,L-p*2,.14,.08,mat,{b:.008});box(0,h-.045,Z,L-p*2,.09,.08,mat,{b:.008})}box(0,h-.03,0,L-.1,.03,d-.1,mat);box(0,.1,0,L-.1,.04,d-.1,M.gun);
@@ -308,7 +307,7 @@ const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(
  // door frame
  const X=-hx+.03;box(-hx+.05,.075,0,.09,.13,d-p*2,mat);box(-hx+.05,h-.07,0,.09,.14,d-p*2,mat);for(const q of[-1,1])for(let i=0;i<4;i++)rod([X-.004,.36+i*.6,q*(d/2-p+.004)],[X-.004,.5+i*.6,q*(d/2-p+.004)],.018,mat,10);
  const wL=L-p*2;for(const[Z,r,s1]of[[-d/2+.028,Math.PI,1],[d/2-.028,0,-1]])put(at(corrG(wL,H,.045,{r:s1>0?[wL/2-2.5,wL/2-.35,-.35,.55]:[-wL/2+.35,-wL/2+2.5,-.35,.55],lift:.003}),0,.14+H/2,Z,0,r),decal(tex(cv(768,320,(g,w,h)=>text(g,txt,w/2,h*.5,h*.74,'#d8a22a',{font:STEN,wt:400,mw:w*.96})))),false);
- XF=null;tag=null;
+ XF=null;
  // leaves, each hinged at its outer edge
  const doors=[-1,1].map(q=>{const w=(d-p*2)/2-.012,DH2=h-.32,o=group(()=>{const Z=-q*(w/2);box(0,.16+DH2/2,Z,.04,DH2,w,mat,{b:.008});for(let i=0;i<4;i++)box(-.026,.16+DH2*(.14+i*.24),Z,.022,.3,w-.14,mat,{b:.012});
   for(const e of[-.27,.24]){const zz=Z+e*w;rod([-.065,.03,zz],[-.065,h-.02,zz],.019,M.dirtySteel,12);for(const Y of[.12,.62,1.9,2.4])box(-.05,Y,zz,.05,.07,.09,M.dirtySteel,{b:.006});box(-.07,1.1,zz,.03,.05,.07,M.dirtySteel);beam([-.08,1.1,zz],[-.08,1.02,zz-q*.3],.016,M.dirtySteel,.035)}
@@ -317,14 +316,12 @@ const cont=(x,z,mat,txt,sub)=>{const L=6,h=2.55,d=2.4,p=.15,hx=L/2,q0=Math.sign(
    g.fillStyle='#d9b021';g.beginPath();g.moveTo(84,400);g.lineTo(150,508);g.lineTo(18,508);g.fill();text(g,'!',84,472,72,'#1a1712');text(g,'HIGH VOLUME',172,470,40,'#d9b021',{al:'left',mw:300})})),{polygonOffset:false}),false)}
   if(q>0){const g=new THREE.PlaneGeometry(.92,.3).rotateY(-HP).translate(-.0385,1.72,Z);put(g,lit(new THREE.MeshStandardMaterial({map:tex(cv(576,192,(g,w,h)=>{g.fillStyle='#b9b29c';g.fillRect(0,0,w,h);const[a,b]=sub.split('  /  ');text(g,a,w/2,h*(b?.34:.54),h*.36,'#23201a',{mw:w*.86});if(b)text(g,b,w/2,h*.72,h*.27,'#7c2415',{wt:600,mw:w*.86});wearSign(g,w,h)})),roughness:.55}),{alb:[.3,.28,.24]}),false)}});
   const pv=new THREE.Group();pv.matrixAutoUpdate=true;const[a,b]=W3(X+.02,q*(d/2-p-.004));pv.position.set(a,0,b);pv.rotation.y=-q0*HP;const inner=new THREE.Group();inner.add(o);pv.add(inner);scene.add(pv);return{o:inner,q}});
- own.walls.push(...[-1,1].map(Z=>slv(0,h/2,Z*(d/2-.05),L,h,.1)),slv(hx-.05,h/2,0,.1,h,d-.2),slv(0,h-.05,0,L,.1,d-.2),slv(0,.068,0,L,.136,d-.2));
- const e={kind:'box'};conts.push({tag:own,e,x,z,q0,W3,M4,L,h,d,doors,shut:slv(-hx+.04,h/2,0,.12,h,d-.2,{ent:e}),fill:slv(0,1.2,0,L-.5,2.1,d-.3,{ent:e})})};
-[[-18.6,0x1d6478,.44,'KV-09','NET 30,480 KG  /  GROSS REGRET'],[-15.9,0x7c2f22,.42,'KV-10','RETURN TO: NOBODY'],[-34.4,0x2f5a41,.4,'KV-23','DO NOT SHAKE  /  AGAIN'],[-47.2,0xb06a1a,.42,'KV-31','PERISHABLE  /  PERISHED'],[-62.6,0x7c2f22,.5,'KV-44','LIVE CARGO  /  PROBABLY NOT'],[-59.9,0x1d6478,.5,'KV-45','SEE KV-44']].forEach(([x,c,w,t,u])=>cont(x,16.05,paint(c,{wear:w}),t,u));
-[[-26.2,0xb06a1a,.4,'KV-17','LOST PROPERTY  /  YOURS'],[-28.9,0x1d6478,.46,'KV-18','AIR  /  SECOND HAND'],[-42.8,0x2b4d70,.44,'KV-28','FRAGILE  /  WAS'],[-56.4,0x2f5a41,.46,'KV-38','RETURN TO: SENDER  /  SENDER DECLINED']].forEach(([x,c,w,t,u])=>cont(x,-16.05,paint(c,{wear:w}),t,u));
-// two that stand close together: the gap is boarded up, or the last pieces would roll in there and nobody could get them out
-aside(4711,()=>{const o0=uo;[[-17.25,1],[-61.25,1],[-27.55,-1]].forEach(([x,q],i)=>{const w=.292,H=2.5;for(let k=0,y=.01;k<5;k++){const h=[.52,.46,.55,.44,.49][(k+i)%5];box(x,y+h/2,q*(13.10+(k%2)*.006),w,h-.012,.026,M.wood,{b:.004});y+=h}
- for(let z=13.12,k=0;z<19;z+=.99,k++)box(x,H+.018,q*(z+.49),w,.026,.975,M.wood,{b:.004});solid(x,H/2+.012,q*16.07,w,H+.026,5.96,{});
- sign(x,1.52,q*13.078,.23,.30,q>0?Math.PI:0,(g,w,h)=>{g.fillStyle='#c9c0a4';g.fillRect(0,0,w,h);text(g,'MIND',w/2,h*.2,h*.17,'#23201a',{mw:w*.86});text(g,'THE GAP',w/2,h*.4,h*.17,'#23201a',{mw:w*.86});const[a,b]=[['IT KEPT','THE LAST ONE'],['IT WAS','HERE FIRST'],['IT DOES NOT','MIND YOU']][i];text(g,a,w/2,h*.66,h*.1,'#7c2415',{wt:600,mw:w*.86});text(g,b,w/2,h*.8,h*.1,'#7c2415',{wt:600,mw:w*.86});wearSign(g,w,h)},{r:900,t:.004,screws:false})});uo=o0});
+ for(const Z of[-1,1])slv(0,h/2,Z*(d/2-.05),L,h,.1);slv(hx-.05,h/2,0,.1,h,d-.2);slv(0,h-.05,0,L,.1,d-.2);slv(0,.068,0,L,.136,d-.2);
+ const e={kind:'box'};conts.push({e,x,z,q0,W3,M4,L,h,d,doors,shut:slv(-hx+.04,h/2,0,.12,h,d-.2,{ent:e}),fill:slv(0,1.2,0,L-.5,2.1,d-.3,{ent:e})})};
+/** They stand in the middle of the hall, side by side at the back wall, five on each side, with crates in front of them that have to be cleared away first (js/stock.js): the owner's wish */
+export const ROW5={x:-30.2,z:18.7,step:2.43};
+[[1,[[0x2f5a41,.4,'KV-23','DO NOT SHAKE  /  AGAIN'],[0x7c2f22,.42,'KV-10','RETURN TO: NOBODY'],[0x1d6478,.44,'KV-09','NET 30,480 KG  /  GROSS REGRET'],[0xb06a1a,.42,'KV-31','PERISHABLE  /  PERISHED'],[0x7c2f22,.5,'KV-44','LIVE CARGO  /  PROBABLY NOT']]],
+ [-1,[[0xb06a1a,.4,'KV-17','LOST PROPERTY  /  YOURS'],[0x1d6478,.46,'KV-18','AIR  /  SECOND HAND'],[0x2f5a41,.46,'KV-38','RETURN TO: SENDER  /  SENDER DECLINED'],[0x2b4d70,.44,'KV-28','FRAGILE  /  WAS'],[0x7c2f22,.5,'KV-45','SEE KV-44']]]].forEach(([q,L])=>L.forEach(([c,w,t,u],i)=>cont(ROW5.x+(i-2)*ROW5.step,q*ROW5.z,paint(c,{wear:w}),t,u)));
 
 /* ---------- electrical cabinets and generator in room B ---------- */
 {const n=2,w=.84,H=2.1,D=.55,x0=8.9,z=ZW-.02-D/2,f=z-D/2;box(x0+(n-1)*w/2,.04,z,n*w,.08,D-.06,M.gun);for(let i=0;i<n;i++){const x=x0+i*w;box(x,.08+H/2,z,w-.006,H,D,M.cream,{b:.012});box(x,.1+H/2,f-.006,w-.07,H-.1,.014,M.cream,{b:.006});for(const y of[.32,1.78])for(let k=0;k<7;k++)box(x,y+k*.028,f-.015,w*.52,.009,.008,M.gun,{b:.002,cast:false});box(x+w*.36,1.12,f-.022,.03,.17,.022,M.gun,{b:.005});box(x+w*.36,1.15,f-.04,.024,.1,.02,M.dirtySteel,{b:.006});
@@ -422,7 +419,7 @@ export const LY0=6.3;const hallLamp=(x,z,I,bad=0)=>{lampBell(x,LY0,z,HA,bad?(bad
 const reflDead=new THREE.MeshStandardMaterial({color:0x6a6253,map:comb,roughness:.35,metalness:.6,side:THREE.DoubleSide});
 const lampDead=new THREE.MeshStandardMaterial({color:0x2a2620,roughness:.4});
 hallLamp(-5.2,0,92);hallLamp(-4.4,7.4,84);hallLamp(-4.4,-8.2,80);for(const[x,b,I]of[[-17,0,104],[-29,0,108],[-41,1,116],[-53,0,136],[-63,0,140]])hallLamp(x,0,I,b);
-for(const[x,b,I]of[[-12,0,86],[-24,0,90],[-36,2,0],[-48,0,116],[-60,1,128]])hallLamp(x,11.1,I,b);for(const[x,b,I]of[[-12,0,86],[-24,1,90],[-36,0,98],[-48,0,116],[-60,0,128]])hallLamp(x,-11.1,I,b);
+for(const[x,b,I]of[[-12,0,86],[-24,0,90],[-36,0,100],[-48,2,0],[-60,1,128]])hallLamp(x,11.1,I,b);for(const[x,b,I]of[[-12,0,86],[-24,1,90],[-36,0,98],[-48,0,116],[-60,0,128]])hallLamp(x,-11.1,I,b);
 /** the two lamps nearest to the player get a proper shadow map */
 export const nearL=[0,1].map(()=>{const l=new THREE.SpotLight(LAMP.col,0,LAMP.dist,LAMP.ang,LAMP.pen,LAMP.decay);l.position.set(-5.2,LY0-.03,0);l.castShadow=true;l.shadow.mapSize.set(touch?768:2048,touch?768:2048);l.shadow.bias=-.0005;l.shadow.normalBias=.022;l.shadow.radius=1;l.shadow.camera.near=.3;l.id2=-1;l.w=0;scene.add(l,l.target);return l});
 export const pitLamp={l:spot(PX,SUNY,0,0xf0f6e6,440,PX-.02,0,{rt:true,ang:Math.atan((RS-.03)/(SUNY-HB+.3)),pen:.12,dist:60,sh:2048})};lampAt(12.4,HB-.34,-2.6,{I:26,tx:12.9,tz:-3.4});lampAt(2.9,HB-.34,5.2,{I:30,tx:2.2,tz:5.6});

@@ -1,6 +1,6 @@
 // The stock: every wooden crate and container in the warehouse can be opened. Crates nobody has touched are drawn in bulk.
 import {THREE,T,TYPES,QUOTA,val,geo,lit,sr,rnd,pick,clamp,mix,ss,HP,TAU,touch,ren,scene,cam,HM,hgtData,hgt} from './core.js';
-import {R,world,ents,obst,cbox,cv,tex,text,SANS,STEN,MARK,conts,XW} from './world.js';
+import {R,world,ents,obst,cbox,cv,tex,text,SANS,STEN,MARK,conts,ROW5,XW} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const HF=THREE.DataUtils.toHalfFloat,NT=4;
 
@@ -245,11 +245,12 @@ const HIGH=6.55,DEEP=1.35,higher=c=>{const n=c.spec.length;c.y=put(c,c.ti,c.x+sr
 const crown=c=>{const{ti,x,z,w,d,y,bias}=c;if(ti>1&&sr()<.6){const s=ti===3?1:0;const k=ti===3?2:Math.min(2,1+(sr()*2|0));for(let i=0;i<k;i++){const t=sr()<.6?1:0,W=TYPES[t].s[0];const px=x+(k===1?sr(-.2,.2):(i-.5)*w*.5),pz=z+sr(-.12,.12)*d;if(k>1&&W>w*.5-.02&&t===1&&w<2)put(c,0,px,y,pz,sr(-.2,.2),bias);else{const y2=put(c,t,px,y,pz,sr(-.12,.12),bias);if(sr()<.35)put(c,0,px+sr(-.1,.1),y2,pz,sr(-.3,.3),bias)}}}};
 const busy=(x0,x1,z0,z1)=>conts.some(c=>x1>c.x-1.3&&x0<c.x+1.3&&z1>c.z-3.15&&z0<c.z+3.1);
 /** fill a rectangle with rows of crates, low by the aisle and higher further in */
-const block=(x0,x1,z0,z1,inn,far,both)=>{const s=Math.sign(z1-z0),D=Math.abs(z1-z0);let q=0,i=0;const bias0=sr(.1,.7);while(q<D-.44){const left=D-q,edge=both?Math.min(q,D-q):q;let ti;const r=sr();ti=edge<.9?(r<.40?0:r<.93?1:2):edge<2.2?(r<.5?1:r<.96-far*.2?2:3):(r<.18?1:r<.62-far*.3?2:3);if(i===0&&far<.25&&ti>1)ti=1;while(ti>0&&TYPES[ti].s[2]+.03>left)ti--;const d=TYPES[ti].s[2];let x=x0+sr(0,.1);
+const block=(x0,x1,z0,z1,inn,far,both,most=4.55)=>{const s=Math.sign(z1-z0),D=Math.abs(z1-z0);let q=0,i=0;const bias0=sr(.1,.7);while(q<D-.44){const left=D-q,edge=both?Math.min(q,D-q):q;let ti;const r=sr();ti=edge<.9?(r<.40?0:r<.93?1:2):edge<2.2?(r<.5?1:r<.96-far*.2?2:3):(r<.18?1:r<.62-far*.3?2:3);if(i===0&&far<.25&&ti>1)ti=1;while(ti>0&&TYPES[ti].s[2]+.03>left)ti--;const d=TYPES[ti].s[2];let x=x0+sr(0,.1);
   while(x<x1-.44){let t=ti;const w0=TYPES[t].s[0];if(x+w0>x1){while(t>0&&x+TYPES[t].s[0]>x1)t--;if(x+TYPES[t].s[0]>x1)break}const w=TYPES[t].s[0],zc=z0+s*(q+d/2);if(busy(x,x+w,Math.min(zc-d/2,zc+d/2),Math.max(zc-d/2,zc+d/2))){x+=.3;continue}
-   if(sr()<.05){x+=sr(.25,.8);continue}const e2=edge+d/2,H=Math.min(4.55,(.95+e2*1.05)*sr(.74,1.24)*(1+far*.25));column(t,x+w/2,zc,s>0?Math.PI:0,Math.max(Math.min(H,[2.1,3.3,9,9][t]),TYPES[t].s[1]),clamp(bias0+sr(-.2,.2),0,1),e2+far*.8);x+=w+sr(.02,.085)}
+   if(sr()<.05){x+=sr(.25,.8);continue}const e2=edge+d/2,H=Math.min(most,(.95+e2*1.05)*sr(.74,1.24)*(1+far*.25));column(t,x+w/2,zc,s>0?Math.PI:0,Math.max(Math.min(H,[2.1,3.3,9,9][t]),TYPES[t].s[1]),clamp(bias0+sr(-.2,.2),0,1),most<4?0:e2+far*.8);x+=w+sr(.02,.085)}
   q+=d+sr(.03,.09);i++}};
-[[-21,-9.4],[-36.2,-24.2],[-51.4,-39.4],[-65.6,-54.6]].forEach(([a,b],i)=>{const f=i/3;for(const s of[-1,1]){block(a,b,s*2.62,s*8.92,0,f,true);block(a,b,s*12.78,s*21.7,0,f,false)}});
+/* in front of the containers they are not piled so high that nobody would find those */
+[[-21,-9.4],[-36.2,-24.2],[-51.4,-39.4],[-65.6,-54.6]].forEach(([a,b],i)=>{const f=i/3;for(const s of[-1,1]){block(a,b,s*2.62,s*8.92,0,f,true);if(i===1)block(a,b,s*12.78,s*(ROW5.z-3.1),0,.1,false,2.1);else block(a,b,s*12.78,s*21.7,0,f,false)}});
 for(const s of[-1,1])block(-7.4,-.75,s*12.78,s*21.7,0,0,false);
 for(const c of cols){c.n=c.spec.length;crown(c)}
 /** one more layer, under whatever lies on top */
@@ -268,7 +269,7 @@ const off=o=>{o.on=false;o.o&&(o.o[2]=99);o.c.setEnabled(false)},on=(o,y)=>{o.on
 for(const k of conts){k.shut.y=k.shut.o[2];k.fill.y=k.fill.o[2];k.fill.on=true;k.leaf=[-1,1].map(q=>{const[a,b]=k.W3(-k.L/2-.5,q*(k.d/2-.02)),o=[a-(.06),a+.06,99,2.5,b-.5,b+.5];obst.push(o);return o})}
 export const openCont=e=>{off(e.cont.shut);e.opened=true;for(const o of e.cont.leaf)o[2]=0};
 /** behind the junk that is loose comes a solid block; lx: where it starts, along the container. Nothing left: no block */
-export const contFront=(e,lx=-2.9)=>{const k=e.cont;k.lx=lx;if(k.tipping){k.tipping(lx);return}const b=2.88,o=k.fill.o,top=2.36;if(lx>b-.1){off(k.fill);return}const m=(lx+b)/2,h=(b-lx)/2,z=k.z+k.q0*m;if(!k.fill.on)on(k.fill,k.fill.y);k.fill.c.setHalfExtents({x:k.d/2-.05,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});o[3]=top;o[4]=z-h;o[5]=z+h};
+export const contFront=(e,lx=-2.9)=>{const k=e.cont;k.lx=lx;const b=2.88,o=k.fill.o,top=2.36;if(lx>b-.1){off(k.fill);return}const m=(lx+b)/2,h=(b-lx)/2,z=k.z+k.q0*m;if(!k.fill.on)on(k.fill,k.fill.y);k.fill.c.setHalfExtents({x:k.d/2-.05,y:top/2,z:h});k.fill.c.setTranslation({x:k.x,y:top/2,z});o[3]=top;o[4]=z-h;o[5]=z+h};
 /** crates that can be seen in there but not touched yet */
 export const ghosts=new Set();export const ghost=(ti,x,y,z,q)=>{const s={ti,v:variant(ti,Math.random()<.55?0:1,Math.random()),x,y,z,tone:[Math.random(),rnd(.8,1.12),(rnd(0,10)|0)/16],m:new Float32Array(16)};m4.compose(va.set(x,y,z),q,one1).toArray(s.m);ghosts.add(s);lodDirty=true;return s};export const moveGhost=(s,x,y,z,q)=>{Object.assign(s,{x,y,z});m4.compose(va.set(x,y,z),q,one1).toArray(s.m);lodDirty=true};export const unghost=s=>{ghosts.delete(s);lodDirty=true};
 /** nothing in it any more, not even for those who never looked */

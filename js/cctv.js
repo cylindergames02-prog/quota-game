@@ -16,7 +16,7 @@ const LIST=[
  ['LEFT AISLE, FRONT',[-.22,4.3,ZS],W_,[-13,.4,ZS]],['LEFT AISLE, MIDDLE',[-38.8,4.79,ZS],D_,[-28,.4,ZS]],['LEFT AISLE, BACK',[XW+.02,4.45,ZS],E_,[-52,.4,ZS]],
  ['RIGHT AISLE, FRONT',[-.22,4.3,-ZS],W_,[-13,.4,-ZS]],['RIGHT AISLE, MIDDLE',[-38.8,4.79,-ZS],D_,[-28,.4,-ZS]],['RIGHT AISLE, BACK',[XW+.02,4.45,-ZS],E_,[-52,.4,-ZS]],
  ['STAFF RETURNS',[-.22,4.15,-2.75],W_,[-3.4,0,-6]],['MONITORING',[11.05,3.2,8.98],N_,[13.0,.9,7.3]],
- ...[[-16,-1],[-34,1],[-52,-1]].map(([x,q],k)=>['CRANE '+'ABC'[k],[x,8.3,q*21.98],q<0?S_:N_,[x,4,0],{lim:1.4,when:C=>C.press.lv&&C.press.cranes[k].g.visible,on:C=>C.press.cranes[k].at}]),
+ ...[[-16,-1],[-34,1],[-52,-1]].map(([x,q],k)=>['CRANE '+'ABC'[k],[x,8.3,q*21.98],q<0?S_:N_,[x,4,0],{lim:1.4,when:C=>C.press.lv&&C.press.cranes[k*2].g.visible,/* the one of the two that is at work */on:C=>(C.press.cranes[k*2].trip?C.press.cranes[k*2]:C.press.cranes[k*2+1]).at}]),
  ...[0,-1,1].map((q,k)=>['PRESS '+(k+1),[-54,4.79,q*ZS-(q?0:.62)],D_,[-64,1.0,q*ZS],{when:C=>C.press.list.some(m=>m.lv&&Math.abs(m.z-q*ZS)<3)}]),
  ['MAIN BELT',[-23.6,4.79,.62],D_,[-40,.1,0],{when:C=>C.belt.lv>0}],...[1,-1].map((q,k)=>[(q>0?'LEFT':'RIGHT')+' BELT',[-4.14,4.1,q*9.25],W_,[-12,.1,q*ZS],{when:C=>C.belt.lines>(q<0?1:2)}])];
 export const NAMES=LIST.map(l=>l[0]);

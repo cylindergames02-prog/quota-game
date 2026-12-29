@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1099 mondat 427 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1099, hiányzik: 0.
+Összesen 1094 mondat 426 helyzetben (ebből új: 701 mondat 288 helyzetben). Felvéve: 1094, hiányzik: 0.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -1095,13 +1095,6 @@ Haszontalan luxus 4: konfetti minden leengedésnél  (extra4; ÚJ)
 
 Haszontalan luxus 5: egy köszönöm (a legdrágább)  (extra5; ÚJ)
    [x] extra5-01  Thank you.
-
-A daru felborít egy egész konténert, és ömlik belőle a kacat  (tilted; ÚJ, bármelyik, később újra)
-   [x] tilted-01  The crane's emptying out a container. Look at that, it picks it up, it tips it over, it shakes it, all without a word. It's got just the same manner as our company doctor.
-   [x] tilted-02  I wouldn't stand in front of those doors. There's a gentleman who did, you can see him in the photograph in the canteen... no, not one of the men. He's the floor.
-   [x] tilted-03  That was six thousand items. Nobody had to say please, nobody had to ask how it was feeling. That's what we call progress.
-   [x] tilted-04  So that's how we empty a container. It's also how we let people go, but with the people there's a card first, everybody signs it.
-   [x] tilted-05  Whatever doesn't fall out by itself gets shaken until it does. I don't think that I need to explain that to anybody, you've all had your annual review.
 
 Leül a megfigyelőpultnál a képernyők elé  (sitDown; ÚJ, bármelyik)
    [x] sitDown-01  So you've sat down in front of the screens. The last one who sat there saw everything that goes on in here. We had to let him go, in several stages.

@@ -12,7 +12,7 @@ const w=await J(()=>{const{K,boxes,fillBox}=kvota,o=[],t0=kvota.books.there();fo
 await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear();kvota.K.reset();kvota.books.reset()});await adv(20);ok('a new stock is whole again',(await st()).there===1e6);
 const back=n=>J(n=>{kvota.S.count=n;kvota.K.reset();kvota.books.reset();const t=performance.now();kvota.books.settle();return Math.round(performance.now()-t)},n);
 const ms=await back(300000),b=await st();ok('300,000 delivered: that much is gone, from the far end',b.there<=b.owed&&b.owed-b.there<60&&b.far>a.far+5&&b.near>=a.near*.9,JSON.stringify(b)+' ms '+ms);
-const c0=await J(()=>{const t=[...kvota.boxes].filter(b=>b.cont);return[t.length,t.filter(b=>b.empty&&b.opened).length]});ok('containers at the far end stand open and empty',c0[1]>=2&&c0[1]<9,c0.join());
+const c0=await J(()=>{const t=[...kvota.boxes].filter(b=>b.cont);return[t.length,t.filter(b=>b.empty&&b.opened).length]});ok('the containers are still shut: they stand behind crates and go late',c0[1]===0,c0.join());
 await adv(60*20);const c=await st();ok('nothing is thrown back for what is missing: it waits',await J(()=>kvota.items.size)===0&&c.owed-c.there===b.owed-b.there,JSON.stringify(c));
 await J(()=>{kvota.S.lv.depth=9;kvota.S.lv.belt=1;kvota.S.lv.press=1;kvota.levels()});await adv(60*20);const cc=await st();ok('and is in the press once there is one',cc.there===cc.owed,JSON.stringify(cc));await J(()=>{kvota.S.lv.press=kvota.S.lv.belt=0;kvota.press.list.forEach(m=>m.load=m.worth=0);kvota.levels()});
 await J(()=>{for(const i of[...kvota.items])kvota.take(i);kvota.basket.clear()});await back(1e6-500);const d=await st();ok('nearly there: next to nothing left',d.there>400&&d.there<=500&&d.n<12,JSON.stringify(d));

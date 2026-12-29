@@ -21,10 +21,10 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   const size=v('press'),[edge,room]=CUBE[L.press],mach=1+Math.min(v2(L.presses),L.sides),line=Math.min(mach*size/v('pace'),v('belt')/100/(edge+.12)*size,lets(room,size));
   // whole crates: the best kind the throat takes and the back can lift (two can carry a heavier one)
   let throat=0;for(let k=0;k<kinds(L);k++)if(v('strength')*(n>1?1.6:1)>=KG[k]){const d=4+Math.min(16,count/60000*3),T=2*d/(speed*.8)+2.2+k*.6-.15*L.hook;throat=Math.max(throat,n*eff*UNITS[k]/T*(k&&n>1&&v('strength')<KG[k]?.6:1))}
-  // the cranes: slow, a few crates at a time, and never the colossal ones; those (and the containers) are left to the people
+  // the cranes: two for every press, always the biggest kind first that the throat takes; the containers are left to the people (measured with the real ones, tests/press.mjs)
   // one of them has the cart: the fork lifts whole piles and tips them in
   if(L.fork){const d=5+Math.min(16,count/60000*3),load=clamp1(1-v('fork')*[0,19,60,220,300][kinds(L)]/(v('strength')*14)),sp=(4.4+2.9*run)*shoe*Math.min(1.15,load*v('wheels')/100);throat=throat*(n-1)/n+eff*v('fork')*[0,43,87,179,230][kinds(L)]/(2*d/sp+3.6)}
-  const d=11+Math.min(48,count/1e6*50),V=v('motor'),crane=took>=643e3?0:v('crane')*[1,1.9,2.7,3.3][L.claw]*[0,43,95,187,187][kinds(L)]/(2.8+2*(d-5)/V+5.5*Math.sqrt(4/V)),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
+  const d=11+Math.min(48,count/1e6*50),V=v('motor'),many=[1,1.8,2.5,3.1][L.claw],pool=[[372e3,1700],[260e3,620],[228e3,146*many],[61e3,43*many]].slice(4-kinds(L));let gone=took,U=0;for(const[u,p]of pool){if(gone<u){U=p;break}gone-=u}const slow=Math.sqrt(4/V),crane=v('crane')*U/(3.6*Math.min(1,slow)+1.4*slow+1.2+2*d/V),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
   // whoever feeds the press does not carry junk by hand; everybody does what brings in more
   const best=throat*k>hand;return{hand:best?0:hand,throat:best?throat*k:0,crane:best?crane*k:Math.min(crane,line),all:0}};
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};

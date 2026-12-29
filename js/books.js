@@ -14,7 +14,7 @@ export function makeBooks({items,boxes,held,bags,extra,auth,tell,burn,sweepOut,b
   owed:()=>Math.max(0,QUOTA-G.S.count),
   reset(){plan=null;done=0;win=[]},
   /** the far end first, and in every pile from the top */
-  order(){if(!plan){plan=[];for(const c of K.cols){const r=c.x+K.toss('w'+c.id)()*7+(Math.abs(c.z)>11?0:1.5);c.spec.forEach((s,k)=>plan.push({id:`s${c.id}.${k}.${c.gen}`,r,y:s.y}))}for(const b of boxes)if(b.cont)plan.push({id:b.nid,r:b.x+5,y:0});plan.sort((a,b)=>a.r-b.r||b.y-a.y)}return plan},
+  order(){if(!plan){plan=[];for(const c of K.cols){const r=c.x+K.toss('w'+c.id)()*7+(Math.abs(c.z)>11?0:1.5);c.spec.forEach((s,k)=>plan.push({id:`s${c.id}.${k}.${c.gen}`,r,y:s.y}))}for(const b of boxes)if(b.cont)plan.push({id:b.nid,r:b.x+12,y:0});plan.sort((a,b)=>a.r-b.r||b.y-a.y)}return plan},
   /** at once and without a show: a hall that somebody comes back to */
   settle(){let D=o.there()-o.owed();const P=o.order(),gone=[];let best=null,bu=1e9;for(const e of P){const c=K.ids.get(e.id);if(!c||c.opened||!c.still&&!c.cont)continue;const u=K.unitsOf(c);if(u<=D){D-=u;gone.push(e.id);o.drop(c,true)}else if(u<bu){bu=u;best=c}}
    // a few too many are left: one more small crate goes, and what is missing then turns up later

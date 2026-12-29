@@ -23,7 +23,7 @@ export const CARTS=[null,[.70,1.06,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.
 export const KEY='kvota-proto-1';
 /** the copy for trying things out (the folder try/, or ?try at the end of the address): there is always money, and it saves in a place of its own */
 export const TRY=/\/try\/(index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('try'),SAVE=KEY+(TRY?'-try':'');
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:8});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:9});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
@@ -36,6 +36,8 @@ try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.lv){o.lv={...fresh().
  if(o.v<7){for(const k of Object.keys(o.lv))if(!UP.some(u=>u.key===k))delete o.lv[k];o.cash=Math.max(0,Math.min(+o.cash||0,+o.count||0));o.clm={};o.v=7}
  // version 8: no sticky belt any more (the channel holds everything anyway) and no throwing arm (everybody throws well). Whoever has them gets the money back
  if(o.v<8){const L=o.lv;o.cash=(+o.cash||0)+(L.sticky?270000:0)+[0,120,540,2040,7340][Math.min(4,L.throw|0)];delete L.sticky;delete L.throw;o.v=8}
+ // version 9: the cranes leave the containers alone (the owner's wish). Whoever has bought that gets the money back
+ if(o.v<9){if(o.lv.tipper)o.cash=(+o.cash||0)+57000;delete o.lv.tipper;o.v=9}
  for(const k of['said','stat','got','clm','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */
