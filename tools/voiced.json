@@ -543,6 +543,14 @@
 "7173caa2",
 "made"
 ],
+"buyComputer-01": [
+"e92f9f1f",
+"made"
+],
+"buyComputer-02": [
+"bf08f3fb",
+"made"
+],
 "buyCrane-01": [
 "437d54af",
 "made"
@@ -2531,6 +2539,14 @@
 "f7563749",
 "made"
 ],
+"ownFiles-01": [
+"352b7537",
+"made"
+],
+"ownFiles-02": [
+"e4fa2822",
+"made"
+],
 "page-01": [
 "bd33d4a8",
 "made"
@@ -2593,6 +2609,70 @@
 ],
 "pay-01": [
 "8eb321c8",
+"made"
+],
+"pcBoth-01": [
+"1f966964",
+"made"
+],
+"pcBoth-02": [
+"01e0d5e8",
+"made"
+],
+"pcFilm-01": [
+"26b82118",
+"made"
+],
+"pcFilm-02": [
+"b991dfca",
+"made"
+],
+"pcFilm-03": [
+"b22f80bc",
+"made"
+],
+"pcLong-01": [
+"b0f932ba",
+"made"
+],
+"pcLong-02": [
+"58b1313f",
+"made"
+],
+"pcNoScreen-01": [
+"7e58aae4",
+"made"
+],
+"pcNoScreen-02": [
+"74a5e629",
+"made"
+],
+"pcSit-01": [
+"76608719",
+"made"
+],
+"pcSit-02": [
+"0c05cf06",
+"made"
+],
+"pcSit-03": [
+"91221e6e",
+"made"
+],
+"pcSong-01": [
+"d05cb52d",
+"made"
+],
+"pcSong-02": [
+"05e9285a",
+"made"
+],
+"pcSong-03": [
+"4f23bb6b",
+"made"
+],
+"pcSong-04": [
+"35f4003d",
 "made"
 ],
 "phoneIdle-01": [
