@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1099 mondat 427 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1063, hiányzik: 36.
+Összesen 1099 mondat 427 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1099, hiányzik: 0.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -232,8 +232,8 @@ Valaki beleugrott, és kidugult  (unclog; bármelyik)
    [x] unclog-05  The blockage has been removed by a member of staff. Directly afterwards the member of staff was removed by the sluice, so I'd call that one all.
 
 Eldugult, de az automata kéz addig ütötte a gombot, míg kidugult  (armClog; bármelyik)
-   [ ] armClog-01  The sluice was stuck, so the arm hit the button until it wasn't. We're putting that in the manual, under repairs, it's going to be the only page.
-   [ ] armClog-02  It's loose again. The arm didn't call anybody, it didn't fill in a form, it just kept hitting it. You could all learn something from that hand.
+   [x] armClog-01  The sluice was stuck, so the arm hit the button until it wasn't. We're putting that in the manual, under repairs, it's going to be the only page.
+   [x] armClog-02  It's loose again. The arm didn't call anybody, it didn't fill in a form, it just kept hitting it. You could all learn something from that hand.
 
 Magától dugult ki  (clogLate; bármelyik)
    [x] clogLate-01  It's come loose all by itself, while every one of you stood there waiting for somebody else to do it. Congratulations, you're ready for management.
@@ -270,42 +270,42 @@ Egy ledobott láda széttörik  (burst; bármelyik)
    [x] burst-02  Nobody caught that. There were four arms, one crate, a clear view and plenty of time. I'll let you do that sum by yourselves.
    [x] burst-03  It fell, it broke, now everything it was keeping inside is lying on the floor in front of everybody. I think we've all been to that wedding.
    [x] burst-04  Very efficient. One second to open it, ten minutes to pick it all up. That's exactly how this company was built.
-   [ ] burst-05  That's one way of opening it. The crowbar's just been standing there, watching. It's got a family.
-   [ ] burst-06  Broken open. The packing department used to test the crates like that, from the roof. Usually with somebody from the packing department still in them.
-   [ ] burst-07  It came down, it's in pieces, it's still worth exactly the same. I wish somebody had told me that about people.
-   [ ] burst-08  That was marked, this way up. It's every way up now.
+   [x] burst-05  That's one way of opening it. The crowbar's just been standing there, watching. It's got a family.
+   [x] burst-06  Broken open. The packing department used to test the crates like that, from the roof. Usually with somebody from the packing department still in them.
+   [x] burst-07  It came down, it's in pieces, it's still worth exactly the same. I wish somebody had told me that about people.
+   [x] burst-08  That was marked, this way up. It's every way up now.
 
 Az első láda, amit eldobva törnek szét  (burstFirst; ÚJ)
-   [ ] burstFirst-01  You've broken a crate open without a crowbar. Just height, weight, no respect for anything. The junk counts exactly the same, so I can't even be angry.
+   [x] burstFirst-01  You've broken a crate open without a crowbar. Just height, weight, no respect for anything. The junk counts exactly the same, so I can't even be angry.
 
 Rövid idő alatt a harmadik láda törik szét  (burstRow; ÚJ, bármelyik, később újra)
-   [ ] burstRow-01  That's three in a row now. You've stopped unpacking them, you've started arguing with them.
-   [ ] burstRow-02  Smash, smash, smash. It sounds like my parents, deciding who gets the good plates.
-   [ ] burstRow-03  Another one. Would somebody please check on that pile... no, not the crates. The one who's throwing them.
+   [x] burstRow-01  That's three in a row now. You've stopped unpacking them, you've started arguing with them.
+   [x] burstRow-02  Smash, smash, smash. It sounds like my parents, deciding who gets the good plates.
+   [x] burstRow-03  Another one. Would somebody please check on that pile... no, not the crates. The one who's throwing them.
 
 Ennyi láda tört már szét dobástól  (burstTally; ÚJ, sorban)
-   [ ] burstTally-01  Ten crates broken. We've sent the crowbar home early. It didn't say anything, it just looked at you for a long time.
-   [ ] burstTally-02  Forty crates, smashed to pieces. The carpenter who made them has just rung up. He didn't say a word, I could only hear sawing.
-   [ ] burstTally-03  One hundred and fifty broken crates. There's a doctor who would like to meet you. He's got a whole theory about your mother.
-   [ ] burstTally-04  Five hundred crates, all of them thrown to their death. If you were a bear, they'd have moved you to an island by now.
+   [x] burstTally-01  Ten crates broken. We've sent the crowbar home early. It didn't say anything, it just looked at you for a long time.
+   [x] burstTally-02  Forty crates, smashed to pieces. The carpenter who made them has just rung up. He didn't say a word, I could only hear sawing.
+   [x] burstTally-03  One hundred and fifty broken crates. There's a doctor who would like to meet you. He's got a whole theory about your mother.
+   [x] burstTally-04  Five hundred crates, all of them thrown to their death. If you were a bear, they'd have moved you to an island by now.
 
 Egy nehéz vagy óriási láda törik szét  (burstBig; ÚJ, bármelyik, később újra)
-   [ ] burstBig-01  That was one of the heavy ones. It took four men to nail that shut. One of them lost his wedding ring in there, so he's very grateful, or he was, until he looked under it.
-   [ ] burstBig-02  A big one, straight onto the concrete. The lamp in the office is still swinging. Somebody up here has already confessed to something.
+   [x] burstBig-01  That was one of the heavy ones. It took four men to nail that shut. One of them lost his wedding ring in there, so he's very grateful, or he was, until he looked under it.
+   [x] burstBig-02  A big one, straight onto the concrete. The lamp in the office is still swinging. Somebody up here has already confessed to something.
 
 A láda közvetlenül egy kolléga mellett törik szét  (burstNear; ÚJ, bármelyik, később újra)
-   [ ] burstNear-01  That broke right next to a colleague. They haven't moved since. That's either courage, or it's the other thing, but then there'd be a puddle.
-   [ ] burstNear-02  You missed them by one step. Show them the pieces, so that they know what they were nearly part of.
+   [x] burstNear-01  That broke right next to a colleague. They haven't moved since. That's either courage, or it's the other thing, but then there'd be a puddle.
+   [x] burstNear-02  You missed them by one step. Show them the pieces, so that they know what they were nearly part of.
 
 Nagyon magasról ledobott láda törik szét  (burstHigh; ÚJ, később újra)
-   [ ] burstHigh-01  From all the way up there. It had just enough time to look back on its life, which it had spent in a box, being a box.
+   [x] burstHigh-01  From all the way up there. It had just enough time to look back on its life, which it had spent in a box, being a box.
 
 Különleges tárgy volt a széttört ládában  (burstFind; ÚJ, később újra)
-   [ ] burstFind-01  There was something priceless in that one. It had survived two wars, a fire, the post office. Then it met you.
+   [x] burstFind-01  There was something priceless in that one. It had survived two wars, a fire, the post office. Then it met you.
 
 A saját maga által eldobott láda esik rá  (ownCrate; ÚJ, bármelyik, később újra)
-   [ ] ownCrate-01  You threw that crate yourself. Then you went to stand underneath it. I'd call that teamwork, if there'd been two of you.
-   [ ] ownCrate-02  Hit by your own crate. The insurance has only got one question for you. It's, why?
+   [x] ownCrate-01  You threw that crate yourself. Then you went to stand underneath it. I'd call that teamwork, if there'd been two of you.
+   [x] ownCrate-02  Hit by your own crate. The insurance has only got one question for you. It's, why?
 
 Teljesen kiürült a raktár  (empty; bármelyik)
    [x] empty-01  The hall is empty. All these years I've wondered what was behind all of that. Now I can finally see it, it's a floor.
@@ -515,8 +515,8 @@ Gyorsabb prés  (buyPace; bármelyik)
    [x] buyPace-02  That's a faster press. It's now so quick that it can't see what it's eating. The canteen has been working towards that for years.
 
 Két kocka egyszerre a présből  (buyTwin; bármelyik)
-   [ ] buyTwin-01  Two cubes at once. I asked the engineer whether that was safe. He laughed for a very long time, then he moved house.
-   [ ] buyTwin-02  It's making twins now. They look exactly like each other, neither of them was planned, everybody's pretending to be delighted.
+   [x] buyTwin-01  Two cubes at once. I asked the engineer whether that was safe. He laughed for a very long time, then he moved house.
+   [x] buyTwin-02  It's making twins now. They look exactly like each other, neither of them was planned, everybody's pretending to be delighted.
 
 Két újabb prés az oldalsó szalagokra  (buyPresses)
    [x] buyPresses-01  Two more presses. That makes three mouths, side by side, back there in the dark, chewing all night. We've moved the beds.
@@ -772,8 +772,8 @@ Először fut  (firstRun; ÚJ)
    [x] firstRun-01  You're running. That's nice to see, somebody who's still got some hope left in the legs. It always leaves the legs last.
 
 Sokáig guggolva lopakodik  (sneak; ÚJ, sorban)
-   [ ] sneak-01  You're creeping about. There's no need for that, everybody can see you. We all just thought that you'd got shorter.
-   [ ] sneak-02  Still on tiptoe. The last one who crept about in here like that was looking for the exit. He did find something. It wasn't pleased.
+   [x] sneak-01  You're creeping about. There's no need for that, everybody can see you. We all just thought that you'd got shorter.
+   [x] sneak-02  Still on tiptoe. The last one who crept about in here like that was looking for the exit. He did find something. It wasn't pleased.
 
 Először ugrik  (firstJump; ÚJ)
    [x] firstJump-01  You jumped. For a moment there you were completely free of this place. I've looked it up for you, it was half a second.
@@ -1189,13 +1189,13 @@ Valaki kikapcsolja a rádiót  (radioOff; ÚJ)
    [x] radioOff-01  Ah, quiet. That's a lot better, because now we can all hear you not working.
 
 Valaki maximumra tekeri a rádiót  (radioLoud; ÚJ, bármelyik, később újra)
-   [ ] radioLoud-01  That's as loud as it goes. They can hear it in the basement now. They've started to clap. That's what worries me, there shouldn't be anybody in the basement.
-   [ ] radioLoud-02  Full volume. This way nobody can hear the crates coming. Or the screaming. It saves us a lot of paperwork.
-   [ ] radioLoud-03  You've turned it right up. I had a neighbour who did that. We never spoke about it. I've still got his radio, though.
+   [x] radioLoud-01  That's as loud as it goes. They can hear it in the basement now. They've started to clap. That's what worries me, there shouldn't be anybody in the basement.
+   [x] radioLoud-02  Full volume. This way nobody can hear the crates coming. Or the screaming. It saves us a lot of paperwork.
+   [x] radioLoud-03  You've turned it right up. I had a neighbour who did that. We never spoke about it. I've still got his radio, though.
 
 Valaki nullára tekeri a rádió hangerejét  (radioMute; ÚJ, bármelyik, később újra)
-   [ ] radioMute-01  You've turned the music off completely. Listen... that's the building. It's been trying to tell us something for years.
-   [ ] radioMute-02  No music, then. The song's still going on in there, it just isn't allowed to say anything. I know how that feels, I've been to family dinners.
+   [x] radioMute-01  You've turned the music off completely. Listen... that's the building. It's been trying to tell us something for years.
+   [x] radioMute-02  No music, then. The song's still going on in there, it just isn't allowed to say anything. I know how that feels, I've been to family dinners.
 
 Valaki sokáig nézi a képernyőt  (tvLong; ÚJ, bármelyik)
    [x] tvLong-01  You've been watching that for quite a while now. Nothing's going to happen in it. We watched it right to the end before we allowed it in here, just to be sure.
@@ -1390,8 +1390,8 @@ Sokáig nézi a dolgozó darut  (craneWatch; ÚJ, bármelyik)
    [x] craneWatch-02  It's been carrying crates for hours. It doesn't want anything, it doesn't feel anything, there's nobody at home waiting for it. They modelled it on the night manager.
 
 A daru éppen azt a ládát viszi el, amelyik előtt állnak  (craneThief; ÚJ, bármelyik)
-   [ ] craneThief-01  The crane's just taken that crate from right in front of you. It didn't even ask. That's more or less how I lost my wife.
-   [ ] craneThief-02  It took that one from under your nose. Please don't wave at the crane, it counts waving as a signature.
+   [x] craneThief-01  The crane's just taken that crate from right in front of you. It didn't even ask. That's more or less how I lost my wife.
+   [x] craneThief-02  It took that one from under your nose. Please don't wave at the crane, it counts waving as a signature.
 
 Vadul lengeti a rakományt  (craneSwing; ÚJ, bármelyik, később újra)
    [x] craneSwing-01  The load's swinging. Everybody who's standing underneath it has just become a bit of a philosopher, I can see it on their faces.
@@ -1481,7 +1481,7 @@ Felvesz egy kockát  (cubeLift; ÚJ)
    [x] cubeLift-01  You're carrying a cube. Somewhere in there is a teapot, a trumpet, a teddy bear, all exactly the same thickness now. That's what I call equality.
 
 Az első préselt kocka megy le a zsilipben  (cubeIn; ÚJ)
-   [ ] cubeIn-01  Your first cube has gone down the hole. From below it must have looked like furniture. They were so pleased for a moment.
+   [x] cubeIn-01  Your first cube has gone down the hole. From below it must have looked like furniture. They were so pleased for a moment.
 
 Tornyot épít kockákból  (cubeStack; ÚJ)
    [x] cubeStack-01  You're building something out of the cubes. The pharaohs used to do that as well. When it was finished, their staff went in with them. I'm just saying that there's a tradition.
@@ -1617,8 +1617,8 @@ Tizedik leengedés  (flush10; ÚJ)
    [x] flush10-01  You've flushed ten times now, all by yourself. Your parents would be so proud. It took them two years to get you that far the first time.
 
 Óriási adag megy le egyszerre  (flushBig; ÚJ, sorban)
-   [ ] flushBig-01  A thousand pieces, all in one go. Downstairs they've put up their umbrellas. One of them has started to pray, very quickly.
-   [ ] flushBig-02  Five thousand in a single flush. That's more than my whole village threw away in a hundred years, including the mayor.
+   [x] flushBig-01  A thousand pieces, all in one go. Downstairs they've put up their umbrellas. One of them has started to pray, very quickly.
+   [x] flushBig-02  Five thousand in a single flush. That's more than my whole village threw away in a hundred years, including the mayor.
 
 Századik leengedés  (flush100; ÚJ)
    [x] flush100-01  That's one hundred times. There's a little dent in that button now, just the shape of your thumb. When you're gone, that's all that's going to be left, the dent. It's more than I've got.
