@@ -35,7 +35,7 @@ export const UP=[
  up('wind','SECOND WIND','faster to get your breath back',[100,130,165,210,260],450,3.40,{at:[2,3],req:[['shoes',2]],pct:1}),
  up('luck','LUCKY LABELS','special finds in the crates',[100,125,155,190,230],3200,3.90,{at:[1,4],req:[['tool',2]],pct:1}),
  up('flush','FASTER PLUMBING','sluice speed',[100,115,130,145,160],1600,3.60,{at:[1,7],req:[['depth',3]],pct:1}),
- up('belt','CONVEYOR BELT','cm a second, all the way to the sluice',[0,12,18,27,40,58,82,115],6000,2.0,{at:[0,8],req:[['depth',9]],own:0}),
+ up('belt','CONVEYOR BELT','cm a second, all the way to the sluice',[0,16,23,35,52,75,107,150],6000,2.0,{at:[0,8],req:[['depth',9]],own:0}),
  up('wide','WIDER BELT','cm wide',[94,115,140,170],65000,2.6,{at:[1,8],req:[['belt',2]]}),
  up('sides','SIDE BELTS','belts in the side aisles',['NONE','ONE','BOTH'],130000,2.4,{at:[2,8],req:[['wide',2]],own:0}),
  up('arm','AUTOMATIC SUPERVISOR','seconds until it presses the red button',[0,12,6,3,1],60000,2.5,{at:[2,7],req:[['flush',3]],own:0}),

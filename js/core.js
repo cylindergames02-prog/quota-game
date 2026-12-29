@@ -112,8 +112,8 @@ const vol3=(d,x,y,z)=>{const t=new THREE.Data3DTexture(d,x,y,z*3);t.format=THREE
 if(bake){const h=bake.h;h.vol.forEach((v,i)=>{U[i?'vB':'vA'].value=vol3(new Uint16Array(bake.b,v.off,v.n[0]*v.n[1]*v.n[2]*12),...v.n);U[i?'bMin':'aMin'].value.set(...v.min);U[i?'bDim':'aDim'].value.set(...v.n);U.cel.value.setComponent(i,v.cell)});U.eRef.value=h.eref;
  const l=new THREE.DataTexture(new Uint32Array(bake.b,h.lm.off,h.lm.w*h.lm.h),h.lm.w,h.lm.h,THREE.RGBFormat,THREE.UnsignedInt5999Type);l.internalFormat='RGB9_E5';l.minFilter=l.magFilter=THREE.LinearFilter;l.generateMipmaps=false;l.needsUpdate=true;U.lmT.value=l}
 else{const a=HF(0),w=HF(.22),d=new Uint16Array(96);for(let i=0;i<24;i++)d.set([a,a,a,w],i*4);U.vA.value=U.vB.value=vol3(d,2,2,2);U.aDim.value.set(2,2,2);U.bDim.value.set(2,2,2);U.cel.value.set(40,20);const t=new THREE.DataTexture(new Uint16Array([w,w,w,w]),1,1,THREE.RGBAFormat,THREE.HalfFloatType);t.needsUpdate=true;U.lmT.value=t}
-/** the channel of the conveyor belts, below the floor: how deep the rubber lies (about the height of a small crate), where it begins and ends; the side aisles, where their belts turn, half their width, the middle of the turn */
-export const DITCH={y:-.46,x0:-62,x1:5.54,zs:11.1,xc:-4.97,ws:.47,r:.86};
+/** the channel of the conveyor belts, below the floor: how deep the rubber lies (about the height of a small crate), where it begins and ends; the side aisles, where their belts turn, the middle of the turn. All belts are equally wide (the owner's wish) */
+export const DITCH={y:-.46,x0:-62,x1:5.54,zs:11.1,xc:-5.15,r:.98};
 const HEAD=`
 varying vec3 vW;uniform highp sampler3D vA,vB;uniform sampler2D lmT,hT;uniform vec3 aMin,aDim,bMin,bDim,lampC;uniform vec2 cel;uniform float eRef,giK,time;uniform vec3 cutU;uniform vec4 lampP[NL];uniform float lampK[NL];
 #ifdef USE_ENVMAP
@@ -123,8 +123,8 @@ uniform samplerCube envB;
 varying vec2 vL;
 #endif
 #ifdef CUT
-bool cutF(vec3 p){if(cutU.x<=0.||p.x<${DITCH.x0.toFixed(2)}||p.x>${DITCH.x1.toFixed(2)}||p.y<${(DITCH.y-.12).toFixed(2)})return false;float z=abs(p.z);if(z<cutU.x)return true;if((p.z<0.?cutU.y:cutU.z)<=0.||z>${(DITCH.zs+DITCH.ws).toFixed(2)}||p.x>${(DITCH.xc+DITCH.ws).toFixed(2)})return false;
- float cx=p.x-(${(DITCH.xc-DITCH.r).toFixed(2)}),cz=z-${(DITCH.zs-DITCH.r).toFixed(2)};return cx<0.?abs(z-${DITCH.zs.toFixed(2)})<${DITCH.ws}:cz<0.?abs(p.x-(${DITCH.xc}))<${DITCH.ws}:abs(length(vec2(cx,cz))-${DITCH.r})<${DITCH.ws};}
+bool cutF(vec3 p){if(cutU.x<=0.||p.x<${DITCH.x0.toFixed(2)}||p.x>${DITCH.x1.toFixed(2)}||p.y<${(DITCH.y-.12).toFixed(2)})return false;float z=abs(p.z);if(z<cutU.x)return true;if((p.z<0.?cutU.y:cutU.z)<=0.||z>${DITCH.zs.toFixed(2)}+cutU.x||p.x>${DITCH.xc.toFixed(2)}+cutU.x)return false;
+ float cx=p.x-(${(DITCH.xc-DITCH.r).toFixed(2)}),cz=z-${(DITCH.zs-DITCH.r).toFixed(2)};return cx<0.?abs(z-${DITCH.zs.toFixed(2)})<cutU.x:cz<0.?abs(p.x-(${DITCH.xc}))<cutU.x:abs(length(vec2(cx,cz))-${DITCH.r})<cutU.x;}
 #endif
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
