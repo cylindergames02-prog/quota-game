@@ -2,7 +2,7 @@
    get out of breath for a while and walks a little faster. The computer in charge takes the money and pours; the cup belongs to whoever is quicker. */
 import {THREE,HP,clamp,plain,lit,G,usd} from './core.js';
 import {solid,cbox,muv,cv,tex,text,STEN,wearSign,ZW} from './world.js';
-export const AT=[2.3,ZW-.02],BREW=3.4,/** seconds it works, how much faster, and how much of the breath running still costs */LAST=80,QUICK=1.15,BREATH=.3;
+export const AT=[2.3,ZW-.02],BREW=3.4,/** seconds it works, how much faster, and how much of the breath running still costs */LAST=80,QUICK=1.15,BREATH=.3,/** seconds it takes to drink it */DRINK=2.3;
 /** the more has been delivered, the dearer it gets */
 export const PRICE=[[0,5],[2e3,10],[1e4,25],[5e4,60],[1e5,120],[25e4,250],[5e5,400]];
 export const price=()=>PRICE.findLast(p=>G.S.count>=p[0])[1];
@@ -34,18 +34,20 @@ export function makeCoffee(C){
   pour(free){o.state=0;o.brew=BREW;o.his=!!free;if(!free)near('coin',.5);near('button',.35,{at:.15});near('drip',.4,{at:1});near('air',.18,{r:1.6,at:BREW-.35,len:.5})},
   /** the cup has gone to somebody */
   taken(by){o.state=0;o.his=false;o.brew=0;near('grab',.25);if(by===C.id())o.swallow()},
-  swallow(){o.drink=1.9;me.buzz=LAST;me.sta=1;me.spent=false;C.had()},
+  swallow(){o.drink=DRINK;o.from=true;me.buzz=LAST;me.sta=1;me.spent=false;C.had()},
   put(brew,state){o.brew=clamp(+brew||0,0,BREW);o.state=state?1:0;if(state)o.his=state>1},
   reset(){o.his=false;o.brew=o.state=o.drink=0;me.buzz=0},
   step(dt){if(o.brew>0&&(o.brew-=dt)<=0){o.brew=0;o.state=1;near('bell',.18,{r:1.5,len:.6})}me.buzz=Math.max(0,(me.buzz||0)-dt)},
   hint:k=>o.brew>0?'It is thinking':o.state>0?k('E')+(o.his?'Drink it anyway':'Drink the coffee'):G.S.cash<price()?`Coffee, ${usd(price())}. You can not afford to be awake`:k('E')+`Coffee, ${usd(price())}`,
-  draw(dt,time,cam,mine){const n=Math.hypot(cam.position.x-AT[0],cam.position.z-AT[1])<16;write();const f=o.brew>0?1-o.brew/BREW:0,on=o.brew>0?ss(.12,.2,f):o.state;cup.visible=on>0;note.visible=o.his;const lv=o.state>0?1:ss(.3,.92,f);cup.coffee.position.y=(lv-1)*.055;cup.coffee.scale.setScalar(.78+.22*lv);
+  draw(dt,time,cam){const n=Math.hypot(cam.position.x-AT[0],cam.position.z-AT[1])<16;write();const f=o.brew>0?1-o.brew/BREW:0,on=o.brew>0?ss(.12,.2,f):o.state;cup.visible=on>0;note.visible=o.his;const lv=o.state>0?1:ss(.3,.92,f);cup.coffee.position.y=(lv-1)*.055;cup.coffee.scale.setScalar(.78+.22*lv);
    jet.visible=o.brew>0&&f>.28&&f<.92;if(jet.visible){const y=.918+.076+(lv-1)*.055;jet.position.set(Math.sin(time*31)*.0007,y,.42);jet.scale.y=1.03-y}
    lamp.material.emissive.setHex(o.brew>0?0xffa21a:0x5dff4a);lamp.material.emissiveIntensity=o.brew>0?(Math.sin(time*14)>0?3:.4):.7;if(o.brew>0)g.position.x=AT[0]+Math.sin(time*63)*.0012;
-   for(const s of steam){s.k=(s.k+dt*.42)%1;s.visible=n&&(o.state>0||f>.4);s.position.set(Math.sin(time*1.3+s.k*7)*.012,1.0+s.k*.13,.45);s.scale.setScalar(.03+s.k*.07);s.material.opacity=.28*Math.sin(s.k*Math.PI)}
-   // down it goes: up to the mouth, two gulps, and the cup is thrown over the shoulder
-   if(o.drink>0){const was=o.drink;o.drink-=dt;const u=1-o.drink/1.9,up=ss(0,.28,u)*(1-ss(.86,1,u)),tip=ss(.26,.55,u)*(1-ss(.8,.95,u));sip.visible=mine&&o.drink>0;sip.position.copy(V.set(.17-.13*up,-.40+.235*up+.02*tip,-.40+.10*up).applyQuaternion(cam.quaternion)).add(cam.position);sip.quaternion.copy(cam.quaternion).multiply(Q.setFromEuler(E.set(1.25*tip,0,.08)));sip.coffee.visible=u<.6;if(sip.visible)C.hand(sip.position);
-    for(const t of[.95,.6])if(was>t&&o.drink<=t)C.play('squelch',.16,{r:1.7,len:.25})}else sip.visible=false}};
- const Q=new THREE.Quaternion(),E=new THREE.Euler();
+   for(const s of steam){s.k=(s.k+dt*.42)%1;s.visible=n&&(o.state>0||f>.4);s.position.set(Math.sin(time*1.3+s.k*7)*.012,1.0+s.k*.13,.45);s.scale.setScalar(.03+s.k*.07);s.material.opacity=.28*Math.sin(s.k*Math.PI)}},
+  /** the cup in his hand: off the machine, up to the mouth, two gulps, and away with it. The hand (js/mine.js) holds what it finds here, so this comes first. free: nothing else is in his hands */
+  cup:sip,sipping(dt,cam,free){const was=o.drink;if(was<=0){sip.visible=false;return}o.drink=Math.max(0,was-dt);const t=DRINK-o.drink,come=ss(.16,.62,t),up=ss(.62,1.0,t)*(1-ss(1.72,2.0,t)),tip=ss(.86,1.18,t)*(1-ss(1.60,1.84,t)),off=ss(1.95,DRINK,t);
+   sip.visible=free&&o.drink>0;sip.position.copy(V.set(.15-.09*up+.10*off,-.25+.085*up+.015*tip-.42*off,-.43+.10*up+.12*off).applyQuaternion(cam.quaternion)).add(cam.position);if(come<1&&o.from){if(sip.position.distanceTo(spot)<1.5)sip.position.lerp(V.copy(spot).setY(.918),1-come);else o.from=false}
+   sip.quaternion.copy(cam.quaternion).slerp(FLAT.setFromEuler(E.set(0,me.yaw,0)),1-Math.max(up,off)).multiply(Q.setFromEuler(E.set(1.15*tip,0,.06*up)));sip.coffee.visible=t<1.45;
+   for(const a of[1.2,1.55])if(was>DRINK-a&&o.drink<=DRINK-a)C.play('squelch',.16,{r:1.7,len:.25})}};
+ const Q=new THREE.Quaternion(),FLAT=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ');
  return o}
 const ss=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
