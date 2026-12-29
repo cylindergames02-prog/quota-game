@@ -16,5 +16,5 @@ await J(()=>{kvota.S.cash=60});s=await now();ok('then: the board',s.now==='buy'&
 await J(()=>kvota.buy(kvota.UPi('hands')));for(let i=0;i<12;i++){s=await now();if(!s.on&&!s.mark&&!s.text)break}ok('over after the first purchase',!s.on&&!s.mark&&!/upgrade/.test(s.text),JSON.stringify(s));
 ok('remembered',await J(()=>JSON.parse(localStorage.getItem('kvota-proto-1-set')).known===1));
 await J(()=>{document.getElementById('reset').click();document.getElementById('reset').click()});s=await now();ok('a new shift begins with it again',s.on&&s.now==='open',s.text);
-await J(()=>{for(let i=0;i<46;i++){kvota.spawnItem(kvota.types[i],{x:7.6+Math.cos(i*2.4)*1.2,y:1,z:Math.sin(i*2.4)*1.2},{x:0,y:-2,z:0});for(let k=0;k<4;k++)kvota.step(1/60)}});await place(3.5,0,0);await adv(60);await p.waitForTimeout(700);s=await now();ok('a full sluice says so',/sluice is full/.test(s.text),s.text);
+await J(()=>{for(let i=0;i<68;i++){kvota.spawnItem(kvota.types[i],{x:7.6+Math.cos(i*2.4)*1.2,y:1,z:Math.sin(i*2.4)*1.2},{x:0,y:-2,z:0});for(let k=0;k<4;k++)kvota.step(1/60)}});await place(3.5,0,0);await adv(60);await p.waitForTimeout(700);s=await now();ok('a full sluice says so',/sluice is full/.test(s.text),s.text);
 console.log(bad?bad+' failed':'all fine');await g.b.close();process.exit(bad?1:0);
