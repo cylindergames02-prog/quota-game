@@ -145,7 +145,7 @@ export function makeWatch(C){
   if(dwell('gap',!held.length&&calm&&dist(W.PX-W.RR,0)<1.5&&!hall,dt)>7)o.tell('gapDoor',{q:3,cool:240});
   if(dwell('ext',calm&&(sees(-.37,.7,2.78,2.4,.9)||sees(.37,.7,3.35,2.4,.9)),dt)>3)o.tell('extinguisher',{q:2,cool:200});if(dwell('wet',calm&&sees(-7.3,.35,3.3,2.8,.88),dt)>3)o.tell('wetSign',{q:2,cool:200});
   if(dwell('led',calm&&(hall?sees(-.2,7,0,16,.93):sees(XE,4.02,0,14,.955)),dt)>7)o.tell('counterLook',{q:2.5,cool:220});if(dwell('awards',calm&&!hall&&BOARD.z.some(z=>sees(BOARD.x,BOARD.y,z,3.6,.86)),dt)>8)o.tell('awardsLook',{q:3,cool:260});
-  if(dwell('screens',me.sit>0,dt)>45){dw.screens=0;o.tell('screens',{q:3,cool:100})}
+  if(dwell('screens',me.sit>0&&!me.pc,dt)>45){dw.screens=0;o.tell('screens',{q:3,cool:100})}
   if(dwell('gen',calm&&sees(13.7,.5,7.9,3,.85),dt)>3.5)o.tell('generator',{q:2});if(dwell('pipe',calm&&sees(SP[0]-.3,SP[1],SP[2],7,.965),dt)>3)o.tell('pipeLook',{q:2});if(me.x>-2.4&&hall&&Math.abs(me.z-SP[2])<1.2&&me.y>2.2)o.tell('pipeIn',{q:.5});
   if(me.x<XW+4)o.tell('farEnd',{q:2,cool:900});if(dwell('alone',me.x<-46&&!mates(14).length&&stat('time')>240,dt)>75)o.tell('halfAlone',{q:6,cool:600});
   // the basket and what is in it

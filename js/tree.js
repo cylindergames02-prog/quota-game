@@ -22,7 +22,8 @@ export const UP=[
  up('broom','BETTER BROOM','cm wide',[45,60,75,90,110,135,165,200],35,3.12,{at:[0,5]}),
  // for the ears and the eyes of everybody (js/music.js, js/tv.js): they bring nothing, and nothing else depends on them
  up('radio','RADIO','music at work',['SILENCE','SMALL RADIO','SOUND SYSTEM'],1100,13,{at:[1,0],req:[['wage',2]],own:0,fun:1}),
- up('screens','SCREENS','screens in the hall',[0,1,3,5],1650,4.6,{at:[2,0],req:[['radio',1]],own:0,fun:1}),
+ up('computer','COMPUTER','songs and films to choose',['NO IDEA','DESK AND CHAIR'],1350,1,{at:[2,0],req:[['radio',1]],own:0,fun:1}),
+ up('screens','SCREENS','screens in the hall',[0,1,3,5],1650,4.6,{at:[3,0],req:[['computer',1]],own:0,fun:1}),
  // only for the eyes: it counts nothing twice, and nothing else depends on it
  up('show','CREATIVE COUNTING','how the numbers are shown',['PLAIN','POP UP','ADD UP','ROLL','PER MINUTE','TIME LEFT'],60,3.2,{at:[0,6]}),
  // one press of the button takes this many: what lies next to the first piece comes along
