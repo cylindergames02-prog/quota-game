@@ -21,9 +21,11 @@ export const DEPTHS=[1.1,1.25,1.42,1.62,1.85,2.1,2.38,2.7,3.05,3.45,3.9,4.4];
 export const CARTS=[null,[.70,1.06,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.52,1.44],[1.36,2.02,1.44],[1.36,2.50,1.44]];
 /* ============ STATE ============ */
 export const KEY='kvota-proto-1';
+/** the copy for trying things out (the folder try/, or ?try at the end of the address): there is always money, and it saves in a place of its own */
+export const TRY=/\/try\/(index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('try'),SAVE=KEY+(TRY?'-try':'');
 export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:8});
 export const G={S:fresh()};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
+try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
  if((o.v||0)<3){const L=o.lv;L.carry=[0,1,4,7,10][L.carry]??0;L.depth=[0,4,6,8,11][L.depth]??0;L.value=[0,1,3,6,9][L.value]??0;o.v=3}
  // version 5: nothing is counted several times any more; what was sold for that is gone
@@ -40,8 +42,8 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lv){o.lv={...fresh().l
 export const SET={mouse:1,vol:.8,say:1,mus:.7,fov:74};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'-set')||'{}'))}catch{}
 export const saveSet=()=>{try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}};
 /** the hall as it was left, beside the shift itself: a long text, so it is written only where the whole of it is known (keep in js/game.js) */
-export const HALL=KEY+'-hall';
-export const save=()=>{if(N.guest)return;try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch{}};
+export const HALL=SAVE+'-hall';
+export const save=()=>{if(N.guest)return;try{localStorage.setItem(SAVE,JSON.stringify(G.S))}catch{}};
 export const val=k=>node(k).v[G.S.lv[k]];
 
 /* ============ SMALL HELPERS ============ */

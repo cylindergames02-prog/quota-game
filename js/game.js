@@ -1,5 +1,5 @@
 // Gameplay: junk, boxes, sound, player, sluice, input, frame loop.
-import {THREE,$,U,T,G,KEY,HALL,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,team as crowd,DEPTHS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
+import {THREE,$,U,T,G,KEY,SAVE,TRY,HALL,QUOTA,TYPES,UP,node,missing,cost,shown as levelOf,team as crowd,DEPTHS,SET,saveSet,LAMPS,LAMP,fresh,save,val,rnd,pick,clamp,mix,ss,fmt,usd,HP,TAU,touch,ren,scene,cam,geo,meshGeo,lit,plain} from './core.js';
 import * as W from './world.js';
 import * as K from './stock.js';
 import {makeBales,putBale,flushBale} from './bales.js';
@@ -714,7 +714,7 @@ function draw(dt){
  // the stamina bar only shows while you run (red when you are out of breath and still trying)
  {const on=playing&&(me.run||me.spent&&(keys.ShiftLeft||keys.ShiftRight));if(on!==staOn){staOn=on;$('sta').style.opacity=on?1:0}if(on){$('sta').firstElementChild.style.width=me.sta*100+'%';$('sta').className=me.spent?'out':''}const f=cctv.view>=0?62:me.lean?SET.fov*.46:SET.fov+(me.run&&Math.hypot(me.vx,me.vz)>5?6:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-dt*7));cam.updateProjectionMatrix()}}
  voice.step(dt);if((saveT-=dt)<0){saveT=4;if(begun)keep()}
- if(tipper.draw())stirA=9;phone.draw(dt,time);coffee.draw(dt,time,cam);showKnob();{const on=playing||N.on&&begun;music.draw(dt,on);tv.draw(dt,on,cam,pc.film||own.airs)}own.step(dt);tube.step();pc.draw(dt,time,cam,i=>me.pc===i?me.yaw:mateAt(i)?.yaw);if(!!me.pc&&pc.near!==document.body.classList.contains('onpc'))document.body.classList.toggle('onpc',!!me.pc&&pc.near);tube.place(pc.frame(cam));guide.draw(dt,cam);{const b=playing?Math.ceil(me.buzz||0):0;if(b!==buzzS){if(!b!==!buzzS)$('buzz').style.opacity=b?1:0;buzzS=b;if(b)$('buzz').textContent='Coffee '+mmss(b)}}
+ if(tipper.draw())stirA=9;phone.draw(dt,time);coffee.draw(dt,time,cam);showKnob();{const on=playing||N.on&&begun;music.draw(dt,on);tv.draw(dt,on,cam,pc.film||own.airs)}own.step(dt);tube.step();if(TRY&&N.lead&&G.S.cash<1e9){G.S.cash=1e9;dirty=true}pc.draw(dt,time,cam,i=>me.pc===i?me.yaw:mateAt(i)?.yaw);if(!!me.pc&&pc.near!==document.body.classList.contains('onpc'))document.body.classList.toggle('onpc',!!me.pc&&pc.near);tube.place(pc.frame(cam));guide.draw(dt,cam);{const b=playing?Math.ceil(me.buzz||0):0;if(b!==buzzS){if(!b!==!buzzS)$('buzz').style.opacity=b?1:0;buzzS=b;if(b)$('buzz').textContent='Coffee '+mmss(b)}}
  if(playing){ambience(dt);notes(dt);if(endT>0&&(endT-=dt)<=0)timeCard();showCards(dt);if((awardT-=dt)<=0){awardT=.7;if(N.lead)for(const a of check()){const c=[a.title,due(a),2];card(...c);N.send('cd',...c);dirty=true;if(!G.S.said.award||Math.random()<.14){G.S.said.award=1;announce(line('award'))}}drawAwards()}
   // special things catch the light, so that they can be spotted in a heap
   for(const it of items)if(it.t.relic&&!it.counted&&(!it.box||it.box.opened)&&Math.random()<dt*2.2){const p=it.b.translation();if((p.x-cam.position.x)**2+(p.z-cam.position.z)**2<64)puff(p.x+rnd(-1,1)*it.t.half[0]*.8,p.y+it.t.R*rnd(.2,.8),p.z+rnd(-1,1)*it.t.half[2]*.8,0,.10,0,.55,['#ffffff','#9fd4ff','#dcb0ff','#ffd060'][it.t.tier],0)}
@@ -818,10 +818,10 @@ const coop=makeCoop({/** what is on the radio and on the screens: told to whoeve
 /** what the announcer sees */
 const sight={get tv(){return tv},me,items,boxes,held,keys,inp,flush,coop,cart,belt,press,arm,broom,phone,slide,team,say,announce,playing:()=>playing,quiet:()=>voice.quiet,level:()=>voice.level,get S(){return G.S},get heldBox(){return lifted()},get target(){return target},get remote(){return remote},get pitPay(){return wages(pitU,pitW)},get pitN(){return pitN},get pitU(){return pitU},get pushed(){return pushed},did:(e,n)=>{if(e==='press'){if(n>0&&n<val('depth')*.25)tips.did('early')}else tips.did(e)}},tips=makeTips(sight),guide=makeFirst(Object.assign(sight,{touch})),eyes=makeWatch(sight);
 const hunter=makeHunter({cam,world,R,scene,mine:()=>mCol,open:()=>playing&&me.x<-4,seen:()=>eyes.on('hunter')});
-const nameEl=$('nick');try{nameEl.value=localStorage.getItem(KEY+'-name')||''}catch{}
+$('try').hidden=!TRY;const nameEl=$('nick');try{nameEl.value=localStorage.getItem(KEY+'-name')||''}catch{}
 /** the shift I belong to: its code, whether I opened it, and what is going on when the line has dropped (1 trying, 2 given up) */
 const shift={code:'',mine:false,back:0,invited:false},wait=s=>new Promise(r=>setTimeout(r,s*1000)),msg=(...t)=>$('coopmsg').replaceChildren(...t);
-const old=()=>{try{const[c,t]=(localStorage.getItem(KEY+'-shift')||'').split(' ');if(/^[A-Z0-9]{1,8}$/.test(c)&&Date.now()-t<432e5)return c}catch{}return''},remember=()=>{try{localStorage.setItem(KEY+'-shift',shift.code+' '+Date.now())}catch{}};
+const old=()=>{try{const[c,t]=(localStorage.getItem(SAVE+'-shift')||'').split(' ');if(/^[A-Z0-9]{1,8}$/.test(c)&&Date.now()-t<432e5)return c}catch{}return''},remember=()=>{try{localStorage.setItem(SAVE+'-shift',shift.code+' '+Date.now())}catch{}};
 const goText=()=>{if(!document.body.classList.contains('ready'))return;$('go').textContent=shift.back&&!N.on?'Get back in':begun?'Back to work':shift.invited?'Join the shift':G.S.count?'Continue shift':'Start shift';$('alone').hidden=!shift.invited||begun||N.guest;if(shift.invited||N.guest)$('reset').hidden=true};
 const inviteLink=()=>`${location.origin}${location.pathname}?shift=${shift.code}`;
 /** the line under the menu: the code, the link for the others, and who is here */

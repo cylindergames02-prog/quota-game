@@ -1,0 +1,6 @@
+// The copy for trying things out: endless money, a save of its own:  node tests/try.mjs   (AT=try/ looks at the folder instead of ?try)
+import {open} from './lib.mjs';const at=process.env.AT||'',g=await open({w:320,h:180,blind:true,start:false,...(at?{base:'http://game/'+at+'index.html'}:{q:'?try'})}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':JSON.stringify(x))};
+let r=await J(async()=>{localStorage.setItem('kvota-proto-1','{"mine":1}');const k=kvota,o={};o.told=!document.getElementById('try').hidden;k.speed=0;k.start();k.phone.wait=1e9;const step=()=>{for(let i=0;i<4;i++)k.step(1/60);k.draw(1/60)};step();o.cash=k.S.cash;const T=k.tree,n=T.UP.length;let left=0;
+ for(let r=0;r<40;r++){for(let i=0;i<n;i++){k.buy(i);step()}}for(const u of T.UP)if(k.S.lv[u.key]<u.v.length-1)left++;o.left=left;o.cash2=k.S.cash;k.keep();o.real=localStorage.getItem('kvota-proto-1');o.saved=JSON.parse(localStorage.getItem('kvota-proto-1-try')||'{}').lv?.radio;return o});
+ok('the menu says what it is',r.told,r);ok('there is always money',r.cash>=1e9&&r.cash2>=1e9,r);ok('everything on the board can be bought',r.left===0,r);ok('the real shift is not touched',r.real==='{"mine":1}'&&r.saved===2,r);
+await g.b.close();console.log(bad?bad+' wrong':'all fine');process.exit(bad?1:0)
