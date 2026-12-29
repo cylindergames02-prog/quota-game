@@ -44,7 +44,9 @@ export const UP=[
  // the way to a million: at the far end everything is pressed into cubes, first one press, then one at every belt
  up('press','JUNK PRESS','items in one cube',[0,50,100,200,400,800,1500],7000,2.5,{at:[3,4],req:[['belt',1,'far']],own:0}),
  up('feed','WIDER THROAT','the press eats, wood and all',['SMALL CRATES','CRATES','HEAVY CRATES','COLOSSAL'],9000,2.8,{at:[3,5],req:[['press',1]]}),
- up('pace','FASTER PRESS','seconds for one cube',[3,2.4,1.9,1.5,1.2],16000,2.9,{at:[3,8],req:[['press',2,'far']]}),
+ up('pace','FASTER PRESS','seconds for one cube',[3,2.4,1.9,1.5,1.2,1],16000,2.4,{at:[3,7],req:[['press',2,'far']]}),
+ // only when it cannot get any faster (the owner's wish)
+ up('twin','TWO AT ONCE','cubes with one stroke',[1,2],620000,1,{at:[3,8],req:[['pace',6]]}),
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,6],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones, which no crane can lift
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
@@ -52,11 +54,11 @@ export const UP=[
  up('crane','AUTOMATIC CRANE','cranes under the roof',[0,1,2,3],27000,3.6,{at:[1,9],req:[['feed',2,'far']],own:0}),
  up('motor','CRANE MOTOR','metres a second',[2,2.6,3.3,4.2,5.2],12000,2.3,{at:[2,9],req:[['crane',1]]}),
  up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],36000,3.2,{at:[3,9],req:[['motor',2]]}),
- up('tipper','CONTAINER TIPPER','the crane empties whole containers',['NO','YES'],90000,1,{at:[3,7],req:[['crane',2,'far'],['tool',5,'far']],own:0}),
+ up('tipper','CONTAINER TIPPER','the crane empties whole containers',['NO','YES'],90000,1,{at:[2,6],req:[['crane',2,'far'],['tool',5,'far']],own:0}),
  // for whoever has more money than sense: none of it does anything (js/extras.js)
  up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0,fun:1}),
  // a joke, and the only thing here for whoever has colleagues
- up('tape','DUCT TAPE','the basket, when somebody knocks you over',['IT SPILLS','IT HOLDS'],1500,1,{at:[2,6],req:[['carry',4,'far']],own:0}),
+ up('tape','DUCT TAPE','the basket, when somebody knocks you over',['IT SPILLS','IT HOLDS'],1500,1,{at:[3,1],req:[['carry',4,'far']],own:0}),
  up('hook','HOOK POLE','metres long, pulls crates down',[0,4,5,6,7.5],2000,3.4,{at:[2,1],req:[['reach',2],['strength',4,'far']],own:0})];
 export const node=k=>UP.find(u=>u.key===k);
 /** levels as they are written on the board: 0 is "not there yet" */
@@ -72,7 +74,7 @@ ROWS=[0,-11.1,11.1];
 /** which of its conditions are still open */
 export const missing=(u,lv)=>lv[u.key]?[]:u.req.filter(([k,n])=>shown(node(k),lv[k])<n);
 /** what everything costs a team, against one who works alone: less, because their wage hardly rises (RAISE); more the more they are. It makes all of them need about two and a half hours (tools/balance.mjs) */
-export const TEAM=[1,1,.64,.69,.80,.86];
+export const TEAM=[1,1,.72,.78,.90,.95];
 /** alone a better wage pays half a dollar more at every step. In a team everybody gets the raise and everybody carries, so there it is a few per cent a step, fewer the more they are (the owner's wish) */
 export const RAISE=[0,.5,.08,.05,.035,.025];
 export const wageOf=(l,n=1)=>n>1?1+RAISE[Math.min(5,n)]*l:node('wage').v[l];

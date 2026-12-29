@@ -1,17 +1,23 @@
 /* The junk press: it stands behind the beginning of the conveyor belt, at the far end of the hall. What falls into its hopper is pressed into
    cubes, and the cubes ride to the sluice. A wider throat also eats whole crates. Later a crane under the roof brings crates by itself, always
    from the far end, so that the hall empties towards the gate. The computer in charge decides; the others only see it happen.
+   How it looks: the junk pours into an open mould, the ram comes down, fits it exactly and squeezes, the floor of the mould slides apart and the
+   cube drops onto the belt (beat). TWO AT ONCE adds a second mould behind the first, and the machine gets longer.
    A cube knows how many pieces are in it (it.u) and what they are worth (it.w): every piece is counted once and none is made up. */
 import {throat,HOPPER} from './tree.js';import {THREE,HP,TAU,T,G,val,clamp,ss,rnd,lit,paint,ren,meshGeo,geo,node,TYPES,CUBE,ROWS,fmt,DITCH} from './core.js';
 import {R,world,ents,obst,M,cbox,cylG,muv,cv,tex,text,STEN,coneMat} from './world.js';
 import * as K from './stock.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /** the hopper: middle, half width inside, how high its rim is; X1: where the housing ends and the cubes come out */
-export const HX=-64.02,HALF=1.24,RIM_Y=1.16,X1=-61.10,HZ=1.06,HY=1.56;
+export const HX=-64.02,HALF=1.24,RIM_Y=1.16,X1=-61.10,HZ=1.06;
 /** as high as the rolls lie: what falls in lands on them and is drawn down between them, slowly. PIT: below this nothing can be seen any more */
 /** seconds the press needs for one cube */
-const stroke=()=>val('pace');
-const BED=.72,PIT=.36,OPEN=1.45,MUSH=170,X0=-62,FLY=.75,CID=900,ROOF=8.42,UPV=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),ONE=new THREE.Vector3(1,1,1),ZV=new THREE.Vector3(0,0,1),B1=new THREE.Vector3(),B2=new THREE.Vector3(),E1=new THREE.Euler();
+const stroke=()=>val('pace'),twin=()=>val('twin');
+/** the mould: its floor, over the belt; the head of the frame; a cube of size e: how high its mould is, where the ram rests, how far apart two of them are */
+const FLOOR=.42,T0=3.02,FALL=9.81,DEEP=e=>e*1.25+.30,REST=e=>FLOOR+DEEP(e)+.22,GAP2=.10,midOf=(e,k)=>X0+.02+e/2+k*(e+GAP2);
+/** one stroke: the ram is down at .34, squeezes until .42, then the floor opens, and at land the cube lies on the belt (in seconds) */
+const beat=S=>({down:S*.34,open:S*.42,up:S*.80,land:S*.42+.05+Math.sqrt(2*(FLOOR-DITCH.y)/FALL)});
+const BED=.72,PIT=.36,OPEN=1.45,MUSH=170,PILE=25,X0=-62,FLY=.75,CID=900,ROOF=8.42,UPV=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),MX=new THREE.Matrix4(),ONE=new THREE.Vector3(1,1,1),ZV=new THREE.Vector3(0,0,1),B1=new THREE.Vector3(),B2=new THREE.Vector3(),E1=new THREE.Euler();
 
 /* ---- the cubes ---- */
 /** one kind of thing for every size; what is in it belongs to the single cube */
@@ -49,32 +55,37 @@ export function makeCubes(scene){const g=cubeGeo(),mat=lit(new THREE.MeshStandar
 
 /* ---- the machine ---- */
 function machine(scene,C,row){
- const Z=ROWS[row],g=new THREE.Group(),teeth=[],strips=[];g.visible=false;scene.add(g);let built=false,cols=[],walls=[],ram,lampA,lampB,face,map,shown='',body=null,phase=9,out=null,quiet=9,sink=[],mush=[],boards=[],turns=0,shake=0;
+ const Z=ROWS[row],g=new THREE.Group(),teeth=[];g.visible=false;scene.add(g);let cols=[],walls=[],ram,sleeve,rod,doors=[],lampA,lampB,face,map,shown='',form='',body=null,phase=9,out=null,quiet=9,seen=[],fill=[],bang=3,edge=.34,moulds=1,sink=[],mush=[],boards=[],turns=0,shake=0;
  const inside=(x,z,m=0)=>Math.abs(x-HX)<HALF-m&&Math.abs(z-Z)<HALF-m;g.position.z=Z;
  let look=0,pace=0;
- const o={lv:0,row,z:Z,g,load:0,worth:0,inside,/** does somebody or something big stand here? */near:(x,z,m=0)=>o.lv>0&&x<X1+m&&x>HX-HALF-m&&Math.abs(z-Z)<HALF+m,
+ const o={lv:0,row,z:Z,g,load:0,worth:0,inside,/** where it ends: with two moulds of big cubes it is longer */x1:X1,/** pieces for one stroke */get need(){return val('press')*moulds},/** does somebody or something big stand here? */near:(x,z,m=0)=>o.lv>0&&x<o.x1+m&&x>HX-HALF-m&&Math.abs(z-Z)<HALF+m,
   get busy(){return phase<stroke()},/** how hard it works: 0 to 1 */get toil(){return clamp((pace-1.3)/1.9,0,1)},
-  set(lv){if(lv&&!built){built=true;make()}const was=o.lv;o.lv=lv;g.visible=lv>0;if(lv&&!was)solids();else if(!lv&&was){unsolid();o.load=o.worth=0;out=null;phase=9}return lv>0&&!was},
+  set(lv){const was=o.lv,f=lv?lv+'.'+twin():'',x=o.x1;o.lv=lv;g.visible=lv>0;if(lv&&f!==form){form=f;moulds=twin();edge=CUBE[lv][0];o.x1=moulds>1?Math.max(X1,midOf(edge,1)+edge/2+.12):X1;fill=[];for(const m of[...g.children]){g.remove(m);m.traverse(q=>q.geometry?.dispose())}make();shown=''}
+   if(lv&&(!was||o.x1!==x)){unsolid();solids()}else if(!lv&&was){unsolid();o.load=o.worth=0;out=null;seen=[];fill=[];form='';phase=9}return lv>0&&(!was||o.x1>x)},
   /** something falls in: how many pieces, and what they are worth */
   eat(u,w){o.load+=u;o.worth+=w;quiet=0},
   /** as much as fits; a crate that holds more than the whole press goes into an empty one */
-  get cap(){return HOPPER[o.lv]||0},room:(u=1)=>o.lv>0&&(o.load+u<=o.cap||u>o.cap&&o.load<val('press')),
+  get cap(){return HOPPER[o.lv]||0},room:(u=1)=>o.lv>0&&(o.load+u<=o.cap||u>o.cap&&o.load<o.need),
   /** what is on its way but in no crate and in no cube yet */
-  held:()=>o.load+(out?out.u:0),
+  held:()=>o.load+(out||[]).reduce((n,c)=>n+c.u,0),
   /** the same with what it is worth, for the saved game */
-  sum:()=>[o.held(),o.worth+(out?out.w:0)],
-  drop:()=>{o.load=o.worth=0;out=null},
+  sum:()=>[o.held(),o.worth+(out||[]).reduce((n,c)=>n+c.w,0)],
+  drop:()=>{o.load=o.worth=0;out=null;seen=[];fill=[]},
   /** a stroke begins, seen by everybody */
-  stroke(u,load){phase=0;if(load!=null&&!C.lead())o.load=load;C.sound('stroke',HX+1.4,Z)},
+  stroke(u,load){phase=0;bang=0;if(load!=null&&!C.lead())o.load=load;/* everybody sees the same cubes, lying the same way */seen=[];for(let k=0,l=u;l>0&&k<2;k++){const n=k<moulds-1?Math.min(l,val('press')):l;seen.push({t:cubeFor(n),u:n,q:(load+k)%4});l-=n}C.sound('stroke',HX+1.4,Z)},
   /** 60 times a second. Only the host presses */
+  /** where the ram and the floor of the mould are just now */get now(){return{ram:ramY(),phase,edge,moulds,seen:seen.length,fill:fill.length,gap:doors.length?doors[0][0].position.z:0,rod:rod?[ram,rod,sleeve].map(m=>{const b=new THREE.Box3().setFromObject(m);return[+b.min.y.toFixed(3),+b.max.y.toFixed(3)]}):0}},
+  /** the room its cubes need at the beginning of the belt */get span(){return midOf(edge,moulds-1)-X0+edge/2-.12},
   step(dt){if(!o.lv)return;phase+=dt;quiet+=dt;
+   if(bang<3){const b=beat(stroke());if(bang<1&&phase>=b.down){bang=1;C.sound('press',HX+1.6,Z);for(let i=0;i<10;i++)C.dust(midOf(edge,i%moulds)+rnd(-.5,.5)*edge,FLOOR+edge*rnd(.5,1.1),Z+(i&1?.5:-.5)*edge)}if(bang<2&&phase>=b.open){bang=2;C.sound('gape',HX+1.6,Z)}if(phase>=b.land){bang=3;C.sound('land',HX+1.8,Z);for(let i=0;i<8;i++)C.dust(midOf(edge,i%moulds)+rnd(-.5,.5)*edge,DITCH.y+.08,Z+(i&1?.55:-.55)*edge)}}
    if(C.lead()){
     // whatever falls in is on its way for a quarter of a second: every fourth step is enough
     if((++look&3)===(row&3))for(const it of C.items){if(it.counted||it.belt||it.held||it.box||it.t.cube)continue;const p=it.b.translation();if(!(p.y<RIM_Y-.12&&p.y>-.2&&inside(p.x,p.z,-.02)))continue;/* full: it lies on the rolls and is shaken */if(!o.room(unitsOfItem(it))){if(Math.random()<.05)it.b.setLinvel({x:rnd(-.3,.3),y:rnd(.3,.7),z:rnd(-.3,.3)},true);continue}
      // it has to lie on the rolls first; from there on it only looks as if it were there (mash)
      if(p.y>BED+it.t.R+.12||(it.mill=(it.mill||0)+dt*4)<.2)continue;{o.eat(unitsOfItem(it),unitsOfItem(it)*C.rare(it.t));C.swallow(it,p)}}
-    if(out&&phase>stroke()*.62&&C.clear(out.t.edge,row)){const c=out;out=null;C.born(c.t,{x:X0+.02+c.t.edge/2,y:DITCH.y+c.t.edge/2+.004,z:Z},c.u,c.w)}
-    if(!out&&phase>=stroke()&&o.load>0&&(o.load>=val('press')||quiet>3.5)&&C.clear(.8,row)){const u=Math.min(o.load,val('press')),w=o.worth*(u/o.load);o.load-=u;o.worth=o.load?o.worth-w:0;out={u,w,t:cubeFor(u)};o.stroke(u);C.tell(u,o.load,row)}
+    const S=stroke();if(out&&phase>=beat(S).land&&C.clear(o.span,row)){const L=out;out=null;L.forEach((c,k)=>C.born(c.t,{x:midOf(edge,k),y:DITCH.y+c.t.edge/2+.004,z:Z},c.u,c.w,c.q));seen=[]}
+    // the belt goes on while the ram comes down, so it may begin a little before there is room
+    const n=val('press');if(!out&&phase>=S&&o.load>0&&(o.load>=o.need||o.load>=n&&phase>S+1.6||quiet>3.5)&&C.clear(o.span-C.pace()*(beat(S).open+.12),row)){const u=Math.min(o.load,o.load>=o.need?o.need:n),w=o.worth/o.load;o.load-=u;o.worth=o.load?o.worth-w*u:0;o.stroke(u,o.load);out=seen.map(c=>({...c,w:w*c.u}));C.tell(u,o.load,row)}
    }
    // whole crates: what is not too big for the throat goes in, wood and all. What is too big comes out again
    for(const b of[...C.boxes]){if(b.cont||!b.b||b.fix||b.ride||b===C.hand()||b.held||b.auto||!C.auth(b))continue;const p=b.b.translation(),low=p.y-b.T.s[1]/2;
@@ -91,11 +102,19 @@ function machine(scene,C,row){
   /** draw them; the rolls pull everything to the middle */
   sift(dt,put,eye){for(let i=mush.length;i--;){const g=mush[i],R=g.t.R;if(!g.on){g.v+=9.81*dt;g.p.y-=g.v*dt;if(g.p.y<g.top){g.p.y=g.top;g.on=true}}else{g.s+=((.13+.07*g.r)*(1+R*2.4)*(1+mush.length/170)-g.s)*Math.min(1,dt*1.6);g.p.y-=g.s*dt;const d=HX-g.p.x;g.p.x+=clamp(d*.5,-.13,.13)*dt+Math.sin(turns*17+i)*.05*dt;g.q.premultiply(Q.setFromAxisAngle(ZV,-Math.sign(-d||1)*(.35+g.r*.8)*dt));if(g.p.y<PIT-R){mush.splice(i,1);continue}}
     put(g.t,MX.compose(g.p,g.q,ONE),g.p.distanceToSquared(eye)>16)}},
+  /** what lies in the mould, how it is squeezed, and the cube that drops out of it */
+  mould(dt,put,eye){if(!o.lv)return;const S=stroke(),b=beat(S),press=phase<b.down,rest=phase>=S*.9||!seen.length,hf=DEEP(edge)*.9,far=(HX+2-eye.x)**2+(Z-eye.z)**2>200;
+   if(seen.length&&!press){if(phase>=b.land+(C.lead()?9:.25))seen=[];const t=phase-b.open-.05,sq=1+.16*(1-ss(b.down,b.down+S*.03,phase));seen.forEach((c,k)=>{const e=c.t.edge,y=Math.max(DITCH.y+e/2+.004,FLOOR+e/2-(t>0?FALL*t*t/2:0));put(c.t,MX.compose(A.set(midOf(edge,k),y+e*(sq-1)/2,Z),Q.setFromAxisAngle(UPV,c.q*HP),B.set(1,sq,1)))})}
+   if(!press&&!rest){fill.length=0;return}
+   // it fills up while the ram is away: as full as there is junk for the next cube
+   if(rest||press&&phase<S*.12){const n=PILE,want=press?seen.length:clamp(o.load/val('press'),0,moulds);for(let k=0;k<moulds;k++){const w=Math.ceil(clamp(want-k,0,1)*n);let have=0;for(const f of fill)if(f.k===k)have++;if(have<w)for(let i=Math.min(w-have,press?9:Math.max(1,Math.ceil(dt*70)));i--;have++){let t=C.junk();for(let q=0;q<12&&(t.R>edge*.46||t.R<edge*.2);q++)t=C.junk();const R=Math.min(t.R,edge*.42),m=edge/2-R*.8;fill.push({t,k,s:0,x:rnd(-m,m),z:rnd(-m,m),y:R*.7+(hf-R)*(have/n),q:new THREE.Quaternion().setFromEuler(E1.set(rnd(0,TAU),rnd(0,TAU),rnd(0,TAU)))})}}}
+   const low=ramY(),k=clamp((low-FLOOR)/hf,.05,1),y0=FLOOR+DEEP(edge)+.12,xa=X0-.10;
+   for(const f of fill){f.s=Math.min(1,f.s+dt*(press?9:4.2));const q=f.s,y=y0+(FLOOR+f.y-y0)*q*q;MX.compose(A.set(xa+(midOf(edge,f.k)+f.x-xa)*q,y,Z+f.z),f.q,ONE);if(k<1){const e=MX.elements;e[1]*=k;e[5]*=k;e[9]*=k;e[13]=FLOOR+(e[13]-FLOOR)*k}put(f.t,MX,far)}},
   draw(dt,t){if(!o.lv)return;const work=phase<stroke()||sink.length>0||o.load>0,sp=sink.length||boards.length?3.2:mush.length?2.4:1.3;shake=Math.max(0,shake-dt*3);/* they never stand still, and turn inwards */pace+=(sp-pace)*Math.min(1,dt*3);turns+=pace*dt;teeth.forEach((r,i)=>r.rotation.x=(i?-1:1)*turns);
-   // the ram: down hard, up slowly
-   const p=clamp(phase/stroke(),0,1),d=phase>=stroke()?0:p<.22?ss(0,.22,p):p<.42?1:1-ss(.42,.95,p);ram.position.y=-d*.52;g.position.y=(phase<stroke()&&p>.2&&p<.42||sink.length?Math.sin(t*70)*.0022:0);
+   // the ram: down into the mould, up slowly; its rod comes out of a sleeve, and that out of the cylinder. The floor of the mould opens to both sides
+   const S=stroke(),b=beat(S),d=REST(edge)-ramY(),hit=phase>b.down-.02&&phase<b.open;ram.position.y=rod.position.y=-d;sleeve.position.y=-d/2;g.position.y=hit||sink.length?Math.sin(t*70)*.0022:0;
+   {const w=phase<S?ss(b.open,b.open+.07,phase)*(1-ss(Math.max(b.land-.02,S*.80),Math.max(b.land-.02,S*.80)+.12,phase)):0;for(const[m,s]of doors)m.position.z=s*w*(edge/2+.02)}
    lampA.emissiveIntensity=work?2.4+Math.sin(t*12)*.8:.06;lampB.emissiveIntensity=work?.05:2.2;
-   for(const s of strips)s.rotation.z+=((phase<stroke()&&p>.6?.55:0)-s.rotation.z)*Math.min(1,dt*(3+s.userData.k));
    for(let i=sink.length;i--;){const s=sink[i];s.t+=dt;if(s.t<0){if(s.far){const k=clamp(1+s.t/FLY,0,1),[a,b,c]=s.far;s.m.position.set(a+(s.x-a)*k,b+(s.y-b)*k+Math.sin(k*Math.PI)*1.3,c+(s.z-c)*k);s.m.rotation.x=Math.sin(k*Math.PI)*.35}continue}if(!s.hit){s.v+=9.81*dt;s.y-=s.v*dt;if(s.y-s.h/2<=BED){s.y=BED+s.h/2;s.hit=true;s.y1=s.y;C.sound(s.hard?'crunch':'gnaw',HX,Z)}}
     else{s.y-=(.20+.20*s.h)*dt;if(Math.random()<dt*22)C.dust(s.x+rnd(-.5,.5)*Math.min(1,s.h),RIM_Y+.05,s.z+rnd(-.5,.5)*Math.min(1,s.h))}
     const w=s.hit?Math.min(1,(s.y1-s.y)/.1):0;s.m.position.set(s.x+Math.sin(t*47)*.012*w,s.y+Math.sin(t*61)*.006*w,s.z+Math.sin(t*53)*.012*w);s.m.quaternion.copy(s.q);if(w)s.m.quaternion.premultiply(Q.setFromAxisAngle(ZV,(Math.sin(t*9)*.03+.10*(s.y1-s.y)/s.h)*w));
@@ -103,7 +122,9 @@ function machine(scene,C,row){
    // the boards turn on edge and go down between the rolls
    for(let i=boards.length;i--;){const b=boards[i],low=BED+Math.min(b.h[0],b.h[1],b.h[2]);b.t+=dt;if(!b.on){b.v+=9.81*dt;b.p.y-=b.v*dt;b.p.x+=b.vx*dt;b.p.z+=b.vz*dt;if(b.p.y<low+b.n){b.p.y=low+b.n;b.on=true}}else{const k=1-Math.exp(-dt*1.5);b.m.quaternion.slerp(b.to,k);b.p.x+=(HX+b.side*.03-b.p.x)*k;b.p.z+=(Z+b.off-b.p.z)*k;b.p.y-=(.16+.30*b.up)*Math.min(1,b.t)*dt}
     b.m.position.copy(b.p);if(b.on){b.m.position.x+=Math.sin(t*51+i)*.006;b.m.position.z+=Math.sin(t*43+i*2)*.006;if(Math.random()<dt*2.5)C.dust(HX+rnd(-.3,.3),RIM_Y-.1,b.p.z+rnd(-.4,.4))}if(b.p.y<PIT-b.up||b.t>9){scene.remove(b.m);boards.splice(i,1)}}
-   {const s=`${Math.min(o.load,99999)}/${o.lv}`;if(s!==shown){shown=s;paint()}}}};
+   {const s=`${Math.min(o.load,99999)}/${form}`;if(s!==shown){shown=s;paint()}}}};
+/** how high the lower side of the ram is just now; it stops on top of the cube */
+ const ramY=()=>{const S=stroke(),b=beat(S),p=phase;return REST(edge)-(REST(edge)-FLOOR-edge)*(p>=S?0:p<b.down?ss(0,b.down,p):p<b.open?1:1-ss(b.open,b.up,p))};
  /** the crate comes apart: its boards, and what was in it runs down between them */
  const burst=s=>{scene.remove(s.m);s.m.dispose?.();if(!s.hard)C.sound('crunch',HX,Z);const S=s.s||[.6,.5,.5],w=Math.min(1.05,S[0]/2),d=Math.min(1.05,S[2]/2),lo=Math.max(BED,s.y-s.h/2),hi=s.y+s.h/2;
   for(let i=0,n=clamp(Math.round((s.u||30)*.4),14,54);i<n;i++)o.mash(C.junk(),A.set(clamp(s.x+rnd(-w,w)*.9,HX-1.08,HX+1.08),lo+(hi-lo)*Math.random()+.05,clamp(s.z+rnd(-d,d)*.9,Z-1.08,Z+1.08)),Q1.setFromEuler(E1.set(rnd(0,TAU),rnd(0,TAU),0)),.01+Math.random()*(s.hard?1.2:.3));
@@ -112,15 +133,15 @@ function machine(scene,C,row){
    const thin=e.indexOf(Math.min(...e)),long=[0,1,2].filter(i=>i!==thin).sort((a,b)=>e[b]-e[a])[0],B=[A,B1,B2].map(v=>v.set(0,0,0)),up=3-thin-long;B[thin].set(1,0,0);B[long].set(0,0,1);B[up].crossVectors(B[(up+1)%3],B[(up+2)%3]);const to=new THREE.Quaternion().setFromRotationMatrix(MX.makeBasis(...B)),hard=s.hard?1.3:.4;
    if(boards.length>28)scene.remove(boards.shift().m);boards.push({m:g,p,h:e,up:e[up],to,v:s.hard?rnd(-2.2,-.6):0,vx:rnd(-1,1)*hard,vz:rnd(-1,1)*hard,n:Math.random()*.16,t:0,on:false,side:Math.sign(rnd(-1,1)),off:rnd(-1,1)*Math.max(0,1.14-e[long])})}
   for(let i=0;i<(s.hard?16:8);i++)C.dust(s.x+rnd(-w,w),RIM_Y+rnd(0,.5),s.z+rnd(-d,d))};
- const paint=()=>{const q=map.image.getContext('2d'),w=map.image.width,h=map.image.height;q.fillStyle='#120603';q.fillRect(0,0,w,h);const full=o.load>=o.cap*.98&&o.cap;text(q,fmt(o.load),w/2,h*.36,h*.56,full?'#ff3018':'#ff6a2a',{wt:700,mw:w-30});text(q,full?'FULL':`OF ${fmt(o.cap)}`,w/2,h*.70,h*.19,full?'#ff3018':'#c9511f',{wt:700,mw:w-24});text(q,`${fmt(val('press'))} IN A CUBE`,w/2,h*.89,h*.16,'#c9511f',{wt:600,mw:w-24});map.needsUpdate=true};
+ const paint=()=>{const q=map.image.getContext('2d'),w=map.image.width,h=map.image.height;q.fillStyle='#120603';q.fillRect(0,0,w,h);const full=o.load>=o.cap*.98&&o.cap;text(q,fmt(o.load),w/2,h*.36,h*.56,full?'#ff3018':'#ff6a2a',{wt:700,mw:w-30});text(q,full?'FULL':`OF ${fmt(o.cap)}`,w/2,h*.70,h*.19,full?'#ff3018':'#c9511f',{wt:700,mw:w-24});text(q,moulds>1?`2 CUBES OF ${fmt(val('press'))}`:`${fmt(val('press'))} IN A CUBE`,w/2,h*.89,h*.16,'#c9511f',{wt:600,mw:w-24});map.needsUpdate=true};
  const obs=[];
  const solids=()=>{body=world.createRigidBody(R.RigidBodyDesc.fixed());const add=(x0,x1,y0,y1,z0,z1,show=true)=>{const c=world.createCollider(R.ColliderDesc.cuboid((x1-x0)/2,(y1-y0)/2,(z1-z0)/2).setTranslation((x0+x1)/2,(y0+y1)/2,(z0+z1)/2+Z).setFriction(.4),body);ents.set(c.handle,o.ent);cols.push(c.handle);if(show){const b=[x0,x1,y0,y1,z0+Z,z1+Z];obst.push(b);obs.push(b)}};
   const h=HALF,w=.16,a=HX;add(a-h-w,a-h,0,RIM_Y,-h-w,h+w);add(a+h,a+h+w,0,RIM_Y,-h-w,h+w);add(a-h,a+h,0,RIM_Y,-h-w,-h);add(a-h,a+h,0,RIM_Y,h,h+w);add(a-h,a+h,-.1,BED,-h,h);
-  // the housing: open where the belt runs through it
-  add(a+h+w,X1,0,HY,-HZ,-HZ+.09);add(a+h+w,X1,0,HY,HZ-.09,HZ);add(a+h+w,X1,1.02,HY,-HZ,HZ);obst.push(obs[obs.push([a+h+w,X1,0,HY,Z-HZ,Z+HZ])-1])};
+  // the frame with the mould: open below, where the belt runs through it
+  const x1=o.x1,y1=T0+.13;add(a+h+w,x1,0,y1,-HZ,-HZ+.09);add(a+h+w,x1,0,y1,HZ-.09,HZ);add(a+h+w,x1,.36,y1,-HZ,HZ);obst.push(obs[obs.push([a+h+w,x1,0,y1,Z-HZ,Z+HZ])-1])};
  const unsolid=()=>{for(const h of cols)ents.delete(h);cols=[];if(body)world.removeRigidBody(body);body=null;for(const b of obs.splice(0)){const i=obst.indexOf(b);if(i>=0)obst.splice(i,1)}};
  o.ent={kind:'press',m:o};
- function make(){const bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),by=new Map(),add=(q0,m)=>{const q=q0.index?q0.toNonIndexed():q0;for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);if(!by.has(m))by.set(m,[]);by.get(m).push(q)},flush=p=>{for(const[m,q]of by){const e=new THREE.Mesh(mergeGeometries(q),m);e.castShadow=e.receiveShadow=true;p.add(e)}by.clear()};
+ function make(){teeth.length=0;doors=[];const bx=(x,y,z,a,b,c,r=.012)=>muv(cbox(a,b,c,r)).translate(x,y,z),by=new Map(),add=(q0,m)=>{const q=q0.index?q0.toNonIndexed():q0;for(const k in q.attributes)if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);if(!by.has(m))by.set(m,[]);by.get(m).push(q)},flush=p=>{for(const[m,q]of by){const e=new THREE.Mesh(mergeGeometries(q),m);e.castShadow=e.receiveShadow=true;p.add(e)}by.clear()};
   const a=HX,h=HALF,w=.16,H=RIM_Y,green=M.teal;
   // the hopper: four plates with ribs, a worn yellow rim, a dark throat
   for(const s of[-1,1]){add(bx(a+s*(h+.045),H/2+.02,0,.05,H-.04,h*2+.14),green);add(bx(a,H/2+.02,s*(h+.045),h*2+.04,H-.04,.05),green);
@@ -128,24 +149,36 @@ function machine(scene,C,row){
    add(bx(a+s*(h+.07),H,0,.18,.08,h*2+.32,.018),M.hazS);add(bx(a,H,s*(h+.07),h*2-.04,.08,.18,.018),M.hazS);add(bx(a+s*(h+.07),.05,0,.20,.10,h*2+.34),M.gun);add(bx(a,.05,s*(h+.07),h*2,.10,.20),M.gun)}
   for(const i of[-1,1])for(const j of[-1,1])add(bx(a+i*(h+.07),H/2,j*(h+.07),.17,H-.06,.17),M.gun);
   add(bx(a,.30,0,h*2,.12,h*2,.002),M.black);for(const s of[-1,1]){const p=muv(cbox(.02,.52,h*2,.004));p.rotateZ(s*.62).translate(a+s*(h-.17),.62,0);add(p,M.dirtySteel)}
-  // the housing over the beginning of the belt, with rubber strips where the cubes come out
-  const hx=(a+h+w+X1)/2,hl=X1-a-h-w;for(const s of[-1,1])add(bx(hx,HY/2,s*(HZ-.045),hl,HY,.09),green);add(bx(hx,HY-.27,0,hl,.54,HZ*2-.1),green);add(bx(hx,HY+.02,0,hl+.06,.05,HZ*2+.06),M.gun);add(bx(X1-.02,1.06,0,.06,.10,HZ*2-.1),M.hazS);for(const s of[-1,1])add(bx(X1-.02,.53,s*(HZ-.05),.06,1.06,.12),M.hazS);
-  // the frame of the ram: four posts, a head, and the cylinder on top
-  const T0=3.02;for(const i of[-1,1])for(const j of[-1,1]){add(cylG(.052,.052,T0-HY,20).translate(hx+i*hl*.36,(T0+HY)/2,j*HZ*.74),M.chrome);add(cylG(.085,.085,.07,6).translate(hx+i*hl*.36,HY+.075,j*HZ*.74),M.gun);add(cylG(.085,.085,.09,6).translate(hx+i*hl*.36,T0+.17,j*HZ*.74),M.gun)}
-  add(bx(hx,T0+.02,0,hl+.02,.22,HZ*2,.02),M.orange);add(cylG(.235,.235,.86,30).translate(hx,T0+.55,0),M.orange);add(cylG(.265,.265,.07,30).translate(hx,T0+.99,0),M.gun);add(cylG(.265,.265,.07,30).translate(hx,T0+.16,0),M.gun);for(let i=0;i<8;i++)add(cylG(.018,.018,.03,6).translate(hx+Math.cos(i*TAU/8)*.215,T0+1.035,Math.sin(i*TAU/8)*.215),M.bolt);
+  // beside the hopper a shaft, out of which the junk pours into the mould
+  const e=edge,x0=a+h+w,x1=o.x1,hx=(x0+x1)/2,hl=x1-x0,mids=Array.from({length:moulds},(_,k)=>midOf(e,k)),mL=mids[0]-e/2,mR=mids.at(-1)+e/2,mT=FLOOR+DEEP(e),xb=mL-.05,sw=Math.max(e/2+.06,.30),sT=mT+.34,mm=(mL+mR)/2;
+  add(bx((x0+xb)/2,sT/2,0,xb-x0,sT,sw*2),green);add(bx((x0+xb)/2,sT+.02,0,xb-x0+.05,.05,sw*2+.06),M.gun);add(bx(xb+.002,mT+.17,0,.012,.22,e*.96,.002),M.black);for(const s of[-1,1])add(bx(xb+.012,mT+.17,s*(e/2+.01),.05,.27,.04),M.gun);{const p=muv(cbox(.16,.02,e*.96,.004));p.rotateZ(-.62).translate(xb+.03,mT+.035,0);add(p,M.dirtySteel)}
+  // the bed: closed at the sides, a beam across the front, and boxes into which the floor of the mould slides
+  for(const s of[-1,1]){add(bx(hx,.17,s*(HZ-.045),hl,.34,.09),green);add(bx(hx,.40,s*((e/2+.03+HZ)/2),hl,.12,HZ-e/2-.03),M.gun);add(bx(x1-.03,.20,s*(HZ-.05),.07,.40,.12),M.hazS)}
+  add(bx(x1-.03,.40,0,.08,.13,HZ*2+.01),M.hazS);add(bx((x0+mL)/2-.01,.40,0,mL-x0-.02,.12,e+.08),M.gun);
+  // the mould: a cage of bars, so that one sees what happens to the junk
+  const mW=e/2+.03,mH=DEEP(e),xs=[mL-.03,...mids.slice(1).map(x=>x-e/2-GAP2/2),mR+.03];for(const x of xs)for(const s of[-1,1])add(bx(x,FLOOR+.02+mH/2,s*(mW+.004),.042,mH+.04,.046),M.gun);
+  for(let i=0,n=Math.max(3,Math.round(mH/.23));i<=n;i++){const y=FLOOR+.03+(mH-.05)*i/n,m=i===n?M.yellow:M.dirtySteel,b=i===n?.05:.032;for(const s of[-1,1])add(bx((xs[0]+xs.at(-1))/2,y,s*mW,xs.at(-1)-xs[0],b,.03),m);for(const x of xs)add(bx(x,y,0,.03,b,mW*2),m)}
+  // the frame: four posts, a head, and a cylinder for every mould
+  const px=[mL+.02,x1-.12],pz=HZ-.20,cb=T0-.17;for(const x of px)for(const s of[-1,1]){add(cylG(.052,.052,T0-.46,20).translate(x,(T0+.46)/2,s*pz),M.chrome);add(cylG(.085,.085,.07,6).translate(x,.49,s*pz),M.gun);add(cylG(.085,.085,.09,6).translate(x,T0+.17,s*pz),M.gun)}
+  const fx=(px[0]+px[1])/2,fl=px[1]-px[0]+.24;add(bx(fx,T0+.02,0,fl,.22,HZ*2,.02),M.orange);
+  for(const c of mids){const R=moulds>1?Math.min(.235,(e+GAP2)/2-.035):.235;add(cylG(R,R,.86,30).translate(c,T0+.55,0),M.orange);for(const y of[.99,.16])add(cylG(R+.03,R+.03,.07,30).translate(c,T0+y,0),M.gun);add(cylG(.20,.20,.08,26).translate(c,cb+.04,0),M.gun);for(let i=0;i<8;i++)add(cylG(.018,.018,.03,6).translate(c+Math.cos(i*TAU/8)*(R-.02),T0+1.035,Math.sin(i*TAU/8)*(R-.02)),M.bolt)}
   // hoses from the pump at the side
-  add(bx(hx,.36,HZ+.24,.66,.62,.36,.03),M.orange);add(cylG(.13,.13,.42,24).rotateZ(HP).translate(hx-.02,.80,HZ+.24),M.gun);for(let i=0;i<5;i++)add(cylG(.138,.138,.012,24).rotateZ(HP).translate(hx-.16+i*.07,.80,HZ+.24),M.gun);
-  for(const[d,m]of[[0,M.rubber],[.09,M.rubber]]){const c=new THREE.CatmullRomCurve3([[hx+.22-d,.68,HZ+.30],[hx+.24-d,1.3,HZ+.40],[hx+.20-d,2.5,HZ+.34],[hx+.14-d,T0+.62+d*2,HZ*.62],[hx+.05-d,T0+.76-d*3,.20]].map(v=>new THREE.Vector3(...v)));add(muv(new THREE.TubeGeometry(c,40,.026,10)),m)}
+  add(bx(hx,.36,HZ+.24,.66,.62,.36,.03),M.orange);for(const i of[-1,1])add(bx(hx+i*.24,.04,HZ+.24,.10,.08,.40),M.gun);add(cylG(.13,.13,.42,24).rotateZ(HP).translate(hx-.02,.80,HZ+.24),M.gun);for(let i=0;i<5;i++)add(cylG(.138,.138,.012,24).rotateZ(HP).translate(hx-.16+i*.07,.80,HZ+.24),M.gun);
+  for(const d of[0,.09]){const q=mids[d?mids.length-1:0],c=new THREE.CatmullRomCurve3([[hx+.22-d,.68,HZ+.30],[hx+.24-d,1.3,HZ+.40],[hx+.20-d,2.5,HZ+.34],[q+.08-d,T0+.62+d*2,HZ*.62],[q+.05-d,T0+.76-d*3,.16]].map(v=>new THREE.Vector3(...v)));add(muv(new THREE.TubeGeometry(c,40,.026,10)),M.rubber)}
   flush(g);
-  // the ram itself
-  ram=new THREE.Group();add(cylG(.115,.115,1.15,28).translate(hx,T0-.45,0),M.chrome);add(bx(hx,T0-.97,0,hl*.62,.12,HZ*1.1,.02),M.gun);add(bx(hx,T0-1.19,0,hl*.44,.36,HZ*.86,.015),M.dirtySteel);flush(ram);g.add(ram);
+  // the ram: a plate that glides on the four posts, and under it a block that just fits into every mould
+  const D=REST(e)-FLOOR-e,ph=DEEP(e)-e+.08,yb=REST(e),yc=yb+ph,yt=yc+.10,sb=yt+(cb-yt)*.45;ram=new THREE.Group();
+  for(const c of mids){add(bx(c,yb+.05,0,e-.012,.10,e-.012,.008),M.dirtySteel);add(bx(c,yb+.10+(ph-.10)/2,0,e*.80,ph-.10,e*.80,.012),M.gun);for(const s of[-1,1])for(const q of[-1,1])add(bx(c+q*e*.40,yb+.10+(ph-.10)/2,s*e*.40,.045,ph-.10,.045,.006),M.dirtySteel);add(cylG(.155,.155,.05,26).translate(c,yt+.02,0),M.gun);for(let i=0;i<6;i++)add(cylG(.014,.014,.03,6).translate(c+Math.cos(i*TAU/6)*.135,yt+.055,Math.sin(i*TAU/6)*.135),M.bolt)}
+  add(bx(mm,yc+.05,0,mR-mL+.02,.10,Math.min(e,pz*2),.012),M.orange);for(const x of px)add(bx(x,yc+.05,0,.15,.10,pz*2+.20,.012),M.orange);for(const s of[-1,1])add(bx(fx,yc+.05,s*(e/2-.05),px[1]-px[0],.09,.09,.01),M.orange);for(const x of px)for(const s of[-1,1])add(cylG(.088,.088,.20,22).translate(x,yc+.05,s*pz),M.dirtySteel);
+  flush(ram);rod=new THREE.Group();sleeve=new THREE.Group();const rl=sb-yt+D/2+.10,sl=cb+.10+D/2-sb;for(const c of mids){add(cylG(.095,.095,rl,28).translate(c,yt+rl/2,0),M.chrome)}flush(rod);for(const c of mids){add(cylG(.135,.135,sl,28).translate(c,sb+sl/2,0),M.chrome);add(cylG(.155,.155,.06,28).translate(c,sb+.03,0),M.gun)}flush(sleeve);g.add(ram,rod,sleeve);
+  // the floor of the mould: two plates that slide apart
+  for(const s of[-1,1]){const p=new THREE.Group();add(bx(mm,.40,s*e/4,mR-mL,.034,e/2-.002,.004),M.dirtySteel);add(bx(mm,.40,s*.018,mR-mL-.01,.037,.034,.004),M.hazS);flush(p);g.add(p);doors.push([p,s])}
   // two rolls with teeth
   for(const s of[-1,1]){const r=new THREE.Group();r.position.set(a+s*.36,.50,0);r.rotation.y=HP;add(cylG(.20,.20,h*2-.02,20).rotateZ(HP),M.gun);for(let i=0;i<13;i++)for(let k=0;k<5;k++){const f=muv(cbox(.075,.17,.11,.01)).translate(0,.235,0).rotateX(k*TAU/5+i*.42);f.translate((i-6)*.185+(s>0?.05:-.04),0,0);add(f,M.dirtySteel)}const e=new THREE.Group();flush(e);r.add(e);g.add(r);teeth.push(e)}
-  for(let i=0;i<9;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.012,.98,.158).translate(0,-.49,0),M.rubber);s.position.set(X1-.055,1.03,(i-4)*.156);s.castShadow=s.receiveShadow=true;s.userData.k=i%3;g.add(s);strips.push(s)}
   lampA=new THREE.MeshStandardMaterial({color:0x2a1608,emissive:0xff8a1e,emissiveIntensity:.1,roughness:.3});lampB=new THREE.MeshStandardMaterial({color:0x0c2010,emissive:0x35ff66,emissiveIntensity:.1,roughness:.3});
-  for(const[z,m]of[[-.36,lampA],[.36,lampB]]){const l=new THREE.Mesh(new THREE.SphereGeometry(.055,18,12).scale(1,.9,1).translate(X1-.12,HY+.09,z),m),r=new THREE.Mesh(cylG(.07,.075,.04,20).translate(X1-.12,HY+.055,z),M.gun);g.add(l,r)}
+  for(const[z,m]of[[-.50,lampA],[.50,lampB]]){const l=new THREE.Mesh(new THREE.SphereGeometry(.055,18,12).scale(.9,1,1).translate(x1-.015,2.73,z),m),r=new THREE.Mesh(cylG(.07,.075,.04,20).rotateZ(-HP).translate(x1-.04,2.73,z),M.gun);g.add(l,r)}
   // plates: how much is inside, and what it is not for
-  map=tex(cv(512,224,()=>{}));face=new THREE.Mesh(new THREE.PlaneGeometry(.60,.2625).rotateY(HP).translate(X1+.012,1.30,0),new THREE.MeshStandardMaterial({color:0x080303,roughness:.3,emissive:0xffffff,emissiveMap:map,emissiveIntensity:1.7}));g.add(face,new THREE.Mesh(muv(cbox(.02,.32,.66,.006)).translate(X1,1.30,0),M.black));paint();
+  map=tex(cv(512,224,()=>{}));face=new THREE.Mesh(new THREE.PlaneGeometry(.68,.2975).rotateY(HP).translate(x1-.007,2.73,0),new THREE.MeshStandardMaterial({color:0x080303,roughness:.3,emissive:0xffffff,emissiveMap:map,emissiveIntensity:1.7}));g.add(face,new THREE.Mesh(muv(cbox(.09,.36,1.22,.012)).translate(x1-.055,2.735,0),M.gun));paint();
   const sg=tex(cv(1024,256,q=>{q.fillStyle='#d8a11c';q.fillRect(0,0,1024,256);q.strokeStyle='#15130e';q.lineWidth=12;q.strokeRect(14,14,996,228);text(q,'JUNK ONLY',512,98,118,'#15130e',{font:STEN,wt:400,mw:940});text(q,'IT CAN NOT TELL THE DIFFERENCE',512,196,56,'#15130e',{wt:700,mw:940})}),true);
   for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.375),plate(sg));p.rotation.y=s>0?0:Math.PI;p.position.set(a,.70,s*(h+.147));p.receiveShadow=true;g.add(p,new THREE.Mesh(bx(a,.70,s*(h+.138),1.54,.415,.014,.004),M.gun))}}
  const plate=map=>lit(new THREE.MeshStandardMaterial({map,roughness:.6,metalness:.1}),{alb:[.4,.3,.1]});
@@ -166,7 +199,7 @@ export function makePress(scene,C){
   set(L){const lv=L.press||0,n=lv?1+Math.min(L.presses||0,L.sides||0):0,news=list.filter((m,i)=>m.set(i<n?lv:0));o.lv=lv;return news},
   eat(u,w,m=least()){m.eat(u,w)},held:()=>list.reduce((n,m)=>n+m.held(),0),
   /** a piece has been swallowed: from now on it is only seen going down */
-  mash(it){const p=it.b.translation();if(on().length)o.at(p.z).mash(it.t,p,it.b.rotation())},sift(dt,put,eye){for(const m of list)if(m.lv)m.sift(dt,put,eye)},
+  mash(it){const p=it.b.translation();if(on().length)o.at(p.z).mash(it.t,p,it.b.rotation())},sift(dt,put,eye){for(const m of list)if(m.lv){m.sift(dt,put,eye);m.mould(dt,put,eye)}},
   drop(){for(const m of list)m.drop();for(const c of cranes)c.stop()},
   step(dt){if(!o.lv){for(const c of cranes)if(c.trip)c.stop();return}for(const m of list){m.due=0;m.step(dt)}for(const c of cranes)if(c.trip&&!c.trip.done)list[c.trip.to].due+=c.trip.u||300;cranes.forEach(c=>c.step(dt))},
   /** before the physics step */

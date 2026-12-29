@@ -136,7 +136,7 @@ if(part==='cranes'){
  await S('craneWatch',()=>{at(-40,3);run(18);run(30,()=>{const q=[...kvota.press.cranes].find(c=>c.trip);if(q){const k=kvota.me;const dx=q.at.x+40,dy=q.at.y-1.6,dz=q.at.z-3;k.yaw=Math.atan2(-dx,-dz);k.pitch=Math.atan2(dy,Math.hypot(dx,dz))}})});
  await S('craneIdle',()=>{at(-20,3);kvota.doX();run(14)});await S('craneSwing',()=>{kvota.eyes.swing=1.4;kvota.remote.load.push(0);later(2);kvota.remote.load.length=0;delete kvota.eyes.swing});await S('craneMiss',()=>{kvota.eyes.on('claw',{load:[],at:{x:0,y:2,z:0},arms:{deep:1}});run(1.5)});
  await S('craneDrop',()=>{const c=kvota.remote;kvota.eyes.on('claw',{load:[1],at:{x:0,y:6,z:0},arms:{deep:1}});run(1.5)});
- await S('hang',()=>kvota.eyes.tick('hang',1));await S('hangDrop',()=>kvota.eyes.on('offclaw',4));await S('hangPress',()=>{kvota.me.hang={c:kvota.press.cranes[0],x:0,z:0,t:1};const m=kvota.press.list[0];run(.5,()=>{kvota.me.x=-64;kvota.me.z=0});kvota.me.hang=null});
+ await S('hang',()=>kvota.eyes.tick('hang',1));await S('hangDrop',()=>kvota.eyes.on('offclaw',4));await S('hangPress',()=>{kvota.eyes.last.farEnd=1e9;kvota.me.hang={c:{at:{x:-64.02,y:6.5,z:0},g:{visible:true},arms:{deep:.75}},x:0,z:0,t:1};run(.5);kvota.me.hang=null});
  await S('slideUp slideCrate slideMan slideMany',()=>{kvota.eyes.on('slide');for(let i=0;i<12;i++)kvota.eyes.on('slidebox');kvota.eyes.tick('slid',1);kvota.S.stat.slid=10;kvota.eyes.tick('slid',1)});
  await S('hookPull',()=>{kvota.S.stat.hook=3;kvota.eyes.tick('hook',1)});await S('hookHead',()=>{const b={};kvota.eyes.on('hooked',b);kvota.eyes.on('crush',b)});
  await S('armsUp*',()=>{for(let i=0;i<2;i++){at(-10,3);run(.2);kvota.team.arms();keyed('KeyF');run(20)}})}

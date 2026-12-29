@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1095 mondat 425 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1063, hiányzik: 32.
+Összesen 1097 mondat 426 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1063, hiányzik: 34.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -509,6 +509,10 @@ Szélesebb garat a présen  (buyFeed; bármelyik)
 Gyorsabb prés  (buyPace; bármelyik)
    [x] buyPace-01  The press is faster now. Please count your fingers before you start. Nothing's going to happen, we'd just like to have something to compare it with.
    [x] buyPace-02  That's a faster press. It's now so quick that it can't see what it's eating. The canteen has been working towards that for years.
+
+Két kocka egyszerre a présből  (buyTwin; bármelyik)
+   [ ] buyTwin-01  Two cubes at once. I asked the engineer whether that was safe. He laughed for a very long time, then he moved house.
+   [ ] buyTwin-02  It's making twins now. They look exactly like each other, neither of them was planned, everybody's pretending to be delighted.
 
 Két újabb prés az oldalsó szalagokra  (buyPresses)
    [x] buyPresses-01  Two more presses. That makes three mouths, side by side, back there in the dark, chewing all night. We've moved the beds.
