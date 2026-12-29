@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quota, tryout</title>
+<meta name="claude:search" content="First-person 3D incremental game set in a huge dim warehouse stacked with wooden crates and shipping containers. The player prises them open with a crowbar, carries the junk inside through a safety gate, throws them into a big round toothed sluice, then presses a red button: the junk disappears below and the player gets paid. Prototype for one to five players with a tech tree of upgrades, a crate cart, a broom, over a hundred rare finds, achievements, dollars and a one million item quota, jobs from an office telephone, built with Three.js and Rapier physics.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Stencil+One&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:dark;--y:#e0a81c;--ink:#f1ece0;--bg:#12110e;--f:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 18px/1.35 var(--f)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .8s}.ready canvas#c{opacity:1}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5))}
+#soot{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 62%,#5a4c3a 118%)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 2px #000c,0 0 14px #0009}
+#hud[hidden],#menu[hidden]{display:none}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0007}
+#tip{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);text-align:center;font-size:21px;font-weight:600;width:min(90vw,460px)}
+#bub{position:absolute;left:0;top:0;width:300px;padding:14px 18px 15px;background:#f1ece0;color:#1c1a15;border-radius:6px;box-shadow:0 6px 26px #000a;text-shadow:none;font-size:20px;line-height:1.2;visibility:hidden;transform-origin:0 0;will-change:transform}#bub.on{visibility:visible}#bub div{visibility:hidden}#bub canvas{position:absolute;left:0;top:0}
+#bub::before{content:"";position:absolute;left:-13px;top:var(--t,40px);margin-top:-12px;border:solid transparent;border-width:12px 14px 12px 0;border-right-color:#f1ece0}#bub.left::before{left:auto;right:-13px;border-width:12px 0 12px 14px;border-left-color:#f1ece0}
+#bub small{font-size:16px;font-weight:600;color:#5f5745}#bub h3{margin:0 0 8px;font-size:27px;line-height:1.05;font-weight:700}#bub p{margin:0}#bub .v{font-size:31px;line-height:1.1;font-variant-numeric:tabular-nums}#bub .v i{font-style:normal;color:#5f5745}#bub b{font-weight:700}
+#bub ul{list-style:none;margin:10px 0 0;padding:0;font-weight:600}#bub .no{color:#97180f}#bub .ok{color:#235c1e}#bub p.ok:not(.c){margin-top:10px;font-weight:600}
+#bub .c{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:11px;padding-top:9px;border-top:1px solid #1c1a1533;font-weight:600}#bub .c b{font-size:26px;font-variant-numeric:tabular-nums}#bub kbd{font:inherit;font-weight:700;padding:0 8px;border-radius:3px;background:#235c1e;color:#fff}
+#tip b{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:3px;background:var(--ink);color:#14130f;text-shadow:none;font-weight:700}
+#sta{position:absolute;left:50%;bottom:34px;width:240px;height:7px;margin-left:-120px;background:#000a;border-radius:4px;overflow:hidden;opacity:0;transition:opacity .35s}#sta i{display:block;height:100%;width:100%;background:var(--ink)}#sta.out i{background:#c8412c}
+#buzz{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);font-size:18px;font-weight:600;color:#c99a62;opacity:0;transition:opacity .35s}
+#stat{position:absolute;left:24px;top:18px}
+#cnt{font-weight:700;font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+#cnt small{font-size:20px;font-weight:500;opacity:.75}
+#cash{position:absolute;right:24px;top:18px;font-weight:700;font-size:42px;line-height:1;color:var(--y);font-variant-numeric:tabular-nums}
+#due{position:absolute;right:24px;top:66px;font-size:20px;white-space:nowrap}#due b{color:var(--y)}
+#cnt .w,#cash .w{display:inline-block;height:1em;overflow:hidden;vertical-align:top}#cnt .w span,#cash .w span{display:block;line-height:1em;transition:transform .5s cubic-bezier(.2,.9,.3,1)}#cnt,#cash{white-space:nowrap}
+#rate span{display:block;font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums}#rate u{display:block;height:4px;margin-top:6px;background:var(--y);border-radius:2px}#rate{width:300px}
+#pops b{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;will-change:transform}#pops b.l{font-size:46px}#pops b.m{color:var(--y);font-size:42px}#pops b.s{font-size:50px;text-align:center}#pops b.s i{display:block;font-style:normal;font-size:20px;font-weight:600}
+#hands{position:absolute;right:24px;bottom:18px;display:flex;gap:22px}
+#hands p{margin:0;white-space:nowrap}#hands b{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}#hands i{font-style:normal;margin-left:6px;opacity:.85}
+#say{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(92vw,760px);text-align:center;font-size:23px;opacity:0;transition:opacity .3s}
+#say [hidden]{display:none}#say{text-wrap:balance}#say>span{line-height:1.35;background:#000a;padding:3px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#log{position:absolute;left:24px;bottom:20px;font-size:20px}
+#log div{animation:f 3s forwards}@keyframes f{70%{opacity:1}to{opacity:0}}
+#tip em{font-style:normal;color:var(--y)}
+#deck{position:absolute;padding:6px 14px 6px 34px;background:rgba(8,10,11,.72);left:calc(50% + 120px);bottom:calc(50% - 8px);font-size:20px;line-height:1.4;font-weight:600;color:rgba(233,236,228,.72);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .15s;pointer-events:none}#deck .on{color:var(--y)}#deck .on::before{content:"";position:absolute;margin:.42em 0 0 -20px;border:7px solid transparent;border-left-color:var(--y)}#deck p{margin:6px 0 2px;color:#e9ece4}#deck i{display:inline-block;width:7px;height:15px;margin-left:3px;background:var(--y);vertical-align:-1px}#deck i.o{background:rgba(233,236,228,.22)}
+#gets{position:absolute;right:24px;top:98px;text-align:right;font-size:17px;line-height:1.35;font-weight:600;white-space:nowrap}#gets b{color:var(--y);font-variant-numeric:tabular-nums}#gets div{transition:opacity .4s}#gets .off{opacity:0}
+#menu{position:fixed;inset:0;display:grid;align-content:safe center;padding:24px clamp(20px,7vw,96px);background:linear-gradient(90deg,#12110ef5 22%,#12110e33 80%);overflow:auto}
+h1{margin:0;font:400 clamp(56px,min(12vw,15vh),138px)/.9 "Saira Stencil One",Impact,sans-serif;color:var(--y)}
+#menu p{max-width:40em;margin:14px 0;font-size:21px}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;max-width:26em}#cols{display:flex;flex-wrap:wrap;gap:20px 48px;margin:4px 0 22px}
+#keys dt[hidden],#keys dt[hidden]+dd{display:none}#keys dt{font-weight:700;color:var(--y)}#keys dd{margin:0}
+button{font:700 23px/1 var(--f);min-height:50px;padding:10px 28px;border:0;border-radius:3px;cursor:pointer;background:var(--y);color:#14130f;font-variant-numeric:tabular-nums}
+button:disabled{background:#3a3528;color:var(--ink);cursor:default}
+button.q{background:transparent;color:var(--ink);font-weight:500;font-size:19px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#lb{width:min(100%,300px);height:4px;margin-top:14px;background:#0008}#lb i{display:block;height:100%;width:0;background:var(--y)}.ready #lb{visibility:hidden}
+#job{font-size:21px;line-height:1.2;margin-top:10px;max-width:340px}#job b,#job span{display:block}#job b{font-size:23px;font-weight:700}#job u{display:block;height:4px;margin-top:5px;background:var(--y);border-radius:2px}#job .dbl{color:var(--y);margin-top:6px}
+#set{display:grid;grid-template-columns:auto minmax(90px,170px) 3.2em;gap:4px 14px;align-items:center;align-content:start;margin:0;flex:0 1 19em}#set output{font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--y);width:100%;height:28px;cursor:pointer}input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#end{position:fixed;inset:0;display:grid;place-items:safe center;padding:20px;background:#0b0a08e6;overflow:auto}#end[hidden]{display:none}
+#end article{width:min(100%,520px);padding:26px 30px 28px;background:#d8cfb4;color:#1c1a15;border-radius:4px}#end h2{margin:0 0 2px;font:400 44px/1 "Saira Stencil One",Impact,sans-serif}#end p{margin:0 0 14px;font-size:20px}
+#card2{display:grid;grid-template-columns:1fr auto;margin:0 0 20px;font-size:20px}#card2 dt,#card2 dd{margin:0;padding:5px 0;border-bottom:1px solid #1c1a1540}#card2 dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}#end button{background:#1c1a15;color:#f1ece0}#end button:focus-visible{outline-color:#a3190f}
+#cam{position:absolute;inset:0;display:none;background:radial-gradient(ellipse at center,transparent 55%,#000a)}.oncam #cam{display:block}
+#cam b{position:absolute;left:28px;top:22px;font-size:30px;font-weight:600;white-space:pre}#cam i{position:absolute;right:28px;top:22px;font-style:normal;font-size:26px;font-weight:600}#cam i::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;border-radius:50%;background:#f0301c;animation:rec 1.2s steps(1) infinite}@keyframes rec{55%{opacity:0}}
+#cam canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.oncam :is(#dot,#stat,#cash,#due,#hands,#sta,#buzz){visibility:hidden}.oncam #tip{top:auto;bottom:26px;width:94vw}
+.onpc :is(#dot,#stat,#cash,#due,#hands,#sta,#gets,#pops,#deck){visibility:hidden}.onpc #tip{top:auto;bottom:4px;width:94vw}.onpc #say{bottom:26%}
+#tube{position:fixed;z-index:3;left:24px;bottom:20px;width:356px;height:200px;background:#000;pointer-events:none}#tube[hidden]{display:none}#tube iframe{display:block;width:100%;height:100%;border:0}.mouse #tube{pointer-events:auto}.tubed:not(.touch):not(.onpc) #log{bottom:232px}.tubed:not(.touch):not(.onpc) #say{width:min(max(320px,100vw - 800px),760px)}.touch #tube{left:50%;bottom:auto;top:0;margin-left:-178px;pointer-events:auto}.touch.onpc #tube{margin-left:0}
+#touch{display:none}
+.touch #touch{display:block}.touch #hands{bottom:auto;top:62px;display:block;text-align:right}.touch #hands b{font-size:26px}.touch #log{bottom:auto;top:76px}.touch #keys{display:none}.touch #say{bottom:auto;top:22%;font-size:19px;width:min(60vw,520px)}
+#touch button{position:absolute;pointer-events:auto;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:#f1ece0cc;touch-action:none;user-select:none;-webkit-user-select:none}
+#tT{right:20px;bottom:28px}#tE{right:108px;bottom:28px}#tF{right:20px;bottom:116px}#tJ{right:108px;bottom:116px}#tQ{right:196px;bottom:28px}#tC{right:196px;bottom:116px}#tG{right:284px;bottom:28px}#tO{right:284px;bottom:116px}#tC,#tG{display:none}.team #tC,.team #tG{display:block}
+#coop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;max-width:960px;margin:20px 0 0;padding-top:16px;border-top:1px solid #ffffff22}#coop button{border:1px solid #6b6455;border-radius:3px;padding:6px 14px}#coop button:hover{border-color:var(--y)}#coop input{font:600 18px var(--f);color:var(--ink);background:#0008;border:1px solid #6b6455;border-radius:3px;padding:6px 10px;width:130px}#code{width:90px!important;text-transform:uppercase}#coop input:focus-visible{outline:2px solid var(--y)}#coopmsg{flex-basis:100%;margin:0!important;max-width:none!important;font-size:18px!important;min-height:1.35em;user-select:text}#coop.on>:not(p),#coop.off>:not(p),#coop.invited>:not(p,#nick,[for=nick]){display:none}#coopmsg b{color:var(--y)}#coopmsg button{margin:8px 10px 0 0;min-height:40px;font-size:18px}#coopmsg .url{opacity:.75;overflow-wrap:anywhere}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+"three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+"postprocessing":"./try/js/stub.js",
+"n8ao":"https://cdn.jsdelivr.net/npm/n8ao@2.1.2/dist/N8AO.js",
+"rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div><div id="soot"></div><div id="tube" hidden></div>
+<div id="hud" hidden>
+  <div id="cam"><b></b><i>REC</i><canvas id="snow" width="240" height="135"></canvas></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="stat"><div id="cnt">0</div><div id="rate"></div><div id="job" aria-live="off"></div></div><div id="cash">$0</div><div id="due"></div>
+  <div id="dot"></div><div id="tip"></div><div id="bub"><div></div><canvas></canvas></div><div id="sta"><i></i></div><div id="buzz"></div>
+  <div id="gets" aria-live="polite"></div><div id="log"></div><div id="say" aria-live="polite"><span></span></div><div id="hands"></div><div id="deck" aria-hidden="true"></div>
+  <div id="touch"><button id="tT">Pour</button><button id="tO">Throw</button><button id="tE">Use</button><button id="tF">Lift</button><button id="tJ">Jump</button><button id="tQ">Broom</button><button id="tC">Hand</button><button id="tG">Point</button></div>
+</div>
+<div id="menu">
+  <h1>Quota</h1>
+  <p id="intro">Open crates. Pour the junk into the sluice. Press the red button. Only one million to go.</p>
+  <p id="try" hidden>This is the copy for trying things out: there is always money, and your real shift is not touched.</p>
+  <div id="cols"><dl id="keys"><dt>WASD, mouse</dt><dd>walk and look around</dd><dt>E</dt><dd>open, take (hold), press, buy</dd><dt>Left button</dt><dd>pour out the basket or an open crate (hold); throw a closed crate</dd><dt>Right button</dt><dd>throw one piece, or an open crate</dd><dt>Shift, Space</dt><dd>run, jump and climb</dd><dt>C (hold)</dt><dd>crouch</dd><dt>Q</dt><dd>broom; hold the left button to sweep</dd><dt>F</dt><dd>lift or put down a crate</dd><dt data-for="team">G</dt><dd>point at something; twice: watch out</dd><dt data-for="team">H (hold)</dt><dd>give a colleague a hand up</dd><dt data-for="team">F (hold)</dt><dd>catch a crate</dd><dt data-for="slide">R</dt><dd>put up the slide on top of a pile, or fold it</dd><dt data-for="crane">X</dt><dd>drive a crane; E: hold on to its claw</dd><dt data-for="desk">At the screens</dt><dd>click: look through a camera; left and right click: switch; mouse: turn it; hold Q: speak there</dd><dt>Esc</dt><dd>pause</dd></dl>
+  <div id="set"><label for="s_mouse">Mouse speed</label><input id="s_mouse" type="range" min=".3" max="2.5" step=".05"><output></output><label for="s_vol">Volume</label><input id="s_vol" type="range" min="0" max="1" step=".05"><output></output><label for="s_say">Announcer</label><input id="s_say" type="range" min="0" max="1.4" step=".05"><output></output><label for="s_mus">Music and films</label><input id="s_mus" type="range" min="0" max="1.4" step=".05"><output></output><label for="s_fov">Field of view</label><input id="s_fov" type="range" min="60" max="100" step="1"><output></output></div></div>
+  <div><button id="go" disabled>Loading 0%</button> <button id="reset" class="q">Start over</button><button id="alone" class="q" hidden>Work alone instead</button></div><div id="lb"><i id="load"></i></div>
+  <div id="coop"><label for="nick">Your name</label><input id="nick" type="text" maxlength="16" autocomplete="off" placeholder="Worker"><button id="host" class="q">Start a shift together</button><label for="code">Shift code</label><input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button id="join" class="q">Join</button><p id="coopmsg" role="status"></p></div>
+</div>
+<div id="end" hidden><article><h2>Time card</h2><p>One million items. The quota has been met. The doors will be looked into.</p><dl id="card2"></dl><button id="more">Keep working</button></article></div>
+<script>
+const fail=m=>{document.getElementById('go').textContent='Error: '+m};
+addEventListener('error',e=>{if(e.message)fail(e.message)});
+addEventListener('unhandledrejection',e=>fail(e.reason?.message||e.reason));
+</script>
+<script type="module" src="try/js/game.js"></script>
+</body>
+</html>
