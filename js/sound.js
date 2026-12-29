@@ -43,12 +43,12 @@ export function hum(name,v,r=1,o={}){v*=k0;let l=loops[name];if(!l){const b=bank
 export const hush=()=>{for(const k in loops)hum(k,0)};
 
 /* ---- music and films: one player, several loudspeakers ---- */
-/** el: what plays; outs: which side every loudspeaker gives, 0 left, 1 right, 2 both together out of a small box without any bass. Returns what sets one of them: (which, volume, pan, highs above this are lost) */
-export function speakers(el,outs){if(!ctx)return null;const src=ctx.createMediaElementSource(el),two=ctx.createGain(),cut=ctx.createChannelSplitter(2);two.channelCount=2;two.channelCountMode='explicit';src.connect(two).connect(cut);
+/** el: what plays; outs: which side every loudspeaker gives, 0 left, 1 right, 2 both together out of a small box without any bass. It may also be a sound that comes in from elsewhere (an AudioNode). Returns what sets one of them: (which, volume, pan, highs above this are lost) */
+export function speakers(el,outs){if(!ctx)return null;const src=el instanceof AudioNode?el:ctx.createMediaElementSource(el),two=ctx.createGain(),cut=ctx.createChannelSplitter(2);two.channelCount=2;two.channelCountMode='explicit';src.connect(two).connect(cut);
  const L=outs.map(c=>{const f=ctx.createBiquadFilter(),g=ctx.createGain(),p=ctx.createStereoPanner?.()||ctx.createGain(),w=ctx.createGain();f.type='lowpass';f.Q.value=.4;g.gain.value=0;
   if(c<2)cut.connect(f,c);else{const m=ctx.createGain(),h=ctx.createBiquadFilter();m.channelCount=1;m.channelCountMode='explicit';h.type='highpass';h.frequency.value=230;two.connect(m).connect(h).connect(f)}
   f.connect(g).connect(p).connect(out);w.gain.value=c<2?.22:.12;p.connect(w).connect(wet);return{f,g,p,v:0,x:0,l:0}});
- return(k,v,x,l)=>{const s=L[k],t=ctx.currentTime;if(Math.abs(v-s.v)>.001||!v&&s.v){s.v=v;s.g.gain.setTargetAtTime(v,t,.08)}if(s.p.pan&&Math.abs(x-s.x)>.02){s.x=x;s.p.pan.setTargetAtTime(clamp(x,-1,1),t,.06)}if(Math.abs(l-s.l)>s.l*.04){s.l=l;s.f.frequency.setTargetAtTime(Math.min(l,19000),t,.1)}}}
+ const set=(k,v,x,l)=>{const s=L[k],t=ctx.currentTime;if(Math.abs(v-s.v)>.001||!v&&s.v){s.v=v;s.g.gain.setTargetAtTime(v,t,.08)}if(s.p.pan&&Math.abs(x-s.x)>.02){s.x=x;s.p.pan.setTargetAtTime(clamp(x,-1,1),t,.06)}if(Math.abs(l-s.l)>s.l*.04){s.l=l;s.f.frequency.setTargetAtTime(Math.min(l,19000),t,.1)}};/** what comes in, before it is made louder or quieter */set.src=src;set.off=()=>src.disconnect(two);return set}
 /** how a loudspeaker at x, y, z is heard: [volume 0 to 1, left or right, highs above this are lost]. near: how far away it is still as loud as it gets, fall: how quickly it gets quieter behind that */
 export const heard=(x,y,z,near,fall)=>{const dx=x-ear.x,dy=y-ear.y-1.6,dz=z-ear.z,d=Math.hypot(dx,dy,dz),wall=x<0!==ear.x<0&&!(Math.abs(z)<1.6&&Math.abs(ear.z)<1.6);return[Math.min(1,Math.pow(near/Math.max(near,d),fall))*(wall?.42:1),(dx*Math.cos(ear.yaw)-dz*Math.sin(ear.yaw))/Math.max(1.5,d)*.8,17000*Math.exp(-d/26)*(wall?.3:1)+300]};
 

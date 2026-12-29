@@ -25,7 +25,7 @@ const relay=(code,name)=>new Promise((ok,no)=>{const w=new WebSocket(location.or
 /** no server: the host's browser is the relay, a public PeerJS broker only introduces the browsers to each other */
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('No connection'))};document.head.append(s)});
 /** two public servers that tell a browser its own address, and the relay of PeerJS for networks that let nobody through */
-const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+export const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
 const opts=()=>window.PEER_OPTS||{config:{iceServers:ICE}};
 const NOBODY='Nobody works under this code',WALL='The two networks do not let each other through. Try another network: a phone hotspot often works';
 /** which of my own pages this is: whoever comes back takes the place of the old connection */
