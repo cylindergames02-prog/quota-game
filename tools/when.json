@@ -20,6 +20,7 @@
     "brim": "színültig telt zsilip után",
     "clog": "eldugult, valakinek bele kell ugrania",
     "unclog": "valaki beleugrott, és kidugult",
+    "armClog": "eldugult, de az automata kéz addig ütötte a gombot, míg kidugult",
     "clogLate": "magától dugult ki",
     "human": "valaki a zsilipben áll",
     "pipe": "a cső visszaköpte a játékost"

@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1097 mondat 426 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1063, hiányzik: 34.
+Összesen 1099 mondat 427 helyzetben (ebből új: 706 mondat 289 helyzetben). Felvéve: 1063, hiányzik: 36.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -230,6 +230,10 @@ Valaki beleugrott, és kidugult  (unclog; bármelyik)
    [x] unclog-03  It's moving again. For whoever that was, we're going to put up a little plaque. On the inside, where they'll see it.
    [x] unclog-04  Thank you for the use of your body weight. I've read your file, that's the nicest thing anybody has ever said about it.
    [x] unclog-05  The blockage has been removed by a member of staff. Directly afterwards the member of staff was removed by the sluice, so I'd call that one all.
+
+Eldugult, de az automata kéz addig ütötte a gombot, míg kidugult  (armClog; bármelyik)
+   [ ] armClog-01  The sluice was stuck, so the arm hit the button until it wasn't. We're putting that in the manual, under repairs, it's going to be the only page.
+   [ ] armClog-02  It's loose again. The arm didn't call anybody, it didn't fill in a form, it just kept hitting it. You could all learn something from that hand.
 
 Magától dugult ki  (clogLate; bármelyik)
    [x] clogLate-01  It's come loose all by itself, while every one of you stood there waiting for somebody else to do it. Congratulations, you're ready for management.
