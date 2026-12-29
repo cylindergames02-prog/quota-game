@@ -54,6 +54,10 @@ export function makeBelt(scene,C){
   leave(it){it.belt=null;riders.delete(it)},
   /** is there room at the beginning for a cube of this size? */
   gap(e,l=0){if(!lines[l])return false;for(const i of riders)if(i.belt&&i.belt.l===l&&i.t.cube&&i.belt.s-i.t.edge/2<e+.12)return false;return true},
+  /** in the opening in the wall of the sluice, still as high as the belt: nothing may stay there */
+  mouth:p=>o.lv>0&&p.x>EDGE-.15&&p.x<PX-PR+.62&&Math.abs(p.z)<HW+.12&&p.y>LOW-.3&&p.y<RIM+.6,
+  /** it came over the end of the belt: the sluice takes it even if that is one too many */
+  sent:it=>it.mt>0||fell.some(f=>f[0]===it),
   clear(){for(const it of riders)it.belt=null;riders.clear();fell.length=0},
   /** before the physics step */
   pre(dt){if(!o.lv)return;const v=val('belt')/100;pace+=((o.run?v:0)-pace)*(1-Math.exp(-dt*(o.run?2.2:7)));if(pace<.004)pace=0;const d=pace*dt;off+=d;if(!d)return;
@@ -66,13 +70,15 @@ export function makeBelt(scene,C){
    for(const it of riders){const r=it.belt;if(!r||!C.items.has(it)||it.counted){riders.delete(it);continue}
     const L=lines[r.l];if(halt.has(r.l)){const p=it.b.translation();it.b.setNextKinematicTranslation(p);continue}r.s+=d;if(r.s>=L.len){if(r.l){const[x,z]=place(r);Q.copy(turn(r)).multiply(r.q);r.l=0;r.s=x-X0;r.o=z;r.q.copy(Q);if(r.go){r.go=false;r.mid=true}}else{r.s=L.len;if(C.lead())arrive(it,v);continue}}
     if(r.mid&&!r.l)r.o-=clamp(r.o,-d*.5,d*.5);
+    // the last stretch: whatever would graze the cheeks of the opening is led past them
+    if(!r.l&&r.s>EDGE-1.6-X0){r.wd??=broad(it);const m=Math.max(0,HW-r.wd-.02);if(Math.abs(r.o)>m)r.o-=Math.sign(r.o)*Math.min(Math.abs(r.o)-m,d*.45)}
     const[x,z]=place(r),p=it.b.translation();
     // the turns are taken smoothly
     it.b.setNextKinematicTranslation({x,y:top(x)+r.h,z});if(r.l)it.b.setNextKinematicRotation(Q.copy(turn(r)).multiply(r.q))}},
   /** after it */
   post(dt){if(!o.lv)return;if(pace)for(const[b]of mov)b.setTranslation({x:0,y:0,z:0},false);for(let i=fell.length;i--;){const f=fell[i];if((f[1]-=dt)<0||f[0].counted||!C.items.has(f[0]))fell.splice(i,1)}
    if(++n%4===0){bins=lines.map(l=>new Uint8Array(Math.ceil(l.len/CELL)+1));for(const it of riders){const r=it.belt;if(r&&!it.t.cube&&bins[r.l]){const q=Math.max(0,r.s/CELL|0);if(bins[r.l][q]<250)bins[r.l][q]++}}shed=Math.max(0,shed-.35)}
-   if(n%4===0)for(const it of C.items){if(it.belt||it.fix||it.counted||it.held||it.box||!C.auth(it))continue;const p=it.b.translation();if(p.x<X0||p.x>X1-.02||p.y>.6)continue;const f=find(p.x,p.z);if(!f)continue;const y=p.y-top(p.x);if(y<-.05||y>.75){it.bq=0;continue}
+   if(n%4===0)for(const it of C.items){if(it.belt||it.fix||it.held||it.box||!C.auth(it))continue;const p=it.b.translation();if(p.x>EDGE-.15&&onward(it,p)||it.counted)continue;if(p.x<X0||p.x>X1-.02||p.y>.6)continue;const f=find(p.x,p.z);if(!f)continue;const y=p.y-top(p.x);if(y<-.05||y>.75){it.bq=0;continue}
     const[,,ux,uz]=lines[f.l].at(f.s),v=it.b.linvel(),a=v.x-pace*ux,c=v.z-pace*uz,b=v.y;
     // no room in the channel here: it hops on along the belt, and when there is none anywhere near, out over the edge
     if(a*a+c*c<1.2&&b*b<.8&&!it.t.cube){const q=bins[f.l],k=Math.max(0,f.s/CELL|0),w=lines[f.l].w,M=most(w);if(q[k]>=M||y-low(it)>pile){it.bq=0;const h=it.hop=(it.hop||0)+1;if(h<=14){const e=((q[k+1]||0)+(q[k+2]||0)<=(q[k-1]||0)+(q[k-2]||0)||k<2?1:-1)*rnd(.7,1.3),i=-f.o*1.2;it.b.setLinvel({x:(pace+e)*ux-uz*i,y:.7,z:(pace+e)*uz+ux*i},true)}
@@ -89,7 +95,14 @@ export function makeBelt(scene,C){
    lamps.run.emissiveIntensity=o.run?2.6:.05;lamps.stop.emissiveIntensity=o.run?.05:o.why==='crate'?(Math.sin(t*9)>0?6:.3):2.4}};
  /** how far its lowest point is below its middle */
  const low=it=>{const q=it.b.rotation(),t=it.t;Q.set(q.x,q.y,q.z,q.w);let m=0;if(t.pts)for(let i=0;i<t.pts.length;i+=3){const y=V.set(t.pts[i],t.pts[i+1],t.pts[i+2]).applyQuaternion(Q).y;if(y<m)m=y}else{V.set(...t.half);const e=new THREE.Matrix4().makeRotationFromQuaternion(Q).elements;m=-(Math.abs(e[1])*V.x+Math.abs(e[5])*V.y+Math.abs(e[9])*V.z)}return-m};
- const arrive=(it,v)=>{o.leave(it);C.claim(it);it.fix=false;it.b.setBodyType(R.RigidBodyType.Dynamic,true);it.b.setLinvel({x:Math.max(.9,v)+.35,y:0,z:rnd(-.25,.25)},true);it.b.setAngvel({x:rnd(-1,1),y:rnd(-1,1),z:-3},true);it.far=null;it.py=0;fell.push([it,2.5])};
+ /** half of its width across the belt */
+ const broad=it=>{const q=it.b.rotation(),t=it.t;Q.set(q.x,q.y,q.z,q.w);let m=0;if(t.pts)for(let i=0;i<t.pts.length;i+=3)m=Math.max(m,Math.abs(V.set(t.pts[i],t.pts[i+1],t.pts[i+2]).applyQuaternion(Q).z));else{const e=new THREE.Matrix4().makeRotationFromQuaternion(Q).elements;m=Math.abs(e[2])*t.half[0]+Math.abs(e[6])*t.half[1]+Math.abs(e[10])*t.half[2]}return m};
+ /** Many at once get stuck in the opening: against each other, the cheeks and the heap below. Whatever is slow there is pushed on, harder each time, and in the end it is over the heap; what has been squeezed out onto the rim beside it rolls in */
+ const onward=(it,p)=>{const v=it.b.linvel(),go=it.counted||o.run||it.mt>0;
+  if(!o.mouth(p)){if(!it.counted&&o.run&&p.x<PX-PR+.1&&p.y>RIM-.02&&p.y<RIM+.5&&Math.abs(p.z)<HW+.6&&v.x*v.x+v.z*v.z<.02){it.mt=1;it.b.setLinvel({x:1.2,y:1.2,z:-Math.sign(p.z)*.3},true);return true}if(it.mt&&p.x>PX-PR+.62)it.mt=0;return false}
+  if(!go||v.x>.55)return go;const k=it.mt=(it.mt||0)+1,h=Math.min(k,12);if(k<3)return true;if(k>45){it.mt=1;it.b.setTranslation({x:PX+rnd(-.9,.9),y:RIM+.1,z:rnd(-.9,.9)},true);it.b.setLinvel({x:0,y:-1,z:0},true);return true}
+  it.b.setLinvel({x:.9+h*.13,y:h*.17,z:-p.z*1.4},true);return true};
+ const arrive=(it,v)=>{o.leave(it);C.claim(it);it.fix=false;it.b.setBodyType(R.RigidBodyType.Dynamic,true);it.b.setLinvel({x:Math.max(.9,v)+rnd(.2,1.6),y:rnd(0,.5),z:rnd(-.35,.35)},true);it.b.setAngvel({x:rnd(-1,1),y:rnd(-1,1),z:-3},true);it.far=null;it.py=0;it.mt=0;fell.push([it,2.5])};
  /** the points along a line where its walls are cut; long: close enough together for the light */
  const cuts=(a,b,step,more=[])=>{const S=[a];for(let s=a+step;s<b-step*.3;s+=step)S.push(s);for(const s of more)if(s>a+.01&&s<b-.01)S.push(s);S.push(b);return S.sort((p,q)=>p-q)};
  /** The walls, seen from inside: [points along the edge of the channel, which way is outside there, closed at the beginning]. The main one's wall is open where a side belt comes in, and there both are mitred */

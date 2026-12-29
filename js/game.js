@@ -619,10 +619,10 @@ let loadWas='';function step(dt){ // 60 Hz
  const cap=val('depth');
  for(const it of[...items]){if(it.belt){if(belt.pace){const x=it.b.translation().x;if(x<.3){if(Math.abs(x-me.x)<11)stirA=Math.max(stirA,2)}else stirB=Math.max(stirB,2)}continue}if(it.d0&&(--it.d0[2]<0||it.box&&it.box===heldBox||it.b.isSleeping()))rouse(it);const p=it.b.translation();if(!coop.auth(it)){it.py=p.y;if(p.x<.3)stirA=Math.max(stirA,it.tp?9:0);else stirB=Math.max(stirB,it.tp?9:0);continue}const v=it.b.linvel(),sp2=v.x*v.x+v.y*v.y+v.z*v.z;if(sp2>150){const k=11/Math.sqrt(sp2);it.b.setLinvel({x:v.x*k,y:v.y*k,z:v.z*k},true)}
   if(!it.b.isSleeping()){if(p.x<.3)stirA=9;if(p.x>-.3)stirB=9;const dv=v.y-it.vy;if(dv>2.2)hit(it.t,dv/9,p);if(dv>1.2&&it.far!=null&&!inShaft(p.x,p.z,-.35))it.lost=true;it.vy=v.y}
-  if(inShaft(p.x,p.z)){if(!it.counted&&p.y<LY&&it.py>=LY-.8){if(pitN<cap&&flush.t<=0)drop(it);else if(flush.t<=0){it.b.setLinvel({x:rnd(-5,-3.4),y:rnd(5.5,7),z:rnd(-1.5,1.5)},true);redT=.5;play('spring',.2,{len:.4});play('deny',.12);if(fullSay<=0&&say(line('full')))fullSay=25}}
+  if(inShaft(p.x,p.z)){if(!it.counted&&p.y<LY&&it.py>=LY-.8){if((pitN<cap||belt.sent(it))&&flush.t<=0)drop(it);else if(flush.t<=0){it.b.setLinvel({x:rnd(-5,-3.4),y:rnd(5.5,7),z:rnd(-1.5,1.5)},true);redT=.5;play('spring',.2,{len:.4});play('deny',.12);if(fullSay<=0&&say(line('full')))fullSay=25}}
    if(flush.drop&&flush.t>.6&&p.y<.3){const m=it.b.mass()*dt;it.b.applyImpulse({x:-(p.x-PX)*3*m,y:-9*m,z:-p.z*3*m},true)}}
   if(it.counted&&flush.t<=0&&!it.fix&&!it.paid&&p.y>-.05&&Math.hypot(p.x-PX,p.z)>PR+.12)hopped(it);
-  if(it.counted&&!it.fix&&flush.t<=0&&!growing&&p.y<-.2){it.q=v.x*v.x+v.y*v.y+v.z*v.z<.12?(it.q||0)+1:0;if(it.q>35){it.fix=true;it.b.setBodyType(R.RigidBodyType.Fixed,false)}}
+  if(it.counted&&!it.fix&&flush.t<=0&&!growing&&p.y<-.2&&!belt.mouth(p)){it.q=v.x*v.x+v.y*v.y+v.z*v.z<.12?(it.q||0)+1:0;if(it.q>35){it.fix=true;it.b.setBodyType(R.RigidBodyType.Fixed,false)}}
   if(flush.t>0&&p.y<-depth-.7&&inShaft(p.x,p.z,-.2))pay(it);
   // thin things sometimes slip through the closed hatch: back on top of it
   if(it.counted&&flush.t<=0&&!growing&&p.y<-depth-.3&&it.b.isDynamic()){it.b.setTranslation({x:PX+(p.x-PX)*.5,y:-depth+it.t.R+.1,z:p.z*.5},true);it.b.setLinvel({x:0,y:0,z:0},true)}
