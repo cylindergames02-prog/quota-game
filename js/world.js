@@ -393,8 +393,8 @@ export const LOOSE=[
  // the welfare area, and where the staff wait for the pipe
  [20,'sofa',14.48,0,3.85,-HP,1.12,38,'Sofa','soft',{dim:.75}],
  [30,'chair',.68,0,-3.65,HP,1,3,'Plastic chair','plastic',{dim:.55}],[31,'chair',.68,0,-4.35,HP,1,3,'Plastic chair','plastic',{dim:.55}],
- // the radio on its stand beside the red button: only once it has been bought (js/music.js)
- [49,'~radio',4.92,.925,3.62,-2.36,1,3,'Radio','plastic']];
+ // the radio on its stand beside the red button, in sight from the gate and from the board: only once it has been bought (js/music.js)
+ [49,'~radio',4.25,.925,3.95,-2.36,1,3,'Radio','plastic']];
 /** the cameras; js/cctv.js hangs them up */
 export const camsM=[];
 

@@ -6,7 +6,7 @@ import {M,muv,cbox,cylG,cv,tex,text,solid,obst,world} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeDeck} from './deck.js';import {heard} from './sound.js';
 /** its number among the things that stand about (LOOSE in js/world.js), and the stand it comes with */
-export const RADIO=49,STAND=[4.92,3.62],HIGH=.92;
+export const RADIO=49,STAND=[4.25,3.95],HIGH=.92;
 /** where the loudspeakers hang: x along the hall, on both sides, under the girders between two columns */
 export const SPOTS=[-8,-24,-40,-56].flatMap(x=>[[x,7.72,9.25],[x,7.72,-9.25]]);
 const W=.44,H=.27,D=.18;
@@ -39,9 +39,9 @@ let shown='';const write=(n,lit,k)=>{const s=(lit?n?.title||'':'')+k;if(s===show
 export function makeMusic(C){
  let lv=0,post=null,ob=null,level=1,big=null;
  const deck=makeDeck({...C,key:0,json:'music.json',blob:true,media:()=>new Audio(),outs:[2,...SPOTS.map((_,i)=>i%2)]});
- // the stand: a plate on a post, painted like the box with the red button
+ // the stand: a plate on a post, dark, so that nobody takes it for the box with the red button
  const st=new THREE.Group();{const Yl=[],K=[],B=[],bx=(L,x,y,z,a,b,c,r=.01)=>L.push(muv(cbox(a,b,c,r)).translate(x,y,z));bx(B,0,.012,0,.36,.024,.36,.006);for(const x of[-1,1])for(const z of[-1,1])K.push(cylG(.013,.015,.016,6).translate(x*.14,.032,z*.14));bx(Yl,0,HIGH/2,0,.11,HIGH-.05,.11,.012);bx(Yl,0,HIGH-.022,0,.52,.030,.27,.008);bx(B,0,HIGH-.055,0,.30,.04,.16,.008);for(const z of[-1,1])bx(Yl,0,HIGH+.004,z*.128,.52,.030,.014,.005);
-  for(const[L,m]of[[Yl,M.yellow],[K,M.bolt],[B,M.gun]]){const o=new THREE.Mesh(merged(L),m);o.castShadow=o.receiveShadow=true;st.add(o)}st.position.set(STAND[0],0,STAND[1]);st.rotation.y=-2.36;st.visible=false;scene.add(st)}
+  for(const[L,m]of[[Yl,M.gun],[K,M.bolt],[B,M.gun]]){const o=new THREE.Mesh(merged(L),m);o.castShadow=o.receiveShadow=true;st.add(o)}st.position.set(STAND[0],0,STAND[1]);st.rotation.y=-2.36;st.visible=false;scene.add(st)}
  /** eight pairs of boxes on two chains, tilted towards the middle of the hall */
  const hang=()=>{const bw=.66,bh=.62,bd=.46,B=[],G=[],R=[],K=[],bx=(L,x,y,z,a,b,c,r=.012)=>L.push(muv(cbox(a,b,c,r)).translate(x,y,z));
   for(const[y,t]of[[.33,-.10],[-.33,.16]]){const b=[],g=[],r=[],k=[];bx(b,0,0,0,bw,bh,bd,.02);for(const q of[-1,1]){r.push(muv(new THREE.TorusGeometry(.118,.014,12,40)).translate(q*.158,-.10,bd/2+.004));const c=new THREE.CircleGeometry(.117,40),u=c.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*1.6,u.getY(i)*1.6);g.push(c.translate(q*.158,-.10,bd/2+.008))}
@@ -57,6 +57,6 @@ export function makeMusic(C){
    if(v>1)big??=hang();if(big)for(const m of big)m.visible=v>1;if(!was&&v)deck.set(deck.i,0)},
   /** every frame */
   draw(dt,on){level+=((C.hush()?.32:1)-level)*(1-Math.exp(-dt*(C.hush()?7:1.4)));const n=deck.now;write(n,!!n,n?Math.round(24*clamp(deck.t/(deck.long()||180),0,1)):0);const p=[];
-   if(n&&on){const v=SET.mus*level,r=e(),b=r.b.translation(),h=heard(b.x,b.y,b.z,1.1,1.15);p.push([.62*v*h[0],r===C.props.held?0:h[1],Math.min(6500,h[2])]);for(const[x,y,z]of SPOTS){if(lv<2){p.push([0,0,9e3]);continue}const h=heard(x,y,z,6.2,1.55);p.push([.30*v*h[0],h[1],h[2]])}}
+   if(n&&on){const v=SET.mus*level,r=e(),b=r.b.translation(),h=heard(b.x,b.y,b.z,1.8,1.15);p.push([.62*v*h[0],r===C.props.held?0:h[1],Math.min(6500,h[2])]);for(const[x,y,z]of SPOTS){if(lv<2){p.push([0,0,9e3]);continue}const h=heard(x,y,z,6.2,1.55);p.push([.30*v*h[0],h[1],h[2]])}}
    deck.play(on,p)}};
  C.props.show(RADIO,false);return o}

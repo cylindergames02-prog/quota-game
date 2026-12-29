@@ -65,5 +65,5 @@ export function makeProps(C){
   show(num,on){const e=list.find(e=>e.num===num);if(e.off===!on)return;e.off=!on;if(!on){if(e===held)held=null;place(e,e.home,true)}e.g.visible=on;e.b.setEnabled(on)},
   /** what has been moved: number and place */
   state:()=>list.flatMap(e=>atHome(e)?[]:[[e.num,...pose(e)]]),
-  load(L){held=null;const m=new Map((Array.isArray(L)?L:[]).filter(a=>Array.isArray(a)&&a.length>7&&a.every(Number.isFinite)).map(a=>[a[0],a.slice(1,8)]));list.forEach(e=>{const a=m.get(e.num);place(e,a||e.home,true);if(a&&e.hang){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}if(!e.fix&&a)e.b.wakeUp()})}};
+  load(L){held=null;const m=new Map((Array.isArray(L)?L:[]).filter(a=>Array.isArray(a)&&a.length>7&&a.every(Number.isFinite)).map(a=>[a[0],a.slice(1,8)]));list.forEach(e=>{let a=m.get(e.num);if(a&&e.num===49&&a[1]>.85&&Math.hypot(a[0]-4.92,a[2]-3.62)<.4)a=null/* its old stand, behind the red button */;place(e,a||e.home,true);if(a&&e.hang){e.fix=false;e.b.setBodyType(R.RigidBodyType.Dynamic,true)}if(!e.fix&&a)e.b.wakeUp()})}};
  return o}
