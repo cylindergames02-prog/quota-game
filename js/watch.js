@@ -11,12 +11,12 @@ import {HX} from './press.js';
 import {KEYS} from './awards.js';
 const{PX,PR,XW,XE,ZA,ZW,SP,BTN,PHONE,BOARD,RIM,camsM,POSTERS}=W,SHOP=[-.24,1.66,5.87],DOOR=[XE,1.7,0],DARK=[-36,6.3,11.1];
 /** seconds after which a group that has been used up may start again */
-const AGAIN={coffee:500,knock:700,hatBox:0,gazing:4000,below:4000,order:5000,tilted:0,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
+const AGAIN={burstRow:500,burstBig:700,burstNear:700,burstHigh:900,burstFind:900,ownCrate:900,radioLoud:900,radioMute:900,coffee:500,knock:700,hatBox:0,gazing:4000,below:4000,order:5000,tilted:0,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
 /** keys that do something; anything else is a wrong one */
 const USED=new Set('KeyW KeyA KeyS KeyD ArrowUp ArrowDown ArrowLeft ArrowRight Space ShiftLeft ShiftRight KeyE KeyF KeyQ KeyG KeyR KeyX KeyC KeyH Escape Tab Enter AltLeft AltRight ControlLeft ControlRight MetaLeft MetaRight F5 F11 F12 PrintScreen CapsLock'.split(' '));
 export function makeWatch(C){
  const me=C.me,last={},dw={},late=[],spoken=[],thrown=[],opens=[],buys=[],points=[],warns=[],placed=new Set(),mine=new Map(),work=new Map(),types=new Map(),gone=new Set(),rates=[],falls=[],jumps={run:0,t:-9};
- let flips=0,T=0,leanT=-9,acc=0,sec=0,peak=0,air=false,noFall=false,f=[0,0,-1],px=0,pz=0,pv=0,yaw0=0,turn=0,walked=0,idle=0,still=0,moved=0,side=null,cross=[],bag=0,bagT=0,backT=0,hold0=null,holdT=0,spill=[],press=-9,visits=0,wasDoor=false,dayT=rnd(35,60),num=null,ownFlush=0,lowN=0,carryT=0,carry0=0,mess=0,near=null,onBelt=-9,pitT=0,wasPit=false,crushT=-9,keysT=[],hush=0,back=null,story=-300,call=9,cart0=0,cartUse=0,shove={},hits={},lastGive=null,pour=null,hook=null,lastToss=null,claw=null,minute=60,count0=null,took=-9,wrong=0,jobs=null;
+ let flips=0,T=0,leanT=-9,acc=0,sec=0,peak=0,air=false,noFall=false,f=[0,0,-1],px=0,pz=0,pv=0,yaw0=0,turn=0,walked=0,idle=0,still=0,moved=0,side=null,cross=[],bag=0,bagT=0,backT=0,hold0=null,holdT=0,spill=[],press=-9,visits=0,wasDoor=false,dayT=rnd(35,60),num=null,ownFlush=0,lowN=0,carryT=0,carry0=0,mess=0,near=null,onBelt=-9,pitT=0,wasPit=false,crushT=-9,keysT=[],hush=0,back=null,story=-300,call=9,cart0=0,cartUse=0,shove={},hits={},lastGive=null,pour=null,hook=null,lastToss=null,claw=null,minute=60,count0=null,took=-9,wrong=0,jobs=null,vol=null;const smashes=[];
  const S=()=>G.S,H=()=>G.S.heard??={},stat=k=>G.S.stat[k]||0,said=g=>H()[g]||[],done=g=>said(g).length>=LINES[g].length,next=g=>{const h=said(g);for(let i=0;i<LINES[g].length;i++)if(!h.includes(i))return i;return -1};
  const mark=(g,i)=>{const h=H();h[g]=[...(h[g]||[]),i]};
  /** which line of the group comes now? */
@@ -58,7 +58,7 @@ export function makeWatch(C){
   fast(dt){fast(dt)},
   step(dt){T+=dt;acc+=dt;if(acc<.2)return;const d=acc;acc=0;for(let i=late.length;i--;){const[g,a,t]=late[i];if(T>t){late.splice(i,1);continue}late.splice(i,1);if(!o.tell(g,{...a,wait:0}))late.push([g,a,t])}see(d);sec+=d;if(sec>=1){slow(sec);sec=0}}};
  /** what the whole team hears: how much silence it needs */
- const TEAM={pcBoth:2,tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
+ const TEAM={burstFirst:.2,burstFind:.2,burstNear:.2,burstBig:.2,burstHigh:.2,burstRow:.2,radioLoud:1,radioMute:1,pcBoth:2,tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
  const steps=(g,t,L,a)=>{const n=next(g);return n>=0&&t>=L[Math.min(n,L.length-1)]&&o.tell(g,{cool:6,...a})},
   /** seconds for which something has been so without a break */
   dwell=(n,is,dt)=>dw[n]=is?(dw[n]||0)+dt:0,
@@ -92,9 +92,9 @@ export function makeWatch(C){
   sit(){first('sitDown',{q:2})||o.tell('sitDown',{q:3,cool:400})},mic(){o.tell('micUse',{q:3,wait:20,cool:150})},propLift(e){carryT=0;carry0=walked;const g={wet:'propSign',sofa:'propSofa',armchair:'propSofa',barrelR:'propBarrel',barrelB:'propBarrel',ext:'propExt'}[e.name];if(!said('propFirst').length)first('propFirst',{q:1});else if(g)o.tell(g,{q:1.5,cool:150})},propThrow(e){o.tell('propThrow',{q:1,cool:200,p:.6})},song(i){if(i==null)return;if(i<0){flips=0;o.tell('radioOff',{q:1})}else if(++flips>=5&&o.tell('songFlip',{q:1}))flips=0},channel(){},propPipe(e){o.tell(e.num===49?'radioPipe':'propPipe',{q:.5,cool:150,team:true})},propPress(e){o.tell('propPress',{q:.5,cool:150,team:true})},
   shoved1(e){if(dwell('lean',e.kg>40&&T-leanT<.5,1/60)>5){dw.lean=0;o.tell('propLean',{q:2,cool:300})}leanT=T},
   lift(b){first('firstLift',{q:1.5});carryT=0;carry0=walked;placed.delete(b.nid)},
-  drop1(b,v){placed.add(b.nid);if(placed.size>60)placed.delete(placed.values().next().value);if(v){lastToss=[b,T];if(me.y>1.2){if(!mates(9).length&&o.tell('tossNobody',{q:.5,p:.6}))return;first('firstToss',{q:.4,team:N.on})}}},
+  drop1(b,v){placed.add(b.nid);if(placed.size>60)placed.delete(placed.values().next().value);if(v){lastToss=[b,T,b.b?b.b.translation().y:me.y];if(me.y>1.2){if(!mates(9).length&&o.tell('tossNobody',{q:.5,p:.6}))return;first('firstToss',{q:.4,team:N.on})}}},
   rest(b){if(!placed.has(b.nid)||b.y0<.3)return;let n=1,c=b;for(let k=0;k<4;k++){let u=null;K.around(c.x-.1,c.x+.1,c.z-.1,c.z+.1,q=>{if(q!==c&&Math.abs(q.y1-c.y0)<.08&&placed.has(q.nid))u=q});if(!u)break;n++;c=u}if(n>=3)o.tell('neat',{q:1,cool:200})},
-  toomuch(){o.tell('caughtHeavy',{q:0,cool:90,team:N.on})},cartcatch(){o.tell('caughtCart',{q:.5,team:N.on})},crush(b){crushT=T;return hook&&hook[0]===b&&T-hook[1]<4&&o.tell('hookHead',{q:0})},hooked(b){hook=[b,T]},
+  toomuch(){o.tell('caughtHeavy',{q:0,cool:90,team:N.on})},cartcatch(){o.tell('caughtCart',{q:.5,team:N.on})},crush(b){crushT=T;return hook&&hook[0]===b&&T-hook[1]<4&&o.tell('hookHead',{q:0})||!!b&&lastToss?.[0]===b&&T-lastToss[1]<8&&o.tell('ownCrate',{q:0,cool:60})},hooked(b){hook=[b,T]},
   point(k,p,miss){if(!N.on)return;points.push(T);while(points.length&&T-points[0]>30)points.shift();if(k===2){warns.push([p.x,p.z,T]);return}if(miss){o.tell('pointNothing',{q:1});return}if(crew().some(w=>Math.hypot(w.tx-p.x,w.ty+.9-p.y,w.tz-p.z)<1)){o.tell('pointAt',{q:.6,cool:120,team:true});return}if(points.length>=11&&T-took>30)o.tell('pointMany',{i:1,q:1});else if(points.length>=6)o.tell('pointMany',{i:0,q:1})},
   given(id){if(lastGive&&lastGive[0]!==id&&T-lastGive[1]<10)o.tell('chain',{q:1,team:true,cool:0});else o.tell('pass',{q:1.5,cool:150,team:true})},got(id){lastGive=[id,T]},
   slide(){first('slideUp',{q:1})},slidebox(){if(Math.random()<.6)o.tell('slideCrate',{q:1.5,cool:180,team:N.on})},
@@ -104,7 +104,13 @@ export function makeWatch(C){
   buy(){buys.push(T);dw.board=0;if(buys.length>9)buys.shift()},
   press(n){press=T;ownFlush++;if(crew().some(w=>inPit(w.tx,w.ty,w.tz))){o.tell('prank',{q:0,cool:30,team:true});return}if(!n){o.tell('emptyPress',{q:0,cool:5});return}if(said('firstPay').length&&first('firstFlush',{q:0}))return;if(n===1&&o.tell('oneFlush',{q:.4,cool:120}))return;if(C.S.lv.arm&&n>=val('depth')&&o.tell('armBeaten',{q:.5,cool:240}))return;lowN=n<val('depth')*.15?lowN+1:0;if(lowN>=5&&o.tell('halfFlush',{q:.5}))lowN=0},
   open(){wrong=T-press<12?wrong+1:1;if(wrong>=9)o.tell('pressOpen',{i:1,q:.3,cool:0});else if(wrong>=2)o.tell('pressOpen',{i:0,q:.3,cool:0})},
-  paid(){first('firstPay',{q:0,k:2})},
+  paid(u){if(first('firstPay',{q:0,k:2}))return;const i=[5000,1000].findIndex(n=>u>=n);if(i>=0)o.tell('flushBig',{i:1-i,q:1,wait:12,cool:0})},cubeIn(){first('cubeIn',{q:1.5,wait:12})},
+  /** a thrown crate has broken open: what was special about it? (one line at most, the usual ones are in js/lines.js). p: where; prize: there was a special find in it */
+  smash(b,p,prize){smashes.push(T);while(smashes.length&&T-smashes[0]>25)smashes.shift();const a={q:.2,k:1,cool:90,team:true},L=['burstFirst'];
+   if(prize)L.push('burstFind');if(crew().some(w=>Math.hypot(w.tx-p.x,w.tz-p.z)<b.T.s[0]/2+1.3))L.push('burstNear');if(b.ti>1)L.push('burstBig');if(lastToss?.[0]===b&&lastToss[2]-p.y>4.4)L.push('burstHigh');if(smashes.length>2)L.push('burstRow');
+   /* a guest only asks the host for it */return L.some(g=>o.tell(g,a)||!N.lead&&last[g]===T)},
+  /** the sound of the radio was turned: he waits until the hand has let go of the knob */volume(v){vol=[v,T]},
+  /** the crane has fetched these crates by itself */craneTook(L){if(L.some(b=>{const p=b.b?b.b.translation():b;return b===C.target||dist(p.x,p.z)<b.T.s[0]/2+1.5&&me.y<p.y+1.2}))o.tell('craneThief',{q:.6,wait:4,cool:900})},
   count(was,now){for(let i=NUMBERS.length;i--;){const n=NUMBERS[i];if(n<4||!(was<n&&now>=n))continue;if(n<2e5&&n!==75e3){if(now===n)o.tell('numbers',{i,q:0,cool:0,team:true})}else num=i;break}},
   shoved(id){hits.s=[id,T];if(shove.id===id&&T-shove.t<7){shove.n=(shove.n||0)+1;if(shove.n>=2){shove.n=0;o.tell('shoveWar',{q:0,cool:120,team:true})}}},shove(id){if(hits.s&&hits.s[0]===id&&T-hits.s[1]<7)shove.n=(shove.n||0)+.5;Object.assign(shove,{id,t:T})},
   bonked(id){hits.b=[id,T];if(hits.a&&hits.a[0]===id&&T-hits.a[1]<12)o.tell('throwWar',{q:.5,team:true})},bonk(id){hits.a=[id,T]},
@@ -129,6 +135,7 @@ export function makeWatch(C){
   // the very first moments
   if(s.count<1&&!said('firstStep').length){if(walked>1.2&&stat('time')>3)first('firstStep',{q:.8});else if(stat('time')<400)steps('frozen',dwell('frozen',still>0,dt),[20,37,56,78,104,120],{q:2})}
   if(me.run&&v>5)first('firstRun',{q:2});
+  if(dwell('sneak',me.low&&v>.4&&me.ground,dt)>7)o.tell('sneak',{q:1.5,cool:300});
   // turning on the spot, walking backwards, walking into things
   let dy=((me.yaw-yaw0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw0=me.yaw;if(v>1.5||Math.abs(dy)<.02||dy*turn<0)turn*=v>1.5||dy*turn<0?0:.8;turn+=dy;if(Math.abs(turn)>19){turn=0;o.tell('spin',{q:1,cool:120})}
   if(dwell('back',v>2&&!C.cart.on&&!C.remote&&!me.sl&&(me.vx*f[0]+me.vz*f[2])/v<-.8*cp,dt)>5)o.tell('backwards',{q:1.5,cool:200});
@@ -204,6 +211,7 @@ export function makeWatch(C){
  const team=()=>C.team;
  /* once a second */
  function slow(dt){const s=S(),L=s.lv,n0=o.now(),h=n0.getHours(),mi=n0.getMinutes(),st=stat('time');
+  if(vol&&T-vol[1]>1.4){const v=vol[0];vol=null;if(v===10||v===0)o.tell(v?'radioLoud':'radioMute',{q:1,wait:8,cool:120,team:true})}
   let floor=0,belt=0,one=0;for(const i of C.items){if(i.counted||i.box||i.held)continue;if(i.belt){belt++;continue}const p=i.b.translation();if(C.belt.lv&&C.belt.inn(p.x,p.z,.04)&&p.y<C.belt.top(p.x)+.6)belt++;else if(p.y<1)floor++}
   if(N.lead){if(floor>380)o.tell('littered',{k:1,q:5,cool:500,team:true});if(floor>70)one=dw.mess=1;else if(!floor&&dw.mess){if(o.tell('tidy',{q:3,cool:400,team:true}))dw.mess=0}
    const B=C.belt.lv>0&&C.belt.pace>0;if(dwell('bare',B&&!belt,dt)>60)o.tell('beltEmpty',{q:5,cool:900,team:true});if(dwell('single',B&&belt===1,dt)>9)o.tell('beltOne',{q:2,team:true})}
@@ -217,7 +225,7 @@ export function makeWatch(C){
   if(st>3600&&st<9e3&&!H()['@board'])o.tell('missing',{q:3});
   if(!N.lead)return;
   // for everybody, from the computer in charge
-  const is=(g,v,n,m=1.4)=>{if(v>=n&&v<n*m)o.tell(g,{q:1,wait:30,cool:0,team:true})};is('openThousand',stat('open'),1000,1.05);is('caughtTen',stat('caught'),10);is('flush10',stat('flushes'),10);is('flush100',stat('flushes'),100,1.1);is('callsTen',stat('calls'),10);
+  const is=(g,v,n,m=1.4)=>{if(v>=n&&v<n*m)o.tell(g,{q:1,wait:30,cool:0,team:true})};is('openThousand',stat('open'),1000,1.05);is('caughtTen',stat('caught'),10);is('flush10',stat('flushes'),10);{const n=stat('burst'),i=[500,150,40,10].findIndex(k=>n>=k&&n<k*1.3);if(i>=0)o.tell('burstTally',{i:3-i,q:1,wait:20,cool:0,team:true})}is('flush100',stat('flushes'),100,1.1);is('callsTen',stat('calls'),10);
   {const k=Math.floor(st/3600);if(k>0&&k<6&&st%3600<240)o.tell('hours',{i:k-1,q:2,cool:0,team:true})}
   if(dayT>0&&(dayT-=dt)<=0)day(h,mi,n0);if(mi<20&&h===0)o.tell('midnight',{q:3,day:true});if(h===3)o.tell('late3',{q:4,day:true});if(h===12&&mi<15)o.tell('lunch',{q:4,day:true});
   if(!N.on&&stat('time')>70&&stat('time')<2e4&&T>50)o.tell('alone',{q:5,cool:4800});

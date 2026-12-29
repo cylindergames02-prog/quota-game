@@ -1,4 +1,4 @@
-// Does the announcer notice the small things (js/watch.js)?  node tests/lines.mjs walk|look|junk|throw|crates|open|climb|sluice|money|talk|clock|belt|cranes|carts|team|crew|end
+// Does the announcer notice the small things (js/watch.js)?  node tests/lines.mjs walk|look|junk|throw|crates|open|climb|sluice|money|special|talk|clock|belt|cranes|carts|team|crew|end
 // The colleagues in "team" and "crew" are made up; two real computers: the part "talk" of tests/net.mjs. Without real speech: eyes.test only notes what he would have said.
 import {open} from './lib.mjs';
 const part=process.argv[2]||'walk',g=await open({w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':x)};
@@ -100,6 +100,21 @@ if(part==='money'){
  await S('rich',()=>{kvota.S.cash=1e8;at(-10,3);run(1);later(440)});
  await S('halfTree fullTree',()=>{const U=kvota.tree.UP;let n=0;for(let k=0;k<40;k++)for(const[i,u]of U.entries())if(kvota.tree.cost(u)!=null&&!kvota.tree.missing(u,kvota.S.lv).length){kvota.S.cash=1e9;kvota.buy(i);if(++n%2===0)later(13)}});
  await S('phoneIdle',()=>{const P=kvota.W.PHONE;see(P[0]-1.6,P[2],P);run(6)});await S('phoneRing',()=>{at(-20,3);kvota.phone.ringing=18;run(3)});await S('phonePass',()=>{const P=kvota.W.PHONE;kvota.phone.ringing=30;at(P[0]-1.5,P[2]);run(1);at(-10,3);run(1);kvota.phone.ringing=0});await S('callsTen',()=>{kvota.S.stat.calls=10;run(1.2)});
+ }
+if(part==='special'){
+ /* crates that are thrown down for real; what he says comes .7 s after the bang */
+ await J(()=>{kvota.S.lv.tool=2;kvota.S.lv.strength=9;kvota.levels();window.nap=ms=>new Promise(r=>setTimeout(r,ms));window.used=new Set();/* standing about here for long is not what this is about */for(const g of['frozen','neat','alone','littered','tidy','gazing'])kvota.eyes.last[g]=1e9;
+  /* one that lands softly on the last one's junk stays whole: then the next one */window.smash=async(ti,from=4.6,f)=>{for(let i=0;i<4;i++)if(await smash1(ti,from,f))return true;return false};
+  window.smash1=async(ti,from,f)=>{for(const i of[...kvota.items])if(!i.box)kvota.take(i);kvota.basket.clear();const c=free(ti,c=>!used.has(c)&&!c.hat);used.add(c);at(-9,3.5);let_(c,-7,from,.3);kvota.eyes.on('drop1',c,1);f?.(c);run(2.4);await nap(800);later(1);return!kvota.K.ids.get(c.nid)||c.opened}});
+ await S('burstFirst',()=>smash(0));await S('burstBig',()=>smash(2));await S('burstHigh',()=>smash(0,7.5));
+ await S('burstRow*',async()=>{let n=0;for(let i=0;i<16&&n<3;i++){await smash(0);const m=kvota.eyes.log.filter(l=>l.startsWith('burstRow')).length;if(m>n){n=m;delete kvota.eyes.last.burstRow;later(3)}}});
+ await S('burstFind ownCrate',async()=>{later(100);const c=free(0);kvota.eyes.on('drop1',c,1);kvota.eyes.on('smash',c,{x:-7,y:.3,z:0},true);later(20);kvota.eyes.on('drop1',c,1);kvota.eyes.on('crush',c)});
+ await S('burstTally*',()=>{for(const n of[10,41,152,505]){kvota.S.stat.burst=n;later(3)}});
+ await S('radioLoud',async()=>{kvota.S.lv.radio=1;kvota.levels();kvota.setVolume(10);later(3)});await S('radioMute',()=>{kvota.setVolume(3);kvota.setVolume(0);later(3);kvota.setVolume(7);later(3)});
+ await S('sneak*',()=>{for(let k=0;k<2;k++){at(-20,0,0,Math.PI/2);keyed('KeyC');keyed('KeyW');run(9);later(1);keyed('KeyW',false);keyed('KeyC',false);run(1);later(320)}});
+ await S('flushBig* cubeIn',()=>{kvota.S.heard.firstPay=[0];kvota.eyes.on('paid',1200);later(3);kvota.eyes.on('paid',6000);kvota.eyes.on('cubeIn')});
+ await S('craneThief',()=>{at(-20,3);const c=free(0);at(c.x,c.z+1.2);kvota.eyes.on('craneTook',[c])});
+ ok('two seconds on the way to the end of the knob say nothing',await J(()=>{const n=kvota.eyes.log.length;delete kvota.S.heard.radioMute;kvota.eyes.last.radioMute=-1e9;kvota.setVolume(0);later(.6);kvota.setVolume(4);later(4);return!kvota.eyes.log.slice(n).some(l=>l.startsWith('radio'))}));
  }
 if(part==='talk'){
  await S('caughtTen caught',()=>{kvota.S.stat.caught=10;kvota.eyes.tick('caught',1);run(1.2)});await S('story* silence micOpen oops interrupted repeatSelf',()=>{kvota.S.stat.time=2e4;kvota.S.count=99e4;at(-10,3);run(1);for(let i=0;i<60;i++){later(100);for(let k=0;k<3;k++)kvota.eyes.chat()}kvota.eyes.still=200;for(let k=0;k<600;k++)kvota.eyes.chat()})}

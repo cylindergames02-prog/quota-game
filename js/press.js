@@ -224,7 +224,7 @@ function makeCrane(scene,C,P,no){
   /** and back to its place, with nothing in the claw */
   home(to){trip={x:top.x,z:top.z,y:Math.min(pos.y-HEAD,5),t:0,to,a:top.z,b:ROWS[to],P:plan(top.x,top.z,pos.y-HEAD,top.z,ROWS[to]),u:0,H:0,asked:true,got:0,yaw,B:{none:1}};trip.t=trip.P.at+.3},
   /** it has them. L: names of what it takes */
-  grab(L){const T=trip||man;if(!T)return;const S=[];for(const id of L){const b=K.ids.get(id);if(b&&!b.cont&&!b.hung&&!b.opened)S.push(b)}T.got=S.length;if(!S.length)return;
+  grab(L){const T=trip||man;if(!T)return;const S=[];for(const id of L){const b=K.ids.get(id);if(b&&!b.cont&&!b.hung&&!b.opened)S.push(b)}T.got=S.length;if(!S.length)return;if(!man)C.took?.(S);
    const B=around4(S,pos.x,pos.z,yaw);shape(B,1);T.H=B.H;Q0.copy(rot).invert();
    for(const b of S){C.lift(b);K.loosen(b,null,true);b.own=0;b.ride=b.hung=true;b.falling=false;b.inside=null;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);const p=b.b.translation(),q=b.b.rotation();load.push({b,p:new THREE.Vector3(p.x,p.y,p.z).sub(pos).applyQuaternion(Q0),q:Q0.clone().multiply(Q1.set(q.x,q.y,q.z,q.w))})}{let a=9e9,b=-9e9,c=9e9,d=-9e9;for(const s of S){a=Math.min(a,s.x0);b=Math.max(b,s.x1);c=Math.min(c,s.z0);d=Math.max(d,s.z1)}if(b>a)T.off=[(a+b)/2-pos.x,(c+d)/2-pos.z]}C.sound('grab',top.x,top.z)},
   /** it lets go over the hopper */
