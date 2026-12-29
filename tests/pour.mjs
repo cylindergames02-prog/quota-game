@@ -1,4 +1,4 @@
-// Tipping the basket over (left button) and throwing one piece (right button).   node tests/pour.mjs me|edge|wall|belt|hands
+// Tipping the basket over (left button) and throwing one piece (right button).   node tests/pour.mjs me|edge|wall|belt|hands|crate
 import {open} from './lib.mjs';const part=process.argv[2]||'me';const g=await open({w:240,h:160,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{console.log(v?'  ok ':'FAIL',n,x);if(!v)bad++};
 await J(()=>{const k=kvota,me=k.me;k.speed=0;k.phone.wait=1e9;k.blind=1;k.books.step=()=>{};window.go=n=>{for(let i=0;i<n;i++){k.hands(1/60);k.step(1/60);k.draw(1/60)}};window.put=(x,z,yaw,pitch=-.4)=>Object.assign(me,{x,y:0,z,yaw,pitch,vx:0,vy:0,vz:0});
  const small=k.types.filter(t=>!t.relic&&!t.cube&&t.units===1);window.fill=n=>{k.basket.clear();for(const i of[...k.items])k.take(i);k.basket.clear();for(let i=0;i<n;i++)k.basket.add(small[(i*37+3)%small.length],new k.THREE.Vector3(me.x,1.3,me.z),new k.THREE.Quaternion());go(70)};
@@ -13,4 +13,10 @@ if(part==='hands'){const r=await J(()=>{const o={};level(0,0);put(7.6-2.3-3.5,0,
   // knocked over with a piece in the hand: it is spilt with the others
   fill(6);kvota.inp.toss=true;go(3);kvota.inp.toss=false;const s=kvota.items.size;kvota.me.tough=0;kvota.knock(0,1,1);go(200);o.spilt=kvota.items.size-s+kvota.held.length;return o});
  ok('one piece leaves the hand, after a swing',r.wait===6&&r.hand&&r.gone===5&&r.air===1,JSON.stringify(r));ok('  and flies in from afar',r.in===1);ok('held: one after the other',r.t>80&&r.t<220&&r.all>=5,r.t);ok('knocked over with a piece in the hand: none is lost',r.spilt===6,r.spilt)}
+if(part==='crate'){const r=await J(()=>{const o={},k=kvota;level(0,0);k.S.lv.strength=9;k.S.lv.tool=2;k.levels();put(-9,1,Math.PI/2,-.5);go(20);fill(0);const c=k.K.born(1,-9.8,.41,1,new k.THREE.Quaternion(),null,'p1',0);go(20);k.K.promote(c);k.K.prise(c);k.fillBox(c,5);k.stuff(c,30);k.openBox(c);go(60);k.grabBox(c);go(40);const loose=()=>[...k.items].filter(i=>!i.box).length;
+  k.look?.();o.hint=k.hint?.();const n0=c.n;k.inp.use=true;go(90);k.inp.use=false;go(10);k.tally();o.e=[k.heldBox===c,c.n>=n0-1,k.held.length];
+  k.inp.thr=true;let i=0;while(k.boxes.has(c)&&i++<500)go(1);o.t=i;o.empty=!k.boxes.has(c);go(90);o.held=k.held.length;o.loose=loose();
+  /* still holding the button, a piece in the basket: it stays there */k.basket.add(k.types.find(t=>!t.relic&&!t.cube&&t.units===1),new k.THREE.Vector3(k.me.x,1.3,k.me.z),new k.THREE.Quaternion());go(40);o.stays=k.held.length;k.inp.thr=false;go(5);k.inp.thr=true;go(60);k.inp.thr=false;o.then=k.held.length;
+  k.me.pitch=-1;const d=k.K.born(0,k.me.x-1,.3,k.me.z,new k.THREE.Quaternion(),null,'p2',0);go(20);k.K.promote(d);k.K.prise(d);k.fillBox(d,7);k.openBox(d);go(40);k.grabBox(d);go(40);k.inp.toss=true;go(2);k.inp.toss=false;go(60);o.thrown=!k.heldBox;return o});
+ ok('E does nothing to an open crate in the hands',r.e[0]&&r.e[1]&&!r.e[2],JSON.stringify(r));ok('the left button pours it out until it is gone',r.empty&&r.t>40);ok('  and nothing is picked up while or after that',r.held===0&&r.loose>9,r.loose);ok('  the basket waits until the button was let go',r.stays===1&&r.then===0);ok('the right button throws an open crate',r.thrown)}
 await g.b.close();console.log(bad?bad+' FAILED':'all fine');process.exit(bad?1:0);

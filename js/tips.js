@@ -45,7 +45,7 @@ export function makeTips(C){
   {k:'Cart',is:()=>lv('cart')?T-lastCart>900:G.S.count>3000&&can().some(u=>u.key==='cart'),hold:60,memo:()=>lv('cart')?'Push the crate cart with E':'Buy CRATE CART at the board'},
   {k:'Belt',is:()=>C.belt.lv>0&&C.belt.pace>0&&!onBelt,hold:300,memo:()=>'Throw junk onto the belt in the middle aisle'},
   {k:'Cube',is:()=>C.press.lv>0&&T-lastCube>420,hold:0,memo:()=>'Throw junk into the press at the far end of the hall'},
-  {k:'Pour',is:()=>st('open')>=40&&!st('pour'),hold:20,memo:()=>'Lift an open crate with F and hold E to tip it out'},
+  {k:'Pour',is:()=>st('open')>=40&&!st('pour'),hold:20,memo:()=>'Lift an open crate with F and hold the left button to tip it out'},
   {k:'Catch',is:()=>crew().size>0&&!st('caught')&&st('time')>1500,hold:60,memo:()=>'Hold F with empty hands to catch a crate that somebody throws'},
   {k:'Boost',is:()=>crew().size>0&&!st('boost')&&st('time')>2400,hold:60,memo:()=>'Hold H on top of a pile to pull a colleague up'},
   {k:'Slide',is:()=>!st('slid')&&st('time')>2700&&K.crates.size>800,hold:60,memo:()=>'Press R on top of a pile to put up a slide'},

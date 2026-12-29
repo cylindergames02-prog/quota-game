@@ -75,7 +75,7 @@ if(part==='open'){
  }
 if(part==='climb'){
  await S('firstClimb',()=>{kvota.me.climb={x0:-10,y0:0,z0:3,x:-10,y:1,z:3,t:0,T:.4};run(.2)});
- await S('pourBad',()=>{kvota.S.heard.pourFirst=[0];kvota.S.lv.strength=9;kvota.S.lv.tool=2;fresh();at(-12,3.2,0,0,-.2);const c=free(0);let_(c,-12,.5,2);run(1);open_(c);run(1);kvota.grabBox(c);run(.5);kvota.inp.use=true;for(let i=0;i<240;i++){kvota.step(1/60)}kvota.inp.use=false;kvota.dropBox()});
+ await S('pourBad',()=>{kvota.S.heard.pourFirst=[0];kvota.S.lv.strength=9;kvota.S.lv.tool=2;fresh();at(-12,3.2,0,0,-.2);const c=free(0);let_(c,-12,.5,2);run(1);open_(c);run(1);kvota.grabBox(c);run(.5);kvota.inp.thr=true;for(let i=0;i<240;i++){kvota.step(1/60)}kvota.inp.thr=false;kvota.dropBox()});
  await S('slidePile',()=>{at(-10,8);const L=[];kvota.slide.put([-20,3,3],[-17,0,3]);for(let i=0;i<5;i++){const c=free(0,c=>!L.includes(c));L.push(c);kvota.eyes.on('drop1',c,0);K_(c);c.b.setTranslation({x:-17+(i%3-1)*.7,y:.3,z:3+(i>2?.8:0)},true)}kvota.slide.held=()=>true;run(1.5);for(const c of L)c.g?.position.copy(c.b?c.b.translation():c);run(1.5);kvota.slide.off()});
  await S('pileTop highest',()=>{const c=[...kvota.K.crates].filter(c=>!c.cont).sort((a,b)=>b.y1-a.y1)[0];at(c.x,c.z,c.y1+.02);run(2.5)});
  await S('ledge*',()=>{let q=null;for(const c of kvota.K.crates){if(c.cont||c.y1<2.4||kvota.K.above(c).length)continue;for(let k=0;k<4&&!q;k++){const a=k*Math.PI/2,x=c.x-Math.sin(a)*.8,z=c.z-Math.cos(a)*.8;let low=0;kvota.K.around(x-.2,x+.2,z-.2,z+.2,o=>{low=Math.max(low,o.cont?9:o.y1)});if(low<c.y1-1.6&&Math.max(c.T.s[0],c.T.s[2])<1.4)q=[c,a]}if(q)break}at(q[0].x,q[0].z,q[0].y1+.02,q[1],-.2);run(48)});
