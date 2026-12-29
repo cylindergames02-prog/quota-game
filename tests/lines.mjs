@@ -143,7 +143,7 @@ if(part==='cranes'){
 if(part==='carts'){
  await J(()=>{Object.assign(kvota.S.lv,{cart:4,strength:6});kvota.levels()});
  await S('cartFirst cartEmpty',()=>{const c=kvota.cart;at(-6,0,0,Math.PI/2);c.x=-7.6;c.z=0;c.yaw=Math.PI/2;c.put(true);kvota.cart.on=true;keyed('KeyW');run(26,i=>{if(kvota.me.x<-50){kvota.me.x+=40;kvota.cart.x+=40}})});
- await S('cartCrash',()=>{const c=kvota.cart;at(-6,-15,0,0);kvota.cart.on=true;c.x=-6;c.z=-16.6;c.yaw=0;keyed('KeyW');run(5)});
+ await S('cartCrash',()=>{const c=kvota.cart;at(-9,-11.1,0,-Math.PI/2);kvota.cart.on=true;c.x=-7.4;c.z=-11.1;c.yaw=-Math.PI/2;keyed('KeyW');run(5)});
  await S('cartTower',()=>{const c=kvota.cart;kvota.cart.on=true;c.riders.length=0;for(let i=0;i<4;i++){const b=free(1,b=>!b.ride);kvota.K.loosen(b);c.ride(b,0,.5+i*.6,0,0)}run(.6);c.riders.length=0;kvota.cart.on=false});
  await S('cartLost',()=>{const c=kvota.cart;c.x=-55;c.z=0;c.put(true);at(-10,3);run(1);later(156)});await S('cartTip',()=>kvota.eyes.tick('tipped',1));await S('caughtCart',()=>kvota.eyes.on('cartcatch'));await S('caughtHeavy',()=>kvota.eyes.on('toomuch'));
  await S('firstToss tossNobody',()=>{at(-10,3,3);const b=free(0);kvota.eyes.on('drop1',b,6);kvota.eyes.on('drop1',b,6)});

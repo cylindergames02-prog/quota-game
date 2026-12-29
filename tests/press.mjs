@@ -115,7 +115,7 @@ if(part==='end'){
   const small=()=>[...K.crates].filter(c=>c.ti<3).length,conts=()=>[...kvota.boxes].filter(b=>b.cont&&!b.empty);o.was=[small(),K.crates.size-small(),conts().length];go(()=>!small()&&!press.cranes.some(c=>c.trip),60*500);run(60*60);o.alone=[S.count,small(),K.crates.size,conts().length,t/60];
   // people: the colossal ones, and what is in the containers
   for(const c of[...K.crates,...[...kvota.boxes].filter(b=>!b.cont&&!b.hung)])kvota.eatBox(c);for(const c of conts()){press.eat(K.unitsOf(c),K.unitsOf(c));K.hollowOut(c)}go(()=>S.count>=1e6,60*900);o.t=t/60;o.count=S.count;o.there=books.there();o.crates=K.crates.size;run(300);return o});
- ok('the cranes alone do not finish it',r.alone[0]<1e6&&r.alone[1]===0&&(r.alone[2]>0||r.alone[3]>0),r);ok('with the people it comes to the piece',r.count===1e6&&r.crates===0&&r.there===0,r.count)}
+ ok('the cranes bring in every crate, the colossal ones too',r.was[0]>9&&r.alone[1]===0&&r.alone[2]===0,r);ok('with the people it comes to the piece',r.count===1e6&&r.crates===0&&r.there===0,r.count)}
 if(part==='save'){
  const r=await J(()=>{const{S,press}=kvota;lv({depth:8,belt:7,press:4,feed:2,show:3});press.eat(900,900);run(60*70);kvota.keep();return[kvota.pitN,kvota.pitU,S.pit]});ok('cubes in the sluice',r[1]===900,r);await g.p.reload();await g.p.waitForFunction(()=>window.kvota,null,{timeout:60000});
  const s=await J(()=>{kvota.start();return[kvota.pitN,kvota.pitU,kvota.press.lv,kvota.books.there()+kvota.S.count]});ok('are still there after a break, and so is the press',s[1]===900&&s[2]===4&&s[0]===r[0],s);

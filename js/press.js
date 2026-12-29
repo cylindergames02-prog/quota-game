@@ -208,7 +208,7 @@ export function makePress(scene,C){
  const cranes=o.cranes=[0,1,2,3,4,5].map(i=>makeCrane(scene,C,o,i));
  return o}
 
-const NAME=['CRANE A','NOT CRANE A','CRANE B','TRAINEE','THE OTHER ONE','OVERTIME'];
+const NAME=['CRANE A','NOT CRANE A','CRANE B','OVERTIME','THE OTHER ONE','TRAINEE'];
 /** which press a crane belongs to, and where it waits when there is nothing to do: the two of a press on both sides of it */
 export const rowOf=no=>val('crane')===4&&no===3?2:no>>1;const rest=no=>ROWS[rowOf(no)]+(no&1?3.4:-3.4);
 /* ---- the cranes: yellow robot arms that hang from dark rails under the roof, after the owner's pictures. A trolley runs along the rails (RAILS)
@@ -268,7 +268,7 @@ function makeCrane(scene,C,P,no){
   /** who has the right of way: whoever is taking hold or letting go does not budge, then those with a load, then those on their way, then those who wait */
   get rank(){const T=trip;if(man)return 4;if(!T)return 0;const W=T.P;return T.t>W.go-.1&&T.t<W.up||T.t>W.back-.25&&T.t<W.let+.1?3:load.length?2:1},
   pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=rest(no),y=wrist+(6.9-wrist)*Math.min(1,dt*2.5),calm=1.4,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
-   if(man){const m=man,sp=val('motor')*1.5;m.shut-=dt;
+   if(man){const m=man,sp=val('motor')*.75;m.shut-=dt;
     if(C.lead()){const[lo,r]=c.low(),gap=pos.y-lo,ok=(X,Z)=>X>-64.6&&X<-1.6&&Math.abs(Z)<20.4&&c.under(X,Z,r)<=m.y-gap+.03,e=1-Math.exp(-dt*3.5);m.vx=(m.vx||0)+(m.ix*sp-(m.vx||0))*e;m.vz=(m.vz||0)+(m.iz*sp-(m.vz||0))*e;
      // left alone above a crate it settles right over its middle
      if(m.B&&!load.length&&!m.ix&&!m.iz){const q=1-Math.exp(-dt*2.5);m.vx+=(clamp((m.B.x-m.x)*2,-.8,.8)-m.vx)*q;m.vz+=(clamp((m.B.z-m.z)*2,-.8,.8)-m.vz)*q}
