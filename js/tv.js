@@ -1,4 +1,4 @@
-/* The screens in the hall: first one over the middle aisle towards the gate, then two more on the columns to the left and to the right of it, then another pair for those who come in.
+/* The screens in the hall: first one over the middle aisle right in front of the gate, low enough to be seen by whoever steps out, with a picture on both sides, then two more on the columns to the left and to the right of it, then another pair for those who come in.
    All of them show the same, for everybody. What they show is chosen at the little box beside the gate (js/deck.js): the company's own channels, which are drawn here, and
    after them the films from assets/tv.json. The picture is drawn a dozen times a second, and only while somebody can see one of the screens. */
 import {THREE,HP,TAU,clamp,plain,lit,SET,G,QUOTA,fmt,scene} from './core.js';
@@ -6,8 +6,9 @@ import {M,muv,cbox,cylG,cv,tex,text,STEN,solid,world,WT} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeDeck} from './deck.js';import {heard} from './sound.js';
 const W=640,H=360,ss=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
-/** where they hang: x, y, z, which way they look, how far they lean down, how wide; the first one hangs from the roof, the others on their columns */
-export const TVS=[[-8.6,6.72,0,-HP,.13,2.5],[-4.64,5.05,9.1,-HP-.42,.16,2.1],[-4.64,5.05,-9.1,-HP+.42,.16,2.1],[-11.36,7.25,9.1,HP+.5,.30,2.1],[-11.36,7.25,-9.1,HP-.5,.30,2.1]],MANY=[0,1,3,5];
+/** where they hang: x, y, z, which way they look, how far they lean down, how wide; the first one hangs from the roof and has two faces, the others on their columns */
+export const TVS=[[-4.39,4.2,0,-HP,.13,2.5],[-4.64,5.05,9.1,-HP-.42,.16,2.1],[-4.64,5.05,-9.1,-HP+.42,.16,2.1],[-11.36,7.25,9.1,HP+.5,.30,2.1],[-11.36,7.25,-9.1,HP-.5,.30,2.1]],MANY=[0,1,3,5];
+const ROOF=8.77;
 export const BOX=[-WT-.004,1.50,3.32];
 
 /* ---- the company's own programmes ---- */
@@ -59,8 +60,8 @@ export function makeTv(C){
   bx(0,0,0,-.045,w+b*2,h+b*2,.07,.014);for(const q of[-1,1]){bx(0,0,q*(h/2+b/2),.004,w+b*2,b,.034,.006);bx(0,q*(w/2+b/2),0,.004,b,h+.01,.034,.006)}bx(0,0,.02,-.115,w*.62,h*.62,.08,.02);for(let k=0;k<9;k++)bx(1,0,-h*.22+k*h*.055,-.157,w*.5,.012,.006,.002);bx(1,0,0,-.175,.36,.36,.03,.006);bx(1,w/2-.10,-h/2-b/2,.022,.05,.010,.004,.002);
   const add=(p,g,m)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};add(head,merged(L[0]),shell);add(head,merged(L[1]),M.gun);const s=add(head,new THREE.PlaneGeometry(w,h).translate(0,0,.0035),face);s.castShadow=s.receiveShadow=false;head.rotation.set(lean,0,0);
   // how it is held: two rods from the roof, or an arm round the column
-  const A=[],B=[],P=(T,X,Y,Z,a,b,d,r=.006)=>T.push(muv(cbox(a,b,d,r)).translate(X,Y,Z));if(!i){for(const q of[-1,1]){P(A,q*w*.3,1.02,-.19,.05,2.05,.05);P(A,q*w*.3,.05,-.18,.10,.5,.03);for(const e of[-.14,.14])B.push(cylG(.014,.016,.014,6).rotateX(HP).translate(q*w*.3,.05+e,-.158))}P(A,0,1.95,-.19,w*.72,.07,.07);P(A,0,.25,-.19,w*.62,.05,.05)}else P(A,0,0,-.33,.10,.12,.30);
-  add(G,merged(A),M.gun);if(B.length)add(G,merged(B),M.bolt);G.add(head);G.position.set(x,y,z);G.rotation.y=ry;scene.add(G);
+  const A=[],B=[],P=(T,X,Y,Z,a,b,d,r=.006)=>T.push(muv(cbox(a,b,d,r)).translate(X,Y,Z));if(!i){for(const q of[-1,1]){P(A,q*w*.3,(ROOF-y)/2,-.19,.05,ROOF-y,.05);P(A,q*w*.3,.05,-.18,.10,.5,.03);for(const e of[-.14,.14])B.push(cylG(.014,.016,.014,6).rotateX(HP).translate(q*w*.3,.05+e,-.158))}P(A,0,ROOF-y-.05,-.19,w*.72,.07,.07);P(A,0,.25,-.19,w*.62,.05,.05)}else P(A,0,0,-.33,.10,.12,.30);
+  add(G,merged(A),M.gun);if(B.length)add(G,merged(B),M.bolt);G.add(head);if(!i){const T=new THREE.Group();T.add(head.clone());T.position.z=-.38;T.rotation.y=Math.PI;G.add(T);G.traverse(m=>{m.castShadow=false})/* it hangs right under a lamp */}G.position.set(x,y,z);G.rotation.y=ry;scene.add(G);
   if(i){// the clamp round the column stands square to it, whatever way the screen looks
    const D=[],qz=Math.sign(z),K=new THREE.Group(),dx=-Math.sin(ry),dz=-Math.cos(ry),ex=x+dx*.42,ez=z+dz*.42,cz=qz*9.25,cx=-4-8*Math.round((-4-x)/8),sx=Math.sign(x-cx);for(const e of[-.17,.17]){P(D,cx,y+e,cz-qz*.165,.36,.07,.03);P(D,cx,y+e,cz+qz*.165,.36,.07,.03);for(const s of[-1,1]){P(D,cx+s*.165,y+e,cz,.03,.07,.36);for(const t of[-1,1])D.push(cylG(.013,.015,.016,6).rotateX(HP).translate(cx+s*.15,y+e,cz+t*.186))}}P(D,cx+sx*.18,y,cz,.03,.42,.16);
    const a=[cx+sx*.19,cz],l=Math.hypot(ex-a[0],ez-a[1])||.01;const m=muv(cbox(.09,.11,l+.10,.01)).rotateY(Math.atan2(ex-a[0],ez-a[1])).translate((ex+a[0])/2,y,(ez+a[1])/2);D.push(m);add(K,merged(D),M.gun);scene.add(K);G.also=K}
@@ -71,7 +72,7 @@ export function makeTv(C){
  const o={deck,sets,canvas:c,get lv(){return lv},get film(){return film},
   set(v){if(v===lv)return;const was=lv;lv=v;deck.live=v>0;n=MANY[v];for(let i=0;i<n;i++)sets[i]??=make(TVS[i],i);sets.forEach((s,i)=>{s.visible=i<n;if(s.also)s.also.visible=i<n});if(v>0){plate??=button();plate.visible=true;box??=solid(BOX[0]-.05,BOX[1],BOX[2],.10,.36,.26,{walk:false,ent:{kind:'tvbox'}})}else{if(plate)plate.visible=false;if(box){world.removeCollider(box,false);box=null}}if(!was&&v)deck.set(deck.i,0)},
   /** how many of them are in the picture of this camera */
-  seen(cam){if(cam.position.x>2.5)return 0;frus.setFromProjectionMatrix(MX.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let k=0;for(let i=0;i<n;i++){ball.center.set(...TVS[i]);const[,,,ry]=TVS[i],p=cam.position;if((p.x-TVS[i][0])*Math.sin(ry)+(p.z-TVS[i][2])*Math.cos(ry)>0&&frus.intersectsSphere(ball))k++}return k},
+  seen(cam){const q=cam.position,room=q.x>.3;if(room&&Math.abs(q.z)>2.1*(q.x+4.2)/4.2+1.4)return 0;frus.setFromProjectionMatrix(MX.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let k=0;for(let i=0;i<(room?Math.min(1,n):n);i++){ball.center.set(...TVS[i]);const[,,,ry]=TVS[i],p=cam.position;if((!i||(p.x-TVS[i][0])*Math.sin(ry)+(p.z-TVS[i][2])*Math.cos(ry)>0)&&frus.intersectsSphere(ball))k++}return k},
   draw(dt,on,cam){if(!n){if(deck.el.src)deck.play(false,[]);return}level+=((C.hush()?.3:1)-level)*(1-Math.exp(-dt*(C.hush()?7:1.4)));const N=deck.now,p=[];
    if(N?.file){const v=C.quiet()?0:SET.mus*level;for(let i=0;i<TVS.length;i++){if(i>=n){p.push([0,0,9e3]);continue}const h=heard(...TVS[i].slice(0,3),5,1.4);p.push([.42*v*h[0],h[1],h[2]])}}deck.play(on,p);
    if((wait-=dt)>0||!o.seen(cam))return;wait=N?.file?1/24:1/12;if(!N)fill(g,'#020303');else if(N.parts)paintAt(g,N,deck.t);else{const e=deck.el;if(e.readyState>1&&e.videoWidth){const k=Math.min(W/e.videoWidth,H/e.videoHeight),w=e.videoWidth*k,h=e.videoHeight*k;fill(g,'#000');g.drawImage(e,(W-w)/2,(H-h)/2,w,h);film=N.file}else{fill(g,'#0b1220');text(g,'One moment please.',W/2,H/2-14,44,C1);text(g,N.title,W/2,H/2+34,26,'#8fa4a8',{wt:600,mw:W-80})}}map.needsUpdate=true}};
