@@ -13,10 +13,10 @@ if(part==='a'){
  await p.keyboard.down('e');await p.waitForFunction(()=>kvota.held.length>=5,null,{timeout:25000}).catch(()=>{});await p.keyboard.up('e');ok('junk taken with E',await J(()=>kvota.held.length>=5&&c0.opened),await J(()=>kvota.held.length+' '+c0.op));
  await place(4.45,0,-Math.PI/2,-.5);await p.waitForTimeout(300);const n=await J(()=>{const n=kvota.held.length;kvota.inp.thr=true;return n});await p.waitForFunction(()=>!kvota.held.length,null,{timeout:15000});await J(()=>kvota.inp.thr=false);await adv(120);
  ok('junk that is tipped in is in the sluice, no pay yet',await J(n=>kvota.pitN===n&&kvota.S.count===0&&kvota.S.cash===0,n),await J(()=>kvota.pitN));
- await J(()=>{for(let i=0;i<55;i++)kvota.spawnItem(kvota.types[i%200],{x:7.6+Math.sin(i)*1.4,y:1.2+i*.12,z:Math.cos(i)*1.4},{x:0,y:0,z:0})});await adv(500);
- ok('full at 40, spits out the rest',await J(()=>kvota.pitN===40&&kvota.S.count===0),await J(()=>[kvota.pitN,kvota.items.size]+''));
+ await J(()=>{for(let i=0;i<75;i++)kvota.spawnItem(kvota.types[i%200],{x:7.6+Math.sin(i)*1.4,y:1.2+i*.12,z:Math.cos(i)*1.4},{x:0,y:0,z:0})});await adv(500);
+ ok('full at 60, spits out the rest',await J(()=>kvota.pitN===60&&kvota.S.count===0),await J(()=>[kvota.pitN,kvota.items.size]+''));
  await place(3.15,2.7,-Math.PI/2,-.45);ok('button hint',await p.waitForFunction(()=>document.getElementById('tip').textContent.includes('Open sluice'),null,{timeout:8000}).then(()=>true,()=>false));
- await p.keyboard.press('e',{delay:700});await p.waitForFunction(()=>kvota.flush.t>0,null,{timeout:8000}).catch(()=>{});ok('button starts',await J(()=>kvota.flush.t>0));await adv(300);ok('pays when released',await J(()=>kvota.pitN===0&&kvota.S.count>=40&&kvota.S.cash===kvota.S.count),await J(()=>[kvota.pitN,kvota.S.count,kvota.S.cash]+''));
+ await p.keyboard.press('e',{delay:700});await p.waitForFunction(()=>kvota.flush.t>0,null,{timeout:8000}).catch(()=>{});ok('button starts',await J(()=>kvota.flush.t>0));await adv(300);ok('pays when released',await J(()=>kvota.pitN===0&&kvota.S.count>=60&&kvota.S.cash===kvota.S.count),await J(()=>[kvota.pitN,kvota.S.count,kvota.S.cash]+''));
  await J(()=>Object.assign(kvota.me,{x:7.6,y:.6,z:0,vx:0,vz:0,vy:0}));await adv(500);ok('falling in ends in the pipe',await J(()=>kvota.me.x<-1&&kvota.me.y===0),await J(()=>[kvota.me.x,kvota.me.z].map(v=>v.toFixed(1))+''))}
 if(part==='b'){
  // lifting one from under others: they fall, nothing hangs in the air

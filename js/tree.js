@@ -14,7 +14,7 @@ export const UP=[
  up('wage','BETTER WAGE','dollars for every piece that goes down',[1,1.5,2,2.5,3,3.5,4,4.5,5],80,4.2,{at:[0,0],usd:1}),
  up('carry','BIGGER BASKET','pieces fit in the basket',[18,24,30,36,45,54,66,78,93,108,126,150],25,2.79,{at:[0,2]}),
  up('hands','FASTER HANDS','pieces a second',[4,5,6,7,8,10,12,14,17,20],20,2.99,{at:[0,1]}),
- up('depth','DEEPER SLUICE','pieces fit in the sluice',[40,55,75,100,130,165,205,250,300,360,420,480],30,2.0,{at:[0,7]}),
+ up('depth','DEEPER SLUICE','pieces fit in the sluice',[60,83,113,150,195,248,308,375,450,540,630,720],30,2.0,{at:[0,7]}),
  up('tool','BIGGER CROWBAR','it can open',['SMALL','CRATES','HEAVY','COLOSSAL','CONTAINERS'],60,6.50,{at:[0,4]}),
  up('strength','STRONGER BACK','kg you can lift',[20,30,45,65,90,130,190,280,420,650],30,2.99,{at:[1,2],req:[['carry',2]]}),
  up('legs','BETTER LUNGS','seconds of running',[4,5,6,7,8,10,12,14,17,20],25,2.73,{at:[0,3]}),
