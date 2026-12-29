@@ -18,7 +18,7 @@ if(part==='full'){
   run(60*30);o.after=L.filter(i=>kvota.items.has(i)&&Math.abs(i.b.translation().x-HX)<1.2&&Math.abs(i.b.translation().z)<1.2).length;
   lv({press:2});o.cap2=T.cap;
   // a crate goes into an empty press, but not into a full one
-  press.eat(1490,1490);const c=[...K.crates].find(c=>c.ti===0&&!K.above(c).length&&c.x<-20),u=K.unitsOf(c);K.loosen(c);c.b.setTranslation({x:HX,y:2.6,z:0},true);c.b.setLinvel({x:0,y:0,z:0},true);run(40);o.waits=K.ids.has(c.nid);let t=0;while(K.ids.has(c.nid)&&t<60*60){run(1);t++}o.in=!K.ids.has(c.nid);o.t=t/60;o.u=u;o.top=T.load;return o});
+  press.eat(1490,1490);const c=[...K.crates].find(c=>c.ti===0&&!K.above(c).length&&c.x<-20),u=K.unitsOf(c);K.loosen(c);c.b.setTranslation({x:HX,y:2.6,z:0},true);c.b.setLinvel({x:0,y:0,z:0},true);for(let i=0;i<40;i++){T.load=T.worth=1490;run(1)}o.waits=K.ids.has(c.nid);let t=0;while(K.ids.has(c.nid)&&t<60*60){run(1);t++}o.in=!K.ids.has(c.nid);o.t=t/60;o.u=u;o.top=T.load;return o});
  ok('it holds 500 at first, 1500 with cubes of a hundred',r.cap===500&&r.cap2===1500,r);ok('what does not fit stays lying in the hopper, nothing is lost',r.full<=500&&r.full>440&&r.lies>=1&&r.sum===0,r.full,r.lies,r.sum);ok('and goes in when there is room',r.after===0,r.after);ok('a crate waits as well until it fits',r.waits&&r.in&&r.top<=1500,r)}
 // what goes in sinks slowly between rolls that never stand still, crates break on the way, and the crane keeps out of the hopper (the owner's wishes)
 if(part==='mill'){
