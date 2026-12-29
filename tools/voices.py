@@ -60,7 +60,8 @@ def make(k):
     return mp3(y),round(sec,2)
 for k,p in zip(new,ThreadPoolExecutor(4).map(make,new)):piece[k]=p;voiced[k]=[mark(TEXT[k]),who]
 early=re.compile(r'(start|back|frozen|first\w+|pay|gate|vanish|broom|full|flush|numbers|locked|covered|tooHeavy|buy\w*|jumps|spin|wallWalk|smallFall|tired)-')
-order=sorted(piece,key=lambda k:(not early.match(k),k.startswith('page'),list(TEXT).index(k)))
+very=re.compile(r'(start|first\w+|gate|callFirst|tipStart)-')
+order=sorted(piece,key=lambda k:(not k.startswith('start'),not very.match(k),not early.match(k),k.startswith('page'),list(TEXT).index(k)))
 box=[[]];idx={};size=0
 for k in order:
     p,sec=piece[k]
