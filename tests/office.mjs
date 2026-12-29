@@ -19,14 +19,14 @@ if(part==='tips'||part==='tips2'){ // every piece of advice: what has to happen 
  if(part==='tips'){
  await T('Clog',()=>{kvota.flush.jam=31;sec(40);setTimeout(()=>{},0)});await J(()=>{kvota.flush.jam=0});
  await T('Start',()=>{kvota.S.count=0;kvota.S.stat={time:130};sec(2)});await T('Carry',()=>{kvota.S.count=0;kvota.S.stat={time:200,open:2};sec(125)});
- await T('Gate',D('gate'));await T('Covered',D('covered'));await T('Crowbar',D('locked'));await T('Heavy',D('heavy'));await T('Basket',D('few'),/18 pieces/);await T('Fill',D('early'),/40 pieces/);await T('Breath',D('breath'));
+ await T('Gate',D('gate'));await T('Covered',D('covered'));await T('Crowbar',D('locked'));await T('Heavy',D('heavy'));await T('Basket',D('few'),/18 pieces/);await T('Fill',D('early'),/60 pieces/);await T('Breath',D('breath'));
  await T('Buy',()=>{kvota.S.cash=300;kvota.S.lv.legs=1;kvota.S.count=500;for(let i=0;i<12;i++){sec(30);kvota.S.count++}},/BIGGER CROWBAR/);
  await T('Board',()=>{kvota.S.cash=30;sec(80)},/BIGGER BASKET|FASTER|CROWBAR/);await T('Idle',()=>{mate(2,-20,3);sec(200,i=>{kvota.me.x=-10-(i%40)*.2;if(i%200===0)kvota.S.count++})},/Bela.*3 minutes|Bela.*not moved/);
  await T('Stuck',()=>sec(310));await T('Stare',()=>{const P=kvota.W.PHONE,m=kvota.me;m.x=P[0]-1.6;m.z=P[2];m.yaw=-Math.PI/2;m.pitch=0;m.vx=m.vz=0;sec(14)});
  ok('kind first, angry when it goes on',await J(()=>{clean();const o=[];for(let n=0;n<3;n++){for(let i=0;i<6;i++){kvota.tips.did('gate');sec(2)}const k=kvota.tips.due();if(k!=='Gate')return o.join()+' '+k;kvota.tips.over(k,true);o.push(kvota.tips.words(k)[0]);kvota.S.stat.time+=400;sec(1)}return o.join()==='tipGate,rageGate,rageGate'}));
  await T('Any',()=>{kvota.S.stat.time=1600;sec(3)})}
  else{
- await T('Button',()=>{for(let i=0;i<44;i++)kvota.spawnItem(kvota.types[i%30],{x:7.6+Math.sin(i)*.8,y:.3+i*.01,z:Math.cos(i)*.8},{x:0,y:0,z:0});for(let i=0;i<300;i++)kvota.step(1/60);sec(95)});await J(()=>{kvota.doFlush();for(let i=0;i<600;i++)kvota.step(1/60)});
+ await T('Button',()=>{for(let i=0;i<66;i++)kvota.spawnItem(kvota.types[i%30],{x:7.6+Math.sin(i)*.8,y:.3+i*.01,z:Math.cos(i)*.8},{x:0,y:0,z:0});for(let i=0;i<300;i++)kvota.step(1/60);sec(95)});await J(()=>{kvota.doFlush();for(let i=0;i<600;i++)kvota.step(1/60)});
  await T('Floor',()=>{for(let i=0;i<400;i++)kvota.spawnItem(kvota.types[i%30],{x:-10-(i%20),y:.3,z:(i%11)-5},{x:0,y:0,z:0});sec(50)});
  await T('Find',()=>{kvota.spawnItem(kvota.relics[3],{x:-50,y:.3,z:-12},{x:0,y:0,z:0});sec(110)},/far end of the hall, on the right|at the far end, on the right/);
  await T('Cart',()=>{kvota.S.lv.cart=1;kvota.levels();sec(970,i=>{if(i%400===0)kvota.S.count++})},/Push/);
