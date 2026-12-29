@@ -559,9 +559,7 @@ const slots=b=>b.ti>2?4:1,topOf=()=>cart.riders.reduce((t,r)=>Math.max(t,r.y+r.b
 /** the pile in front of the cart: what of it would come along, the lowest first */
 function forked(now){const n=val('fork');if(!n||!cart.on)return null;if(!now&&fr-forkN<7)return forkC;forkN=fr;forkC=null;const have=cart.riders.reduce((s,r)=>s+slots(r.b),0);if(have>=n)return null;
  const fx=-Math.sin(cart.yaw),fz=-Math.cos(cart.yaw),x=cart.x+fx*(cart.l/2+.75),z=cart.z+fz*(cart.l/2+.75),ok=c=>!c.cont&&!c.opened&&!c.auto&&!c.ride&&(c.still||c.fix)&&!mate(c);let best=null,bd=9;K.around(x-1.3,x+1.3,z-1.3,z+1.3,c=>{if(!ok(c)||c.y0>.12)return;const dx=c.x-cart.x,dz=c.z-cart.z,a=dx*fx+dz*fz,b=Math.abs(dx*fz-dz*fx);if(a<0||b>1.2)return;const d=Math.max(0,a-cart.l/2-Math.min(c.T.s[0],c.T.s[2])/2)+b*.8;if(d<bd){bd=d;best=c}});
- // or right out of an open container: what is nearest to the door, from the top
- if(!best||bd>1.5){const I=[];for(const b of boxes){if(!b.inside?.cont||!b.inside.opened||!b.b||b.held||b.opened||b.auto||b.ride||mate(b))continue;const p=b.b.translation(),dx=p.x-cart.x,dz=p.z-cart.z,a=dx*fx+dz*fz;if(a>0&&a<cart.l/2+2.6&&Math.abs(dx*fz-dz*fx)<1.25)I.push([a-p.y*.4,b])}
-  I.sort((p,q)=>p[0]-q[0]);const L=[];let left=n-have;for(const[,b]of I)if(slots(b)<=left){L.push(b);left-=slots(b)}return forkC=L.length?L:null}
+ if(!best||bd>1.5)return null;
  // from the top of the pile downwards, as many as the fork takes
  const L=[];let left=n-have;const pile=[best],seen=new Set(pile);for(let i=0;i<pile.length;i++)for(const o of K.above(pile[i]))if(!seen.has(o)&&Math.hypot(o.x-best.x,o.z-best.z)<1.5){seen.add(o);pile.push(o)}pile.sort((a,b)=>b.y1-a.y1);
  for(const c of pile){if(left<slots(c)||!ok(c)||K.above(c).some(o=>!L.includes(o)))continue;L.push(c);left-=slots(c)}return forkC=L.length?L:null}

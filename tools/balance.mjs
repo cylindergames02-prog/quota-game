@@ -4,7 +4,7 @@
 // Everything is counted once, so the million has to be carried, pressed and let down for real; nothing new is delivered.
 import {goal} from '../js/lot.js';
 import {UP,TEAM,wageOf,price,missing,node,throat as kinds,CUBE} from '../js/tree.js';import {GOALS,FARM} from '../js/goals.js';
-const KG=[19,85,640,2900],UNITS=[51,159,460,1700],KIND=[1388,1690,728,140];
+const KG=[19,85,640,2900],UNITS=[43,146,576,2197],KIND=[1388,1400,658,127];
 export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
  const lv=Object.fromEntries(UP.map(u=>[u.key,0])),at=(L,k)=>node(k).v[L[k]];let t=0,cash=0,count=0,last=0;const miles={},gaps=[],log=[],from={hand:0,throat:0,crane:0};
  /** items a second: by hand over the rim or the belt, whole crates into the press, and what the crane fetches */
@@ -23,8 +23,8 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   let throat=0;for(let k=0;k<kinds(L);k++)if(v('strength')*(n>1?1.6:1)>=KG[k]){const d=4+Math.min(16,count/60000*3),T=2*d/(speed*.8)+2.2+k*.6-.15*L.hook;throat=Math.max(throat,n*eff*UNITS[k]/T*(k&&n>1&&v('strength')<KG[k]?.6:1))}
   // the cranes: slow, a few crates at a time, and never the colossal ones; those (and the containers) are left to the people
   // one of them has the cart: the fork lifts whole piles and tips them in
-  if(L.fork){const d=5+Math.min(16,count/60000*3),load=clamp1(1-v('fork')*[0,19,60,220,300][kinds(L)]/(v('strength')*14)),sp=(4.4+2.9*run)*shoe*Math.min(1.15,load*v('wheels')/100);throat=throat*(n-1)/n+eff*v('fork')*[0,51,100,170,215][kinds(L)]/(2*d/sp+3.6)}
-  const d=11+Math.min(48,count/1e6*50),V=v('motor'),crane=took>=686e3?0:v('crane')*[1,1.9,2.7,3.3][L.claw]*[0,51,110,177,177][kinds(L)]/(2.8+2*(d-5)/V+5.5*Math.sqrt(4/V)),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
+  if(L.fork){const d=5+Math.min(16,count/60000*3),load=clamp1(1-v('fork')*[0,19,60,220,300][kinds(L)]/(v('strength')*14)),sp=(4.4+2.9*run)*shoe*Math.min(1.15,load*v('wheels')/100);throat=throat*(n-1)/n+eff*v('fork')*[0,43,87,179,230][kinds(L)]/(2*d/sp+3.6)}
+  const d=11+Math.min(48,count/1e6*50),V=v('motor'),crane=took>=643e3?0:v('crane')*[1,1.9,2.7,3.3][L.claw]*[0,43,95,187,187][kinds(L)]/(2.8+2*(d-5)/V+5.5*Math.sqrt(4/V)),sum=throat+crane,k=sum?Math.min(1,line/sum):0;
   // whoever feeds the press does not carry junk by hand; everybody does what brings in more
   const best=throat*k>hand;return{hand:best?0:hand,throat:best?throat*k:0,crane:best?crane*k:Math.min(crane,line),all:0}};
  const rate=L=>{const f=flow(L);return f.hand+f.throat+f.crane};
