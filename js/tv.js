@@ -7,8 +7,8 @@ import {M,muv,cbox,cylG,cv,tex,text,STEN,solid,obst,world,WT} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeDeck} from './deck.js';import {SPOTS,loudness} from './music.js';import {heard} from './sound.js';
 const W=640,H=360,ss=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
-/** where they hang: x, y, z, which way they look, how far they lean down, how wide, whether they have two faces; the first one hangs from the roof, the others have their column between their faces. The crates round the second pair of columns are 4.8 high */
-const EYE=1.88;export const TVS=[[-4.39,4.2,0,-HP,.13,2.5,1],[-4,EYE,9.25,Math.PI,0,1.9,1],[-4,EYE,-9.25,0,0,1.9,1],[-12,5.58,9.25,Math.PI,.27,2.4,1],[-12,5.58,-9.25,0,.27,2.4,1]],MANY=[0,1,3,5];
+/** where they hang: x, y, z, which way they look, how far they lean down, how wide, whether they have two faces; the first one hangs from the roof, the others have their column between their faces. The crates round the second pair of columns are up to 3.8 high */
+const EYE=1.88;export const TVS=[[-4.39,4.2,0,-HP,.13,2.5,1],[-4,EYE,9.25,Math.PI,0,1.9,1],[-4,EYE,-9.25,0,0,1.9,1],[-12,4.75,9.25,Math.PI,.27,2.4,1],[-12,4.75,-9.25,0,.27,2.4,1]],MANY=[0,1,3,5];
 /** how far the glass is from the middle of a column that stands between two faces */
 const half=t=>t[4]?.47:.27;
 const ROOF=8.77;

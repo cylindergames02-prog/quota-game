@@ -252,13 +252,15 @@ const block=(x0,x1,z0,z1,inn,far,both,most=4.55)=>{const s=Math.sign(z1-z0),D=Ma
 /* in front of the containers they are not piled so high that nobody would find those */
 [[-21,-9.4],[-36.2,-24.2],[-51.4,-39.4],[-65.6,-54.6]].forEach(([a,b],i)=>{const f=i/3;for(const s of[-1,1]){block(a,b,s*2.62,s*8.92,0,f,true);if(i===1)block(a,b,s*12.78,s*(ROW5.z-3.1),0,.1,false,2.1);else block(a,b,s*12.78,s*21.7,0,f,false)}});
 for(const s of[-1,1])block(-7.4,-.75,s*12.78,s*21.7,0,0,false);
-for(const c of cols){c.n=c.spec.length;crown(c)}
+/** between the middle aisle and the screens on the second pair of columns (js/tv.js) nothing grows and nothing lies on the high ones: they are to be seen from there */
+const sight=c=>c.x>-17&&c.x<-7&&Math.abs(c.z)<9;
+for(const c of cols){c.n=c.spec.length;crown(c);if(sight(c)){if(c.y>2.8)c.spec.length=c.n;while(c.n>1&&c.y>3.8&&c.spec.length===c.n){c.spec.pop();c.n--;c.y-=TYPES[c.ti].s[1]}}}
 /** one more layer, under whatever lies on top */
 const raise=c=>{const y=c.y,top=c.spec.splice(c.n);higher(c);for(const s of top)s.y+=c.y-y;c.spec.push(...top);c.n++};
 /* Exactly one million: the piles further in grow until it is nearly there, then some crates get other contents until it is there to the piece */
 export const WHOLE=QUOTA;{conts.forEach((k,i)=>k.e.pk=[0,1,2,3].map(q=>toss(`k${i}/${q}`)()*units[4].length|0));
  let sum=conts.reduce((n,k)=>n+unitsOf({cont:1,pk:k.e.pk}),0);const L=[],pk=(s,id)=>{s.pk=toss(id)()*units[s.ti].length|0;sum+=units[s.ti][s.pk];L.push(s)};cols.forEach((c,i)=>c.spec.forEach((s,k)=>pk(s,`p${i}.${k}`)));
- const grow=cols.map((c,i)=>({c,i,h:TYPES[c.ti].s[1],H:Math.min(HIGH,(1.2+c.deep*DEEP)*sr(.72,1.2)),o:sr()})).filter(g=>g.c.deep>1.7&&g.c.ti).sort((a,b)=>a.o-b.o);
+ const grow=cols.map((c,i)=>({c,i,h:TYPES[c.ti].s[1],H:Math.min(HIGH,(1.2+c.deep*DEEP)*sr(.72,1.2)),o:sr()})).filter(g=>g.c.deep>1.7&&g.c.ti&&!sight(g.c)).sort((a,b)=>a.o-b.o);
  for(let more=true;more&&sum<WHOLE-1700;){more=false;for(const g of grow){if(g.c.y+g.h>g.H||Math.max(...g.c.spec.map(s=>s.y+TYPES[s.ti].s[1]/2))+g.h>6.95||sum>=WHOLE-1700)continue;raise(g.c);pk(g.c.spec[g.c.n-1],`p${g.i}.${g.c.n}+`);more=true}}
  for(let r=0;sum!==WHOLE&&r<4;r++)for(const s of L){const d=WHOLE-sum;if(!d)break;if(s.ti>1)continue;const u=units[s.ti],was=u[s.pk];let b=s.pk;for(let q=0;q<u.length;q++)if(Math.abs(d-(u[q]-was))<Math.abs(d-(u[b]-was)))b=q;sum+=u[b]-was;s.pk=b}
  if(sum!==WHOLE)console.warn('stock',sum)}
