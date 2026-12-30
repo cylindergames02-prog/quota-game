@@ -54,6 +54,9 @@ export const UP=[
  // for people: whole piles at once on the cart, and the colossal ones
  // the containers stay the work of people, only with better tools (js/hose.js)
  up('hose','SUCTION HOSE','pieces a second, out of a container',[0,40,80,150,300],0,1,{cost:[38000,62000,90000,125000],at:[2,6],req:[['tool',5,'far'],['press',1,'far']],own:0}),
+ // for what lies about on the floor. It means well (js/robot.js)
+ up('robot','CLEANING ROBOT','pieces fit in its tank',[0,60,150,300],0,1,{cost:[24000,52000,88000],at:[0,10],req:[['belt',2,'far'],['broom',4,'far']],own:0}),
+ up('robots','A SECOND ROBOT','so that it is not alone',['ONE','TWO'],0,1,{cost:[95000],at:[1,10],req:[['robot',2]]}),
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
  // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29). They are quick, so all three cost as much as anything may
  up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],0,1,{cost:[60000,95000,TOP],at:[1,9],req:[['feed',2,'far']],own:0}),

@@ -16,6 +16,8 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   // the belt: only a few steps to the middle aisle, but its trough takes no more than about 40 loose pieces on a metre
   let r=n*work(walk);if(L.belt){const b=n*work(2*4.5/speed+.8),q=v('belt')/100*40;r=Math.max(r,Math.min(b,q)+Math.max(0,1-q/b)*r)}
   const pit=v('depth'),cyc=400/v('flush')/100*100/100+1.6+(n>1||L.arm?0:1.5),lets=(room,u)=>1/((cyc+(L.arm?v('arm'):4))/(pit/room*u));  // how fast the sluice lets things through
+  // the cleaning robots: what is poured out on the floor they carry to the belt, about two pieces a second each (measured, tests/robot.mjs), and only the driving to the belt costs time
+  if(L.robot&&L.belt)r+=(1+L.robots)*v('robot')/(v('robot')/2.1+10)/items;
   let hand=r*items;hand=1/(1/hand+1/(lets(1,items)*(n>1?2.2:1.25)));
   if(!L.press)return{hand,throat:0,crane:0,hose:0,all:hand};
   const size=v('press'),[edge,room]=CUBE[L.press],mach=1+Math.min(v2(L.presses),L.sides),line=Math.min(mach*size/v('pace'),v('belt')/100/(edge+.12)*size,lets(room,size));
@@ -39,7 +41,7 @@ export function sim({n=1,eff=.55,full=.6,find=.012,until=4e4}={}){
   for(;;){let best=null;for(const u of UP){if(u.fun)continue;/* nobody needs them */const c=price(u,lv,n);if(c==null||missing(u,lv).length)continue;const L={...lv,[u.key]:lv[u.key]+1};let g=pay(L)-m;
     if(L[u.key]<=3)g=Math.max(g,m*.03);                                                            // people like to try things, and they open the way to others
     if(UP.some(o=>!lv[o.key]&&o.req.some(([k,q])=>k===u.key&&lv[k]+u.own<q)))g=Math.max(g,m*.05);
-    if(['press','pace','feed','crane','belt','presses','motor','claw','sides','fork','hose'].includes(u.key))g=Math.max(g,m*.15);                       // the machines are what everybody is saving for
+    if(['press','pace','feed','crane','belt','presses','motor','claw','sides','fork','hose','robot'].includes(u.key))g=Math.max(g,m*.15);                       // the machines are what everybody is saving for
     if(g<=0)continue;const p=c/g+Math.max(0,c-cash)/m;if(!best||p<best.p)best={u,c,p}}
    // whoever saves up for something big takes a small thing on the way, if it hardly delays it
    if(best&&cash<best.c){let sm=null;for(const u of UP){if(u.fun)continue;const c=price(u,lv,n);if(c!=null&&c<=cash&&c<best.c*.12&&!missing(u,lv).length&&(!sm||c<sm.c))sm={u,c}}if(sm)best=sm}

@@ -4,7 +4,7 @@ import {TEAM,RAISE} from './tree.js';
 import {G,UP,node,shown,missing,cost,team,fmt,usd,big} from './core.js';
 import {text,MARK,cv} from './world.js';
 export const BW=4.36,BH=2.40,PPM=520;
-const TW=.76,TH=.178,GX=.36,GY=.036,X0=.12,Y0=.25,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
+const TW=.76,TH=.166,GX=.36,GY=.0285,X0=.12,Y0=.245,tx=c=>X0+c*(TW+GX),ty=r=>Y0+r*(TH+GY);
 /** which upgrade is at this place? -1: none */
 export const nodeAt=(x,y)=>UP.findIndex(u=>x>=tx(u.at[0])-.012&&x<=tx(u.at[0])+TW+.012&&y>=ty(u.at[1])-.012&&y<=ty(u.at[1])+TH+.012);
 /** its left edge, right edge and middle height */
@@ -18,6 +18,7 @@ const ICON=Object.fromEntries(Object.entries({
  carry:'M5 16H35L31 34H9ZM12 16C12 4 28 4 28 16M14 21V29M20 21V29M26 21V29',
  hands:'M13 36V25L7 18C6 14 9 13 11 15L14 19V8C14 5 18 5 18 8V17V5C18 2 22 2 22 5V17V7C22 4 26 4 26 7V18V11C26 8 30 8 30 11V26C30 31 28 33 27 36Z',
  grip:'M4 20C4 32 12 37 20 37C28 37 36 32 36 20M4 20L9 17M36 20L31 17M10 24H18V16H10ZM21 24H29V16H21ZM15 14H24V5H15Z',
+ robot:'M8 18H30V28H8ZM10 18L7 8H25L28 18M30 20H35V26H30M20 18V5M15 2H26V9H15Z'+O(13,32,3.4)+O(26,32,3.4)+O(23,5.5,1.5),robots:'M3 20H17V28H3ZM22 20H36V28H22ZM10 20V10M29 20V10M5 4H15V11H5ZM24 4H34V11H24Z'+O(6,32,2.6)+O(14,32,2.6)+O(25,32,2.6)+O(33,32,2.6),
  depth:'M5 10C5 4 35 4 35 10C35 16 5 16 5 10ZM5 10V28C5 36 35 36 35 28V10M20 18V30M16 26L20 30L24 26',
  wage:O(20,20,15)+'M26 15C24 11 14 11 15 16C16 21 26 18 26 24C26 29 15 30 13 25M20 9V31',
  tool:'M10 36L27 11C30 4 37 8 34 14M27 11L23 8M10 36L6 33',strength:'M3 20H37M8 12V28M12 8V32M28 8V32M32 12V28',
@@ -53,16 +54,16 @@ export function drawBoard(out,w,h){base??=wood(w,h);layer??=cv(w,h,()=>{});grain
   t=(s,x,y,sz,c,o={})=>text(g,s,x*P,y*P,sz*P,c,{font:MARK,wt:400,...o,mw:o.mw&&o.mw*P}),icon=(p,x,y,s,c,lw=2.6)=>{g.save();g.translate(x*P,y*P);g.scale(s*P/40,s*P/40);pen(c,lw);g.stroke(p);g.restore()};
  t('DEVELOPMENT PLAN',X0,.125,.135,W,{al:'left',mw:1.9});stroke([[X0,.212],[X0+1.44,.206]],W,3);t(team()>1?`${team()} of you: ${Math.round((1-TEAM[Math.min(5,team())])*100)}% off everything, but small raises`:'money goes in at the left. nothing comes out.',BW-X0,.092,.054,DIM,{al:'right',mw:2.1});t(`Till: ${big(G.S.cash)}`,BW-X0,.180,.074,Y,{al:'right',mw:1});
  // what comes first: solid once it is reached
- for(const u of UP)for(const[k,n,no]of u.req){if(no)continue;const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly;
-  if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2}
+ for(const u of UP)for(const[k,n,no]of u.req){if(no)continue;const a=node(k),ok=shown(a,L[k])>=n,c=ok?W:OFF,[c0,r0]=a.at,[c1,r1]=u.at,m=.10;g.setLineDash(ok?[]:[9,10]);let lx,ly,sz=.042;
+  if(c0===c1){const x=tx(c0)+TW/2;stroke([[x,ty(r0)+TH+.004],[x,ty(r1)-.004]],c,ok?4:3);lx=x+.11;ly=ty(r1)-GY/2;sz=.031}
   else{const x0=tx(c0)+TW+.004,x1=tx(c1)-.006,y0=ty(r0)+TH/2,y1=ty(r1)+TH/2,far=c1-c0>1,yy=far?y1+.05:y1,yb=ty(r0)-GY/2;stroke(far?[[x0,y0-.045],[x0+m,y0-.045],[x0+m,yb],[x1-m*1.2,yb],[x1-m*1.2,yy],[x1,yy]]:[[x0,y0],[x1,y1]],c,ok?4:3);g.setLineDash([]);stroke([[x1-.02,yy-.014],[x1,yy],[x1-.02,yy+.014]],c,ok?4:3);lx=far?x1-.105:(x0+x1)/2-.006;ly=far?yb-.024:UP.some(o=>o.req.some(q=>q[0]===k)&&o.at[0]-c0>1)?y0+.034:y0-.028}
-  g.setLineDash([]);if(!ok)t(`LEVEL ${n}`,lx,ly,.042,ok?DIM:'#c9a04a')}
+  g.setLineDash([]);if(!ok)t(`LEVEL ${n}`,lx,ly,sz,ok?DIM:'#c9a04a')}
  for(const u of UP){const x=tx(u.at[0]),y=ty(u.at[1]),l=L[u.key],c=cost(u),miss=missing(u,L),lk=miss.length>0,top=c==null,can=!top&&!lk&&G.S.cash>=c,col=top?GRN:lk?OFF:can?Y:W;
   if(can){g.fillStyle='rgba(255,210,74,.13)';g.fillRect(x*P,y*P,TW*P,TH*P)}if(lk)g.setLineDash([9,10]);stroke([[x,y],[x+TW,y+.002],[x+TW-.001,y+TH],[x+.002,y+TH-.001],[x,y-.002]],col,can?4:2.4);g.setLineDash([]);
-  icon(ICON[u.key],x+.026,y+.024,.130,col);t(u.name,x+.190,y+.049,.058,lk?DIM:col,{al:'left',mw:TW-.21});
-  if(lk){icon(LOCK,x+.190,y+.100,.056,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.132,.049,'#c9a04a',{al:'left',mw:TW-.29})}
-  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.086)*P,(wd/n-.005)*P,.015*P)}
-   t(lvl(u,l),x0,y+.143,.050,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.116,.054,GRN,5);t('DONE',x+TW-.095,y+.143,.049,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.142,.060,col,{al:'right',mw:.30})}}
+  icon(ICON[u.key],x+.026,y+.018,.130,col);t(u.name,x+.190,y+.045,.058,lk?DIM:col,{al:'left',mw:TW-.21});
+  if(lk){icon(LOCK,x+.190,y+.091,.056,'#c9a04a',4);t(miss.map(([k,n])=>`${short(node(k))} ${n}`).join(', '),x+.262,y+.123,.049,'#c9a04a',{al:'left',mw:TW-.29})}
+  else{const n=u.v.length-1+u.own,k=shown(u,l),x0=x+.191,wd=TW-.212;for(let q=0;q<n;q++){g.fillStyle=q<k?col:'rgba(233,236,228,.16)';g.fillRect((x0+q*wd/n)*P,(y+.079)*P,(wd/n-.005)*P,.015*P)}
+   t(lvl(u,l),x0,y+.134,.050,DIM,{al:'left',mw:.23});if(top){icon(TICK,x+TW-.080,y+.107,.054,GRN,5);t('DONE',x+TW-.095,y+.134,.049,GRN,{al:'right'})}else t(big(c),x+TW-.024,y+.133,.060,col,{al:'right',mw:.30})}}
  [['yellow: can be paid for now',Y],['dashed: locked, follow the line',OFF],['green: as good as it gets',GRN]].forEach(([s,c],i)=>t(s,1.72,.072+i*.058,.046,c,{al:'left',mw:.72}));
  // chalk does not reach the pores
  g.globalCompositeOperation='destination-out';g.drawImage(grain,0,0);g.globalCompositeOperation='source-over';out.drawImage(base,0,0);out.drawImage(layer,0,0);}
