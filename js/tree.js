@@ -50,10 +50,10 @@ export const UP=[
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,6],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
- // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29)
- up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],27000,3.6,{at:[1,9],req:[['feed',2,'far']],own:0}),
- up('motor','CRANE MOTOR','metres a second',[4,5.5,7.5,10,13],12000,2.3,{at:[2,9],req:[['crane',1]]}),
- up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],36000,3.2,{at:[3,9],req:[['motor',2]]}),
+ // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29). Eight times as dear as before, because they became so quick (his yes, 2026-12-30)
+ up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],200000,3.6,{at:[1,9],req:[['feed',2,'far']],own:0}),
+ up('motor','CRANE MOTOR','metres a second',[4,5.5,7.5,10,13],88600,2.3,{at:[2,9],req:[['crane',1]]}),
+ up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],266000,3.2,{at:[3,9],req:[['motor',2]]}),
  // for whoever has more money than sense: none of it does anything (js/extras.js)
  up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0,fun:1}),
  // a joke, and the only thing here for whoever has colleagues
