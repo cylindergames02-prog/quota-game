@@ -318,7 +318,7 @@ function makeCrane(scene,C,P,no){
     else if(!T.done&&T.t>=T.P.let&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.let+.01);
     if(T.done&&T.t>=T.P.end)trip=null;else if(T.t>90){drop();trip=null}return}
    if(!n||!C.lead()||(wait-=dt)>0)return;const own=P.list[rowOf(no)],m=own.lv&&own.load+own.due<own.cap*.5?own:P.least();/* a crate of the kind it takes holds some ninety pieces at most */if(m.load+m.due+n*90>m.cap){wait=1;return}
-   const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.1;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
+   const t=C.target(no,P.cranes,m.z);if(!t){wait=t===0?.4:3;return}wait=.1;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const vis=no<val('crane')&&P.lv>0||!!trip||!!man;if(vis&&!built){built=true;make()}g.visible=vis;if(!vis)return;
    turn2(dt);plat.position.set(base.x,ROOF,base.z);plat.rotation.y=0;tur.rotation.y=base.a;claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
    bend();const o=(1-grip)*.035,n=deep-.26,q=Math.min(1,n/.52);

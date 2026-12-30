@@ -55,8 +55,8 @@ export const heard=(x,y,z,near,fall)=>{const dx=x-ear.x,dy=y-ear.y-1.6,dz=z-ear.
 /* ---- the announcer: somebody picks up a receiver, talks, and hangs up ---- */
 /* His recordings: assets/voice.json {n: how many files, i: {line: [file, from, bytes, seconds]}}. The files come one after the other while the game is running already;
    one that is wanted sooner is fetched at once (WAIT: for so long he may be late, after that only the words are shown). */
-const voices=fetch('assets/voice.json').then(r=>r.json()).catch(()=>({n:0,i:{}})),box=[],WAIT=3;
-const part=f=>box[f]??=(async()=>{for(let k=0;k<3;k++)try{const r=await fetch(`assets/voice${f}.b64.json`+(k?'?'+k:''));if(!r.ok)throw 0;const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);return b}catch{await new Promise(r=>setTimeout(r,900*(k+1)))}box[f]=null;return null})();
+const voices=fetch('try/assets/voice.json').then(r=>r.json()).catch(()=>({n:0,i:{}})),box=[],WAIT=3;
+const part=f=>box[f]??=(async()=>{for(let k=0;k<3;k++)try{const r=await fetch(`${[29, 30].includes(f)?'try/':''}assets/voice${f}.b64.json`+(k?'?'+k:''));if(!r.ok)throw 0;const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);return b}catch{await new Promise(r=>setTimeout(r,900*(k+1)))}box[f]=null;return null})();
 let recs={},done=null,pa=null,ear2=null,spk=null,spot=null,spG,spP,ends=[];voices.then(v=>{recs=v.i||{};if(v.n)part(0)});
 /** fetch everything he may ever say, in the background, without hurry: colleagues may be on the same line */
 let fetched=false;const fetchAll=async()=>{if(fetched)return;fetched=true;const v=await voices;for(let f=0;f<v.n;f++){await part(f);await new Promise(r=>setTimeout(r,f<3?100:1200))}};

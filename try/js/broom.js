@@ -29,7 +29,7 @@ export function makeBroom(scene){
   /** broom, then the blower if there is one, then nothing */
   toggle(){if(!o.on){o.on=true;o.kind=0}else if(!o.kind&&val('blower'))o.kind=1;else o.on=false;o.d=NEAR;o.lift=.05;o.back=false;o.v=0},
   /** one physics step. go: the button is held. Returns how much junk was pushed */
-  step(dt,me,go,items,claim){o.busy=false;air.busy=false;if(!o.on)return 0;if(o.kind){const n=air.step(dt,me,go,items,claim);o.busy=air.busy;return n}const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,d0=o.d;o.move(dt,go,walk);if(!go){o.v=0;return 0}
+  step(dt,me,go,items,claim){o.busy=false;air.busy=false;if(!o.on||o.kind===2/* the suction hose, js/hose.js */)return 0;if(o.kind){const n=air.step(dt,me,go,items,claim);o.busy=air.busy;return n}const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),walk=me.vx*fx+me.vz*fz,W=o.w,d0=o.d;o.move(dt,go,walk);if(!go){o.v=0;return 0}
    // walls and crates stop the head
    Object.assign(ray.origin,{x:me.x,y:me.y+.1,z:me.z});Object.assign(ray.dir,{x:fx,y:0,z:fz});let free=9;for(const s of[-.42,0,.42]){ray.origin.x=me.x-fz*W*s;ray.origin.z=me.z+fx*W*s;const h=world.castRay(ray,FAR+.2,true,undefined,0x00010001,undefined,undefined,c=>{const e=ents.get(c.handle);return e?.kind!=='item'&&(c.collisionGroups()>>>16)!==4&&!c.isSensor()});if(h)free=Math.min(free,h.timeOfImpact-.05)}
    const near=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),ring=near<PR+.62;if(!ring&&o.d>free){o.d=Math.max(.35,free);if(walk<=1.2&&!o.back)o.back=true}
@@ -42,7 +42,7 @@ export function makeBroom(scene){
     const k=v*1.04+clamp(r*.85+.05-a,0,.3)*5,al=u.x*fx+u.z*fz,la=(u.x*-fz+u.z*fx)*.8-b*.35;if(al<k)it.b.setLinvel({x:fx*k-fz*la,y:Math.min(u.y,1.2),z:fz*k+fx*la},true)}
    o.n=n;return n},
   /** hand: where the upper hand is, seen from the eyes */
-  draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&!!o.kind&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:Math.max(me.y,o.belt?.floor(me.x+fx*o.d,me.z+fz*o.d)||0);
+  draw(dt,cam,me,hide){air.draw(dt,cam,me,o.on&&o.kind===1&&!hide);const k=o.on&&!o.kind&&!hide?1:0;o.show+=(k-o.show)*(1-Math.exp(-dt*12));const vis=o.show>.03;head.visible=stick.visible=vis;if(!vis)return;const fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),cr=Math.hypot(me.x+fx*o.d-PX,me.z+fz*o.d),fl=cr<PR+.5&&me.y>-.3?RIM:Math.max(me.y,o.belt?.floor(me.x+fx*o.d,me.z+fz*o.d)||0);
    head.position.set(me.x+fx*o.d-fz*o.side,Math.max(fl,me.y)+o.lift-(1-o.show)*.9,me.z+fz*o.d+fx*o.side);head.rotation.set(o.busy?-.05:o.lift*1.6,me.yaw+(o.busy?0:.06)-o.side*.8,0,'YXZ');
    A.set(0,.14,.012).applyQuaternion(head.quaternion).add(head.position);/* the upper hand comes down and goes forward with the shove, and rises when he draws the broom back */const x=clamp((o.d-NEAR)/(FAR-NEAR),0,1);B.set(.30-.06*x,-.44-.21*x-(1-o.show)*.5,-.27-.41*x).applyQuaternion(Q.setFromAxisAngle(UP,me.yaw)).add(cam.position);D.copy(B).sub(A);/* far out he needs a longer stick, or his arms would have to be as long as a monkey's */stick.scale.y=clamp((D.length()+.06)/1.26,1,1.22);D.normalize();stick.position.copy(A);stick.quaternion.setFromUnitVectors(UP,D)}};
  return o}

@@ -18,7 +18,10 @@ const LIST=[
  ['STAFF RETURNS',[-.22,4.15,-2.75],W_,[-3.4,0,-6]],['MONITORING',[11.05,3.2,8.98],N_,[13.0,.9,7.3]],
  ...[[-16,-1],[-34,1],[-52,-1]].map(([x,q],k)=>['CRANE '+'ABC'[k],[x,8.3,q*21.98],q<0?S_:N_,[x,4,0],{lim:1.4,when:C=>C.press.lv&&C.press.cranes[k*2].g.visible,/* the one of the two that is at work */on:C=>(C.press.cranes[k*2].trip?C.press.cranes[k*2]:C.press.cranes[k*2+1]).at}]),
  ...[0,-1,1].map((q,k)=>['PRESS '+(k+1),[-54,4.79,q*ZS-(q?0:.62)],D_,[-64,1.0,q*ZS],{when:C=>C.press.list.some(m=>m.lv&&Math.abs(m.z-q*ZS)<3)}]),
- ['MAIN BELT',[-23.6,4.79,.62],D_,[-40,.1,0],{when:C=>C.belt.lv>0}],...[1,-1].map((q,k)=>[(q>0?'LEFT':'RIGHT')+' BELT',[-4.14,4.1,q*9.25],W_,[-12,.1,q*ZS],{when:C=>C.belt.lines>(q<0?1:2)}])];
+ ['MAIN BELT',[-23.6,4.79,.62],D_,[-40,.1,0],{when:C=>C.belt.lv>0}],...[1,-1].map((q,k)=>[(q>0?'LEFT':'RIGHT')+' BELT',[-4.14,4.1,q*9.25],W_,[-12,.1,q*ZS],{when:C=>C.belt.lines>(q<0?1:2)}]),
+ /* no camera hangs there: it is the hall from above, where the crates for the cranes are chosen (js/plan.js) */['CRANES, FROM ABOVE',[-32,6.9,0],D_,[-32,0,.01],{top:true,when:C=>C.plan&&C.press.lv&&C.press.cranes[0].g.visible}]];
+/** the screen that shows it all the time: the upper one in the corner */
+const PIN=8;
 export const NAMES=LIST.map(l=>l[0]);
 
 /* ---- the model: made once, drawn as often as there are cameras ---- */
@@ -59,10 +62,10 @@ export const MOTOR=.42;const LEAD=.42,DOWN=1.25,UPW=-.35;
 const NC=3,CW=touch?256:640,CH=touch?192:480,HOLD=40;
 export function makeCctv(C){
  const L=LIST.map(([name,P,n,to,o={}],i)=>{const p=new THREE.Object3D(),N=new THREE.Vector3(...n),up=n[1]<0?-1:1;p.rotation.order='YXZ';p.position.set(...P).addScaledVector(N,.2);V.set(...to).sub(p.position);
-  const c={i,name,p,up,...o,lim:o.lim??1.15,yaw:Math.atan2(V.x,V.z),pit:Math.atan2(-V.y,Math.hypot(V.x,V.z)),live:!o.when,who:null,man:null,hold:0,ph:i*1.7,m:new THREE.Matrix4().compose(V.set(...P),new THREE.Quaternion().setFromUnitVectors(ZV,N),ONE)};p.rotation.set(c.pit,c.yaw,0);p.on=c.live;p.up_=up;camsM.push(p);return c});
+  const c={i,name,p,up,...o,lim:o.lim??1.15,yaw:Math.atan2(V.x,V.z),pit:Math.atan2(-V.y,Math.hypot(V.x,V.z)),live:!o.when,who:null,man:null,hold:0,ph:i*1.7,m:new THREE.Matrix4().compose(V.set(...P),new THREE.Quaternion().setFromUnitVectors(ZV,N),ONE)};p.rotation.set(c.pit,c.yaw,0);p.on=c.live;p.up_=up;if(!o.top)camsM.push(p);return c});const TOP=L.findIndex(c=>c.top);
  const G=model(),K=L.length,im=(g,m)=>{const o=new THREE.InstancedMesh(g,m,K);o.frustumCulled=false;o.userData.skip=true;o.receiveShadow=true;scene.add(o);return o};
  const redM=new THREE.MeshBasicMaterial({map:ring(),color:new THREE.Color(1.9,1.25,1.2)}),parts=[im(G.body,white),im(G.dark,black),im(G.led,redM),im(G.glass,new THREE.MeshStandardMaterial({color:0x05070c,roughness:.05,metalness:.6})),im(G.deco,lit(new THREE.MeshStandardMaterial({map:print(),transparent:true,depthWrite:false,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2})))],yoke=im(G.yoke,white),arm=im(G.arm,white),scr=im(G.scr,M.gun);
- const plates=()=>{for(const c of L)for(const o of[arm,scr]){o.setMatrixAt(c.i,c.live?c.m:NONE);o.instanceMatrix.needsUpdate=true}};plates();
+ const plates=()=>{for(const c of L)for(const o of[arm,scr]){o.setMatrixAt(c.i,c.live&&!c.top?c.m:NONE);o.instanceMatrix.needsUpdate=true}};plates();
  const flip=new THREE.Matrix4().makeRotationZ(Math.PI),lift=[new THREE.Matrix4().makeTranslation(0,-.15,0),new THREE.Matrix4().makeTranslation(0,.15,0)];
  // one picture that holds all the screens, and one mesh for all their glass
  const NS=SCREENS.length,ROWS=Math.ceil(NS/NC),rt=new THREE.WebGLRenderTarget(NC*CW,ROWS*CH,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:4}),eye=new THREE.PerspectiveCamera(66,CW/CH,.05,80);rt.scissorTest=true;
@@ -85,12 +88,12 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
  const glassG=mergeGeometries(SCREENS.map((s,i)=>{const g=new THREE.PlaneGeometry(GLASS[0],GLASS[1],10,8),p=g.attributes.position;for(let j=0;j<p.count;j++){const x=p.getX(j)/GLASS[0]*2,y=p.getY(j)/GLASS[1]*2;p.setZ(j,.010*(1-.5*x*x)*(1-.5*y*y)-.002)}g.computeVertexNormals();g.setAttribute('c',new THREE.BufferAttribute(new Float32Array(p.count).fill(i),1));return g.applyMatrix4(s.m)})),glass=new THREE.Mesh(glassG,mat);glass.userData.skip=true;scene.add(glass);
  const stare={x:0,y:-.15,z:0,t:0,who:null};eye.layers.enable(GHOST);
  const INV=SCREENS.map(s=>s.m.clone().invert()),sees=[];
- const live=i=>L[i].live,next=(i,d)=>{let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&!show.includes(k))break}if(live(k))show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
+ const live=i=>L[i].live,next=(i,d)=>{if(i===PIN&&live(TOP)){if(show[i]!==TOP)snow[i]=1;show[i]=TOP;return}let k=show[i];for(let q=0;q<K;q++){k=(k+d+K)%K;if(live(k)&&k!==TOP&&!show.includes(k))break}if(live(k)&&k!==TOP)show[i]=k;snow[i]=1},free=(x,z,c)=>(x<0)===(c.p.position.x<0);
  const pose=(c,to)=>{c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);to.position.set(0,-.004,.19).applyMatrix4(MX);to.quaternion.copy(c.p.quaternion).multiply(TURN)};
  const o={list:L,show,rt,glass,mat,get sel(){return sel},/** the camera somebody here looks through, or -1 */get view(){return view},/** the camera a voice comes out of, or -1: its lights beat */set loud(i){loud=i},
   /** look through this camera; -1: back to the desk, and the screen goes on showing the last one */
-  watch(i){if(view>=0){L[view].hold=Math.min(L[view].hold,3);if(i<0&&sel>=0){const j=show.indexOf(view);if(j>=0&&j!==sel)show[j]=show[sel];show[sel]=view;kept[sel]=HOLD}}view=i},
-  step(i,d){for(let q=0;q<K;q++){i=(i+d+K)%K;if(live(i))break}return i},
+  watch(i){if(view>=0){L[view].hold=Math.min(L[view].hold,3);if(i<0&&sel>=0){const j=show.indexOf(view);if(sel!==PIN||!live(TOP)){if(j>=0&&j!==sel)show[j]=show[sel];show[sel]=view;kept[sel]=HOLD}}}view=i},
+  step(i,d){for(let q=0;q<K;q++){i=(i+d+K)%K;if(live(i)&&i!==TOP)break}return i},
   /** put the eye of the player where the camera is */
   pose(i,cam){pose(L[i],cam)},
   /** the mouse asks, the motor follows: never further ahead than it can catch up with in a second */
@@ -102,7 +105,7 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
   /** which screen is looked at from here in this direction */
   look(p,d,far=3){let b=-1,bd=far;for(let i=0;i<NS;i++){const s=SCREENS[i],k=d.dot(s.n);if(k>=-.05)continue;const t=V.copy(s.p).sub(p).dot(s.n)/k;if(t<0||t>bd)continue;V.copy(d).multiplyScalar(t).add(p).applyMatrix4(INV[i]);if(Math.abs(V.x)<GLASS[0]/2+.05&&Math.abs(V.y)<GLASS[1]/2+.05){b=i;bd=t}}return sel=b},
   /** this camera comes up on some screen, if none shows it yet, and stays there */
-  put(i,s=HOLD){let j=show.indexOf(i);if(j<0){do j=Math.random()*NS|0;while(j===sel);show[j]=i;snow[j]=1}kept[j]=Math.max(kept[j],s)},
+  put(i,s=HOLD){let j=show.indexOf(i);if(j<0){do j=Math.random()*NS|0;while(j===sel||j===PIN);show[j]=i;snow[j]=1}kept[j]=Math.max(kept[j],s)},
   flicker(i){const j=show.indexOf(i);if(j>=0)snow[j]=1.6;if(i===view)C.flash?.()},
   /** hold it on this place, unless somebody turns it by hand */
   aim(i,x,y,z){const c=L[i],p=c.p.position;if(i===view||c.hold>1)return;V.set(x,y,z).sub(p);const a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;c.man={y:c.yaw+clamp(a,-c.lim,c.lim),p:clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),UPW,DOWN)};c.hold=.5},
@@ -113,15 +116,15 @@ void main(){float k=floor(kk+.5);int i=int(k);float C=cam[i],s=sn[i];vec2 u=v;fl
   /** the cameras turn. people: everybody who is here, as {x, y, z} */
   draw(dt,time,people){
    let was=false;for(const c of L)if(c.when){const v=!!c.when(C);if(v!==c.live){c.live=c.p.on=v;was=true}}if(was)plates();if(stare.t>0){stare.t-=dt;if(!stare.who){const w=people.find(w=>Math.hypot(w.x-stare.x,w.z-stare.z)<1.8);if(w){stare.who=w;stare.t=7}}}
-   for(const c of L){if(!c.live){for(const q of parts)q.setMatrixAt(c.i,NONE);yoke.setMatrixAt(c.i,NONE);continue}const p=c.p.position;let T=null;
+   for(const c of L){if(!c.live||c.top){for(const q of parts)q.setMatrixAt(c.i,NONE);yoke.setMatrixAt(c.i,NONE);continue}const p=c.p.position;let T=null;
     if(c.on){const a=c.on(C);T=a}else{let bd=c.who?1e9:26*26;sees.length=0;for(const w of people){if(!free(w.x,w.z,c))continue;const dx=w.x-p.x,dz=w.z-p.z,d2=dx*dx+dz*dz;let a=((Math.atan2(dx,dz)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(d2>30*30||Math.abs(a)>c.lim+.12&&d2>.5)continue;const k=d2*(w===c.who?.6:1);if(k<bd){bd=k;T=w}}c.who=T;if(stare.t>0)T=stare.who||stare}
     let ty=c.yaw+Math.sin(time*.21+c.ph)*c.lim*.62,tp=c.pit+Math.sin(time*.13+c.ph*2)*.06;if(T){V.set(T.x,(T.y||0)+(c.on?0:1.15),T.z).sub(p);let a=((Math.atan2(V.x,V.z)-c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;ty=c.yaw+clamp(a,-c.lim,c.lim);tp=clamp(Math.atan2(-V.y,Math.hypot(V.x,V.z)),UPW,DOWN)}
     const mine=c.hold>0;if(mine){ty=c.man.y;tp=c.man.p;if(c.i!==view)c.hold-=dt}const s=mine?MOTOR:T?1.5:.5,r=c.p.rotation;r.y+=clamp((ty-r.y)*2.2,-s,s)*Math.min(.05,dt);r.x+=clamp((tp-r.x)*2.2,-s,s)*Math.min(.05,dt);
     c.p.updateMatrix();MX.multiplyMatrices(c.p.matrix,lift[c.up>0?1:0]);for(const q of parts)q.setMatrixAt(c.i,c.i===view?NONE:MX);parts[2].setColorAt(c.i,HOT.setScalar(c.i===loud?1.2+1.6*Math.abs(Math.sin(time*7)):1));yoke.setMatrixAt(c.i,c.up>0?c.p.matrix:M2.multiplyMatrices(c.p.matrix,flip))}
    for(const q of[...parts,yoke])q.instanceMatrix.needsUpdate=true;parts[2].instanceColor.needsUpdate=true;
-   for(let i=0;i<NS;i++){snow[i]=Math.max(0,snow[i]-dt*4);kept[i]=Math.max(0,kept[i]-dt);if(!live(show[i]))next(i,1);else if(!kept[i]&&(auto[i]-=dt)<0){auto[i]=rnd(11,19);if(i!==sel)next(i,1)}mat.uniforms.cam.value[i]=show[i]}mat.uniforms.t.value=time%600;mat.uniforms.hot.value=C.me.sit?sel:-1},
+   for(let i=0;i<NS;i++){snow[i]=Math.max(0,snow[i]-dt*4);kept[i]=Math.max(0,kept[i]-dt);if(i===PIN&&live(TOP)?show[i]!==TOP:!live(show[i]))next(i,1);else if(!kept[i]&&(auto[i]-=dt)<0){auto[i]=rnd(11,19);if(i!==sel)next(i,1)}mat.uniforms.cam.value[i]=show[i]}mat.uniforms.t.value=time%600;mat.uniforms.hot.value=C.me.sit?sel:-1},
   /** take one picture. k: how many frames to leave out in between */
   feed(near,k=2){const U=mat.uniforms;U.on.value+=((near?1:0)-U.on.value)*.2;if(!near)return false;if(++wait<k/near)return false;wait=0;n++;const i=sel>=0&&n%2?sel:turn=(turn+1)%NS;o.take(i);return true},
-  take(i){pose(L[show[i]],eye);eye.updateMatrixWorld();rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);
-   const was=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,hid=[glass,...C.hide()].filter(q=>q&&q.visible);for(const q of hid)q.visible=false;ren.shadowMap.autoUpdate=false;ren.setRenderTarget(one);ren.render(scene,eye);ren.setRenderTarget(rt);ren.render(qs,qc);ren.setRenderTarget(was);ren.shadowMap.autoUpdate=sh;for(const q of hid)q.visible=true}};
+  take(i){const top=show[i]===TOP;if(!top){pose(L[show[i]],eye);eye.updateMatrixWorld()}rt.viewport.set(i%NC*CW,(i/NC|0)*CH,CW,CH);rt.scissor.copy(rt.viewport);
+   const was=ren.getRenderTarget(),sh=ren.shadowMap.autoUpdate,hid=[glass,...C.hide()].filter(q=>q&&q.visible);for(const q of hid)q.visible=false;if(top){C.plan.small(rt,one,CW,CH);for(const q of hid)q.visible=true;return}ren.shadowMap.autoUpdate=false;ren.setRenderTarget(one);ren.render(scene,eye);ren.setRenderTarget(rt);ren.render(qs,qc);ren.setRenderTarget(was);ren.shadowMap.autoUpdate=sh;for(const q of hid)q.visible=true}};
  return o}

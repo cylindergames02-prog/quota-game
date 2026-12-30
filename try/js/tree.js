@@ -8,7 +8,10 @@
    The rest comes from special finds and from what is achieved (js/goals.js) */
 /** how dear everything is: raises all prices, the high ones more. This sets how long the whole game takes (tools/balance.mjs) */
 export const DEAR=[.4,1.04];
-const steps=(n,first,grow)=>Array.from({length:n-1},(_,i)=>{const p=DEAR[0]*(first*grow**i)**DEAR[1],k=10**Math.max(0,Math.floor(Math.log10(p))-1);return Math.round(p/k)*k});
+/** no single step costs more than this (the owner's wish, 2026-12-30). So that the game does not get shorter for it, what lies in the middle costs MID times as much and runs up to it gently */
+export const TOP=130000,MID=1.7;
+const round2=p=>{const k=10**Math.max(0,Math.floor(Math.log10(p))-1);return Math.round(p/k)*k},
+steps=(n,first,grow)=>{const L=Array.from({length:n-1},(_,i)=>{const p=DEAR[0]*(first*grow**i)**DEAR[1],x=p*MID**Math.max(0,Math.min(1,Math.log(p/1000)/Math.log(6)));return Math.min(TOP,round2(x/Math.hypot(1,x/TOP/1.015)))});for(let i=L.length-2;i>=0;i--)if(L[i]>=L[i+1])L[i]=L[i+1]-5000;return L};
 const up=(key,name,unit,v,first,grow,o)=>({key,name,unit,v,cost:steps(v.length,first,grow),req:[],own:1,...o});
 export const UP=[
  up('wage','BETTER WAGE','dollars for every piece that goes down',[1,1.5,2,2.5,3,3.5,4,4.5,5],80,4.2,{at:[0,0],usd:1}),
@@ -49,11 +52,16 @@ export const UP=[
  up('twin','TWO AT ONCE','cubes with one stroke',[1,2],620000,1,{at:[3,8],req:[['pace',6]]}),
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,6],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones
+ // the containers stay the work of people, only with better tools (js/hose.js)
+ up('hose','SUCTION HOSE','pieces a second, out of a container',[0,40,80,150,300],0,1,{cost:[38000,62000,90000,125000],at:[2,6],req:[['tool',5,'far'],['press',1,'far']],own:0}),
+ // for what lies about on the floor. It means well (js/robot.js)
+ up('robot','CLEANING ROBOT','pieces fit in its tank',[0,60,150,300],0,1,{cost:[24000,52000,88000],at:[0,10],req:[['belt',2,'far'],['broom',4,'far']],own:0}),
+ up('robots','A SECOND ROBOT','so that it is not alone',['ONE','TWO'],0,1,{cost:[95000],at:[1,10],req:[['robot',2]]}),
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
- // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29). Eight times as dear as before, because they became so quick (his yes, 2026-12-30)
- up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],200000,3.6,{at:[1,9],req:[['feed',2,'far']],own:0}),
- up('motor','CRANE MOTOR','metres a second',[4,5.5,7.5,10,13],88600,2.3,{at:[2,9],req:[['crane',1]]}),
- up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],266000,3.2,{at:[3,9],req:[['motor',2]]}),
+ // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29). They are quick, so all three cost as much as anything may
+ up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],0,1,{cost:[60000,95000,TOP],at:[1,9],req:[['feed',2,'far']],own:0}),
+ up('motor','CRANE MOTOR','metres a second',[4,5.5,7.5,10,13],0,1,{cost:[48000,72000,100000,TOP],at:[2,9],req:[['crane',1]]}),
+ up('claw','BIGGER CLAW','crates a crane takes at a time',[1,2,3,4],0,1,{cost:[80000,105000,TOP],at:[3,9],req:[['motor',2]]}),
  // for whoever has more money than sense: none of it does anything (js/extras.js)
  up('extras','EXECUTIVE EXTRAS','perfectly useless',['NOTHING','GOLD BUTTON','SHINY HATS','A PORTRAIT','CONFETTI','A THANK YOU'],44600,2.34,{at:[2,4],req:[['press',2,'far']],own:0,fun:1}),
  // a joke, and the only thing here for whoever has colleagues
