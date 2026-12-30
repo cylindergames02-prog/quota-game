@@ -289,7 +289,6 @@ export const SMALL={
  extra3:["The employee of the month's hanging in the sluice room now, in a nice frame. It's never been late, it's never been ill, it's never once asked us to give it its coat back."],
  extra4:["There's going to be confetti now whenever the sluice opens. Please don't sweep it up and throw it in. We've thought of that, it's been counted. It doesn't count."],
  extra5:["Thank you."],
- tilted:["The crane's emptying out a container. Look at that, it picks it up, it tips it over, it shakes it, all without a word. It's got just the same manner as our company doctor.","I wouldn't stand in front of those doors. There's a gentleman who did, you can see him in the photograph in the canteen... no, not one of the men. He's the floor.","That was six thousand items. Nobody had to say please, nobody had to ask how it was feeling. That's what we call progress.","So that's how we empty a container. It's also how we let people go, but with the people there's a card first, everybody signs it.","Whatever doesn't fall out by itself gets shaken until it does. I don't think that I need to explain that to anybody, you've all had your annual review."],
 };
 /** these are said one after the other, the rest in any order */
 export const INORDER=new Set('burstTally sneak flushBig knock hatBox stranger gazing below order frozen jumps door nothingWall camera holdLong missed gateDance ledge armsUp beltRide emptyPress edge browse hours story numbers hunt'.split(' '));
