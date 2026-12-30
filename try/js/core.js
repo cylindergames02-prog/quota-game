@@ -23,7 +23,7 @@ export const CARTS=[null,[.70,1.06,.94],[1.36,1.06,.94],[1.36,1.52,.94],[1.36,1.
 export const KEY='kvota-proto-1';
 /** the copy for trying things out (the folder try/, or ?try at the end of the address): there is always money, and it saves in a place of its own */
 export const TRY=/\/try\/(index\.html)?$/.test(location.pathname)||new URLSearchParams(location.search).has('try'),SAVE=KEY+(TRY?'-try':'');
-export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:8});
+export const fresh=()=>({count:0,cash:0,lv:Object.fromEntries(UP.map(u=>[u.key,0])),said:{},stat:{},got:{},clm:{},found:{},v:9});
 export const G={S:fresh()};
 try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.lv){o.lv={...fresh().lv,...o.lv};if(!o.v)o.lv.tool=Math.min(4,o.lv.tool+1);
  // version 3: many small steps instead of five big ones; keep what was bought
@@ -36,6 +36,8 @@ try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.lv){o.lv={...fresh().
  if(o.v<7){for(const k of Object.keys(o.lv))if(!UP.some(u=>u.key===k))delete o.lv[k];o.cash=Math.max(0,Math.min(+o.cash||0,+o.count||0));o.clm={};o.v=7}
  // version 8: no sticky belt any more (the channel holds everything anyway) and no throwing arm (everybody throws well). Whoever has them gets the money back
  if(o.v<8){const L=o.lv;o.cash=(+o.cash||0)+(L.sticky?270000:0)+[0,120,540,2040,7340][Math.min(4,L.throw|0)];delete L.sticky;delete L.throw;o.v=8}
+ // version 9: the cranes leave the containers alone (the owner's wish). Whoever has bought that gets the money back
+ if(o.v<9){if(o.lv.tipper)o.cash=(+o.cash||0)+57000;delete o.lv.tipper;o.v=9}
  for(const k of['said','stat','got','clm','found'])o[k]??={};
  for(const u of UP)o.lv[u.key]=Math.max(0,Math.min(u.v.length-1,o.lv[u.key]|0));G.S=o}}catch{}
 /** what the player likes: kept apart from the shift itself */
@@ -74,7 +76,7 @@ let total=1,got=0;const tick=()=>{got++;const p=Math.round(got/total*100);$('go'
 const image=async(f,srgb,rep=true)=>{const i=new Image();i.src='assets/'+f;try{await i.decode()}catch{await new Promise(r=>setTimeout(r,400));i.src='assets/'+f+'?2';await i.decode()}
  let src=i;if(touch){const c=document.createElement('canvas');c.width=i.width/2;c.height=i.height/2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);src=c}
  const t=new THREE.Texture(src);t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=rep;t.needsUpdate=true;tick();return t};
-const bin=async f=>{const r=await fetch('assets/'+f.replace('.bin','.b64.json'));if(!r.ok)throw Error('Missing file: '+f);const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);tick();return b.buffer};
+const bin=async f=>{const r=await fetch((f==='bake.bin'?'try/':'')+'assets/'+f.replace('.bin','.b64.json'));if(!r.ok)throw Error('Missing file: '+f);const t=atob((await r.json())[0]),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);tick();return b.buffer};
 export let geo,bake=null;const geoT=[];
 {const j=await(await fetch('assets/geo.json')).json();geo=j;total=LEVEL.length+j.tex.length*3+6+3;const dec=await(await fetch('assets/decor.json')).json(),nd=j.tex.length,no=nd+dec.tex;total+=dec.tex*3+1;
  const jobs=LEVEL.map(async f=>{T[f.split('.')[0]]=await image(f,f.includes('_c'))});
@@ -85,7 +87,7 @@ export let geo,bake=null;const geoT=[];
  for(const k of['col','nor','arm'])jobs.push(image(`finds_${k}.webp`,k==='col',false).then(t=>{T['finds_'+k]=t}));
  jobs.push((async()=>{const[a,b]=await Promise.all([fetch('assets/finds.json').then(r=>r.json()),bin('finds.bin')]);geo.finds=a.items;geo.findBuf=b})());
  jobs.push(bin('geo.bin').then(b=>{geo.buf=b}));for(const k of['bales','cram'])jobs.push(fetch(`assets/${k}.json`).then(r=>r.json()).then(b=>{geo[k]=b}));
- jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
+ jobs.push((async()=>{try{if(location.search.includes('nobake'))throw 0;const h=await(await fetch('try/assets/bake.json')).json();bake={h,b:await bin('bake.bin')}}catch{tick()}})());
  // models of the owner's own (tools/own.mjs) take the place of ours: as long as the old one at its longest, standing in the same spot
  jobs.push((async()=>{try{const o=await(await fetch('assets/own.json')).json();T.posters=await Promise.all([...Array(o.posters||0)].map((_,i)=>image(`ownposter${i}.webp`,true,false)));if(!o.tex)return;geo.own=o;geo.ownBuf=await bin('own.bin');const n=no;await Promise.all([...Array(o.tex)].map(async(_,i)=>{geoT[n+i]={};for(const k of['col','nor','arm'])geoT[n+i][k]=await image(`own${i}_${k}.webp`,k==='col',false)}))}catch(e){console.warn('own models',e);geo.own=null}})());
  await Promise.all(jobs);
@@ -112,8 +114,8 @@ const vol3=(d,x,y,z)=>{const t=new THREE.Data3DTexture(d,x,y,z*3);t.format=THREE
 if(bake){const h=bake.h;h.vol.forEach((v,i)=>{U[i?'vB':'vA'].value=vol3(new Uint16Array(bake.b,v.off,v.n[0]*v.n[1]*v.n[2]*12),...v.n);U[i?'bMin':'aMin'].value.set(...v.min);U[i?'bDim':'aDim'].value.set(...v.n);U.cel.value.setComponent(i,v.cell)});U.eRef.value=h.eref;
  const l=new THREE.DataTexture(new Uint32Array(bake.b,h.lm.off,h.lm.w*h.lm.h),h.lm.w,h.lm.h,THREE.RGBFormat,THREE.UnsignedInt5999Type);l.internalFormat='RGB9_E5';l.minFilter=l.magFilter=THREE.LinearFilter;l.generateMipmaps=false;l.needsUpdate=true;U.lmT.value=l}
 else{const a=HF(0),w=HF(.22),d=new Uint16Array(96);for(let i=0;i<24;i++)d.set([a,a,a,w],i*4);U.vA.value=U.vB.value=vol3(d,2,2,2);U.aDim.value.set(2,2,2);U.bDim.value.set(2,2,2);U.cel.value.set(40,20);const t=new THREE.DataTexture(new Uint16Array([w,w,w,w]),1,1,THREE.RGBAFormat,THREE.HalfFloatType);t.needsUpdate=true;U.lmT.value=t}
-/** the channel of the conveyor belts, below the floor: how deep the rubber lies (about the height of a small crate), where it begins and ends; the side aisles, where their belts turn, half their width, the middle of the turn */
-export const DITCH={y:-.46,x0:-62,x1:5.54,zs:11.1,xc:-4.97,ws:.47,r:.86};
+/** the channel of the conveyor belts, below the floor: how deep the rubber lies (about the height of a small crate), where it begins and ends; the side aisles, where their belts turn, the middle of the turn. All belts are equally wide (the owner's wish) */
+export const DITCH={y:-.46,x0:-62,x1:5.54,zs:11.1,xc:-5.15,r:.98};
 const HEAD=`
 varying vec3 vW;uniform highp sampler3D vA,vB;uniform sampler2D lmT,hT;uniform vec3 aMin,aDim,bMin,bDim,lampC;uniform vec2 cel;uniform float eRef,giK,time;uniform vec3 cutU;uniform vec4 lampP[NL];uniform float lampK[NL];
 #ifdef USE_ENVMAP
@@ -123,8 +125,8 @@ uniform samplerCube envB;
 varying vec2 vL;
 #endif
 #ifdef CUT
-bool cutF(vec3 p){if(cutU.x<=0.||p.x<${DITCH.x0.toFixed(2)}||p.x>${DITCH.x1.toFixed(2)}||p.y<${(DITCH.y-.12).toFixed(2)})return false;float z=abs(p.z);if(z<cutU.x)return true;if((p.z<0.?cutU.y:cutU.z)<=0.||z>${(DITCH.zs+DITCH.ws).toFixed(2)}||p.x>${(DITCH.xc+DITCH.ws).toFixed(2)})return false;
- float cx=p.x-(${(DITCH.xc-DITCH.r).toFixed(2)}),cz=z-${(DITCH.zs-DITCH.r).toFixed(2)};return cx<0.?abs(z-${DITCH.zs.toFixed(2)})<${DITCH.ws}:cz<0.?abs(p.x-(${DITCH.xc}))<${DITCH.ws}:abs(length(vec2(cx,cz))-${DITCH.r})<${DITCH.ws};}
+bool cutF(vec3 p){if(cutU.x<=0.||p.x<${DITCH.x0.toFixed(2)}||p.x>${DITCH.x1.toFixed(2)}||p.y<${(DITCH.y-.12).toFixed(2)})return false;float z=abs(p.z);if(z<cutU.x)return true;if((p.z<0.?cutU.y:cutU.z)<=0.||z>${DITCH.zs.toFixed(2)}+cutU.x||p.x>${DITCH.xc.toFixed(2)}+cutU.x)return false;
+ float cx=p.x-(${(DITCH.xc-DITCH.r).toFixed(2)}),cz=z-${(DITCH.zs-DITCH.r).toFixed(2)};return cx<0.?abs(z-${DITCH.zs.toFixed(2)})<cutU.x:cz<0.?abs(p.x-(${DITCH.xc}))<cutU.x:abs(length(vec2(cx,cz))-${DITCH.r})<cutU.x;}
 #endif
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}

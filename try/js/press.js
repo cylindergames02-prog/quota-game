@@ -183,7 +183,7 @@ function machine(scene,C,row){
   for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.375),plate(sg));p.rotation.y=s>0?0:Math.PI;p.position.set(a,.70,s*(h+.147));p.receiveShadow=true;g.add(p,new THREE.Mesh(bx(a,.70,s*(h+.138),1.54,.415,.014,.004),M.gun))}}
  const plate=map=>lit(new THREE.MeshStandardMaterial({map,roughness:.6,metalness:.1}),{alb:[.4,.3,.1]});
  return o}
-/** all of it: up to three presses, one behind each belt, and up to three cranes that bring crates to whichever press has the least to do */
+/** all of it: up to three presses, one behind each belt, and two cranes for each of them that bring crates (or to another one that has less to do) */
 export function makePress(scene,C){
  const list=ROWS.map((_,i)=>machine(scene,C,i)),on=()=>list.filter(m=>m.lv),least=()=>on().reduce((a,b)=>b.load+b.due<a.load+a.due?b:a,list[0]);for(const m of list)m.due=0;
  /** the rails under the roof, as soon as there is a crane: dark beams along the hall, hung from the trusses */
@@ -205,10 +205,12 @@ export function makePress(scene,C){
   /** before the physics step */
   pre(dt){if(o.lv)cranes.forEach(c=>c.pre(dt))},
   draw(dt,t){for(const m of list)m.draw(dt,t);for(const c of cranes)c.draw(dt,t);const up=cranes.some(c=>c.g.visible);if(up&&!rails)lay();if(rails)rails.visible=up}};
- const cranes=o.cranes=[0,1,2].map(i=>makeCrane(scene,C,o,i));
+ const cranes=o.cranes=[0,1,2,3,4,5].map(i=>makeCrane(scene,C,o,i));
  return o}
 
-const NAME=['CRANE A','NOT CRANE A','TRAINEE'];
+const NAME=['CRANE A','NOT CRANE A','CRANE B','OVERTIME','THE OTHER ONE','TRAINEE'];
+/** which press a crane belongs to, and where it waits when there is nothing to do: the two of a press on both sides of it */
+export const rowOf=no=>val('crane')===4&&no===3?2:no>>1;const rest=no=>ROWS[rowOf(no)]+(no&1?3.4:-3.4);
 /* ---- the cranes: yellow robot arms that hang from dark rails under the roof, after the owner's pictures. A trolley runs along the rails (RAILS)
    and changes over on the cross rails (CROSS); it never leaves them, the arm reaches for what is beside them. The arm has a shoulder, an elbow and a wrist; both halves can be pushed out like a telescope, because it is a long way down to the floor.
    Up under the roof it lies folded flat, on the way down it straightens (bend). Under the wrist hangs the claw: a flat steel frame with two jaws of two hooks each.
@@ -227,11 +229,15 @@ export const roomOver=y=>TOP-HEAD-.10-y;
 export const square=r=>r-Math.round(r/HP)*HP;
 const near=(L,v)=>L.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
 function makeCrane(scene,C,P,no){
- const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),jaws=[],rods=[],beams=[],upper=[],fore=[];let cone,arm1,arm2,tur;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,home=ROWS[no],load=[];
+ const g=new THREE.Group(),claw=new THREE.Group(),plat=new THREE.Group(),jaws=[],rods=[],beams=[],upper=[],fore=[];let cone,arm1,arm2,tur;g.visible=false;scene.add(g);let built=false,man=null,by=0,trip=null,wait=2+no*1.7,grip=0,beacon,load=[];const dodge=new Map(),bow={x:0,z:0,u:0,v:0};let wrist=6.9;/* how high the wrist is, without the swinging */
  // where the claw should be, the claw (where it is, how it hangs) and how fast it swings
- const top={x:HX,z:home,vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,home),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0},base={x:CROSS[0],z:near(RAILS,home),v:0,on:0,a:0,side:1};let yaw=0,splay=.5,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
+ const top={x:HX,z:ROWS[no>>1]+(no&1?3.4:-3.4),vx:0,vz:0},pos=new THREE.Vector3(HX,6.9,top.z),rot=new THREE.Quaternion(),sw={x:0,z:0,vx:0,vz:0},base={x:CROSS[0],z:near(RAILS,top.z),v:0,on:0,a:0,side:1};let yaw=0,splay=.5,ext=[.46,.46,.46,.46],foot=[.46,.46,.46,.46],deep=.75;
  /** a trip: across at the end of the hall, along the piles, and back to a press. Returns the times at which things happen */
- const plan=(x,z,y,a,b)=>{const v=val('motor'),k=Math.sqrt(4/v),go=.7+(Math.abs(x-HX)+Math.abs(z-a)*.8)/v,dn=(.9+Math.max(0,6.6-y)*.28)*k,at=go+dn,up=at+dn+.35,back=up+.7+(Math.abs(x-HX)+Math.abs(z-b)*.8)/v;return{go,at,up,back,end:back+2.35}};
+ const plan=(x,z,y,a,b)=>{const v=val('motor'),k=Math.sqrt(4/v),h=Math.min(1,k),go=.7*h+(Math.abs(x-HX)+Math.abs(z-a)*.8)/v,dn=(.9+Math.max(0,6.6-y)*.28)*k,at=go+dn,up=at+dn+.35,D=Math.abs(x-HX)+Math.abs(z-b)*.8,back=up+.7*h+D/v;
+  // two cranes share a hopper: q is where on its way back one of them waits until the other has gone (3.6 m before it)
+  let a0=0,b0=1;for(let i=0;i<12;i++){const m=(a0+b0)/2;if((1-m*m*(3-2*m))*D>3.6)a0=m;else b0=m}return{go,at,up,back,q:up+(back-up)*a0,low:back+1.6*h,let:back+1.75*h,end:back+2.2*h}};
+ /** is its colleague over the hopper it is bringing something to? */
+ const taken=T=>P.cranes.some(k=>{if(k===c||!k.g.visible)return false;const o=k.trip;if(o&&o.to===T.to)return o.t>o.P.q+1e-6;return(T.hold||0)<4&&Math.hypot(k.at.x-HX,k.at.z-T.b)<2.5});
  /** the claw opens: whatever is in it falls */
  const drop=()=>{const L=load;load=[];for(const{b}of L){if(K.ids.get(b.nid)!==b||!b.hung)continue;b.ride=b.hung=false;b.b.setBodyType(R.RigidBodyType.Dynamic,true);b.b.setLinvel({x:sw.vx*.6,y:-.2,z:sw.vz*.6},true);b.idle=0;b.hi=true;C.fell(b)}return L.length};
  const c={lv:0,no,g,get trip(){return trip},get load(){return load.map(l=>l.b)},get at(){return pos},/** the lamp under its trolley: it lights whatever it is after */
@@ -246,25 +252,23 @@ function makeCrane(scene,C,P,no){
   low(){let y=pos.y-HEAD,r=.36;for(const{b}of load){const q=b.b.translation();y=Math.min(y,q.y-b.T.s[1]/2);r=Math.max(r,Math.hypot(q.x-pos.x,q.z-pos.z)*.7+Math.min(b.T.s[0],b.T.s[2])/2)}return[y,r]},
   under(x,z,r){let h=0;K.around(x-r,x+r,z-r,z+r,o=>{if(!o.hung&&o.y1>h)h=o.y1});for(const o of obst)if(o[1]>x-r&&o[0]<x+r&&o[5]>z-r&&o[4]<z+r)h=Math.max(h,o[3]>7?99:o[3]);return h},
   /** close the claw, or open it */
-  act(){if(!man||!C.lead()||C.hook(no))return;if(load.length){C.tellRelease(no);c.release();return}man.shut=.5;const[,r]=c.low(),L=C.pick(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1});if(L.length){C.tellGrab(no,L);c.grab(L)}else{const q=C.tipUnder(pos);if(q)C.tipBegin(q.i,no)}},
+  act(){if(!man||!C.lead())return;if(load.length){C.tellRelease(no);c.release();return}man.shut=.5;const[,r]=c.low(),L=C.pick(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1});if(L.length){C.tellGrab(no,L);c.grab(L)}},
   /** back to work by itself: what hangs in the claw goes to a press first */
   leave(to){if(!man)return;const m=man;by=0;man=null;trip={x:top.x,z:top.z,y:pos.y-HEAD,t:0,to,a:top.z,b:ROWS[to],P:plan(top.x,top.z,pos.y-HEAD,top.z,ROWS[to]),u:0,H:m.H||0,asked:true,got:load.length,yaw,B:{none:1}};trip.t=trip.P.at+.3},
-  stop(){drop();man=null;by=0;trip=null;wait=2+no*1.7;g.visible=false;home=ROWS[no];Object.assign(top,{x:HX,z:home,vx:0,vz:0});Object.assign(sw,{x:0,z:0,vx:0,vz:0})},
+  stop(){drop();man=null;by=0;trip=null;wait=2+no*1.7;g.visible=false;Object.assign(top,{x:HX,z:rest(no),vx:0,vz:0});Object.assign(sw,{x:0,z:0,vx:0,vz:0})},
   /** off it goes, and to which press it will bring what it finds; id: the crate it is after */
-  start(x,z,y,to,id){if(!built){built=true;make()}trip={x,z,y,t:0,to,a:home,b:ROWS[to],P:plan(x,z,y,home,ROWS[to]),u:0,H:0,id};C.sound('hoist',x,z)},
-  /** off it goes to tip a whole container over (js/tipper.js). at: where it takes hold of it */
-  tip(at,to){c.start(at.x,at.z,at.y,to);Object.assign(trip,{tip:at.i,yaw:HP,B:{e:[1.20,.44,1.20,.44],f:[1.20,.44,1.20,.44],lo:at.y-.30,H:.30,none:0}})},
-  /** and back to its place, with nothing in the claw */
-  home(to){trip={x:top.x,z:top.z,y:Math.min(pos.y-HEAD,5),t:0,to,a:top.z,b:ROWS[to],P:plan(top.x,top.z,pos.y-HEAD,top.z,ROWS[to]),u:0,H:0,asked:true,got:0,yaw,B:{none:1}};trip.t=trip.P.at+.3},
+  start(x,z,y,to,id){if(!built){built=true;make()}trip={x,z,y,t:0,to,a:top.z,b:ROWS[to],P:plan(x,z,y,top.z,ROWS[to]),u:0,H:0,id};C.sound('hoist',x,z)},
   /** it has them. L: names of what it takes */
   grab(L){const T=trip||man;if(!T)return;const S=[];for(const id of L){const b=K.ids.get(id);if(b&&!b.cont&&!b.hung&&!b.opened)S.push(b)}T.got=S.length;if(!S.length)return;if(!man)C.took?.(S);
    const B=around4(S,pos.x,pos.z,yaw);shape(B,1);T.H=B.H;Q0.copy(rot).invert();
    for(const b of S){C.lift(b);K.loosen(b,null,true);b.own=0;b.ride=b.hung=true;b.falling=false;b.inside=null;b.b.setBodyType(R.RigidBodyType.KinematicPositionBased,true);const p=b.b.translation(),q=b.b.rotation();load.push({b,p:new THREE.Vector3(p.x,p.y,p.z).sub(pos).applyQuaternion(Q0),q:Q0.clone().multiply(Q1.set(q.x,q.y,q.z,q.w))})}{let a=9e9,b=-9e9,c=9e9,d=-9e9;for(const s of S){a=Math.min(a,s.x0);b=Math.max(b,s.x1);c=Math.min(c,s.z0);d=Math.max(d,s.z1)}if(b>a)T.off=[(a+b)/2-pos.x,(c+d)/2-pos.z]}C.sound('grab',top.x,top.z)},
   /** it lets go over the hopper */
-  release(){if(man){const L=load.map(l=>l.b);if(drop()){C.sound('open',top.x,top.z);for(const b of L){b.tossed=1;b.vyp=0}}man.H=0;return}if(!trip)return;if(drop())C.sound('open',HX,trip.b);trip.done=true;home=trip.b},
+  release(){if(man){const L=load.map(l=>l.b);if(drop()){C.sound('open',top.x,top.z);for(const b of L){b.tossed=1;b.vyp=0}}man.H=0;return}if(!trip)return;if(drop())C.sound('open',HX,trip.b);trip.done=true},
   /** before the physics step: everything is pulled along, the claw swings after it and the crates hang in the claw */
-  pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=home,y=pos.y+(6.9-pos.y)*Math.min(1,dt*2.5),calm=1.4,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
-   if(man){const m=man,sp=val('motor')*1.5;m.shut-=dt;
+  /** who has the right of way: whoever is taking hold or letting go does not budge, then those with a load, then those on their way, then those who wait */
+  get rank(){const T=trip;if(man)return 4;if(!T)return 0;const W=T.P;return T.t>W.go-.1&&T.t<W.up||T.t>W.back-.25&&T.t<W.let+.1?3:load.length?2:1},
+  pre(dt){if(!trip&&!man&&!(no<val('crane')&&P.lv))return;let x=HX,z=rest(no),y=wrist+(6.9-wrist)*Math.min(1,dt*2.5),calm=1.4,turn=0,want=[.46,.46,.46,.46],wf=want,wd=.75,hold=false;
+   if(man){const m=man,sp=val('motor')*.75;m.shut-=dt;
     if(C.lead()){const[lo,r]=c.low(),gap=pos.y-lo,ok=(X,Z)=>X>-64.6&&X<-1.6&&Math.abs(Z)<20.4&&c.under(X,Z,r)<=m.y-gap+.03,e=1-Math.exp(-dt*3.5);m.vx=(m.vx||0)+(m.ix*sp-(m.vx||0))*e;m.vz=(m.vz||0)+(m.iz*sp-(m.vz||0))*e;
      // left alone above a crate it settles right over its middle
      if(m.B&&!load.length&&!m.ix&&!m.iz){const q=1-Math.exp(-dt*2.5);m.vx+=(clamp((m.B.x-m.x)*2,-.8,.8)-m.vx)*q;m.vz+=(clamp((m.B.z-m.z)*2,-.8,.8)-m.vz)*q}
@@ -277,42 +281,44 @@ function makeCrane(scene,C,P,no){
     if(load.length)want=null;else{if((m.seen-=dt)<=0){m.seen=.2;const L=pos.y-HEAD-c.under(pos.x,pos.z,.3)<1.6?C.look(c.lv||1,{x:pos.x,z:pos.z,y:pos.y-HEAD,man:1}).map(id=>K.ids.get(id)).filter(Boolean):[];m.L=L;m.B=L.length?around4(L,pos.x,pos.z,m.yaw=square(turnOf(L[0]))):null}if(m.B){want=m.B.e;wf=m.B.f;wd=clamp(y-m.B.lo+.02,.5,HEAD+m.B.H+.02);turn=m.yaw}}if(load.length)turn=yaw}
    if(trip){const T=trip,W=T.P,e=ss,D=Math.abs(T.x-HX),leg=(k,z0)=>{const dz=Math.abs(T.z-z0)*.8,s=k*(D+dz||1),a=s<dz?0:(s-dz)/(D||1);x=HX+(T.x-HX)*a;z=z0+(T.z-z0)*(s<dz?s/(dz||1):1)};// out: across first, then along; back the other way round
     if(T.t<W.up)leg(T.t<W.go?e(0,W.go,T.t):1,T.a);else{const q=e(W.up,W.back,T.t);leg(1-q,T.b);if(T.off){x-=T.off[0]*q;z-=T.off[1]*q}}/* the middle of the load goes over the hopper, not the middle of the claw */const low=T.y+HEAD;
-    if(T.t<W.go)y=pos.y+(TOP-.3-pos.y)*Math.min(1,dt*4);else if(T.t<W.at)y=TOP-.3+(low-TOP+.3)*e(W.go,W.at-.3,T.t);else if(T.t<W.up)y=low+(TOP-low)*e(W.at+.3,W.up,T.t);else if(T.t<W.back)y=TOP;else if(!T.done)y=TOP+(/* it stops well above the hopper */Math.min(TOP,RIM_Y+OPEN+HEAD+(T.H||.8))-TOP)*e(W.back,W.back+1.6,T.t);
+    if(T.t<W.go)y=wrist+(TOP-.3-wrist)*Math.min(1,dt*4);else if(T.t<W.at)y=TOP-.3+(low-TOP+.3)*e(W.go,W.at-.3,T.t);else if(T.t<W.up)y=low+(TOP-low)*e(W.at+.3,W.up,T.t);else if(T.t<W.back)y=TOP;else if(!T.done)y=TOP+(/* it stops well above the hopper */Math.min(TOP,RIM_Y+OPEN+HEAD+(T.H||.8))-TOP)*e(W.back,W.low,T.t);
     // its arms take the measure of the crates before it comes down on them
     if(T.t>=W.go-.4&&T.t<W.at&&!T.B){const L=C.look(c.lv||1,T).map(id=>K.ids.get(id)).filter(Boolean);T.B=L.length?around4(L,T.x,T.z,T.yaw=square(turnOf(L[0]))):{none:1}}
     if(T.t<W.back)turn=T.yaw||0;if(T.B&&!T.B.none&&!T.got&&T.t<W.up){want=T.B.e;wf=T.B.f;wd=y-T.B.lo+.02;wd=Math.min(wd,HEAD+T.B.H+.02)}if(T.got&&!T.done){want=null}
-    hold=load.length>0||T.t>W.at-.28&&T.t<W.at+.1;calm=T.t>W.go&&T.t<W.at+.35?9:T.t>W.back?3.6:load.length?1.2:1.4}
-   // it holds the end of a container: it goes wherever that goes, and turns with it
-   const H=C.hook(no);if(H){const k=1-Math.exp(-dt*(c.held=(c.held||0)+dt*6));x=pos.x+(H.x-pos.x)*k;y=pos.y+(H.y-pos.y)*k;z=pos.z+(H.z-pos.z)*k;turn=H.yaw;want=wf=[1.20,.44,1.20,.44];wd=HEAD+.30;hold=true;if(man)Object.assign(man,{x,y,z,vx:0,vz:0})}else c.held=0;
+    hold=load.length>0||T.t>W.at-.28&&T.t<W.at+.1;calm=T.t>W.go&&T.t<W.at+.35?9:T.t>W.back?7:(load.length?1.2:1.4)*Math.max(1,val('motor')/4)}
    grip+=((hold?1:0)-grip)*(1-Math.exp(-dt*14));yaw+=(turn-yaw)*(1-Math.exp(-dt*2.2));
    // with nothing to take the hooks stand open
    splay+=((want&&want===wf&&!load.length?.5:0)-splay)*(1-Math.exp(-dt*5));
    if(want){const k=1-Math.exp(-dt*6);for(let i=0;i<4;i++){ext[i]+=(want[i]-ext[i])*k;foot[i]+=(wf[i]-foot[i])*k}deep+=(wd-deep)*k}
    // the carriage is pulled along softly, so that it takes the corner in a curve
-   if(!H){const k=1-Math.exp(-dt*2.8);(trip||man)&&(x=top.x+(x-top.x)*k,z=top.z+(z-top.z)*k)}
+   // two of them never hang in the same place: the one that has to give way passes the other in a bow. On which side it does is settled when they meet
+   {const me=c.rank;let X=0,Z=0;if(me<3)for(const k of P.cranes)if(k!==c&&k.g.visible){let a=x-k.at.x,b=z-k.at.z;const d=Math.hypot(a,b),R=3.5;if(d>R+.4||me>k.rank||me===k.rank&&no<k.no){dodge.delete(k);continue}
+      let w=dodge.get(k);if(!w){const va=Math.abs(a-(top.x-k.at.x)),vb=Math.abs(b-(top.z-k.at.z));dodge.set(k,w=vb>va?[1,1]:[0,Math.abs(b)>.2?Math.sign(b):no&1?1:-1])}
+      if(w[0]){const n=R*(1-Math.min(1,b*b/R/R));if(a<n)X=Math.max(X,n-a)}else{const n=R*(1-Math.min(1,a*a/R/R));if(b*w[1]<n)Z=clamp(k.at.z+n*w[1],-20.5,20.5)-z}}
+    const f=me>2?9:6;bow.u+=((X-bow.x)*f*f-2*f*bow.u)*dt;bow.v+=((Z-bow.z)*f*f-2*f*bow.v)*dt;bow.x+=bow.u*dt;bow.z+=bow.v*dt;if(!man){x+=bow.x;z+=bow.z}}
+   {const k=1-Math.exp(-dt*2.8*Math.sqrt(Math.max(1,val('motor')/4)));x=top.x+(x-top.x)*k;z=top.z+(z-top.z)*k}
    // the claw hangs from the wrist, and the arm gives
-   const l=GIVE,vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
-   const m=l*.62,far=(sw.x*sw.x+sw.z*sw.z)/(m*m),pull=9.81/l*(1+far*far*5);sw.vx+=(-pull*sw.x-ax-sw.vx*calm)*dt;sw.vz+=(-pull*sw.z-az-sw.vz*calm)*dt;sw.x+=sw.vx*dt;sw.z+=sw.vz*dt;const r=Math.hypot(sw.x,sw.z);if(r>m){sw.x*=m/r;sw.z*=m/r;sw.vx*=.8;sw.vz*=.8}
-   if(H)sw.x=sw.z=sw.vx=sw.vz=0;pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));if(H)rot.premultiply(H.q);
+   wrist=y;/* the faster the motor, the more gently it pulls away for its speed */const soft=Math.min(1,5/val('motor')),l=GIVE,vx=(x-top.x)/dt,vz=(z-top.z)/dt,ax=clamp((vx-top.vx)/dt,-30,30),az=clamp((vz-top.vz)/dt,-30,30);Object.assign(top,{x,z,vx,vz});
+   const m=l*.62,far=(sw.x*sw.x+sw.z*sw.z)/(m*m),pull=9.81/l*(1+far*far*5);sw.vx+=(-pull*sw.x-ax*soft-sw.vx*calm)*dt;sw.vz+=(-pull*sw.z-az*soft-sw.vz*calm)*dt;sw.x+=sw.vx*dt;sw.z+=sw.vz*dt;const r=Math.hypot(sw.x,sw.z);if(r>m){sw.x*=m/r;sw.z*=m/r;sw.vx*=.8;sw.vz*=.8}
+   pos.set(x+sw.x,y+l-Math.sqrt(l*l-sw.x*sw.x-sw.z*sw.z),z+sw.z);rot.setFromEuler(E0.set(-Math.asin(clamp(sw.z/l,-1,1)),0,Math.asin(clamp(sw.x/l,-1,1)))).multiply(Q0.setFromAxisAngle(UPV,yaw));
    c.roll(dt);
    for(let i=load.length;i--;){const{b,p,q}=load[i];if(K.ids.get(b.nid)!==b||!b.b){load.splice(i,1);continue}b.b.setNextKinematicTranslation(V0.copy(p).applyQuaternion(rot).add(pos));b.b.setNextKinematicRotation(Q1.copy(rot).multiply(q))}},
   /** the shoulder never leaves the rails: it runs along one (on 0) or over a cross rail to another one (on 1), and the arm reaches for what is beside it.
       At the end of a trip it is on its way to the rail that it will need */
-  roll(dt){const b=base,wx=clamp(pos.x-sw.x+OFF,-64.4,-1.6),z=clamp(top.z,-21,21),goal=trip?trip.t<trip.P.up?trip.z:trip.b:man?z:home,c=near(CROSS,b.x),vm=val('motor')*3+3;
+  roll(dt){const b=base,wx=clamp(pos.x-sw.x+OFF,-64.4,-1.6),z=clamp(top.z,-21,21),goal=trip?trip.t<trip.P.up?trip.z:trip.b:man?z:rest(no),c=near(CROSS,b.x),vm=val('motor')*3+3,fast=Math.max(1,(val('motor')/5)**1.4);
    if(Math.hypot(wx-b.x,z-b.z)>12){b.on=0;b.z=near(RAILS,z);b.x=wx;b.v=0;b.c=null;return}
    const there=Math.abs(b.x-c)<.02,far=Math.abs(b.z-z)>1.95;if(!b.on&&there&&(far||Math.abs(b.z-z)>.3&&Math.abs(wx-c)<1.5)){b.on=1;b.x=c;b.c=null}let to;
    if(b.on){if(Math.abs(wx-c)<1.4&&(man||Math.abs(goal-z)>2.4))to=z;// it goes along with the claw
      else{const g=Math.abs(goal-z)<2.4?goal:z;to=near(RAILS.filter(r=>Math.abs(r-g)<1.8),man?b.z:g);if(Math.abs(b.z-to)<.03){b.z=to;b.on=0;return}}}
    // the cross rail on the shortest way there; it stays with its choice
    else if(far)to=b.c??=!man?CROSS[0]:CROSS.reduce((p,q)=>Math.abs(q-b.x)+Math.abs(q-wx)*.6<Math.abs(p-b.x)+Math.abs(p-wx)*.6?q:p);else{b.c=null;to=wx}
-   const k=b.on?'z':'x',e=to-b[k],want=Math.sign(e)*Math.min(vm,Math.sqrt(50*Math.abs(e)),Math.abs(e)*14);if(b.k!==k){b.k=k;b.v=0}b.v+=clamp(want-b.v,-45*dt,45*dt);const n=b.v*dt;if(Math.abs(e)<.03&&Math.abs(b.v)<2||e*n>0&&Math.abs(n)>Math.abs(e)&&Math.abs(b.v)<2){b[k]=to;b.v*=.8}else b[k]+=n},
-  step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(T.tip!=null){if(T.t<T.P.at)return;if(C.hook(no)){T.seen=true;T.late=0}else if(T.seen||C.lead()&&T.asked||(T.late=(T.late||0)+dt)>12)c.home(T.to);else if(C.lead()){T.asked=true;C.tipBegin(T.tip,no)}if(trip===T)T.t=T.P.at;return}if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
-     const late=T.P.back+1.75;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].room(T.u||0)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
-    else if(!T.done&&T.t>=T.P.back+1.75&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.back+1.76);
+   const k=b.on?'z':'x',e=to-b[k],want=Math.sign(e)*Math.min(vm,Math.sqrt(50*fast*Math.abs(e)),Math.abs(e)*14*Math.sqrt(fast));if(b.k!==k){b.k=k;b.v=0}b.v+=clamp(want-b.v,-45*fast*dt,45*fast*dt);const n=b.v*dt;if(Math.abs(e)<.03&&Math.abs(b.v)<2||e*n>0&&Math.abs(n)>Math.abs(e)&&Math.abs(b.v)<2){b[k]=to;b.v*=.8}else b[k]+=n},
+  step(dt){const n=no<val('crane')?val('claw'):0;c.lv=n;if(man){if(!n){drop();man=null;by=0}return}if(trip){const T=trip;T.t+=dt;if(!T.done&&T.t>T.P.q&&T.t-dt<=T.P.q&&taken(T)){T.t=T.P.q;T.hold=(T.hold||0)+dt}if(C.lead()){if(!T.asked&&T.t>=T.P.at){T.asked=true;const L=C.pick(n,T);T.u=L.reduce((s,id)=>s+C.unitsAt(id),0);C.tellGrab(no,L);c.grab(L)}
+     const late=T.P.let;if(!T.done&&T.t>=late){if(!load.length||P.list[T.to].room(T.u||0)){T.u=0;c.release();C.tellRelease(no)}else T.t=late}}
+    else if(!T.done&&T.t>=T.P.let&&T.t<T.P.back+6)T.t=Math.min(T.t,T.P.let+.01);
     if(T.done&&T.t>=T.P.end)trip=null;else if(T.t>90){drop();trip=null}return}
-   if(!n||!C.lead()||(wait-=dt)>0)return;const own=P.list[no],m=own.lv&&own.load+own.due<own.cap*.5?own:P.least();/* a crate of the kind it takes holds some ninety pieces at most */if(m.load+m.due+n*90>m.cap){wait=1;return}
-   {const q=P.cranes.some(k=>k!==c&&k.trip?.tip!=null)?null:C.tipNext();if(q){wait=.25;c.tip(q,m.row);C.tellGo(no,q.x,q.z,q.y,m.row,q.i);return}}
-   const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.25;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
+   if(!n||!C.lead()||(wait-=dt)>0)return;const own=P.list[rowOf(no)],m=own.lv&&own.load+own.due<own.cap*.5?own:P.least();/* a crate of the kind it takes holds some ninety pieces at most */if(m.load+m.due+n*90>m.cap){wait=1;return}
+   const t=C.target(no,P.cranes,m.z);if(!t){wait=3;return}wait=.1;c.start(t.x,t.z,t.y,m.row,t.id);C.tellGo(no,t.x,t.z,t.y,m.row)},
   draw(dt,t){const vis=no<val('crane')&&P.lv>0||!!trip||!!man;if(vis&&!built){built=true;make()}g.visible=vis;if(!vis)return;
    turn2(dt);plat.position.set(base.x,ROOF,base.z);plat.rotation.y=0;tur.rotation.y=base.a;claw.position.copy(pos);claw.quaternion.copy(rot);cone.material.uniforms.o.value=trip||man?.10:.035;beacon.emissiveIntensity=trip||man?(t*1.6%1<.25?9:.2):.2;
    bend();const o=(1-grip)*.035,n=deep-.26,q=Math.min(1,n/.52);

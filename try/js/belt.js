@@ -7,8 +7,8 @@
 import {THREE,HP,val,clamp,rnd,sr,lit,aside,U,DITCH} from './core.js';
 import {R,world,PX,PR,RIM,ZA,ZW,XW,M,muv,cv,tex,blots,scuff,floors,notch,floorWords} from './world.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-/** where the belts begin and end, how high the rubber lies, the side aisles, where their belts turn (between the pillar and the workbench), half their width; and how wide that turn is on the inside */
-const {x0:X0,x1:X1,y:LOW,zs:ZS,xc:XC,ws:WS}=DITCH,IN=DITCH.r-WS,PIT=.5;
+/** where the belts begin and end, how high the rubber lies, the side aisles, where their belts turn (between the pillar and the workbench), and the middle of that turn */
+const {x0:X0,x1:X1,y:LOW,zs:ZS,xc:XC,r:RT}=DITCH,PIT=.5;
 /** the steel edge that lies flush in the floor; where the channel goes through the rim of the sluice its walls are as high as that rim (from x EDGE on) */
 const LIP=.055,UP=.007,EDGE=PX-PR-.49,HEAD=RIM+.014,CHEEK=.05,UND=LOW-.1;
 /** loose junk fills the channel and no more: at most so many pieces on half a metre of a belt this wide, and so high over the rubber. Pressed cubes do not count */
@@ -22,11 +22,11 @@ export function makeBelt(scene,C){
  let look='',HW=.47,off=0,pace=0,n=0,scan=0,mov=[],frame=null,lines=[],map,lamps={},mat,bins=[],shed=0;
  // a line: at(s) gives the middle of the belt there, its direction and the angle it has turned by; s is the way from its beginning
  const main={sg:0,get w(){return HW},len:X1-X0,at:s=>[X0+s,0,1,0,0]};
- const side=sg=>{const r=WS+IN,a=XC-r-X0,b=r*HP,z=sg*ZS;return{sg,r,a,b,w:WS,len:a+b+(ZS-r-HW*.5),at(s){if(s<a)return[X0+s,z,1,0,0];if(s<a+b){const t=(s-a)/r;return[XC-r+Math.sin(t)*r,z-sg*r*(1-Math.cos(t)),Math.cos(t),-sg*Math.sin(t),sg*t]}return[XC,z-sg*(r+s-a-b),0,-sg,sg*HP]}}};
+ const side=sg=>{const r=RT,a=XC-r-X0,b=r*HP,z=sg*ZS;return{sg,r,a,b,w:HW,len:a+b+(ZS-r-HW*.5),at(s){if(s<a)return[X0+s,z,1,0,0];if(s<a+b){const t=(s-a)/r;return[XC-r+Math.sin(t)*r,z-sg*r*(1-Math.cos(t)),Math.cos(t),-sg*Math.sin(t),sg*t]}return[XC,z-sg*(r+s-a-b),0,-sg,sg*HP]}}};
  /** the place on a belt: which one, how far along it and how far from its middle (to the right of where it goes) */
  const at1=(i,x,z)=>{if(!i)return{l:0,s:x-X0,o:z};const{sg,r,a,b}=lines[i],t=z*sg;if(t<HW)return null;if(x<XC-r)return{l:i,s:x-X0,o:z-sg*ZS};if(t<ZS-r)return{l:i,s:a+b+(ZS-r-t),o:(x-XC)*sg};
   const cx=x-(XC-r),cz=t-(ZS-r);return{l:i,s:a+Math.atan2(cx,cz)*r,o:(Math.hypot(cx,cz)-r)*sg}};
- const find=(x,z,m=0)=>{if(x<X0-m)return null;for(let i=0;i<Math.max(1,lines.length);i++){if(!i&&x>X1+.02)continue;const f=at1(i,x,z);if(f&&Math.abs(f.o)<=(i?WS:HW)+m)return f}return null};
+ const find=(x,z,m=0)=>{if(x<X0-m)return null;for(let i=0;i<Math.max(1,lines.length);i++){if(!i&&x>X1+.02)continue;const f=at1(i,x,z);if(f&&Math.abs(f.o)<=HW+m)return f}return null};
  const place=r=>{const L=lines[r.l]||main,[x,z,ux,uz,yaw]=L.at(r.s);return[x-uz*r.o,z+ux*r.o,yaw]};
  const turn=r=>QY.setFromAxisAngle(UPV,place(r)[2]);
  const o={riders,lv:0,run:false,why:'',g,get pace(){return pace},get HW(){return HW},get lines(){return lines.length},top,find,
@@ -41,7 +41,7 @@ export function makeBelt(scene,C){
   /** which way it goes there: x and z, and how far from the middle; for the broom */
   flow(x,z,m=0){const f=o.lv>0&&find(x,z,m);if(!f)return null;const[,,ux,uz]=lines[f.l].at(f.s);return{ux,uz,o:f.o,w:lines[f.l].w,nx:-uz,nz:ux}},
   /** the floor they take up, as rectangles */
-  zones(m=0){const w=WS+m,L=[[X0,X1,-HW-m,HW+m]];for(const{sg}of lines)if(sg)L.push([X0,XC+w,sg*ZS-w,sg*ZS+w],[XC-w,XC+w,Math.min(sg*w,sg*ZS),Math.max(sg*w,sg*ZS)]);return o.lv?L:[]},
+  zones(m=0){const w=HW+m,L=[[X0,X1,-HW-m,HW+m]];for(const{sg}of lines)if(sg)L.push([X0,XC+w,sg*ZS-w,sg*ZS+w],[XC-w,XC+w,Math.min(sg*w,sg*ZS),Math.max(sg*w,sg*ZS)]);return o.lv?L:[]},
   /** make it fit the upgrades; true: there is more of it than before */
   set(L){const lv=L.belt||0,k=lv?[L.wide||0,L.sides||0].join():'';o.lv=lv;g.visible=lv>0;let more=false;
    if(k!==look){const was=[HW,lines.length,look];look=k;HW=val('wide')/200;for(const b of[...mov.map(m=>m[0]),frame])if(b)world.removeRigidBody(b);mov=[];frame=null;for(const c of floors)c.setEnabled(!lv);U.cutU.value.set(lv?HW:0,(L.sides||0)>0?1:0,(L.sides||0)>1?1:0);notch(lv?HW+CHEEK:0);floorWords(!!lv);for(const m of[...g.children]){g.remove(m);m.geometry.dispose()}
@@ -106,22 +106,22 @@ export function makeBelt(scene,C){
  /** the points along a line where its walls are cut; long: close enough together for the light */
  const cuts=(a,b,step,more=[])=>{const S=[a];for(let s=a+step;s<b-step*.3;s+=step)S.push(s);for(const s of more)if(s>a+.01&&s<b-.01)S.push(s);S.push(b);return S.sort((p,q)=>p-q)};
  /** The walls, seen from inside: [points along the edge of the channel, which way is outside there, closed at the beginning]. The main one's wall is open where a side belt comes in, and there both are mitred */
- const walls=()=>{const L=[],r=WS+IN;
-  for(const s of[-1,1]){const run=(x0,x1,m0,m1)=>L.push({p:cuts(x0,x1,4).map(x=>[x,s*HW]),n:()=>[0,s],m0,m1});if(lines.some(l=>l.sg===s)){run(X0,XC-WS,0,-1);run(XC+WS,EDGE,1,0)}else run(X0,EDGE,0,0)}
-  for(const l of lines)if(l.sg)for(const k of[-1,1]){const S=[...cuts(0,l.a,4),...Array.from({length:14},(_,i)=>l.a+l.b*(i+1)/14),...cuts(l.a+l.b,l.a+l.b+ZS-r-HW,2).slice(1)],D=S.map(s=>{const[,,ux,uz]=l.at(s);return[-uz*k,ux*k]});L.push({p:S.map(s=>{const[x,z,ux,uz]=l.at(s);return[x-uz*WS*k,z+ux*WS*k]}),n:i=>D[i],m0:0,m1:0,side:l.sg})}
+ const walls=()=>{const L=[],r=RT;
+  for(const s of[-1,1]){const run=(x0,x1,m0,m1)=>L.push({p:cuts(x0,x1,4).map(x=>[x,s*HW]),n:()=>[0,s],m0,m1});if(lines.some(l=>l.sg===s)){run(X0,XC-HW,0,-1);run(XC+HW,EDGE,1,0)}else run(X0,EDGE,0,0)}
+  for(const l of lines)if(l.sg)for(const k of[-1,1]){const S=[...cuts(0,l.a,4),...Array.from({length:14},(_,i)=>l.a+l.b*(i+1)/14),...cuts(l.a+l.b,l.a+l.b+ZS-r-HW,2).slice(1)],D=S.map(s=>{const[,,ux,uz]=l.at(s);return[-uz*k,ux*k]});L.push({p:S.map(s=>{const[x,z,ux,uz]=l.at(s);return[x-uz*HW*k,z+ux*HW*k]}),n:i=>D[i],m0:0,m1:0,side:l.sg})}
   return L};
- const solids=()=>{const D=R.ColliderDesc,kin=(x,z)=>{const b=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());mov.push([b,x,z]);return b},ahead=kin(1,0);
+ const solids=()=>{const D=R.ColliderDesc,IN=RT-HW,kin=(x,z)=>{const b=world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());mov.push([b,x,z]);return b},ahead=kin(1,0);
   frame=world.createRigidBody(R.RigidBodyDesc.fixed());
   const box=(x0,x1,y0,y1,z0,z1,b=frame,fr=.8)=>world.createCollider(D.cuboid((x1-x0)/2,(y1-y0)/2,(z1-z0)/2).setTranslation((x0+x1)/2,(y0+y1)/2,(z0+z1)/2).setFriction(fr),b),slab=(x0,x1,z0,z1)=>x1-x0>.001&&z1-z0>.001&&box(x0,x1,-1,0,z0,z1),deck=(x0,x1,z0,z1,b)=>box(x0,x1,LOW-.12,LOW,z0,z1,b,1.3);
   /** a post of floor over these corners */
   const post=(P,y0=-1,y1=0)=>{const d=D.convexHull(new Float32Array(P.flatMap(([x,z])=>[x,y0,z,x,y1,z])));if(d)world.createCollider(d.setFriction(.8),frame)};
-  const r=WS+IN,F=PX-PR-.05,xl=XC-WS,xr=XC+WS,zi=ZS-WS,zo=ZS+WS;
+  const r=RT,F=PX-PR-.05,xl=XC-HW,xr=XC+HW,zi=ZS-HW,zo=ZS+HW;
   // the floor of the hall and of the sluice room, with the channel left out
   slab(XW-.2,X0,-HW,HW);box(X0,X1,-1.2,LOW-.14,-HW,HW);deck(X0,X1,-HW,HW,ahead);
   for(const s of[-1,1]){const sl=(x0,x1,a,b)=>slab(x0,x1,Math.min(s*a,s*b),Math.max(s*a,s*b));sl(-.2,F,HW,ZW);
    if(!lines.some(l=>l.sg===s)){sl(XW-.2,-.2,HW,ZA);continue}
    sl(XW-.2,X0,HW,ZA);sl(X0,-.2,zo,ZA);sl(xr,-.2,HW,zo);sl(X0,xl-IN,HW,zi);sl(xl-IN,xl,HW,zi-IN);
-   const cx=XC-r,cz=ZS-r,arc=(R0,t)=>[cx+Math.sin(t)*R0,s*(cz+Math.cos(t)*R0)],N=6,T=i=>i/N*HP;post([[cx,s*cz],...Array.from({length:N+1},(_,i)=>arc(IN,T(i)))]);for(let i=0;i<N;i++)post([arc(WS+r,T(i)),arc(WS+r,T(i+1)),[xr,s*zo]]);
+   const cx=XC-r,cz=ZS-r,arc=(R0,t)=>[cx+Math.sin(t)*R0,s*(cz+Math.cos(t)*R0)],N=6,T=i=>i/N*HP;post([[cx,s*cz],...Array.from({length:N+1},(_,i)=>arc(IN,T(i)))]);for(let i=0;i<N;i++)post([arc(HW+r,T(i)),arc(HW+r,T(i+1)),[xr,s*zo]]);
    const zz=(a,b)=>[Math.min(s*a,s*b),Math.max(s*a,s*b)];deck(X0,cx,...zz(zi,zo),ahead);deck(xl,xr,...zz(HW,cz),kin(0,-s));box(cx,xr,LOW-.12,LOW,...zz(cz,zo),frame,.9);box(X0,xr,-1.2,LOW-.14,...zz(HW,zo))}
   // round the mouth in the wall of the sluice, and under it; the rim beside it, and the cheeks of the channel
   const at=(q,z)=>PX-Math.sqrt(q*q-z*z),Z=[0,1,2,3,4].map(i=>HW+(1.2-HW)*i/4);
@@ -151,7 +151,7 @@ export function makeBelt(scene,C){
   {const S=[[X0,LOW],[X1-.03,LOW],[X1,LOW-.012],[X1+.012,LOW-.04],[X1,LOW-.068],[X1-.045,LOW-.075]];let d=0;for(let i=1;i<S.length;i++){const[a,p]=S[i-1],[b,q]=S[i],e=d+Math.hypot(b-a,q-p);strip([a,p,-HW],[a,p,HW],[b,q,-HW],[b,q,HW],d,e);d=e}}
   const at=(l,s,k,y)=>{const[x,z,ux,uz]=l.at(s);return[x-uz*k,y,z+ux*k]};
   for(const l of lines){const W=l.w,R=W+LIP/2;
-   for(let s=2;s<(l.sg?l.len:EDGE-X0)-.6;s+=4.5)for(const k of[-1,1])for(const[c,e]of[['run',-.04],['stop',.04]]){const[x,,z]=at(l,s+e,k*R,0);if(!l.sg&&Math.abs(x-XC)<WS+.4)continue;lp[c].push(new THREE.SphereGeometry(.013,12,8).scale(1,.45,1).translate(x,UP,z))}
+   for(let s=2;s<(l.sg?l.len:EDGE-X0)-.6;s+=4.5)for(const k of[-1,1])for(const[c,e]of[['run',-.04],['stop',.04]]){const[x,,z]=at(l,s+e,k*R,0);if(!l.sg&&Math.abs(x-XC)<HW+.4)continue;lp[c].push(new THREE.SphereGeometry(.013,12,8).scale(1,.45,1).translate(x,UP,z))}
    if(!l.sg)continue;const e=l.a+l.b,S=[...cuts(0,l.a,4),...Array.from({length:14},(_,i)=>l.a+l.b*(i+1)/14),...cuts(e,e+ZS-l.r-HW,2).slice(1)];
    for(let i=1;i<S.length;i++){const[s,t]=[S[i-1],S[i]];strip(at(l,s,-W,LOW),at(l,s,W,LOW),at(l,t,-W,LOW),at(l,t,W,LOW),s,t)}}
   const add=(q,m)=>{const e=new THREE.Mesh(q,m);e.castShadow=m!==mat;e.receiveShadow=true;g.add(e);return e},geo=(p,u)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(u)q.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));q.computeVertexNormals();return q};
