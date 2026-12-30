@@ -52,6 +52,8 @@ export const UP=[
  up('twin','TWO AT ONCE','cubes with one stroke',[1,2],620000,1,{at:[3,8],req:[['pace',6]]}),
  up('presses','SIDE PRESSES','more presses, at the side belts',['NONE','ONE','BOTH'],90000,2.2,{at:[3,6],req:[['feed',2],['sides',2,'far']],own:0}),
  // for people: whole piles at once on the cart, and the colossal ones
+ // the containers stay the work of people, only with better tools (js/hose.js)
+ up('hose','SUCTION HOSE','pieces a second, out of a container',[0,40,80,150,300],0,1,{cost:[38000,62000,90000,125000],at:[2,6],req:[['tool',5,'far'],['press',1,'far']],own:0}),
  up('fork','LOADING FORK','crates of a pile the cart lifts at once',[0,2,3,4,6,8],11000,2.5,{at:[0,9],req:[['cart',3,'far'],['feed',2,'far']],own:0}),
  // the cranes cope with the crates, also the colossal ones, two for every press; the containers are left to the people (the owner's wish, 2026-12-29). They are quick, so all three cost as much as anything may
  up('crane','AUTOMATIC CRANE','cranes under the roof',[0,2,4,6],0,1,{cost:[60000,95000,TOP],at:[1,9],req:[['feed',2,'far']],own:0}),

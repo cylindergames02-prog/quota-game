@@ -1,6 +1,6 @@
 /* The hall from above, on the middle screen of the monitoring desk, once there is a crane (the owner's wish): whoever sits there clicks the crates which the cranes are to fetch, and they
    do it in that order. What is in the queue has a pale yellow frame and its number. The queue is the same for everybody: the computer in charge keeps it, the others ask for changes
-   ('cq'), and whatever has been fetched, opened or carried off drops out of it by itself. With nothing in it the cranes choose for themselves (craneTarget in js/game.js).
+   ('qu'), and whatever has been fetched, opened or carried off drops out of it by itself. With nothing in it the cranes choose for themselves (craneTarget in js/game.js).
    The picture is the real hall, seen straight down from just under the girders. */
 import {THREE,TAU,clamp,ren,scene} from './core.js';
 import {N} from './net.js';
@@ -32,11 +32,11 @@ export function makePlan(C){
   g.textAlign='center';g.textBaseline='middle';list.forEach((id,i)=>{const c=K.ids.get(id);if(!c)return;const[X,Y]=map(...at(c)),s=clamp(Math.min(c.T.s[0],c.T.s[2])*k*.62,9,34);g.font=`700 ${s}px "Barlow Condensed",sans-serif`;g.lineWidth=s*.22;g.lineJoin='round';g.strokeStyle='rgba(16,15,10,.85)';g.strokeText(i+1,X,Y);g.fillStyle='#ffe685';g.fillText(i+1,X,Y)});
   const s=list.length?`${list.length} in the queue`:'The cranes choose for themselves';g.textAlign='left';g.font='600 24px "Barlow Condensed",sans-serif';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(s,28,72);g.fillStyle='#ffe685';g.fillText(s,28,72);if(over?.ok&&over.ok!==true){g.strokeText(over.ok,cur.x+24,cur.y+8);g.fillStyle='#ffb09c';g.fillText(over.ok,cur.x+24,cur.y+8)}
   g.save();g.translate(cur.x,cur.y);if(C.touch){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-12,0);g.lineTo(12,0);g.moveTo(0,-12);g.lineTo(0,12);g.stroke()}else{g.beginPath();for(const[a,b]of[[0,0],[0,19],[4.6,14.6],[8,22],[11,20.6],[7.6,13.4],[14,13.4]])g.lineTo(a,b);g.closePath();g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=1.6;g.fill();g.stroke()}g.restore()};
- const change=L=>{list=L;if(N.on&&N.lead)N.send('cq',list)};
+ const change=L=>{list=L;if(N.on&&N.lead)N.send('qu',list)};
  /** the computer in charge: these crates come into the queue, or go out of it if the first one is in it; none: it is emptied */
  const order=ids=>{if(!ids.length){if(list.length)change([]);return}if(list.includes(ids[0])){change(list.filter(i=>!ids.includes(i)));return}const L=ids.filter(i=>!list.includes(i)&&C.top(K.ids.get(i))===true);if(L.length)change([...list,...L].slice(0,MOST))};
- N.handlers.cq=(f,ids)=>{if(!good(ids))return;if(N.lead)order(ids);else if(f===N.host)list=ids};
- const ask=ids=>N.lead?order(ids):N.tell(N.host,'cq',ids);
+ N.handlers.qu=(f,ids)=>{if(!good(ids))return;if(N.lead)order(ids);else if(f===N.host)list=ids};
+ const ask=ids=>N.lead?order(ids):N.tell(N.host,'qu',ids);
  const o={get list(){return list},set list(L){if(good(L))list=[...L]},get on(){return on},cur,eye,under,order:ask,get over(){return over},get high(){return high},
   /** somebody sits down in front of it, or gets up */
   open(v){if(v===on)return;on=v;keys.clear();can.style.display=v?'block':'none';if(v){W=innerWidth;H=innerHeight;high=want=fit(W,H);x=CX;z=0;cur.x=W/2;cur.y=H/2}over=null},
