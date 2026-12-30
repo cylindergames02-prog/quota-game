@@ -11,7 +11,7 @@ import {HX} from './press.js';
 import {KEYS} from './awards.js';
 const{PX,PR,XW,XE,ZA,ZW,SP,BTN,PHONE,BOARD,RIM,camsM,POSTERS}=W,SHOP=[-.24,1.66,5.87],DOOR=[XE,1.7,0],DARK=[-36,6.3,11.1];
 /** seconds after which a group that has been used up may start again */
-const AGAIN={burstRow:500,burstBig:700,burstNear:700,burstHigh:900,burstFind:900,ownCrate:900,radioLoud:900,radioMute:900,coffee:500,knock:700,hatBox:0,gazing:4000,below:4000,order:5000,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
+const AGAIN={hoseClog:400,hoseHat:300,hoseRob:400,robotJam:420,robotRide:300,robotPit:400,robotSpat:400,robotBump:500,robotKick:300,robotSaved:400,burstRow:500,burstBig:700,burstNear:700,burstHigh:900,burstFind:900,ownCrate:900,radioLoud:900,radioMute:900,coffee:500,knock:700,hatBox:0,gazing:4000,below:4000,order:5000,tackle:400,together:900,waitHold:900,letDown:500,spilled:600,locked:260,covered:260,tooHeavy:260,smallFall:500,bigFall:260,caught:300,pileFall:500,closeCall:320,prank:200,slideMan:420,hang:500,craneDrop:420,craneMiss:500,cartCrash:420,phoneRing:420,pass:900,shoveWar:600,cameraHit:600,headHit:300,hatch:300,spill:900,allIn:900,meeting:1200,pointAt:900,sameAgain:1200,relicLost:900,littered:1800,tidy:1800,basketWait:900,flushedMany:900,beltIn:400,cartHit:400,craneSwing:900,quickBack:60,pauseBack:1200,back:0};
 /** keys that do something; anything else is a wrong one */
 const USED=new Set('KeyW KeyA KeyS KeyD ArrowUp ArrowDown ArrowLeft ArrowRight Space ShiftLeft ShiftRight KeyE KeyF KeyQ KeyG KeyR KeyX KeyC KeyH Escape Tab Enter AltLeft AltRight ControlLeft ControlRight MetaLeft MetaRight F5 F11 F12 PrintScreen CapsLock'.split(' '));
 export function makeWatch(C){
@@ -58,7 +58,7 @@ export function makeWatch(C){
   fast(dt){fast(dt)},
   step(dt){T+=dt;acc+=dt;if(acc<.2)return;const d=acc;acc=0;for(let i=late.length;i--;){const[g,a,t]=late[i];if(T>t){late.splice(i,1);continue}late.splice(i,1);if(!o.tell(g,{...a,wait:0}))late.push([g,a,t])}see(d);sec+=d;if(sec>=1){slow(sec);sec=0}}};
  /** what the whole team hears: how much silence it needs */
- const TEAM={burstFirst:.2,burstFind:.2,burstNear:.2,burstBig:.2,burstHigh:.2,burstRow:.2,radioLoud:1,radioMute:1,pcBoth:2,tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
+ const TEAM={robotSaved:.5,burstFirst:.2,burstFind:.2,burstNear:.2,burstBig:.2,burstHigh:.2,burstRow:.2,radioLoud:1,radioMute:1,pcBoth:2,tackle:.5,together:1,letDown:.5,stare:2,shoveWar:0,throwWar:1,chain:1,firstHand:1,boost:1,caught:.5,caughtHeavy:.5,caughtCart:.5,prank:0,pass:1,warned:0,warnFalse:1,craneNear:.5,cartHit:0,cartRide:1,pileFall:.5,firstToss:.5,slideCrate:1,slideMan:.5,bigFall:.5,hang:.5,pointAt:1,fort:1,crateEaten:1,propPipe:.5,radioPipe:.5,propPress:.5};
  const steps=(g,t,L,a)=>{const n=next(g);return n>=0&&t>=L[Math.min(n,L.length-1)]&&o.tell(g,{cool:6,...a})},
   /** seconds for which something has been so without a break */
   dwell=(n,is,dt)=>dw[n]=is?(dw[n]||0)+dt:0,
@@ -109,6 +109,12 @@ export function makeWatch(C){
   smash(b,p,prize){smashes.push(T);while(smashes.length&&T-smashes[0]>25)smashes.shift();const a={q:.2,k:1,cool:90,team:true},L=['burstFirst'];
    if(prize)L.push('burstFind');if(crew().some(w=>Math.hypot(w.tx-p.x,w.tz-p.z)<b.T.s[0]/2+1.3))L.push('burstNear');if(b.ti>1)L.push('burstBig');if(lastToss?.[0]===b&&lastToss[2]-p.y>4.4)L.push('burstHigh');if(smashes.length>2)L.push('burstRow');
    /* a guest only asks the host for it */return L.some(g=>o.tell(g,a)||!N.lead&&last[g]===T)},
+  /** the suction hose (js/hose.js): s.by has it in the hands, by is whoever it takes something from */
+  hose(k,s,by,own){if(k==='take')first('hoseFirst',{q:1});else if(k==='clog'&&own)o.tell('hoseClog',{q:.6,wait:4,cool:150});else if(own&&(k==='hat'||k==='suck'))o.tell(k==='hat'?'hoseHat':'hoseRob',{q:.6,wait:6,cool:120})},
+  /** the cleaning robot (js/robot.js). What happens to it the whole team hears, what it does to somebody's legs only they */
+  robot(k,s,by,own){const g={jam:'robotJam',ride:'robotRide',pit:'robotPit',spat:'robotSpat'}[k];if(g){if(N.lead)o.tell(g,{q:1,wait:8,cool:g==='robotJam'?240:90,team:true,p:g==='robotJam'?.7:1})}else if(own){if(k==='bump')o.tell('robotBump',{q:.8,cool:180});else if(k==='kick')o.tell('robotKick',{q:.6,cool:120});else if(k==='saved')o.tell('robotSaved',{q:.6,wait:5,cool:200,team:true})}},
+  /** the queue of the cranes: so many are in it now */
+  queue(n){if(n>=15)o.tell('queueLong',{q:1,wait:8});else first('queueFirst',{q:1})},
   /** the sound of the radio was turned: he waits until the hand has let go of the knob */volume(v){vol=[v,T]},
   /** the crane has fetched these crates by itself */craneTook(L){if(L.some(b=>{const p=b.b?b.b.translation():b;return b===C.target||dist(p.x,p.z)<b.T.s[0]/2+1.5&&me.y<p.y+1.2}))o.tell('craneThief',{q:.6,wait:4,cool:900})},
   count(was,now){for(let i=NUMBERS.length;i--;){const n=NUMBERS[i];if(n<4||!(was<n&&now>=n))continue;if(n<2e5&&n!==75e3){if(now===n)o.tell('numbers',{i,q:0,cool:0,team:true})}else num=i;break}},

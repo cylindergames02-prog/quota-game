@@ -1,4 +1,4 @@
-// Does the announcer notice the small things (js/watch.js)?  node tests/lines.mjs walk|look|junk|throw|crates|open|climb|sluice|money|special|talk|clock|belt|cranes|carts|team|crew|end
+// Does the announcer notice the small things (js/watch.js)?  node tests/lines.mjs walk|look|junk|throw|crates|open|climb|sluice|money|special|talk|clock|belt|cranes|carts|team|crew|robot|end
 // The colleagues in "team" and "crew" are made up; two real computers: the part "talk" of tests/net.mjs. Without real speech: eyes.test only notes what he would have said.
 import {open} from './lib.mjs';
 const part=process.argv[2]||'walk',g=await open({w:320,h:180,blind:true}),{J}=g;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok ':'FAIL',n,v?'':x)};
@@ -100,6 +100,16 @@ if(part==='money'){
  await S('rich',()=>{kvota.S.cash=1e8;at(-10,3);run(1);later(440)});
  await S('halfTree fullTree',()=>{const U=kvota.tree.UP;let n=0;for(let k=0;k<40;k++)for(const[i,u]of U.entries())if(kvota.tree.cost(u)!=null&&!kvota.tree.missing(u,kvota.S.lv).length){kvota.S.cash=1e9;kvota.buy(i);if(++n%2===0)later(13)}});
  await S('phoneIdle',()=>{const P=kvota.W.PHONE;see(P[0]-1.6,P[2],P);run(6)});await S('phoneRing',()=>{at(-20,3);kvota.phone.ringing=18;run(3)});await S('phonePass',()=>{const P=kvota.W.PHONE;kvota.phone.ringing=30;at(P[0]-1.5,P[2]);run(1);at(-10,3);run(1);kvota.phone.ringing=0});await S('callsTen',()=>{kvota.S.stat.calls=10;run(1.2)});
+ }
+if(part==='robot'){
+ // the newest machines: the cleaning robot, the suction hose, the queue of the cranes
+ await J(()=>{const k=kvota;Object.assign(k.S.lv,{tool:4,belt:4,broom:4,depth:9,robot:2,robots:1,press:3,feed:3,hose:2,crane:2,screens:1});k.levels();window.r=k.robot.live[0];for(const q of k.robot.live)q.fuse=1e9;run(.5)});
+ await S('robotJam*',()=>{for(let i=0;i<4;i++){r.fuse=1e9;kvota.robot.mode(r,0);kvota.robot.mode(r,3,9);delete kvota.eyes.last.robotJam;later(1)}});await S('robotKick',()=>{kvota.robot.mode(r,0);at(r.x+1,r.z);kvota.robot.use(r)});
+ await S('robotBump',()=>{kvota.robot.mode(r,0);r.x=-6;r.z=2;r.yaw=Math.PI/2;r.turn=r.hop=null;r.tilt=0;r.bumped=0;r.path=[[-9,2]];r.goal=[-9,2];r.goalCell=-1;r.at=0;r.end=0;at(-7.6,2);run(3)});
+ await S('robotRide',()=>{at(-20,4);r.x=-12;r.z=kvota.belt.HW+.5;kvota.robot.mode(r,0);kvota.robot.topple(r);run(1.5)});await S('robotSaved',()=>{at(r.x,1.6);kvota.robot.use(r);run(2)});
+ await S('robotPit robotSpat',()=>{at(-20,4);r.x=2;r.z=kvota.belt.HW+.5;kvota.robot.mode(r,0);kvota.robot.topple(r);run(12,()=>r.mode!==5);kvota.eyes.last.robotRide=0;run(1);kvota.doFlush();run(30,()=>r.mode!==9);later(2)});
+ await S('hoseFirst hoseClog',()=>{kvota.eyes.on('hose','take',{by:1},undefined,true);later(1);kvota.eyes.on('hose','clog',{by:1},undefined,true)});await S('hoseHat hoseRob',()=>{kvota.eyes.on('hose','hat',{by:1},2,true);later(1);kvota.eyes.on('hose','suck',{by:1},2,true)});
+ await S('queueFirst queueLong',()=>{kvota.eyes.on('queue',1);later(1);kvota.eyes.on('queue',15)});
  }
 if(part==='special'){
  /* crates that are thrown down for real; what he says comes .7 s after the bang */

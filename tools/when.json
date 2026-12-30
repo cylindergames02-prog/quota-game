@@ -103,7 +103,10 @@
     "join": "új kolléga csatlakozott",
     "leave": "valaki kilépett",
     "shove": "valakit meglöktek",
-    "hit": "valakit eltalált egy kacat"
+    "hit": "valakit eltalált egy kacat",
+    "buyHose": "szívócső",
+    "buyRobot": "takarítórobot",
+    "buyRobots": "második robot"
    }
   },
   {
@@ -344,7 +347,9 @@
     "taped": "ledöntik, de a leragasztott kosárból nem esik ki semmi",
     "hang": "belekapaszkodik a markolóba",
     "hangDrop": "magasról engedi el a markolót",
-    "hangPress": "a daru a présbe viszi az utast"
+    "hangPress": "a daru a présbe viszi az utast",
+    "queueFirst": "az első láda a daruk sorában (monitoros pult)",
+    "queueLong": "hosszú sor a daruknak"
    }
   },
   {
@@ -365,7 +370,18 @@
     "armFirst": "a kar először nyomja meg a gombot",
     "armBeaten": "a játékos megnyomja a gombot a kar előtt",
     "armStare": "sokáig áll a kar előtt",
-    "armHit": "megdobja a kart"
+    "armHit": "megdobja a kart",
+    "hoseFirst": "a szívócső első kézbe vétele",
+    "hoseClog": "megakadt valami a csőben",
+    "hoseHat": "a cső leszívta egy kolléga sisakját",
+    "hoseRob": "a cső kiszívta egy kolléga kosarát",
+    "robotJam": "elakadt a robot",
+    "robotRide": "a robot a szalagra esett",
+    "robotPit": "a robot a zsilipben fekszik",
+    "robotSpat": "a cső visszaköpte a robotot",
+    "robotBump": "a robot nekiment a játékosnak",
+    "robotKick": "ok nélkül rúgták meg a robotot",
+    "robotSaved": "valaki lerántotta a robotot a szalagról"
    }
   },
   {
@@ -521,7 +537,13 @@
   }
  ],
  "of": {
-  "relicTally": ["25 tárgy","75 tárgy","100 tárgy","137 tárgy (háromnegyede)","165 tárgy"],
+  "relicTally": [
+   "25 tárgy",
+   "75 tárgy",
+   "100 tárgy",
+   "137 tárgy (háromnegyede)",
+   "165 tárgy"
+  ],
   "relic": [
    "dupla fénykard",
    "sötét sisak",

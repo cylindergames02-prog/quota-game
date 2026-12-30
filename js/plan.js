@@ -47,7 +47,7 @@ export function makePlan(C){
   zoom(d){want=clamp(want*Math.pow(1.22,d),NEAR,fit(W,H))},
   /** button 0: this crate, 2: the whole pile, from the top down */
   click(b){const c=under(...spot());if(!c)return;const k=C.top(c);if(k!==true){C.no(k);return}let L=[c];if(b===2){for(let i=0;i<L.length;i++)K.around(L[i].x0,L[i].x1,L[i].z0,L[i].z1,q=>{if(!L.includes(q)&&!q.cont&&Math.abs(q.y1-L[i].y0)<.09&&Math.min(q.x1,L[i].x1)-Math.max(q.x0,L[i].x0)>.06&&Math.min(q.z1,L[i].z1)-Math.max(q.z0,L[i].z0)>.06&&C.top(q)===true&&K.above(q).every(u=>L.includes(u)))L.push(q)})}
-   const had=list.includes(c.nid);C.play('button',.25,{r:had?1:1.4});ask(L.map(q=>q.nid))},
+   const had=list.includes(c.nid);C.play('button',.25,{r:had?1:1.4});ask(L.map(q=>q.nid));if(!had)C.queued?.(list.length+(N.lead?0:L.length))},
   /** every step: what is gone drops out */
   step(dt){if(!N.lead||!list.length||(wait-=dt)>0)return;wait=.4;const L=list.filter(i=>C.top(K.ids.get(i))===true);if(L.length!==list.length)change(L)},
   draw(dt){if(!on)return;W=innerWidth;H=innerHeight;const v=high*dt*.75,k=(...L)=>L.some(q=>keys.has(q))?1:0,E=C.touch?-1:3;let mx=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),mz=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');if(!C.touch){if(cur.x<E)mx=-1;else if(cur.x>W-E-3)mx=1;if(cur.y<E)mz=-1;else if(cur.y>H-E-3)mz=1}

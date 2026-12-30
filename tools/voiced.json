@@ -687,6 +687,14 @@
 "c278e7f9",
 "made"
 ],
+"buyHose-01": [
+"7b3517e7",
+"made"
+],
+"buyHose-02": [
+"f6a0f000",
+"made"
+],
 "buyLegs-01": [
 "9b5ca0ed",
 "made"
@@ -725,6 +733,18 @@
 ],
 "buyRadio-02": [
 "8b190504",
+"made"
+],
+"buyRobot-01": [
+"17881aa5",
+"made"
+],
+"buyRobot-02": [
+"13f0fe2f",
+"made"
+],
+"buyRobots-01": [
+"96f357ec",
 "made"
 ],
 "buyScreens-01": [
@@ -2047,6 +2067,34 @@
 "63584cbf",
 "made"
 ],
+"hoseClog-01": [
+"d2de1f66",
+"made"
+],
+"hoseClog-02": [
+"df8450c5",
+"made"
+],
+"hoseClog-03": [
+"6352b240",
+"made"
+],
+"hoseFirst-01": [
+"750758cb",
+"made"
+],
+"hoseHat-01": [
+"102d1aed",
+"made"
+],
+"hoseHat-02": [
+"cd74d1cf",
+"made"
+],
+"hoseRob-01": [
+"8c342e77",
+"made"
+],
 "hours-01": [
 "160248d1",
 "made"
@@ -3011,6 +3059,14 @@
 "ec6c7580",
 "made"
 ],
+"queueFirst-01": [
+"e6ada78d",
+"made"
+],
+"queueLong-01": [
+"f812dbc0",
+"made"
+],
 "quickBack-01": [
 "d22af0ba",
 "made"
@@ -3433,6 +3489,58 @@
 ],
 "rich-02": [
 "772bca9b",
+"made"
+],
+"robotBump-01": [
+"2518692c",
+"made"
+],
+"robotBump-02": [
+"547aa131",
+"made"
+],
+"robotJam-01": [
+"5d8a1abe",
+"made"
+],
+"robotJam-02": [
+"cce53576",
+"made"
+],
+"robotJam-03": [
+"9892db28",
+"made"
+],
+"robotKick-01": [
+"f80f0657",
+"made"
+],
+"robotKick-02": [
+"ebc7f60e",
+"made"
+],
+"robotPit-01": [
+"6bfc4a5e",
+"made"
+],
+"robotRide-01": [
+"06b8980d",
+"made"
+],
+"robotRide-02": [
+"2139b126",
+"made"
+],
+"robotSaved-01": [
+"4726b677",
+"made"
+],
+"robotSpat-01": [
+"60fbc07c",
+"made"
+],
+"robotSpat-02": [
+"9ab5a153",
 "made"
 ],
 "roundTrip-01": [

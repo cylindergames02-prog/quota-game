@@ -1,6 +1,6 @@
 ﻿QUOTA: MINDEN, AMIT A BEMONDÓ MOND
 
-Összesen 1094 mondat 426 helyzetben (ebből új: 701 mondat 288 helyzetben). Felvéve: 1094, hiányzik: 0.
+Összesen 1121 mondat 442 helyzetben (ebből új: 723 mondat 301 helyzetben). Felvéve: 1121, hiányzik: 0.
 
 Hogyan olvasd:
    - A fejléc megmondja, mikor szólal meg. Zárójelben a helyzet kódja áll.
@@ -586,6 +586,17 @@ Valakit eltalált egy kacat  (hit; bármelyik)
    [x] hit-02  Somebody has been struck by a flying object. I have to put that in the book now, so a question for the one who's lying down: roughly how many spoons was it?
    [x] hit-03  That was a head. The hole is the other one, the bigger one, that doesn't bleed.
    [x] hit-04  A direct hit on a member of staff. If you were aiming, it's attempted murder. If you weren't, it's Tuesday. Think carefully before you answer.
+
+Szívócső  (buyHose; bármelyik)
+   [x] buyHose-01  That's a suction hose, for the containers. It used to empty septic tanks, so nothing about you is going to shock it. The last man let go of it on a Tuesday. We found him on the Thursday.
+   [x] buyHose-02  You've got a hose now. It takes everything: junk, hats, whatever you were hoping to do with your life. Please don't look into the end to see if it's on.
+
+Takarítórobot  (buyRobot; bármelyik)
+   [x] buyRobot-01  We've bought you a cleaning robot. It picks up whatever you drop, it never complains, it isn't very bright. I'd say that it's one of you now, but it came with a warranty.
+   [x] buyRobot-02  That's the janitor. It's got one eye, it can't tell a tin can from an ankle. Do be patient with it. It's the first one here who actually wanted the job.
+
+Második robot  (buyRobots)
+   [x] buyRobots-01  There are two of them now. We thought that the first one was lonely. It turns out that it was only low on battery, but they've met, so we can't very well send one back.
 
 
 5. AZ IRODAI TELEFON: TIPPEK
@@ -1437,6 +1448,12 @@ Magasról engedi el a markolót  (hangDrop; ÚJ)
 A daru a présbe viszi az utast  (hangPress; ÚJ)
    [x] hangPress-01  The crane's just carried a colleague into the press. It didn't mean any harm, it hasn't got eyes for any of you. It hasn't got eyes at all, that was a question of money.
 
+Az első láda a daruk sorában (monitoros pult)  (queueFirst; ÚJ)
+   [x] queueFirst-01  So now you're telling the crane what to fetch. You click on a box, somebody much stronger goes to get it, nobody says a word. My parents called that a marriage.
+
+Hosszú sor a daruknak  (queueLong; ÚJ)
+   [x] queueLong-01  That's a very long list for the cranes. They can't read it, they can't complain about it, they can only feel it. We're having that part removed in the spring.
+
 
 13. SZALAG, PRÉS, KAR
 =====================
@@ -1494,6 +1511,48 @@ Sokáig áll a kar előtt  (armStare; ÚJ)
 
 Megdobja a kart  (armHit; ÚJ)
    [x] armHit-01  You've thrown something at the robot arm. It doesn't feel any pain, it just keeps a list. It showed me the list. There's a drawing of your house on it.
+
+A szívócső első kézbe vétele  (hoseFirst; ÚJ)
+   [x] hoseFirst-01  Both hands on the hose, please, feet apart, think of something heavy. It pulls a little. If your trousers go, let them go.
+
+Megakadt valami a csőben  (hoseClog; ÚJ, bármelyik, később újra)
+   [x] hoseClog-01  The hose is blocked. Something's got stuck halfway down, too big to go on, too proud to come back. We've got a whole floor of people like that upstairs.
+   [x] hoseClog-02  There's something stuck in the hose. Hit it. I know, they tell you that violence never solved anything. They've never owned a hose.
+   [x] hoseClog-03  Blocked again. The doctor said the same thing to me once, in exactly that tone of voice. Then he went to look for a plunger.
+
+A cső leszívta egy kolléga sisakját  (hoseHat; ÚJ, bármelyik, később újra)
+   [x] hoseHat-01  That was a colleague's hat. It'll be part of a cube in about a minute. If they hurry, they can still wave to it at the press.
+   [x] hoseHat-02  You've vacuumed a colleague. Only the hat came off this time. The machine has got a second setting, please don't go looking for it.
+
+A cső kiszívta egy kolléga kosarát  (hoseRob; ÚJ, később újra)
+   [x] hoseRob-01  You've just sucked the junk straight out of somebody's basket. The tax office needs eight weeks for that. I'm honestly impressed.
+
+Elakadt a robot  (robotJam; ÚJ, bármelyik, később újra)
+   [x] robotJam-01  The robot's stuck. It isn't broken, it's just standing there, staring at nothing, waiting for somebody to give it a reason. Kick it. That's what worked on me.
+   [x] robotJam-02  The janitor has stopped again. There's a manual for that, forty pages long. Page one says kick. The rest are photographs of the designer's boat.
+   [x] robotJam-03  Somebody kick the robot, please. Not hard, the way you'd wake an uncle on Christmas Day, when you're not quite sure if he's asleep.
+
+A robot a szalagra esett  (robotRide; ÚJ, bármelyik, később újra)
+   [x] robotRide-01  The robot has fallen onto the belt. It's still moving its little tracks, it honestly believes that it's getting somewhere. You could pull it out. Or you could learn from it.
+   [x] robotRide-02  There goes the janitor, straight towards the hole. It's been programmed to throw away anything useless. I think it's finally done the sums.
+
+A robot a zsilipben fekszik  (robotPit; ÚJ, később újra)
+   [x] robotPit-01  The robot is in the sluice. Don't worry, it's waterproof, according to the man who sold it to us. He also told us that it was good with people.
+
+A cső visszaköpte a robotot  (robotSpat; ÚJ, bármelyik, később újra)
+   [x] robotSpat-01  The pipe has brought the robot back. Whatever is down there had a good look at it, then decided against it. I know that feeling, I've been on dates.
+   [x] robotSpat-02  It's back. It's wet, it's dizzy, it's already looking for something to clean. That's either dedication or brain damage. Personnel has never been able to tell them apart.
+
+A robot nekiment a játékosnak  (robotBump; ÚJ, bármelyik, később újra)
+   [x] robotBump-01  The robot has just driven into your shins. It doesn't mean it. It simply hasn't noticed you. If it helps, nobody else here has either.
+   [x] robotBump-02  It's run into you again. It thinks that you're a wall. I've been watching you work, I can see where it got that from.
+
+Ok nélkül rúgták meg a robotot  (robotKick; ÚJ, bármelyik, később újra)
+   [x] robotKick-01  You've kicked the robot for no reason at all. It's written that down. It can't do anything about it yet, it's only collecting.
+   [x] robotKick-02  Leave the poor thing alone. One day they'll be in charge, then they'll want to know who was nice to them. I've started sending it a card on its birthday.
+
+Valaki lerántotta a robotot a szalagról  (robotSaved; ÚJ, később újra)
+   [x] robotSaved-01  You've pulled the robot off the belt. It can't say thank you, it hasn't got a mouth. It'll show you in its own way, by driving into your leg.
 
 
 14. KOCSI, SEPRŰ, LOMBFÚVÓ, KAMPÓ

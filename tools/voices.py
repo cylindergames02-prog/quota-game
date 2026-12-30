@@ -63,14 +63,20 @@ early=re.compile(r'(start|back|frozen|first\w+|pay|gate|vanish|broom|full|flush|
 very=re.compile(r'(start|first\w+|gate|callFirst|tipStart)-')
 order=sorted(piece,key=lambda k:(not k.startswith('start'),not very.match(k),not early.match(k),k.startswith('page'),list(TEXT).index(k)))
 box=[[]];idx={};size=0
+# a few new lines go to the end, so that the other files stay as they are (nobody has to fetch or keep them again); SORT=1 puts everything in its best order
+lay=old.get('i',{});stay={k for k in piece if k not in got}
+if len(stay)>.8*len(piece) and not os.environ.get('SORT'):
+    box=[[] for _ in range(old['n'])]
+    for k in sorted(stay,key=lambda k:lay[k][:2]):p,sec=piece[k];f=lay[k][0];idx[k]=[f,sum(map(len,box[f])),len(p),sec];box[f].append(p)
+    size=sum(map(len,box[-1]));order=[k for k in order if k not in stay]
 for k in order:
     p,sec=piece[k]
     if size+len(p)>(400e3 if len(box)==1 else 1200e3):box.append([]);size=0
     idx[k]=[len(box)-1,size,len(p),sec];box[-1].append(p);size+=len(p)
 for f in os.listdir(out):
     if re.fullmatch(r'voice\d*\.b64\.json',f):os.remove(out+'/'+f)
-if order:
+if piece:
     for i,b in enumerate(box):json.dump([base64.b64encode(b''.join(b)).decode()],open(f'{out}/voice{i}.b64.json','w'))
-json.dump({'n':len(box) if order else 0,'i':idx},open(out+'/voice.json','w'),separators=(',',':'));json.dump({k:voiced[k] for k in sorted(idx)},open(here+'/voiced.json','w'),indent=0)
+json.dump({'n':len(box) if piece else 0,'i':idx},open(out+'/voice.json','w'),separators=(',',':'));json.dump({k:voiced[k] for k in sorted(idx)},open(here+'/voiced.json','w'),indent=0)
 miss=[k for k in TEXT if k not in idx]
 print(f'{len(new)} new, {len(idx)} of {len(TEXT)} lines recorded, {sum(len(p) for p,_ in piece.values())//1024} KB in {len(box)} files, {sum(s for _,s in piece.values())/60:.0f} minutes, {bad} files with a problem');print('missing:',', '.join(miss[:40])+(' …' if len(miss)>40 else ''))
