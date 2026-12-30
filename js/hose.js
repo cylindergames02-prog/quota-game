@@ -9,7 +9,7 @@ import {cbox,cylG,muv,M,cv,tex,text,STEN,conts} from './world.js';
 import {HX} from './press.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /** how long the hose is; the front of the containers and their roof; where the pipe runs along the walls */
-export const LONG=9.8;const FRONT=15.7,ROOF=2.56,PY=3.02,TY=6.05,WZ=21.38,EX=-65.55,SEG=26,FINE=5,SIDES=10,RAD=.072;
+export const LONG=9.8;const FRONT=15.7,ROOF=2.56,PY=3.02,TY=6.05,WZ=21.38,EX=-65.55,SEG=44,FINE=4,SIDES=14,RAD=.072,/** it does not bend tighter than this */BEND=.30,WIDE=[8,4,2,1];
 const V=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),T=new THREE.Vector3(),U=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ'),MX=new THREE.Matrix4(),S1=new THREE.Vector3(),DOWN=new THREE.Vector3(0,-1,0),FWD=new THREE.Vector3(0,0,-1);
 /** C: me, broom, items, press, K, crew(): the colleagues, id(): who I am, units(it), rare(t), kill(it), met(t), tick, play, from, no(text), put(t, matrix): draws a piece, junk(): any piece, hat: a helmet,
     landed(m, u): so many have come out over this press, robbed(k): the hose has just taken my basket, free(): both hands are free, said(what, ...) */
@@ -26,7 +26,7 @@ export function makeHose(C){
   for(let i=1;i<P.length;i++){const p=P[i];if(i===P.length-1){line(a,p);break}const i1=p.clone().add(V.subVectors(P[i-1],p).setLength(k)),o1=p.clone().add(V.subVectors(P[i+1],p).setLength(k));line(a,i1);flange(i1,V.subVectors(p,P[i-1]).normalize().clone());L.push(muv(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(i1,p.clone(),o1),10,r,22)));flange(o1,V.subVectors(P[i+1],p).normalize().clone());a=o1}
   for(const g of[...L,...F])for(const n in g.attributes)if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);mesh(L,M.grey,to);mesh(F,M.gun,to)};
  const make=()=>{built=true;const sign=tex(cv(1024,384,q=>{q.fillStyle='#d8a11c';q.fillRect(0,0,1024,384);q.strokeStyle='#15130e';q.lineWidth=14;q.strokeRect(16,16,992,352);text(q,'SUCTION HOSE',512,132,150,'#15130e',{font:STEN,wt:400,mw:920});text(q,'FOR JUNK. DO NOT PUT PEOPLE IN IT AGAIN.',512,276,72,'#15130e',{wt:700,mw:920})}));
-  const ribs=tex(cv(4,64,(q,w,h)=>{const l=q.createLinearGradient(0,0,0,h);for(const[a,c]of[[0,'#17191b'],[.16,'#15171a'],[.34,'#4e5559'],[.5,'#5d656a'],[.66,'#474d51'],[.84,'#1b1e20'],[1,'#17191b']])l.addColorStop(a,c);q.fillStyle=l;q.fillRect(0,0,w,h)}),true),mat=lit(new THREE.MeshStandardMaterial({map:ribs,color:0xb4b8ba,roughness:.68}),{alb:[.13,.14,.15]});
+  const ribs=tex(cv(4,64,(q,w,h)=>{const l=q.createLinearGradient(0,0,0,h);for(const[a,c]of[[0,'#17191b'],[.16,'#15171a'],[.34,'#4e5559'],[.5,'#5d656a'],[.66,'#474d51'],[.84,'#1b1e20'],[1,'#17191b']])l.addColorStop(a,c);q.fillStyle=l;q.fillRect(0,0,w,h)}),true),mat=lit(new THREE.MeshStandardMaterial({map:ribs,color:0x74777a,roughness:.88}),{alb:[.13,.14,.15]});
   for(const side of[1,-1]){const own=conts.filter(k=>Math.sign(k.z)===side),x0=own.reduce((n,k)=>n+k.x,0)/own.length,g=new THREE.Group(),pipes=new THREE.Group(),nz=nozzle();g.add(pipes,nz);scene.add(g);const at=(x,y,z)=>new THREE.Vector3(x,y,z*side);
    // the pump on the roof of the container, on two skids, with its motor beside it
    const z0=18.3;mesh([cylG(.40,.40,.86,34).rotateX(Math.PI/2),cylG(.24,.40,.18,34).rotateX(-Math.PI/2).translate(0,0,-.52),cylG(.40,.24,.18,34).rotateX(-Math.PI/2).translate(0,0,.52)].map(q=>muv(q).translate(x0,PY,z0*side)),M.orange,g);
@@ -86,21 +86,38 @@ export function makeHose(C){
   /** somebody else's hose has taken this one */
   gone(k,it){const s=ok(k);if(s)fly(s,it.t,it.b.translation(),it.b.rotation())},
   /** once a frame. eye: mine, when I hold it */
-  draw(dt,cam,me){if(!built||!G.S.lv.hose)return;for(const s of list){pipe(s);if(s.by===my())pose(s,cam.position,me.yaw,me.pitch);else if(!s.by){rest(s,V);s.back+=dt;const e=1-Math.exp(-dt*(1.2+s.back*2.4));s.nz.position.lerp(V,e);Q.setFromUnitVectors(FWD,DOWN);s.nz.quaternion.slerp(Q,e)}
+  draw(dt,cam,me){if(!built||!G.S.lv.hose)return;for(const s of list){pipe(s);if(s.by===my()){const e=A.set(me.x,me.y+(me.eye||1.7),me.z);pose(s,e.distanceTo(cam.position)<.8?cam.position:e.clone(),me.yaw,me.pitch)}else if(!s.by){rest(s,V);s.back+=dt;const e=1-Math.exp(-dt*(1.2+s.back*2.4));s.nz.position.lerp(V,e);Q.setFromUnitVectors(FWD,DOWN);s.nz.quaternion.slerp(Q,e)}
     rope(s,dt);skin(s,dt);
     for(let i=s.due.length-1;i>=0;i--){const d=s.due[i];if((d[0]-=dt)>0)continue;s.due.splice(i,1);C.landed(mach(s),d[1],d[2])}
     mouth(s,A);for(let i=s.flies.length-1;i>=0;i--){const f=s.flies[i];f.u+=dt;if(f.u<0){MX.compose(f.p,f.q,S1.setScalar(1));C.put(f.t,MX);continue}const k=f.u/f.l;if(k>=1){s.flies.splice(i,1);if(s.lumps.length<7&&Math.random()<.5)s.lumps.push({u:1,k:clamp(f.t.R*5,.35,1)});snd(s,()=>C.gulp(f.t));continue}const z=Math.min(1,.10/f.t.R);V.lerpVectors(f.p,A,k*k);V.y+=Math.sin(k*Math.PI)*.05;f.q.multiply(Q.setFromAxisAngle(U.set(.6,.8,0),dt*9));MX.compose(V,f.q,S1.setScalar(1+(z-1)*k*k));C.put(f.t,MX)}}}};
- const free=(p,s)=>{p.y=Math.max(p.y,RAD+.012);const z=p.z*s.side;if(z>FRONT-.03&&p.y<ROOF+.08){if(p.y>ROOF-.30&&z<FRONT+1.2){p.y=ROOF+RAD+.02;return}let c=null,d=9;for(const k of s.own){const e=Math.abs(p.x-k.x);if(e<d){d=e;c=k}}if(c.e.opened&&(d<1.3||z>FRONT+.3)){p.x=clamp(p.x,c.x-1.07,c.x+1.07);p.y=Math.min(p.y,ROOF-.22);p.z=Math.min(z,21.55)*s.side}else p.z=(FRONT-.05)*s.side}
-  C.K.around(p.x-.05,p.x+.05,p.z-.05,p.z+.05,c=>{if(!c.cont&&p.y<c.y1+RAD&&p.y>c.y1-.8)p.y=c.y1+RAD+.01})};
+ /** what is in its way, looked up once a frame: the crates near it */
+ const around=s=>{const L=s.near??=[];L.length=0;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of s.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}C.K.around(a-.2,b+.2,c-.2,d+.2,e=>{if(!e.cont&&L.length<60&&!L.includes(e))L.push(e)});s.hole=s.own.filter(k=>k.e.opened)};
+ /** out of whatever it touches, the shortest way; true: it lies against something */
+ const free=(p,s)=>{let hit=false;if(p.y<RAD+.012){p.y=RAD+.012;hit=true}
+  for(const c of s.near){const x=clamp(p.x,c.x0,c.x1),y=clamp(p.y,c.y0,c.y1),z=clamp(p.z,c.z0,c.z1),dx=p.x-x,dy=p.y-y,dz=p.z-z,d2=dx*dx+dy*dy+dz*dz;if(d2>=RAD*RAD)continue;hit=true;if(d2>1e-9){const d=Math.sqrt(d2),k=(RAD-d)/d;p.x+=dx*k;p.y+=dy*k;p.z+=dz*k}else{const u=c.y1-p.y,a=p.x-c.x0,b=c.x1-p.x,e=p.z-c.z0,f=c.z1-p.z,m=Math.min(u,a,b,e,f);if(m===u)p.y=c.y1+RAD;else if(m===a)p.x=c.x0-RAD;else if(m===b)p.x=c.x1+RAD;else if(m===e)p.z=c.z0-RAD;else p.z=c.z1+RAD}}
+  // the row of containers: over the roof, before the doors, or inside an open one, whichever is nearest
+  const z=p.z*s.side,over=ROOF+RAD-p.y,front=z-(FRONT-RAD);if(over>0&&front>0){let m=Math.min(over,front),to=over<front?1:0,h=null;for(const k of s.hole){const a=Math.max(0,Math.abs(p.x-k.x)-1.08),b=Math.max(0,p.y-(ROOF-.20)),e=Math.max(0,z-21.5),d=Math.hypot(a,b,e);if(d<m){m=d;h=k}}hit=hit||m>0;if(h){p.x=clamp(p.x,h.x-1.08,h.x+1.08);p.y=Math.min(p.y,ROOF-.20);p.z=Math.min(z,21.5)*s.side}else if(to)p.y=ROOF+RAD;else p.z=(FRONT-RAD)*s.side}return hit};
  /** my own hose does not hang before my eyes: it comes over the right shoulder */
- const aside=p=>{const m=C.me,fx=-Math.sin(m.yaw),fz=-Math.cos(m.yaw),x=p.x-m.x,z=p.z-m.z,f=x*fx+z*fz,r=-x*fz+z*fx,h=p.y-m.y,w=.34+.42*clamp(f,0,1.6);if(f<-.3||f>1.7||h<1.05||r>w)return;const q=(w-r)*.35;p.x-=fz*q;p.z+=fx*q};
- const rope=(s,dt)=>{const own=s.by===my();const P=s.P,O=s.O,tail=s.tail.set(0,0,.28).applyQuaternion(s.nz.quaternion).add(s.nz.position),d=tail.distanceTo(s.root),want=clamp(d*1.07+.22,.9,LONG+1.4);s.len+=(want-s.len)*(1-Math.exp(-dt*7));const l=s.len/SEG,n=clamp(Math.round(dt*60),1,3);
-  if(P[SEG].distanceTo(tail)>3){for(let i=0;i<=SEG;i++){P[i].lerpVectors(s.root,tail,i/SEG);O[i].copy(P[i])}}
-  for(let q=0;q<n;q++){for(let i=1;i<SEG;i++){const p=P[i],o1=O[i];V.subVectors(p,o1).multiplyScalar(.955);o1.copy(p);p.add(V);p.y-=9.81/3600;if(s.on||s.wob>0){const j=s.on?.0022:s.wob*.012;p.x+=rnd(-j,j);p.y+=rnd(-j,j);p.z+=rnd(-j,j)}}
-   for(let k=0;k<16;k++){P[0].copy(s.root);P[1].copy(s.root).addScaledVector(s.out,l);P[SEG].copy(tail);P[SEG-1].copy(aim(s,V)).multiplyScalar(-l).add(tail);for(let i=1;i<SEG;i++){const a=P[i],b=P[i+1];V.subVectors(b,a);const e=V.length();if(e<1e-5)continue;V.multiplyScalar((e-l)/e*.5);a.add(V);b.sub(V)}
-    // it is stiff: no sharp bends
-    for(let i=1;i<SEG;i++){V.addVectors(P[i-1],P[i+1]).multiplyScalar(.5).sub(P[i]).multiplyScalar(.10);P[i].add(V)}if(k%5===4)for(let i=2;i<SEG-1;i++){if(own&&i<SEG-3)aside(P[i]);free(P[i],s)}}
-   P[0].copy(s.root);P[SEG].copy(tail)}s.wob=Math.max(0,s.wob-dt*2.4)};
+ const aside=p=>{const m=C.me,fx=-Math.sin(m.yaw),fz=-Math.cos(m.yaw),x=p.x-m.x,z=p.z-m.z,f=x*fx+z*fz,r=-x*fz+z*fx,h=p.y-m.y,w=.34+.42*clamp(f,0,1.6);if(f<-.3||f>1.7||h<1.05||r>w)return;const q=(w-r)*.05;p.x-=fz*q;p.z+=fx*q};
+ /** how long a hose has to be that goes from one end to the other in an easy bow, without a kink */
+ const easy=(s,tail)=>{const k=clamp(tail.distanceTo(s.root)*.42,.42,1.6),T=aim(s,V).multiplyScalar(-1);let L=0,x=s.root.x,y=s.root.y,z=s.root.z;for(let i=1;i<=12;i++){const u=i/12,v=1-u,a=v*v*v+3*v*v*u,b=3*v*u*u+u*u*u,c=3*v*v*u*k,d=3*v*u*u*k,X=s.root.x*a+tail.x*b+s.out.x*c+T.x*d,Y=s.root.y*a+tail.y*b+s.out.y*c+T.y*d,Z=s.root.z*a+tail.z*b+s.out.z*c+T.z*d;L+=Math.hypot(X-x,Y-y,Z-z);x=X;y=Y;z=Z}return L};
+ /** A thick hose: it hardly stretches, it wants to be straight, and it cannot be bent tighter than BEND. Many small steps instead of many corrections in one, so that it swings and settles by itself.
+     Both ends are held in the direction in which they come out of the pipe and out of the nozzle */
+ const rope=(s,dt)=>{const own=s.by===my(),P=s.P,O=s.O,tail=s.tail.set(0,0,.28).applyQuaternion(s.nz.quaternion).add(s.nz.position),d=tail.distanceTo(s.root),want=clamp(easy(s,tail)*(s.by?1.12:1.05)+.05,1,LONG+2.4);s.len+=(want-s.len)*(1-Math.exp(-dt*5));const l=s.len/SEG;
+  if(!s.end||s.end.distanceTo(tail)>2.5||P.some(p=>!Number.isFinite(p.x+p.y+p.z))){s.end=tail.clone();aim(s,T).multiplyScalar(-1);const k=s.len*.45;for(let i=0;i<=SEG;i++){const u=i/SEG,v=1-u;P[i].copy(s.root).multiplyScalar(v*v*v).addScaledVector(A.copy(s.root).addScaledVector(s.out,k),3*v*v*u).addScaledVector(B.copy(tail).addScaledVector(T,k),3*v*u*u).addScaledVector(tail,u*u*u);O[i].copy(P[i])}}
+  // nobody touches it and it has settled: it is left alone, with a look now and then whether something under it is gone
+  s.calm=s.by||s.wob>0||s.end.distanceTo(tail)>.002?0:(s.calm||0)+1;if(s.calm>150&&s.calm%90>8)return;
+  around(s);const N0=clamp(Math.ceil(dt*60),1,2)*10,h=Math.min(dt,1/30)/N0,g=9.81*h*h,drag=Math.exp(-h*1.7),lim=l*l/BEND,from=s.from??=new THREE.Vector3();from.copy(s.end);aim(s,W).multiplyScalar(-1);/* the cuff at the nozzle gives a little */W.addScaledVector(V.subVectors(P[SEG-6],P[SEG]).normalize(),.75).normalize();(s.dir??=W.clone());const d0=B.copy(s.dir).clone();
+  for(let q=1;q<=N0;q++){const e=q/N0;s.end.lerpVectors(from,tail,e);s.dir.lerpVectors(d0,W,e).normalize();
+   for(let i=2;i<SEG-1;i++){const p=P[i],o1=O[i];V.subVectors(p,o1).multiplyScalar(drag);o1.copy(p);p.add(V);p.y-=g;if(s.on||s.wob>0){const j=s.on?.00035:s.wob*.0016;p.x+=rnd(-j,j);p.y+=rnd(-j,j);p.z+=rnd(-j,j)}}
+   // neighbours drag each other along: that takes the trembling out of it, not the swinging
+   for(let i=2;i<SEG-1;i++){const a=P[i],b=P[i+1];V.subVectors(b,O[i+1]).sub(U.subVectors(a,O[i])).multiplyScalar(.12);if(i+1<SEG-1)O[i+1].add(V);O[i].sub(V)}
+   for(let k=0;k<4;k++){P[0].copy(s.root);P[1].copy(s.root).addScaledVector(s.out,l);P[SEG].copy(s.end);P[SEG-1].copy(s.end).addScaledVector(s.dir,l);const back=k&1;
+    for(let c=0;c<SEG;c++){const i=back?SEG-1-c:c,a=P[i],b=P[i+1];V.subVectors(b,a);const e=V.length();if(e<1e-6)continue;const wa=i<2?0:1,wb=i+1>SEG-2?0:1;if(!(wa+wb))continue;V.multiplyScalar((e-l)/e/(wa+wb));if(wa)a.add(V);if(wb)b.sub(V)}
+    // stiff over short pieces and over long ones; tighter than it can bend: all the way back
+    for(const n of WIDE){const top=lim*n*n;for(let c=n;c<=SEG-n;c++){const i=back?SEG-c:c,a=P[i-n],m=P[i],b=P[i+n];V.addVectors(a,b).multiplyScalar(.5).sub(m);const e=V.length()*2,f=e>top?.05+.95*(1-top/e):.05;const wm=i>1&&i<SEG-1?1:0,wa=i-n>1?.5:0,wb=i+n<SEG-1?.5:0,w=wm+(wa+wb)*.5;if(!w)continue;V.multiplyScalar(f/w);if(wm)m.add(V);if(wa)a.addScaledVector(V,-.5);if(wb)b.addScaledVector(V,-.5)}}}
+   for(let i=2;i<SEG-1;i++){const p=P[i];if(own&&i<SEG-4)aside(p);if(free(p,s))/* it rubs */O[i].lerp(p,.12)}}
+  s.wob=Math.max(0,s.wob-dt*2.4)};
  const cat=(a,b,c,d,t,v)=>{for(const k of['x','y','z']){const p=a[k],q=b[k],r=c[k],s=d[k];v[k]=q+.5*t*(r-p+t*(2*p-5*q+4*r-s+t*(3*(q-r)+s-p)))}return v};
  const skin=(s,dt)=>{for(let i=s.lumps.length-1;i>=0;i--)if((s.lumps[i].u-=dt*1.9)<-.05)s.lumps.splice(i,1);const P=s.P,p=s.geo.attributes.position.array,n=s.geo.attributes.normal.array,R=SEG*FINE;U.set(1,0,0);let k=0;const beatR=s.clog?.10+.006*Math.sin(performance.now()/70)+s.wob*.02:0;
   for(let r=0;r<=R;r++){const i=Math.min(SEG-1,(r/FINE)|0),t=r/FINE-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(SEG,i+2)];cat(a,b,c,d,t,A);cat(a,b,c,d,Math.min(1,t+.05),B);if(t+.05>1)cat(a,b,c,d,t-.05,T).sub(A).negate();else T.subVectors(B,A);T.normalize();U.addScaledVector(T,-U.dot(T)).normalize();W.crossVectors(T,U);
